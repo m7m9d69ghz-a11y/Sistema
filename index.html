@@ -899,6 +899,7 @@ const timer=setTimeout(()=>goLocal(''),10000);
 })();
 }
 </script>
+<script>["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lt=n},{passive:false});</script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
