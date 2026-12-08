@@ -269,7 +269,7 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mins=h=>{const [a,b]=h.split(':').map(Number);return a*60+b};
 const plusH=h=>{const m=Math.min(mins(h)+60,1439);return pad(Math.floor(m/60))+':'+pad(m%60)};
-const TIPOS={tarea:'tarea',accion:'tarea',proyecto:'proyecto',nota:'nota',idea:'nota',cita:'cita',bloque:'bloque',compra:'compra',meta:'meta',ahorro:'meta',fijo:'fijo',pago:'fijo',deuda:'deuda',prestamo:'deuda',objetivo:'objetivo',quizas:'quizas',algundia:'quizas',habito:'habito',turno:'turno',trabajo:'turno',rutina:'rutina',plato:'plato',carta:'plato'};
+const TIPOS={tarea:'tarea',accion:'tarea',proyecto:'proyecto',nota:'nota',idea:'nota',cita:'cita',bloque:'bloque',compra:'compra',meta:'meta',ahorro:'meta',fijo:'fijo',pago:'fijo',deuda:'deuda',prestamo:'deuda',objetivo:'objetivo',persona:'persona',quizas:'quizas',algundia:'quizas',habito:'habito',turno:'turno',trabajo:'turno',rutina:'rutina',plato:'plato',carta:'plato'};
 const FIXP=['compra','meta','fijo','deuda','turno','plato'];
 const TW=[];
 const MORE=['bloque','compra','habito','meta','fijo','deuda','turno','rutina','plato'];
@@ -278,9 +278,9 @@ const FREC={semanal:'Cada semana',mensual:'Cada mes',trimestral:'Cada 3 meses',a
 const DIAS=['D','L','M','X','J','V','S'];
 const PERF={personal:'personal',trabajo:'trabajo',negocio:'negocio'};
 const PL={personal:'Personal',negocio:'Negocio'};
-const TL={tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
+const TL={tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-const PT={bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
+const PT={personas:'Personas',bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
 const SCH={
   proyecto:{l:'Proyectos',cols:[['estado','Estado'],['perfil','Perfil'],['_ab','Abiertas'],['_prox','Próxima']]},
@@ -293,13 +293,14 @@ const SCH={
   compra:{l:'Compras',cols:[['perfil','Perfil'],['creado','Añadida']]},
   fijo:{l:'Gastos fijos',cols:[['importe','Importe'],['frec','Cada'],['proximo','Próximo pago']]},
   quizas:{l:'Algún día',cols:[['perfil','Perfil'],['creado','Añadida']]},
+  persona:{l:'Personas',cols:[['rol','Relación'],['contacto','Contacto'],['cumple','Cumpleaños'],['_menc','Relacionado']]},
   objetivo:{l:'Objetivos',cols:[['estado','Estado'],['limite','Fecha límite'],['_proys','Proyectos'],['perfil','Perfil']]},
   deuda:{l:'Deudas',cols:[['pendiente','Pendiente'],['importe','Cuota'],['frec','Pago'],['proximo','Próximo pago']]},
   meta:{l:'Metas de ahorro',cols:[['_meta','Llevas'],['limite','Fecha']]},
   habito:{l:'Hábitos',cols:[['_racha','Racha'],['perfil','Perfil']]},
   plato:{l:'Carta',cols:[['cat','Tipo'],['importe','Precio']]}};
 const EST={pendiente:'Pendiente','en curso':'En curso',esperando:'Esperando',hecho:'Hecho',activo:'Activo','en pausa':'En pausa',archivo:'Archivo'};
-const TAGS=['tarea','proyecto','nota','cita','bloque','compra','meta','objetivo','quizas','fijo','deuda','habito','turno','rutina','plato','personal','trabajo','negocio'];
+const TAGS=['tarea','proyecto','nota','cita','bloque','compra','meta','objetivo','persona','quizas','fijo','deuda','habito','turno','rutina','plato','personal','trabajo','negocio'];
 const S={nodes:new Map(),view:'hoy',prof:'',cal:today(),qt:'hoy',pt:'proy',open:null,stack:[],proc:{},pi:0,pick:{},epick:{},draft:'',ready:false,local:false,hf:'',fp:'',pending:new Set(),dirty:false,sdirty:false,sug:[],si:0,groups:{},bt:'proyecto',bm:'lista',bf:'abiertos',closed:new Set(),line:null};
 try{const v=JSON.parse(localStorage.getItem('sys.ui')||'{}');}catch(e){}
 let col=null,dict=null,listening=false;
@@ -384,8 +385,10 @@ function suggest(c){
   if(!m){box.hidden=true;S.sug=[];return}
   const q=norm(m[3]);let list;
   if(m[2]==='#')list=TAGS.filter(t=>t.startsWith(q)).map(t=>({label:'#'+t,ins:'#'+t,sub:PL[t]?'Perfil':'Tipo'}));
-  else list=all().filter(n=>(n.tipo==='proyecto'||n.tipo==='nota')&&n.estado!=='archivo'&&norm(plain(n.text)).includes(q)).sort((a,b)=>(a.tipo==='proyecto'?0:1)-(b.tipo==='proyecto'?0:1)||b.creado-a.creado).slice(0,6).map(n=>{const name=plain(n.text).replace(/^@/,'');return{label:'@'+name,ins:'@'+name,id:n.id,name,sub:TL[n.tipo]+(n.perfil?' · '+PL[n.perfil]:'')}});
-  if(list.some(x=>norm(x.ins)===norm(m[2]+m[3])))list=[];
+  else list=all().filter(n=>LINKABLE(n.tipo)&&n.estado!=='archivo'&&norm(plain(n.text)).includes(q)).sort((a,b)=>(a.tipo==='proyecto'?0:1)-(b.tipo==='proyecto'?0:1)||b.creado-a.creado).slice(0,6).map(n=>{const name=plain(n.text).replace(/^@/,'');return{label:'@'+name,ins:'@'+name,id:n.id,name,sub:TL[n.tipo]+(n.perfil?' · '+PL[n.perfil]:'')}});
+  if(m[2]==='#'){const ct=getCT().filter(d=>d.tag.startsWith(q)).map(d=>({label:'#'+d.tag,ins:'#'+d.tag,sub:'Tu tipo'}));list=ct.concat(list).slice(0,8)}
+  if(m[2]==='@'&&m[3].length>1&&!list.some(x=>norm(x.name||'')===q))list.push({label:'Crear persona «'+m[3]+'»',ins:'@'+m[3],create:m[3],sub:'Nueva'});
+  if(list.some(x=>!x.create&&norm(x.ins)===norm(m[2]+m[3])))list=[];
   S.sug=list.map(x=>Object.assign(x,{len:m[2].length+m[3].length}));S.si=0;
   if(!list.length){box.hidden=true;return}
   box.innerHTML=list.map((x,i)=>`<button data-sug="${i}" class="${i?'':'on'}"><span>${esc(x.label)}</span><small>${esc(x.sub)}</small></button>`).join('');
@@ -395,6 +398,7 @@ function pickSug(i){
   const c=$('#cap'),x=S.sug[i];if(!c||!x)return;
   const pos=c.selectionStart,start=pos-x.len;
   c.value=c.value.slice(0,start)+x.ins+' '+c.value.slice(pos);
+  if(x.create){const pn=newNode({text:x.create,tipo:'persona',perfil:S.fp||'personal'});save(pn);S.pick[x.create]=pn.id}
   if(x.id)S.pick[x.name]=x.id;
   S.draft=c.value;const np=start+x.ins.length+1;c.focus();c.setSelectionRange(np,np);
   $('#sug').hidden=true;S.sug=[];$('#hint').innerHTML=hintHTML(c.value);
@@ -411,6 +415,8 @@ function row(n,o={}){
   if(n.tags&&n.tags.length)meta.push(n.tags.map(x=>`<span class="tg">#${esc(x)}</span>`).join(' '));
   if(n.importe!=null&&n.tipo!=='meta')meta.unshift(eur(n.importe));
   if(n.tipo==='fijo'&&n.proximo)meta.push('Próximo pago: '+fdate(n.proximo));
+  if(ctDef(n.tipo)){const cm=ctMeta(n);if(cm)meta.unshift(cm)}
+  if(n.tipo==='persona'&&n.rol)meta.unshift(esc(n.rol));
   if(n.perfil&&(!S.fp||n.trabajo&&S.fp!=='trabajo'||S.fp==='trabajo'&&!n.trabajo))meta.push(ptag(n.perfil,n));
   if(o.tag&&n.tipo)meta.unshift(`<span class="tag">#${n.tipo}</span>`);
   if(o.tag&&!n.tipo)meta.unshift('Sin procesar');
@@ -437,7 +443,7 @@ function vHoyTabs(){
   const bar=`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
   if(S.qt==='hoy')return bar+hoyBanners()+vHoy();
   if(S.qt==='prox'){
-    const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n,{ctl:ctlDate(n)})).join(''):''};
+    const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n)).join(''):''};
     const h=g('Esta semana',n=>n.fecha>t&&n.fecha<=sun)+g('Próxima semana',n=>n.fecha>sun&&n.fecha<=sun2)+g('Más adelante',n=>n.fecha>sun2);
     return bar+(h||empty('No tienes tareas programadas para los próximos días.'));
   }
@@ -511,7 +517,7 @@ function vInbox(){
   const ok=P.tipo==='archivo'||(P.tipo&&P.perfil&&(P.tipo!=='cita'||P.hora));
   return`${captureBox()}<div class="card"><div class="cardh"><span>${S.pi+1} de ${items.length} · ${fdate(n.dia)}</span><span><button data-act="prev" aria-label="Anterior">Anterior</button><button data-act="skip">Saltar</button></span></div>
   <textarea data-pf="text" rows="2" aria-label="Texto">${esc(P.text)}</textarea>
-  <div class="q">¿Qué es?</div><div class="opts">${opt('tipo','tarea','Tarea')}${opt('tipo','proyecto','Proyecto')}${opt('tipo','objetivo','Objetivo')}${opt('tipo','nota','Nota o idea')}${opt('tipo','cita','Cita')}${opt('tipo','quizas','Algún día')}${opt('tipo','archivo','No sirve')}${(S.pmore||MORE.includes(P.tipo))?MORE.map(k=>opt('tipo',k,TL[k])).join(''):'<button data-act="pmore">Más…</button>'}</div>
+  <div class="q">¿Qué es?</div><div class="opts">${opt('tipo','tarea','Tarea')}${opt('tipo','proyecto','Proyecto')}${opt('tipo','objetivo','Objetivo')}${opt('tipo','nota','Nota o idea')}${opt('tipo','cita','Cita')}${opt('tipo','quizas','Algún día')}${opt('tipo','archivo','No sirve')}${(S.pmore||MORE.includes(P.tipo)||ctDef(P.tipo)||P.tipo==='persona')?MORE.concat(['persona'],getCT().map(d=>d.tag)).map(k=>opt('tipo',k,TL[k])).join(''):'<button data-act="pmore">Más…</button>'}</div>
   ${P.tipo&&P.tipo!=='archivo'&&!FIXP.includes(P.tipo)?`<div class="q">Perfil</div><div class="opts">${opt('perfil','personal','Personal')}${opt('perfil','negocio','Negocio')}${P.perfil==='personal'&&TW.includes(P.tipo)?opt('trabajo','si','#trabajo'):''}</div>`:''}${P.tipo&&P.tipo!=='archivo'?extra:''}
   <div class="cardf"><button class="btn" data-act="process" ${ok?'':'disabled'}>${P.tipo==='archivo'?'Archivar':'Procesar'}</button></div></div>`;
 }
@@ -573,6 +579,8 @@ function vSys(){
   return tabs+panelBlocks(S.prof||'todo',{kp,sProj,sSeg,sAg,sNot,sBases});
 }
 function cell(n,k){
+  if(k.startsWith('cf:')){const d=ctDef(n.tipo),c=d&&d.campos.find(x=>x.id===k.slice(3));return c?cfVal(n,c):''}
+  if(k==='rol'||k==='contacto')return n[k]||'';if(k==='cumple')return n.cumple?toDate(n.cumple).getDate()+' '+MN[toDate(n.cumple).getMonth()]:'';if(k==='_menc')return String(all().filter(x=>(x.refs||[]).includes(n.id)&&x.estado!=='archivo').length);
   if(k==='estado')return EST[n.estado]||'';if(k==='perfil')return n.perfil?PL[n.perfil]:'';
   if(k==='fecha')return fdate(n.fecha);if(k==='hora'||k==='fin')return n[k]||'';
   if(k==='proyecto'){const p=n.proyecto&&S.nodes.get(n.proyecto);return p?plain(p.text):''}
@@ -620,11 +628,13 @@ function sheetHTML(n){
   const fr=(l,h)=>`<div class="fr"><label>${l}</label><div>${h}</div></div>`;
   const sel=(f,opts)=>`<select data-f="${f}">${opts.map(([v,l])=>`<option value="${v}" ${(n[f]||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const projs=all().filter(x=>x.tipo==='proyecto'&&x.id!==n.id&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.proyecto));
-  let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['bloque','#bloque'],['turno','#turno'],['rutina','#rutina'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['quizas','#algundia'],['meta','#meta'],['deuda','#deuda'],['habito','#habito'],['plato','#plato']]))
+  let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['bloque','#bloque'],['turno','#turno'],['rutina','#rutina'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['persona','#persona'],['quizas','#algundia'],['meta','#meta'],['deuda','#deuda'],['habito','#habito'],['plato','#plato'],...getCT().map(d=>[d.tag,'#'+d.tag])]))
     +fr('Etiquetas',`<div class="tgs">${(n.tags||[]).map(x=>`<button class="chip" data-rmtag="${esc(x)}" aria-label="Quitar ${esc(x)}">#${esc(x)} <span aria-hidden="true">×</span></button>`).join('')}<input data-addtag placeholder="+ etiqueta" enterkeyhint="done" autocomplete="off" autocapitalize="off"></div>`)
     +(FIXP.includes(n.tipo)?'':fr('Perfil',`<div class="opts">${['personal','negocio'].map(p=>`<button data-sp="${p}" class="${n.perfil===p?'on':''}">${PL[p]}</button>`).join('')}${TW.includes(n.tipo)&&n.perfil!=='negocio'?`<button data-tw class="${n.trabajo?'on':''}">#trabajo</button>`:''}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['hecho','Hecho']]));
   if(n.tipo==='proyecto'||n.tipo==='objetivo')f+=fr('Estado',sel('estado',[['activo','Activo'],['en pausa','En pausa'],['hecho','Terminado']]));
+  if(n.tipo==='persona')f+=personaFields(n);
+  if(ctDef(n.tipo))f+=ctFields(n);
   if(n.tipo==='objetivo')f+=fr('Fecha límite',`${dp('limite',n.limite)}`);
   if(n.tipo==='proyecto'){const ob=all().filter(x=>x.tipo==='objetivo'&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.objetivo));f+=fr('Objetivo',`<select data-f="objetivo" class="rel"><option value="">Ninguno</option>${ob.map(x=>`<option value="${esc(x.id)}" ${n.objetivo===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`)}
   const num=(k,v)=>`<input type="number" inputmode="decimal" step="0.01" data-f="${k}" value="${v??''}" placeholder="0">`;
@@ -651,7 +661,7 @@ function sheetHTML(n){
     sec+=`<h2>Tareas del bloque</h2><div class="meta" style="margin-bottom:6px">Tareas de ${n.perfil?PL[n.perfil]:'su perfil'} con fecha ${fdate(n.fecha).toLowerCase()} y sin hora. También salen en Hoy.</div>${list(bt,{date:false})||empty('Añade las tareas de este bloque.')}<input class="addin" data-add="blk" placeholder="Añadir tarea al bloque…" enterkeyhint="done" ${n.perfil&&n.fecha?'':'disabled'}>`;
   }
   const back=all().filter(x=>x.id!==n.id&&x.estado!=='archivo'&&(x.refs||[]).includes(n.id));
-  if(back.length)sec+=`<h2>Mencionado en</h2>${list(back,{tag:true})}`;
+  if(back.length)sec+=`<h2>${n.tipo==='persona'?'Todo lo relacionado':'Mencionado en'}</h2>${list(back,{tag:true})}`;
   return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo?'#'+n.tipo:'sin supertag'}</span></div>
   <input class="ttl" data-f="text" value="${esc(txt)}" aria-label="Título">${refsOf(n.text).length?`<div class="prv">${rt(n.text)}</div>`:''}
   <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}
@@ -718,6 +728,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
   S.dirty=false;
+  syncCT();
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
   if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
@@ -732,7 +743,7 @@ function render(){
   const p=$('#panel');
   if(S.view==='cal'&&(S.cm||'dia')==='dia'&&S.calTop!==S.cal){S.calTop=S.cal;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
   if(S.rv!=null&&!S.open){if(!(p.contains(document.activeElement)))renderReview()}else if(S.plan&&!S.open){if(!(p.contains(document.activeElement)))renderPlan()}
-  if(S.open){if(!(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))renderSheet();else S.sdirty=true}
+  if(S.open){if(!S.pdown&&!(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))renderSheet();else S.sdirty=true}
 }
 
 /* ---------- acciones ---------- */
@@ -769,6 +780,7 @@ function process(){
   if(P.tipo==='nota'){u.proyecto=P.proyecto||null;u.fecha=null;u.hora=null}
   if(P.tipo==='proyecto'){u.estado='activo';u.fecha=null;u.hora=null;u.proyecto=null;if(P.primera.trim())save(newNode({text:P.primera.trim(),tipo:'tarea',perfil:P.perfil,proyecto:u.id,fecha:P.fecha||null}))}
   if(P.tipo==='quizas'){u.fecha=null;u.hora=null;u.estado='pendiente'}
+  if(P.tipo==='persona'||ctDef(P.tipo)){u.fecha=null;u.hora=null;u.estado='pendiente'}
   if(MORE.includes(P.tipo)||P.tipo==='objetivo'){
     const num=v=>v===''||v==null?null:parseFloat(String(v).replace(',','.'));
     u.estado=P.tipo==='objetivo'?'activo':'pendiente';u.hora=null;u.fin=null;
@@ -861,7 +873,7 @@ document.addEventListener('focusout',()=>setTimeout(()=>{
   const a=document.activeElement;
   if(!(a&&a.dataset&&a.dataset.ol))$('#olbar').hidden=true;
   if(S.dirty)render();
-  if(S.sdirty&&S.open&&!($('#panel').contains(a)&&a.matches('input,textarea,select'))){S.sdirty=false;renderSheet()}
+  if(S.sdirty&&S.open&&!($('#panel').contains(a)&&a.matches('input,textarea,select'))){setTimeout(()=>{const b=document.activeElement;if(S.sdirty&&S.open&&!$('#sheet').hidden&&!($('#panel').contains(b)&&b.matches('input,textarea,select'))){S.sdirty=false;renderSheet()}},250)}
 },0));
 document.getElementById('olbar').addEventListener('pointerdown',e=>e.preventDefault());
 function addChild(inp){
@@ -1171,11 +1183,11 @@ function secObjetivos(){const ob=all().filter(n=>n.tipo==='objetivo'&&vis(n)&&n.
   return`${H('Objetivos','objetivos')}${ob.map(r).join('')||empty('Sin objetivos.')}${qa('objetivo','Nuevo objetivo…')}`}
 function secSemana(){const t=today(),w=addDays(t,7);const it=all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha>=t&&n.fecha<=w&&isAg(n)).sort(byDate);
   return`${H('Próximos 7 días','semana')}${it.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')||empty('Nada esta semana.')}`}
-const PAGES={bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
-const TINFO=[['etiquetas','Puedes poner varias etiquetas a la vez. La primera de tipo (#tarea, #nota…) decide qué es; el resto son etiquetas libres para agrupar, como #salud o #fabi. Si añades #compra a una tarea, también sale en la lista de la compra.','Comprar salmón mañana #tarea #compra #cena'],['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
+const PAGES={personas:secPersonas,bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
+const TINFO=[['persona','Una persona de tu vida o trabajo. Escribe @Nombre en cualquier sitio y en su ficha verás todo lo relacionado. Si no existe, la app te ofrece crearla.','Llamar a @Ana mañana #tarea'],['etiquetas','Puedes poner varias etiquetas a la vez. La primera de tipo (#tarea, #nota…) decide qué es; el resto son etiquetas libres para agrupar, como #salud o #fabi. Si añades #compra a una tarea, también sale en la lista de la compra.','Comprar salmón mañana #tarea #compra #cena'],['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
 function vTags(){
   const cnt=k=>all().filter(n=>n.tipo===k&&n.estado!=='archivo').length;
-  return`<div class="meta" style="margin-bottom:8px">Escribe estas etiquetas al capturar y la app sabe qué es cada cosa y dónde ponerla. Toca una para ver todo lo que tienes con ella.</div>
+  return vTipos()+`<h2>Etiquetas de la app</h2><div class="meta" style="margin-bottom:8px">Escribe estas etiquetas al capturar y la app sabe qué es cada cosa y dónde ponerla. Toca una para ver todo lo que tienes con ella.</div>
   ${TINFO.map(([k,d,ex])=>`<div class="row" ${SCH[k]?`data-gobt="${k}"`:''}><span class="tag" style="flex:none;margin-top:2px">${k==='etiquetas'?'# # #':'#'+k}</span><div class="rb"><div>${d}</div><div class="meta">Ej.: ${esc(ex)}</div></div><span class="meta" style="align-self:center">${cnt(k)}</span></div>`).join('')}
   ${(()=>{const c={};for(const n of all())if(n.estado!=='archivo')for(const x of n.tags||[])c[x]=(c[x]||0)+1;const k=Object.keys(c).sort();return k.length?`<h2>Tus etiquetas</h2><div class="tgs">${k.map(x=>`<button class="chip" data-tagsearch="${esc(x)}">#${esc(x)} <span>${c[x]}</span></button>`).join('')}</div>`:''})()}
   <h2>Perfiles</h2>
@@ -1288,7 +1300,7 @@ function pageSum(k){const v=n=>vis(n)&&n.estado!=='archivo';const c=t=>all().fil
   return'';
 }
 function basesHome(sm){
-  const groups=[['Organización',['objetivo','proyecto','tarea','cita','bloque','nota','quizas']],['Personal',['compra','habito','meta','fijo','deuda']],['Más',['turno','rutina','plato']]];
+  const groups=[['Organización',['objetivo','proyecto','tarea','cita','bloque','nota','persona','quizas']],['Tus tipos',getCT().map(d=>d.tag)],['Personal',['compra','habito','meta','fijo','deuda']],['Más',['turno','rutina','plato']]];
   const cnt=k=>all().filter(n=>n.tipo===k&&vis(n)&&n.estado!=='archivo'&&!inInbox(n)&&((k!=='tarea'&&k!=='cita')||n.estado!=='hecho')).length;
   return groups.map(([g,ks])=>`<div class="bgt">${g}</div><div class="bg${sm?' sm':''}">${ks.filter(k=>SCH[k]).map(k=>`<button class="bt" data-bopen="${k}"><b>${cnt(k)}</b><span>${SCH[k].l}</span></button>`).join('')}</div>`).join('');
 }
@@ -1390,7 +1402,7 @@ document.addEventListener('click',e=>{let el;
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.addtag!==undefined&&(e.key==='Enter'||e.key===' '||e.key===',')){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;const n=S.nodes.get(S.open);if(!n)return;
   if(TIPOS[v]&&!n.tipo){setField(n,'tipo',TIPOS[v])}else if(PERF[v]){save({...n,perfil:PERF[v]})}else save({...n,tags:[...new Set([...(n.tags||[]),TIPOS[v]||v])]});
   t.value='';t.blur();renderSheet();setTimeout(()=>{const i=document.querySelector('[data-addtag]');if(i)i.focus()},30)}});
-const PBL={cifras:'Cifras',camino:'Camino hasta abrir',objetivos:'Objetivos',compras:'Compras',habitos:'Hábitos',horario:'Horario de trabajo',dinero:'Dinero',deudas:'Deudas',rutinas:'Rutinas',seguimiento:'Seguimiento',proyectos:'Proyectos',carta:'Carta',semana:'Próximos 7 días',notas:'Notas',bases:'Bases'};
+const PBL={cifras:'Cifras',personas:'Personas',camino:'Camino hasta abrir',objetivos:'Objetivos',compras:'Compras',habitos:'Hábitos',horario:'Horario de trabajo',dinero:'Dinero',deudas:'Deudas',rutinas:'Rutinas',seguimiento:'Seguimiento',proyectos:'Proyectos',carta:'Carta',semana:'Próximos 7 días',notas:'Notas',bases:'Bases'};
 const PDEF={personal:['cifras','objetivos','compras','habitos','horario','dinero','deudas','rutinas','seguimiento','proyectos','carta','semana','notas','bases'],negocio:['camino','objetivos','habitos','proyectos','seguimiento','semana','notas','bases'],todo:['cifras','objetivos','proyectos','seguimiento','semana','notas','bases']};
 const POFF={negocio:['proyectos','seguimiento','semana','notas']};
 function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
@@ -1400,7 +1412,7 @@ function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{}
 function savePanelCfg(pf,list){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,panels:{...(c.panels||{}),[pf]:list}})}
 function panelBlocks(pf,x){const out=[];
   for(const {k,on} of panelCfg(pf)){if(!on)continue;
-    const h={cifras:()=>x.kp,camino:()=>vNegocio(),objetivos:()=>B(secObjetivos()),compras:()=>B(secCompras()),habitos:()=>B(secHabitos()),horario:()=>B(secHorario()),dinero:()=>B(secDinero()),deudas:()=>B(secDeudas()),rutinas:()=>B(secRutinas()),seguimiento:()=>B(x.sSeg),proyectos:()=>B(x.sProj),carta:()=>B(secCarta()),semana:()=>B(x.sAg),notas:()=>B(x.sNot),bases:()=>B(x.sBases)}[k];
+    const h={cifras:()=>x.kp,camino:()=>vNegocio(),objetivos:()=>B(secObjetivos()),compras:()=>B(secCompras()),habitos:()=>B(secHabitos()),horario:()=>B(secHorario()),dinero:()=>B(secDinero()),deudas:()=>B(secDeudas()),personas:()=>B(secPersonas()),rutinas:()=>B(secRutinas()),seguimiento:()=>B(x.sSeg),proyectos:()=>B(x.sProj),carta:()=>B(secCarta()),semana:()=>B(x.sAg),notas:()=>B(x.sNot),bases:()=>B(x.sBases)}[k];
     if(h)out.push(h())}
   return out.join('')+`<p style="text-align:center;margin:18px 0 0"><button class="link" data-act="editpanel">Editar este panel</button></p>`}
 function openPanelEdit(){const pf=S.prof||'todo',list=panelCfg(pf);S.open=null;
@@ -1414,6 +1426,67 @@ document.addEventListener('click',e=>{let el;
   if(el=e.target.closest('[data-act]')){const a=el.dataset.act;
     if(a==='editpanel'){e.stopPropagation();openPanelEdit();return}
     if(a==='pbreset'){e.stopPropagation();const pf=S.prof||'todo',c=S.nodes.get('cfg-app');if(c){const ps={...(c.panels||{})};delete ps[pf];save({...c,panels:ps})}openPanelEdit();return}}},true);
+/* ---------- personas y tipos propios ---------- */
+const LINKABLE=t=>['proyecto','nota','persona','objetivo'].includes(t)||!!ctDef(t);
+const BUILTIN=new Set(Object.values(TIPOS).concat(Object.keys(TIPOS),Object.keys(PERF),['config','todo','persona','personas']));
+function getCT(){const c=S.nodes.get('cfg-app');return(c&&c.tipos)||[]}
+function saveCT(list){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,tipos:list});syncCT()}
+function ctDef(tag){return getCT().find(d=>d.tag===tag)}
+const CT_SEEN=new Set();
+function syncCT(){
+  for(const k of CT_SEEN){if(!ctDef(k)){delete SCH[k];delete TL[k];if(TIPOS[k]===k)delete TIPOS[k]}}
+  CT_SEEN.clear();
+  for(const d of getCT()){CT_SEEN.add(d.tag);TIPOS[d.tag]=d.tag;TL[d.tag]=d.nombre;DEFP[d.tag]=d.perfil||'personal';SCH[d.tag]={l:d.nombre,cols:d.campos.slice(0,4).map(c=>['cf:'+c.id,c.nombre])}}
+}
+function cfVal(n,c){const v=(n.campos||{})[c.id];if(v==null||v==='')return'';
+  if(c.tipo==='fecha')return fdate(v);if(c.tipo==='numero')return String(v).replace('.',',');if(c.tipo==='casilla')return v?'Sí':'No';
+  if(c.tipo==='persona'){const p=S.nodes.get(v);return p?plain(p.text):''}return String(v)}
+const CFT={texto:'Texto',numero:'Número',fecha:'Fecha',opciones:'Opciones',casilla:'Sí / No',persona:'Persona'};
+function cfInput(n,c){const v=(n.campos||{})[c.id];const a=`data-cf="${esc(c.id)}"`;
+  if(c.tipo==='numero')return`<input type="number" inputmode="decimal" step="any" ${a} value="${v??''}" placeholder="0">`;
+  if(c.tipo==='fecha')return`<label class="dp">${v?fdate(v)+' · '+toDate(v).getDate()+' '+ML[toDate(v).getMonth()]:'<span style="color:var(--mut)">Elegir fecha</span>'}<input type="date" ${a} value="${v||''}"></label>`;
+  if(c.tipo==='opciones')return`<select ${a}><option value="">—</option>${(c.opciones||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  if(c.tipo==='casilla')return`<label class="selr" style="display:flex;padding:10px 0"><input type="checkbox" ${a} ${v?'checked':''}></label>`;
+  if(c.tipo==='persona')return`<select ${a} class="rel"><option value="">Nadie</option>${all().filter(x=>x.tipo==='persona'&&x.estado!=='archivo').map(x=>`<option value="${esc(x.id)}" ${v===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`;
+  return`<input ${a} value="${esc(v||'')}">`}
+function ctFields(n){const d=ctDef(n.tipo);if(!d)return'';return d.campos.map(c=>`<div class="fr"><label>${esc(c.nombre)}</label><div>${cfInput(n,c)}</div></div>`).join('')}
+function ctMeta(n){const d=ctDef(n.tipo);if(!d)return'';return d.campos.slice(0,2).map(c=>cfVal(n,c)).filter(Boolean).map(esc).join(' · ')}
+function personaFields(n){const fr=(l,h)=>`<div class="fr"><label>${l}</label><div>${h}</div></div>`;
+  return fr('Relación',`<input data-f="rol" value="${esc(n.rol||'')}" placeholder="Familia, amigo, trabajo…">`)+fr('Contacto',`<input data-f="contacto" value="${esc(n.contacto||'')}" placeholder="Teléfono o email">`)+fr('Cumpleaños',dp('cumple',n.cumple))}
+function vTipos(){const ts=getCT();
+  return`<h2>Tus tipos</h2><div class="meta" style="margin-bottom:6px">Crea tus propias etiquetas con sus campos, por ejemplo #receta con ingredientes y coste. Luego escribes #receta al capturar.</div>
+  ${ts.map(d=>`<div class="row" data-ctedit="${esc(d.id)}"><span class="tag" style="flex:none;margin-top:2px">#${esc(d.tag)}</span><div class="rb"><div>${esc(d.nombre)}</div><div class="meta">${d.campos.length?d.campos.map(c=>esc(c.nombre)).join(' · '):'Sin campos'}</div></div><span class="meta" style="align-self:center">${all().filter(n=>n.tipo===d.tag&&n.estado!=='archivo').length}</span></div>`).join('')||empty('Aún no has creado ninguno.')}
+  <div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="ctnew">Nuevo tipo</button></div>`}
+function slug(v){return norm(v).replace(/[^a-z0-9]/g,'').slice(0,24)||'tipo'}
+function openCT(id){const ts=getCT(),d=ts.find(x=>x.id===id);if(!d)return;S.open=null;S.ctId=id;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">#${esc(d.tag)}</span></div><div class="ttl">Tipo: ${esc(d.nombre)}</div>
+  <div class="f"><label>Nombre (se escribe como #${esc(d.tag)})</label><input data-ctname value="${esc(d.nombre)}"></div>
+  <div class="f"><label>Perfil por defecto</label><select data-ctperf><option value="personal" ${d.perfil!=='negocio'?'selected':''}>Personal</option><option value="negocio" ${d.perfil==='negocio'?'selected':''}>Negocio</option></select></div>
+  <h2>Campos</h2>${d.campos.map((c,i)=>`<section class="blk"><div class="two" style="margin-top:12px"><div class="f" style="margin-top:0"><label>Nombre</label><input data-cfname="${i}" value="${esc(c.nombre)}"></div><div class="f" style="margin-top:0"><label>Tipo</label><select data-cftype="${i}">${Object.entries(CFT).map(([k,l])=>`<option value="${k}" ${c.tipo===k?'selected':''}>${l}</option>`).join('')}</select></div></div>${c.tipo==='opciones'?`<div class="f"><label>Opciones (separadas por comas)</label><input data-cfopts="${i}" value="${esc((c.opciones||[]).join(', '))}"></div>`:''}<div class="bar" style="margin-top:8px"><span class="ctl"><button data-cfmv="${i}:-1" ${i?'':'disabled'}>↑</button><button data-cfmv="${i}:1" ${i<d.campos.length-1?'':'disabled'}>↓</button></span><button class="link" data-cfdel="${i}" style="color:var(--late)">Quitar campo</button></div></section>`).join('')||'<p class="meta">Sin campos todavía.</p>'}
+  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="cfadd">Añadir campo</button><button class="btn" data-act="close">Listo</button></div>
+  <p style="text-align:center;margin-top:18px"><button class="link" data-act="ctdel" style="color:var(--late)">Eliminar este tipo</button></p>`;$('#sheet').hidden=false}
+function editCT(f){const ts=getCT().map(x=>({...x,campos:x.campos.map(c=>({...c}))}));const d=ts.find(x=>x.id===S.ctId);if(!d)return;f(d,ts);saveCT(ts)}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.cf!==undefined&&S.open){const n=S.nodes.get(S.open);if(!n)return;const d=ctDef(n.tipo),c=d&&d.campos.find(x=>x.id===t.dataset.cf);let v=t.type==='checkbox'?t.checked:t.value;if(c&&c.tipo==='numero')v=v===''?null:parseFloat(String(v).replace(',','.'));save({...n,campos:{...(n.campos||{}),[t.dataset.cf]:v}});if(t.type==='date'){t.blur();renderSheet()}return}
+  if(t.dataset.ctname!==undefined){editCT((d,ts)=>{const old=d.tag;let tg=slug(t.value);if(BUILTIN.has(tg)||ts.some(x=>x!==d&&x.tag===tg))tg=tg+'2';d.nombre=t.value.trim()||'Tipo';d.tag=tg;if(old!==tg)for(const n of all())if(n.tipo===old)save({...n,tipo:tg})});openCT(S.ctId);return}
+  if(t.dataset.ctperf!==undefined){editCT(d=>{d.perfil=t.value});return}
+  if(t.dataset.cfname!==undefined){editCT(d=>{d.campos[+t.dataset.cfname].nombre=t.value.trim()||'Campo'});return}
+  if(t.dataset.cftype!==undefined){editCT(d=>{d.campos[+t.dataset.cftype].tipo=t.value});openCT(S.ctId);return}
+  if(t.dataset.cfopts!==undefined){editCT(d=>{d.campos[+t.dataset.cfopts].opciones=t.value.split(',').map(x=>x.trim()).filter(Boolean)});return}
+});
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(el=e.target.closest('[data-ctedit]')){stop();openCT(el.dataset.ctedit);return}
+  if(el=e.target.closest('[data-cfdel]')){stop();editCT(d=>{d.campos.splice(+el.dataset.cfdel,1)});openCT(S.ctId);return}
+  if(el=e.target.closest('[data-cfmv]')){stop();const [i,k]=el.dataset.cfmv.split(':').map(Number);editCT(d=>{const j=i+k;if(j<0||j>=d.campos.length)return;[d.campos[i],d.campos[j]]=[d.campos[j],d.campos[i]]});openCT(S.ctId);return}
+  if(el=e.target.closest('[data-act]')){const a=el.dataset.act;
+    if(a==='ctnew'){stop();const ts=getCT().slice();let tg='nuevotipo',k=2;while(BUILTIN.has(tg)||ts.some(x=>x.tag===tg))tg='nuevotipo'+k++;const d={id:'ct'+uid(),nombre:'Nuevo tipo',tag:tg,perfil:'personal',campos:[]};ts.push(d);saveCT(ts);openCT(d.id);setTimeout(()=>{const i=document.querySelector('[data-ctname]');if(i){i.focus();i.select()}},50);return}
+    if(a==='cfadd'){stop();editCT(d=>{d.campos.push({id:'f'+uid(),nombre:'Campo '+(d.campos.length+1),tipo:'texto'})});openCT(S.ctId);setTimeout(()=>{const l=document.querySelectorAll('[data-cfname]');const x=l[l.length-1];if(x){x.focus();x.select()}},50);return}
+    if(a==='ctdel'){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Toca otra vez: sus elementos pasarán a ser notas';return}const ts=getCT(),d=ts.find(x=>x.id===S.ctId);if(!d)return;for(const n of all())if(n.tipo===d.tag)save({...n,tipo:'nota'});saveCT(ts.filter(x=>x!==d));$('#sheet').hidden=true;render();toast('Tipo eliminado');return}}
+},true);
+function secPersonas(){const ps=all().filter(n=>n.tipo==='persona'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>plain(a.text).localeCompare(plain(b.text)));
+  return`${H('Personas','personas')}${ps.map(n=>row(n,{date:false})).join('')||empty('Sin personas. Escribe @Nombre o #persona.')}${qa('persona','Nueva persona…')}`}
+document.addEventListener('pointerdown',()=>{S.pdown=true},true);
+document.addEventListener('pointerup',()=>{setTimeout(()=>{S.pdown=false;const b=document.activeElement;if(S.sdirty&&S.open&&!$('#sheet').hidden&&!($('#panel').contains(b)&&b.matches('input,textarea,select'))){S.sdirty=false;renderSheet()}},80)},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
