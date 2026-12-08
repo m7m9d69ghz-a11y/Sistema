@@ -113,6 +113,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 #psel[hidden]{display:none}.pg{animation:pin .22s ease-out}@keyframes pin{from{transform:translateX(22px);opacity:0}}
 .hero{text-align:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:4px}.hero h1{font-size:32px;line-height:1.1}.hero p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .pg h2.r0{justify-content:flex-end;margin-top:10px}.pg h2.r0:empty{display:none}.pg h2.r0>span{display:none}
+.selr{cursor:pointer;align-items:flex-start}.selr input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:light-dark(#1b1b1a,#ebebea)}
 .bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bt{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}.bt b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1}.bt span{color:var(--mut);font-size:14px}.bgt{font-size:12.5px;color:var(--mut);margin:14px 0 6px}.bg.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bg.sm .bt{min-height:64px;padding:10px;border-radius:12px}.bg.sm .bt b{font-size:20px}.bg.sm .bt span{font-size:12.5px}
 .blk{background:var(--soft);border-radius:18px;padding:2px 16px 12px;margin:12px 0}.blk>h2:first-child,.blk>.bgt:first-child{margin-top:14px}.blk h2{font-size:15px;color:var(--ink);font-weight:650}.blk h2 .hp{color:var(--ink);font-size:15px;font-weight:650}.blk .row{border-bottom-color:light-dark(#e4e4e1,#2a2a29)}.blk .row:last-child{border-bottom:0}.blk .qa{border-bottom:0;padding-bottom:4px}.blk .kp>div{background:var(--bg);border-color:transparent}
 .pg .blk{background:none;padding:0;margin:0;border-radius:0}
@@ -1215,16 +1216,6 @@ function rvSteps(){
 function renderReview(){const st=rvSteps(),i=Math.min(S.rv,st.length-1),[tt,body]=st[i];
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="rvclose" aria-label="Atrás">${ARW}</button><span class="tag">Paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
   <div class="pf"><button class="btn ghost" data-act="rvprev" ${i?'':'disabled'}>Atrás</button><button class="btn" data-act="${i===st.length-1?'rvdone':'rvnext'}">${i===st.length-1?'Terminar':'Siguiente'}</button></div>`;$('#sheet').hidden=false}
-function renderPlan(){const t=today();
-  const late=tasks().filter(n=>n.fecha&&n.fecha<t).sort(byDate),hoy=tasks().filter(n=>n.fecha===t&&!n.hora),sin=tasks().filter(n=>!n.fecha).sort(byDate).slice(0,12);
-  const pfs=[...new Set(hoy.map(n=>n.perfil).filter(Boolean))];
-  const blk=p=>all().some(b=>b.tipo==='bloque'&&b.estado!=='archivo'&&b.fecha===t&&b.perfil===p);
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="plclose" aria-label="Atrás">${ARW}</button><span class="tag">plan del día</span></div><div class="ttl">Planificar ${longDate(t).toLowerCase()}</div>
-  <h2>1 · Atrasadas<span>${late.length}</span></h2>${late.length?`<button class="btn ghost" data-act="pllate">Pasar todas a hoy</button>`+noOpen(late.map(n=>row(n,{ctl:ctlQ(n)})).join('')):'<p class="meta">Nada atrasado.</p>'}
-  <h2>2 · Elige qué más entra hoy</h2>${sin.length?noOpen(sin.map(n=>row(n,{ctl:ctlQ(n)})).join('')):'<p class="meta">No hay tareas sin fecha.</p>'}
-  <h2>3 · Bloques</h2>${pfs.length?pfs.map(p=>`<div class="row"><span class="pt p-${p}" style="flex:none">#${p}</span><div class="rb">${nT(hoy.filter(n=>n.perfil===p).length)} hoy</div>${blk(p)?'<span class="meta">Tiene bloque</span>':`<span class="ctl"><button data-mkblk="${p}">Crear bloque</button></span>`}</div>`).join(''):'<p class="meta">Aún no hay tareas para hoy.</p>'}
-  ${getKey()?'<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="plai">Que Claude me prepare el día</button></div>':''}
-  <div class="pf"><span></span><button class="btn" data-act="plclose">Listo</button></div>`;$('#sheet').hidden=false}
 function openSearch(){S.open=null;S.mode='search';
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
@@ -1325,6 +1316,30 @@ function makeTurnos(){readTF();const f=S.tf;lsSet('sys.semana',JSON.stringify({t
     for(const [nm,a,b] of ints){if(!a||!b)continue;save(newNode({text:nm,tipo:'turno',perfil:'personal',trabajo:true,fecha:d,hora:a,fin:b}));k++}}
   $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tday!==undefined){readTF();openTurnos()}});
+function renderPlan(){const t=today(),T=tasks();S.psel=S.psel||new Set();
+  const pnl=$('#panel'),st=pnl.scrollTop;
+  const late=T.filter(n=>n.fecha&&n.fecha<t).sort(byDate),prox=T.filter(n=>n.fecha>t).sort(byDate).slice(0,40),sin=T.filter(n=>!n.fecha).sort(byDate).slice(0,40);
+  const hoy=T.filter(n=>n.fecha===t&&!n.hora),tur=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===t).sort(byDate);
+  const sel=n=>`<label class="row selr"><input type="checkbox" data-psel="${esc(n.id)}" ${S.psel.has(n.id)?'checked':''}><div class="rb"><div class="rt">${esc(plain(n.text))}</div><div class="meta">${[n.fecha?`<span class="${n.fecha<t?'late':''}">${fdate(n.fecha)}</span>`:'Sin fecha',n.perfil?ptag(n.perfil,n):''].filter(Boolean).join(' · ')}</div></div></label>`;
+  const grp=(tt,arr)=>arr.length?`<div class="bgt">${tt}</div>${arr.map(sel).join('')}`:'';
+  const pfs=[...new Set(hoy.map(n=>n.perfil).filter(Boolean))];
+  const blk=p=>all().some(b=>b.tipo==='bloque'&&b.estado!=='archivo'&&b.fecha===t&&b.perfil===p);
+  const k=S.psel.size;
+  pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plclose" aria-label="Atrás">${ARW}</button><span class="tag">plan del día</span></div><div class="ttl">Planificar ${longDate(t).toLowerCase()}</div>
+  ${tur.length?`<p class="meta" style="margin:4px 0 0">Hoy trabajas ${tur.map(x=>x.hora+'–'+x.fin).join(' y ')}.</p>`:''}
+  <h2>1 · Ya tienes para hoy<span>${hoy.length}</span></h2>${hoy.length?noOpen(list(hoy,{date:false})):'<p class="meta">Nada todavía.</p>'}
+  <input class="qa" data-plnew placeholder="Añadir una tarea para hoy…" enterkeyhint="done" autocomplete="off">
+  <h2>2 · Elige qué más entra hoy</h2>${(late.length||prox.length||sin.length)?grp('Atrasadas',late)+grp('Próximos días',prox)+grp('Sin fecha',sin):'<p class="meta">No hay más tareas pendientes.</p>'}
+  <h2>3 · Bloques</h2>${pfs.length?pfs.map(p=>`<div class="row"><span class="pt p-${p}" style="flex:none">#${p}</span><div class="rb">${nT(hoy.filter(n=>n.perfil===p).length)} hoy</div>${blk(p)?'<span class="meta">Tiene bloque</span>':`<span class="ctl"><button data-mkblk="${p}">Crear bloque</button></span>`}</div>`).join(''):'<p class="meta">Cuando tengas tareas para hoy, aquí creas sus bloques.</p>'}
+  ${getKey()?'<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="plai">Que Claude me prepare el día</button></div>':''}
+  <div class="pf" style="position:sticky;bottom:0;background:var(--bg);padding-bottom:4px"><button class="btn ghost" data-act="plclose">Listo</button><button class="btn" data-act="plsel" ${k?'':'disabled'}>${k?'Pasar '+k+' a hoy':'Selecciona tareas'}</button></div>`;
+  $('#sheet').hidden=false;pnl.scrollTop=st}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.psel){S.psel=S.psel||new Set();t.checked?S.psel.add(t.dataset.psel):S.psel.delete(t.dataset.psel);renderPlan()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.plnew!==undefined&&e.key==='Enter'){e.preventDefault();const v=t.value.trim();if(!v)return;const p=parse(resolve(v,{}));if(!p.text)return;
+  save(newNode({text:p.text,tipo:'tarea',perfil:p.perfil||S.hf||'personal',fecha:today(),hora:p.hora||null,refs:refsOf(p.text)}));renderPlan();setTimeout(()=>{const i=document.querySelector('[data-plnew]');if(i)i.focus()},30)}});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act="plsel"]');if(!el)return;e.stopPropagation();e.preventDefault();
+  const t=today(),ids=[...(S.psel||[])],prev=ids.map(id=>({...S.nodes.get(id)})).filter(n=>n.id);
+  ids.forEach(id=>{const n=S.nodes.get(id);if(n)save({...n,fecha:t})});S.psel=new Set();renderPlan();toast(ids.length===1?'1 tarea pasada a hoy':ids.length+' tareas pasadas a hoy',()=>{prev.forEach(save);renderPlan()})},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
