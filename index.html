@@ -114,6 +114,8 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .hero{text-align:center;padding:6px 0 18px;border-bottom:1px solid var(--line);margin-bottom:4px}.hero h1{font-size:32px;line-height:1.1}.hero p{margin:6px 0 0;color:var(--mut);font-size:15px}
 .pg h2.r0{justify-content:flex-end;margin-top:10px}.pg h2.r0:empty{display:none}.pg h2.r0>span{display:none}
 .bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bt{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}.bt b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1}.bt span{color:var(--mut);font-size:14px}.bgt{font-size:12.5px;color:var(--mut);margin:14px 0 6px}.bg.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bg.sm .bt{min-height:64px;padding:10px;border-radius:12px}.bg.sm .bt b{font-size:20px}.bg.sm .bt span{font-size:12.5px}
+.blk{background:var(--soft);border-radius:18px;padding:2px 16px 12px;margin:12px 0}.blk>h2:first-child,.blk>.bgt:first-child{margin-top:14px}.blk h2{font-size:15px;color:var(--ink);font-weight:650}.blk h2 .hp{color:var(--ink);font-size:15px;font-weight:650}.blk .row{border-bottom-color:light-dark(#e4e4e1,#2a2a29)}.blk .row:last-child{border-bottom:0}.blk .qa{border-bottom:0;padding-bottom:4px}.blk .kp>div{background:var(--bg);border-color:transparent}
+.pg .blk{background:none;padding:0;margin:0;border-radius:0}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -541,7 +543,7 @@ function vSys(){
   if(S.bopen&&SCH[S.bopen])return vProy();
   if(S.page){const pg=PAGES[S.page];if(pg){let h=pg(true);h=h.replace(/<h2><button class="hp" data-page="[^"]*">([^<]*)<span[^>]*> ›<\/span><\/button>/g,(m,tt)=>tt===PT[S.page]?'<h2 class="r0">':'<h2>'+tt);return`<div class="pg"><div class="hero"><h1>${PT[S.page]||''}</h1><p>${pageSum(S.page)}</p></div>${h}</div>`}}
   const sBases=`${H('Bases','bases')}<div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Todas tus bases de datos</div><div class="meta">Proyectos, tareas, notas, compras, deudas, turnos…</div></div><span class="meta" style="align-self:center">›</span></div>`;
-  if(S.prof==='negocio')return tabs+secObjetivos()+vNegocio()+sBases;
+  if(S.prof==='negocio')return tabs+vNegocio()+B(secObjetivos())+B(sBases);
   const t=today(),w=addDays(t,7),T=tasks();
   const late=T.filter(n=>n.fecha&&n.fecha<t),hoy=T.filter(n=>n.fecha===t),sem=T.filter(n=>n.fecha>t&&n.fecha<=w);
   const nIn=all().filter(n=>inInbox(n)&&n.perfil===S.fp).length;
@@ -555,8 +557,8 @@ function vSys(){
   const sProj=secProyectos(),sSeg=secSeguimiento();
   const sAg=`${H('Próximos 7 días','semana')}${agenda.length?agenda.map(n=>{const r=agendaRow(n);return r.replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · ')}).join(''):empty('Nada con hora esta semana.')}`;
   const sNot=secNotas();
-  if(S.fp==='personal')return tabs+kp+secObjetivos()+secCompras()+secHabitos()+secHorario()+secDinero()+secDeudas()+secRutinas()+sSeg+sProj+secCarta()+sAg+sNot+sBases;
-  return tabs+kp+secObjetivos()+sProj+sSeg+sAg+sNot+sBases;
+  if(S.fp==='personal')return tabs+kp+[secObjetivos(),secCompras(),secHabitos(),secHorario(),secDinero(),secDeudas(),secRutinas(),sSeg,sProj,secCarta(),sAg,sNot,sBases].map(B).join('');
+  return tabs+kp+[secObjetivos(),sProj,sSeg,sAg,sNot,sBases].map(B).join('');
 }
 function cell(n,k){
   if(k==='estado')return EST[n.estado]||'';if(k==='perfil')return n.perfil?PL[n.perfil]:'';
@@ -1054,8 +1056,9 @@ function vNegocio(){
   return`${next?`<div class="next" data-open="${esc(next.id)}"><small>Siguiente paso${nf?' · Fase '+nf.fase:''}</small><b>${esc(plain(next.text))}</b>${next.fecha?`<div class="meta">${fdate(next.fecha)}</div>`:''}</div>`:`<div class="next"><small>Siguiente paso</small><b>Añade la próxima tarea en una fase</b></div>`}
   <div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${pc}%</b><span>Camino hasta abrir</span><div class="pb"><i style="width:${pc}%;background:var(--pn)"></i></div></div><div><b>${dias!=null?dias:'–'}</b><span>${ap?'Días para abrir':'Sin fecha de apertura'}</span></div></div>
   <div class="fr"><label>Apertura</label><div><input type="date" data-cfg="apertura" value="${ap||''}"></div></div>
-  <h2>Fases</h2>${fases.map(f=>{const ts=tk(f),d=ts.filter(x=>x.estado==='hecho').length,p2=ts.length?Math.round(d/ts.length*100):0;return`<div class="row" data-open="${esc(f.id)}"><span class="time" style="width:22px;color:var(--pn)">${f.fase}</span><div class="rb"><div class="rt">${rt(f.text)}</div><div class="pb"><i style="width:${p2}%;background:var(--pn)"></i></div></div><span class="meta" style="align-self:center">${d}/${ts.length}</span></div>`}).join('')}
-  <h2>Esta semana</h2>${ag.length?list(ag):empty('Nada con fecha esta semana.')}`;
+  <section class="blk"><h2>Fases</h2>${fases.map(f=>{const ts=tk(f),d=ts.filter(x=>x.estado==='hecho').length,p2=ts.length?Math.round(d/ts.length*100):0;return`<div class="row" data-open="${esc(f.id)}"><span class="time" style="width:22px;color:var(--pn)">${f.fase}</span><div class="rb"><div class="rt">${rt(f.text)}</div><div class="pb"><i style="width:${p2}%;background:var(--pn)"></i></div></div><span class="meta" style="align-self:center">${d}/${ts.length}</span></div>`}).join('')}
+</section>
+  <section class="blk"><h2>Esta semana</h2>${ag.length?list(ag):empty('Nada con fecha esta semana.')}</section>`;
 }
 function vArchivo(){const it=all().filter(n=>n.estado==='archivo'&&n.tipo!=='config'&&n.text).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado)).slice(0,200);
   return`<div class="meta" style="margin-bottom:6px">Lo archivado no se borra. Puedes recuperarlo cuando quieras.</div>${it.map(n=>row(n,{tag:true,ctl:`<span class="ctl"><button data-rest="${esc(n.id)}">Recuperar</button></span>`})).join('')||empty('El archivo está vacío.')}`}
@@ -1148,6 +1151,7 @@ function headMenu(){
   const it=items.find(x=>x[1]===cur)||items[0];ps.textContent=it[2];
   m.innerHTML=items.map(([k,val,l])=>`<button data-${k}="${val}" class="${val===cur?'on':''}">${l}</button>`).join('');
 }
+function B(h){return`<section class="blk">${h}</section>`}
 function H(t,pg,right){return`<h2><button class="hp" data-page="${pg}">${t}<span aria-hidden="true"> ›</span></button>${right||''}</h2>`}
 function projRow(p){const ts=all().filter(n=>n.proyecto===p.id&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado!=='archivo');const dn=ts.filter(n=>n.estado==='hecho').length;const op=ts.filter(isTask).sort(byDate);const pc=ts.length?Math.round(dn/ts.length*100):0;
   return`<div class="row" data-open="${esc(p.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(p.text)}</div><div class="meta">${op[0]?'Siguiente: '+esc(plain(op[0].text))+(op[0].fecha?' · '+fdate(op[0].fecha):''):(p.estado==='hecho'?'Terminado':'<span class="late">Sin siguiente acción</span>')}${p.estado==='en pausa'?' · En pausa':''}</div><div class="pb"><i style="width:${pc}%"></i></div></div><span class="meta" style="align-self:center">${dn}/${ts.length}</span></div>`}
