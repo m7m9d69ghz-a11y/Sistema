@@ -211,6 +211,9 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .wls{margin-top:9px;border-top:1px solid var(--line);padding-top:6px}
 .wl{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:3px 0;min-width:0}.wl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.wl em{font-style:normal;color:var(--mut);white-space:nowrap;font-size:13px}
 .wg.s .wl{font-size:13px}.ws{font-size:12.5px;color:var(--mut);margin:-2px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.wls .mrow:last-child{border-bottom:0}.mi{flex:1;min-width:0}.mn{font-size:13px;color:var(--mut);font-weight:600}.mv{font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.mv span{font-size:13px;font-weight:600;margin-left:4px}
+.up{color:#12B76A}.dn{color:var(--late)}.spk{flex:none;color:var(--ink);opacity:.8}
+.mlog{display:flex;gap:8px;margin:6px 0 10px}.mlog input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -373,9 +376,9 @@ const FREC={semanal:'Cada semana',mensual:'Cada mes',trimestral:'Cada 3 meses',a
 const DIAS=['D','L','M','X','J','V','S'];
 const PERF={};
 const PL={};
-const TL={recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
+const TL={metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-const PT={tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',personas:'Personas',bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
+const PT={metricas:'Métricas',tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',personas:'Personas',bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
 const SCH={
   recurso:{l:'Recursos',cols:[['tema','Tema'],['clave','Idea clave'],['proyecto','Proyecto'],['perfil','Área']]},
@@ -403,7 +406,7 @@ let col=null,dict=null,listening=false;
 
 const all=()=>[...S.nodes.values()];
 const plain=s=>String(s||'').replace(/@\{([\w-]+)\}/g,(m,i)=>{const r=S.nodes.get(i);return r?'@'+r.text.replace(/@\{[\w-]+\}/g,''):''});
-const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='diario'&&(!n.tipo||(!n.perfil&&!n.sinArea&&Object.keys(PL).length>0&&!['compra','habito','turno','plato','persona'].includes(n.tipo)));
+const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='diario'&&n.tipo!=='metrica'&&(!n.tipo||(!n.perfil&&!n.sinArea&&Object.keys(PL).length>0&&!['compra','habito','turno','plato','persona'].includes(n.tipo)));
 const ord=n=>n.orden??n.creado;
 const kids=id=>all().filter(n=>n.parent===id&&n.estado!=='archivo').sort((a,b)=>ord(a)-ord(b));
 function anc(n,pred){let p=n&&n.parent&&S.nodes.get(n.parent),g=0;while(p&&g++<50){if(pred(p))return p;p=p.parent&&S.nodes.get(p.parent)}return null}
@@ -835,7 +838,7 @@ function render(){
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
   S.dirty=false;
   syncCT();
-  syncAreas();ensureAreas();autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>cloudSync(true),800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
+  syncAreas();ensureAreas();if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar()}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>cloudSync(true),800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
   if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
@@ -1299,7 +1302,7 @@ function secObjetivos(){const ob=all().filter(n=>n.tipo==='objetivo'&&vis(n)&&n.
   return`${H('Objetivos','objetivos')}${ob.map(r).join('')||empty('Sin objetivos.')}${qa('objetivo','Nuevo objetivo…')}`}
 function secSemana(){const t=today(),w=addDays(t,7);const it=all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha>=t&&n.fecha<=w&&isAg(n)).sort(byDate);
   return`${H('Próximos 7 días','semana')}${it.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')||empty('Nada esta semana.')}`}
-const PAGES={tareas:()=>{const ts=tasks().sort((a,b)=>(b.sig?1:0)-(a.sig?1:0)||byDate(a,b));return`${H('Tareas','tareas','<button data-act="new" data-ty="tarea">Nueva</button>')}${list(ts)||empty('Sin tareas abiertas.')}`},pagos:secPagos,recursos:()=>secRecursos(true),personas:secPersonas,bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
+const PAGES={metricas:secMetricas,tareas:()=>{const ts=tasks().sort((a,b)=>(b.sig?1:0)-(a.sig?1:0)||byDate(a,b));return`${H('Tareas','tareas','<button data-act="new" data-ty="tarea">Nueva</button>')}${list(ts)||empty('Sin tareas abiertas.')}`},pagos:secPagos,recursos:()=>secRecursos(true),personas:secPersonas,bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
 const TINFO=[['persona','Una persona de tu vida o trabajo. Escribe @Nombre en cualquier sitio y en su ficha verás todo lo relacionado. Si no existe, la app te ofrece crearla.','Llamar a @Ana mañana #tarea'],['etiquetas','Puedes poner varias etiquetas a la vez. La primera de tipo (#tarea, #nota…) decide qué es; el resto son etiquetas libres para agrupar, como #salud o #fabi. Si añades #compra a una tarea, también sale en la lista de la compra.','Comprar salmón mañana #tarea #compra #cena'],['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['recurso','Algo para consultar: un artículo, un libro, un curso, un enlace. Ponle tema e idea clave y lo encontrarás agrupado en Recursos.','Artículo sobre precios #recurso'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
 function vTags(){
   const cnt=k=>all().filter(n=>n.tipo===k&&n.estado!=='archivo').length;
@@ -1520,12 +1523,12 @@ document.addEventListener('click',e=>{let el;
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.addtag!==undefined&&(e.key==='Enter'||e.key===' '||e.key===',')){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;const n=S.nodes.get(S.open);if(!n)return;
   if(TIPOS[v]&&!n.tipo){setField(n,'tipo',TIPOS[v])}else if(PERF[v]){save({...n,perfil:PERF[v]})}else save({...n,tags:[...new Set([...(n.tags||[]),TIPOS[v]||v])]});
   t.value='';t.blur();renderSheet();setTimeout(()=>{const i=document.querySelector('[data-addtag]');if(i)i.focus()},30)}});
-const PBL={tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',cifras:'Cifras',personas:'Personas',camino:'Camino hasta abrir',objetivos:'Objetivos',compras:'Compras',habitos:'Hábitos',horario:'Horario de trabajo',dinero:'Dinero',deudas:'Deudas',rutinas:'Rutinas',seguimiento:'Seguimiento',proyectos:'Proyectos',carta:'Carta',semana:'Próximos 7 días',notas:'Notas',bases:'Bases'};
-const APRE={viaje:['proyectos','semana','recursos','notas'],gestion:['tareas','seguimiento','pagos','recursos'],papel:['tareas','seguimiento','pagos','recursos'],tramite:['tareas','seguimiento','pagos','recursos'],redes:['proyectos','semana','notas','recursos'],contenido:['proyectos','semana','notas','recursos'],dinero:['pagos','dinero','deudas','objetivos','proyectos','notas'],finanz:['pagos','dinero','deudas','objetivos','proyectos','notas'],salud:['habitos','objetivos','proyectos','seguimiento','notas'],hogar:['compras','rutinas','proyectos','seguimiento','notas'],casa:['compras','rutinas','proyectos','seguimiento','notas'],trabajo:['horario','proyectos','seguimiento','semana','notas'],relacion:['personas','proyectos','seguimiento','notas'],aprend:['recursos','objetivos','proyectos','notas'],ocio:['proyectos','semana','recursos','notas'],negocio:['camino','objetivos','proyectos','seguimiento','carta','personas','notas']};
+const PBL={metricas:'Métricas',tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',cifras:'Cifras',personas:'Personas',camino:'Camino hasta abrir',objetivos:'Objetivos',compras:'Compras',habitos:'Hábitos',horario:'Horario de trabajo',dinero:'Dinero',deudas:'Deudas',rutinas:'Rutinas',seguimiento:'Seguimiento',proyectos:'Proyectos',carta:'Carta',semana:'Próximos 7 días',notas:'Notas',bases:'Bases'};
+const APRE={viaje:['ct:lugar','proyectos','semana','recursos','notas'],gestion:['tareas','seguimiento','pagos','recursos'],papel:['tareas','seguimiento','pagos','recursos'],tramite:['tareas','seguimiento','pagos','recursos'],redes:['proyectos','semana','notas','recursos'],contenido:['proyectos','semana','notas','recursos'],dinero:['pagos','dinero','deudas','objetivos','proyectos','notas'],finanz:['pagos','dinero','deudas','objetivos','proyectos','notas'],salud:['habitos','objetivos','proyectos','seguimiento','notas'],hogar:['compras','rutinas','proyectos','seguimiento','notas'],casa:['compras','rutinas','proyectos','seguimiento','notas'],trabajo:['horario','proyectos','seguimiento','semana','notas'],relacion:['personas','proyectos','seguimiento','notas'],aprend:['recursos','objetivos','proyectos','notas'],ocio:['ct:lugar','proyectos','semana','recursos','notas'],negocio:['metricas','camino','objetivos','proyectos','seguimiento','carta','personas','notas']};
 const PDEF={area:['cifras','tareas','objetivos','proyectos','seguimiento','semana','notas','recursos','bases'],personal:['cifras','objetivos','compras','habitos','horario','dinero','deudas','rutinas','seguimiento','proyectos','carta','semana','notas','bases'],negocio:['camino','objetivos','habitos','proyectos','seguimiento','semana','notas','bases'],todo:['cifras','objetivos','proyectos','seguimiento','semana','notas','bases']};
 const POFF={negocio:['semana','notas']};
 function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
-  const an=norm((getAreas().find(a=>a.id===pf)||{}).nombre||'');const pre=Object.keys(APRE).find(k=>an.includes(k));
+  const an=norm((getAreas().find(a=>a.id===pf)||{}).nombre||'');const pre=Object.keys(APRE).find(k=>an.split(/[^a-z0-9ñ]+/).some(w=>w.startsWith(k)));
   let list=cur?cur.filter(x=>PBL[x.k]):(PDEF[pf]||(pre?[...new Set(['cifras','tareas',...APRE[pre],...PDEF.area])]:PDEF.area)).map(k=>({k,on:!(POFF[pf]||[]).includes(k)}));
   for(const k of all_)if(!list.some(x=>x.k===k))list.push({k,on:k==='recursos'||k==='tareas'});
   return list}
@@ -1731,7 +1734,7 @@ function vGuia(){const D=(t,h,open)=>`<details class="gd"${open?' open':''}><sum
   +D('Tu rutina',`<p><b>Cada día</b>: vacía el Inbox, planifica el día en Hoy y escribe la nota del día si quieres.</p><p><b>Cada semana</b> (domingo): revisión semanal. Inbox vacío, atrasadas, proyectos sin siguiente acción, lo que esperas y la semana que viene.</p><p><b>Cada mes</b>: revisión mensual. Áreas, objetivos, proyectos y Algún día.</p><p><b>Cada trimestre</b>: revisión trimestral. Mira atrás y fija los objetivos de los próximos tres meses.</p><p class="meta">Hoy te avisa cuando toca cada una.</p>`)
   +D('Tus datos',`<p>Todo se guarda en este iPhone. Cada día se hace una copia automática (las últimas 7) y puedes restaurarla en Ajustes.</p><p>Para tener una copia fuera del móvil: Ajustes → Exportar copia → Guardar en Archivos → iCloud Drive.</p><p>Para capturar con Siri, mira «Capturar con Siri» en Ajustes.</p>`)}
 /* ---------- crear y repartir áreas ---------- */
-const ASUG=['Salud','Dinero','Hogar','Trabajo','Relaciones','Aprender','Ocio'];
+const ASUG=['Salud','Dinero','Hogar','Trabajo','Relaciones','Aprender','Ocio','Viajes','Negocio','Gestiones','Redes'];
 const legacy=n=>n.perfil&&!PL[n.perfil]&&n.tipo!=='config';
 function porRepartir(){return all().filter(n=>legacy(n)&&!n.parent&&n.estado!=='archivo')}
 function areaSugs(){const have=new Set(getAreas().map(a=>norm(a.nombre)));const c={};
@@ -1739,7 +1742,10 @@ function areaSugs(){const have=new Set(getAreas().map(a=>norm(a.nombre)));const 
   const fromTags=Object.keys(c).filter(k=>c[k]>=2).sort((a,b)=>c[b]-c[a]).slice(0,6).map(k=>k.charAt(0).toUpperCase()+k.slice(1));
   return{tags:fromTags.filter(x=>!have.has(norm(x))),gen:ASUG.filter(x=>!have.has(norm(x))&&!fromTags.some(y=>norm(y)===norm(x)))}}
 function addArea(nombre){const as=getAreas().slice();let id=slug(nombre)||'area',k=2;const b=id;while(as.some(x=>x.id===id)||BUILTIN.has(id)||id==='personal'||id==='negocio')id=b+k++;
-  as.push({id,nombre,color:ACOL[as.length%ACOL.length]});saveAreas(as);return id}
+  as.push({id,nombre,color:ACOL[as.length%ACOL.length]});saveAreas(as);
+  ensureLugar();return id}
+function ensureLugar(){if(!getAreas().some(a=>/(^|[^a-z])(ocio|viaje)/.test(norm(a.nombre))))return;
+  if(!getCT().some(d=>d.tag==='lugar')){const ts=getCT().slice();ts.push({id:'ct'+uid(),nombre:'Lugar',tag:'lugar',perfil:null,campos:[{id:'c'+uid(),nombre:'Categoría',tipo:'opciones',opciones:['Restaurante','Bar','Plan','Alojamiento','Visita','Otro']},{id:'c'+uid(),nombre:'Zona',tipo:'texto'},{id:'c'+uid(),nombre:'Visitado',tipo:'casilla'}]});saveCT(ts)}}
 function setupCard(){const sg=areaSugs(),pr=porRepartir().length,none=!getAreas().length;
   const chip=x=>`<button class="chip" data-addarea="${esc(x)}">+ ${esc(x)}</button>`;
   return`<div class="setup">${none?'<b>Crea tus áreas</b><p class="meta">Un área es una parte de tu vida que mantienes siempre: no se termina nunca. Lo ideal son entre 4 y 8.</p>':'<b>Añadir áreas</b>'}
@@ -1821,7 +1827,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudSync(true)});
 /* ---------- widgets del panel ---------- */
 const MODT=['compra','habito','fijo','deuda','meta','turno','rutina','plato'];
-const WIDE=['tareas','cifras','camino','bases','dinero','deudas','pagos','proyectos','semana','horario'];
+const WIDE=['metricas','tareas','cifras','camino','bases','dinero','deudas','pagos','proyectos','semana','horario'];
 const EQM={semanal:52/12,mensual:1,trimestral:1/3,anual:1/12};
 function pagosProx(days){const t=today(),lim=addDays(t,days),out=[];
   for(const f of all().filter(n=>(n.tipo==='fijo'||n.tipo==='deuda')&&n.estado!=='archivo'&&n.estado!=='hecho'&&vis(n))){let d=f.proximo,g=0;const imp=f.tipo==='deuda'&&f.frec==='unico'?(f.pendiente??f.importe):f.importe;
@@ -1839,6 +1845,7 @@ function wg(k){const t=today(),A=f=>all().filter(n=>n.estado!=='archivo'&&vis(n)
   case'deudas':{const d=A(n=>n.tipo==='deuda'&&n.estado!=='hecho'),tot=d.reduce((a,n)=>a+(n.pendiente||0),0),all_=d.reduce((a,n)=>a+(n.total||0),0),pc=all_?Math.round((all_-tot)/all_*100):0;
     return{t:'Deudas',big:eur(tot),sub:'te quedan por pagar'+(all_?' · llevas el '+pc+'%':''),bar:all_?pc:null,lines:L(d.slice().sort((a,b)=>(a.proximo||'9').localeCompare(b.proximo||'9')),n=>li(esc(plain(n.text))+(n.proximo?' · '+fdate(n.proximo):''),n.frec==='unico'?eur(n.pendiente):n.importe!=null?eur(n.importe):'')),empty:'Sin deudas'}}
   case'proyectos':{const ps=A(n=>n.tipo==='proyecto'&&n.estado==='activo'&&!n.fase);return{t:'Proyectos',big:ps.length,sub:ps.length===1?'proyecto activo':'proyectos activos',lines:L(ps,p=>{const nx=all().filter(x=>x.proyecto===p.id&&isTask(x)).sort((a,b)=>(b.sig?1:0)-(a.sig?1:0)||byDate(a,b))[0];return li(esc(plain(p.text)),nx?'':'sin acción')+(nx?`<div class="ws">${esc(plain(nx.text))}</div>`:'')}),empty:'Sin proyectos activos'}}
+  case'metricas':{const ms=mets(),ok=ms.filter(m=>mState(m).ok===true).length,wo=ms.filter(m=>m.objetivo!=null).length;return{t:'Métricas',big:wo?ok+'/'+wo:ms.length,sub:wo?'en objetivo':'métricas',raw:ms.slice(0,4).map(m=>mRow(m,false)).join(''),lines:[],empty:ms.length?'':'Ventas, ticket medio, costes…'}}
   case'tareas':{const ts=tasks().sort((a,b)=>(b.sig?1:0)-(a.sig?1:0)||byDate(a,b));return{t:'Tareas',big:ts.length,sub:'abiertas',lines:L(ts,n=>li((n.sig?'★ ':'')+esc(plain(n.text)),n.fecha?fdate(n.fecha):null)),empty:'Sin tareas'}}
   case'objetivos':{const o=A(n=>n.tipo==='objetivo'&&n.estado==='activo');return{t:'Objetivos',big:o.length,sub:'activos',lines:L(o,x=>li(esc(plain(x.text)),x.limite?fdate(x.limite):null)),empty:'Sin objetivos'}}
   case'seguimiento':{const s=tasks().filter(n=>n.estado==='en curso'||n.estado==='esperando');return{t:'Seguimiento',big:s.length,sub:'en curso o esperando',lines:L(s,n=>li(esc(plain(n.text)),n.quien?esc(n.quien):null)),empty:'Nada pendiente de otros'}}
@@ -1854,7 +1861,57 @@ function wg(k){const t=today(),A=f=>all().filter(n=>n.estado!=='archivo'&&vis(n)
   case'personas':{const p=A(n=>n.tipo==='persona');return{t:'Personas',big:p.length,sub:'personas',lines:L(p,n=>li(esc(plain(n.text).replace(/^@/,'')),n.rol?esc(n.rol):null)),empty:'Sin personas'}}
   }return null}
 function wgHTML(k,w){const d=wg(k);if(!d)return'';
-  return`<button class="wg ${w}" ${d.bt?`data-gobt="${esc(d.bt)}"`:`data-page="${k}"`}><div class="wt">${d.t}<span>›</span></div><div class="wb">${d.big}</div><div class="wsub">${d.sub}</div>${d.bar!=null?`<div class="pb"><i style="width:${d.bar}%"></i></div>`:''}${d.lines.length?`<div class="wls">${(w==='s'?d.lines.slice(0,2):d.lines).join('')}</div>`:`<div class="wadd">${d.empty?d.empty+'. ':''}Toca para añadir</div>`}</button>`}
+  return`<button class="wg ${w}" ${d.bt?`data-gobt="${esc(d.bt)}"`:`data-page="${k}"`}><div class="wt">${d.t}<span>›</span></div><div class="wb">${d.big}</div><div class="wsub">${d.sub}</div>${d.bar!=null?`<div class="pb"><i style="width:${d.bar}%"></i></div>`:''}${d.raw?`<div class="wls">${d.raw}</div>`:''}${d.raw?'':d.lines.length?`<div class="wls">${(w==='s'?d.lines.slice(0,2):d.lines).join('')}</div>`:`<div class="wadd">${d.empty?d.empty+'. ':''}Toca para añadir</div>`}${d.raw&&d.empty?`<div class="wadd">${d.empty}. Toca para añadir</div>`:''}</button>`}
+/* ---------- métricas ---------- */
+const MUN={eur:'€',pct:'%',num:'Número',h:'Horas'};
+const MFR={dia:'Cada día',semana:'Cada semana',mes:'Cada mes'};
+const MSUG=[['Ventas','eur','mas','dia'],['Ticket medio','eur','mas','dia'],['Clientes','num','mas','dia'],['Coste de materia prima','pct','menos','mes'],['Coste de personal','pct','menos','mes'],['Horas trabajadas','h','menos','semana'],['Valoración en reseñas','num','mas','mes'],['Beneficio','eur','mas','mes']];
+function mPer(f,d){d=d||today();if(f==='semana'){const dt=toDate(d);return addDays(d,-((dt.getDay()+6)%7))}if(f==='mes')return d.slice(0,8)+'01';return d}
+function mFmt(m,v){if(v==null||v==='')return'—';const x=Math.round(v*100)/100;return m.unidad==='eur'?eur(x):m.unidad==='pct'?String(x).replace('.',',')+' %':m.unidad==='h'?String(x).replace('.',',')+' h':String(x).replace('.',',')}
+function mVals(m){return(m.valores||[]).slice().sort((a,b)=>a.d.localeCompare(b.d))}
+function mState(m){const v=mVals(m),l=v[v.length-1],p=v[v.length-2];const ok=m.objetivo!=null&&l?(m.dir==='menos'?l.v<=m.objetivo:l.v>=m.objetivo):null;
+  const dl=l&&p?l.v-p.v:null;const good=dl==null||dl===0?null:(m.dir==='menos'?dl<0:dl>0);return{l,p,ok,dl,good}}
+function spark(m,w=96,h=26){const v=mVals(m).slice(-12);if(v.length<2)return'';const xs=v.map(x=>x.v),mn=Math.min(...xs,m.objetivo??Infinity),mx=Math.max(...xs,m.objetivo??-Infinity),r=mx-mn||1;
+  const pt=(x,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-2-(x-mn)/r*(h-4)).toFixed(1)}`;
+  const obj=m.objetivo!=null?`<line x1="0" x2="${w}" y1="${(h-2-(m.objetivo-mn)/r*(h-4)).toFixed(1)}" y2="${(h-2-(m.objetivo-mn)/r*(h-4)).toFixed(1)}" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="3 3"/>`:'';
+  return`<svg class="spk" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${obj}<polyline fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" points="${xs.map(pt).join(' ')}"/></svg>`}
+function mets(){return all().filter(n=>n.tipo==='metrica'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>(a.orden||a.creado)-(b.orden||b.creado))}
+function mRow(m,full){const s=mState(m);const dl=s.dl!=null&&s.dl!==0?`<span class="${s.good?'up':'dn'}">${s.dl>0?'▲':'▼'} ${mFmt(m,Math.abs(s.dl))}</span>`:'';
+  return`<div class="mrow" data-met="${esc(m.id)}"><div class="mi"><div class="mn">${esc(plain(m.text))}</div><div class="mv">${s.l?mFmt(m,s.l.v):'<span class="meta">Sin datos</span>'} ${dl}</div><div class="meta">${m.objetivo!=null?`Objetivo ${mFmt(m,m.objetivo)}${s.ok===true?' · <b class="up">cumplido</b>':s.ok===false?' · <b class="dn">por debajo</b>':''}`:'Sin objetivo'}${s.l?' · '+(m.frec==='mes'?ML[toDate(s.l.d).getMonth()]:m.frec==='semana'?'semana del '+fdate(s.l.d).toLowerCase():fdate(s.l.d).toLowerCase()):''}</div></div>${spark(m)}</div>
+  ${full?`<div class="mlog"><input type="text" inputmode="decimal" data-mlog="${esc(m.id)}" placeholder="${m.frec==='mes'?'Valor de este mes':m.frec==='semana'?'Valor de esta semana':'Valor de hoy'}" enterkeyhint="done"><button class="btn ghost" data-mlogb="${esc(m.id)}">Apuntar</button></div>`:''}`}
+function secMetricas(){const ms=mets(),have=new Set(ms.map(m=>norm(plain(m.text))));
+  return`${H('Métricas','metricas')}<p class="meta" style="margin:0 0 6px">Apunta el valor de cada periodo. Toca una métrica para editarla o ver su historial.</p>${ms.map(m=>mRow(m,true)).join('')||empty('Aún no tienes métricas.')}
+  <div class="q" style="margin-top:16px">Añadir métrica</div><div class="tgs">${MSUG.filter(x=>!have.has(norm(x[0]))).map(x=>`<button class="chip" data-msug="${esc(x[0])}">+ ${esc(x[0])}</button>`).join('')}</div>
+  <div class="f"><input data-mnew placeholder="Otra métrica… y pulsa Intro" enterkeyhint="done"></div>`}
+function addMet(nombre,u,dir,f){const s=MSUG.find(x=>norm(x[0])===norm(nombre));const n=newNode({text:nombre,tipo:'metrica',perfil:S.fp||null,unidad:u||(s&&s[1])||'num',dir:dir||(s&&s[2])||'mas',frec:f||(s&&s[3])||'dia',objetivo:null,valores:[],estado:'pendiente'});save(n);return n}
+function logMet(id,val,d){const m=S.nodes.get(id);if(!m)return;const v=parseFloat(String(val).replace(',','.'));if(isNaN(v)){toast('Escribe un número');return}
+  const p=mPer(m.frec,d);const vs=(m.valores||[]).filter(x=>x.d!==p);vs.push({d:p,v});save({...m,valores:vs});toast('Apuntado: '+mFmt(m,v))}
+function openMet(id){const m=S.nodes.get(id);if(!m)return;S.open=null;S.mEdit=id;const sel=(f,o)=>`<select data-mf="${f}">${Object.entries(o).map(([k,l])=>`<option value="${k}" ${m[f]===k?'selected':''}>${l}</option>`).join('')}</select>`;
+  const hv=mVals(m).reverse();
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">métrica</span></div>
+  <input class="ttl" data-mf="text" value="${esc(plain(m.text))}" aria-label="Nombre">
+  <div style="margin-top:8px;border-top:1px solid var(--line)">
+  <div class="fr"><label>Unidad</label><div>${sel('unidad',MUN)}</div></div>
+  <div class="fr"><label>Se apunta</label><div>${sel('frec',MFR)}</div></div>
+  <div class="fr"><label>Mejor si</label><div>${sel('dir',{mas:'Sube',menos:'Baja'})}</div></div>
+  <div class="fr"><label>Objetivo</label><div><input type="text" inputmode="decimal" data-mf="objetivo" value="${m.objetivo??''}" placeholder="Opcional"></div></div>
+  ${getAreas().length?`<div class="fr"><label>Área</label><div>${`<select data-mf="perfil"><option value="">Sin área</option>${getAreas().map(a=>`<option value="${esc(a.id)}" ${m.perfil===a.id?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`}</div></div>`:''}</div>
+  <h2>Apuntar un valor</h2><div class="two"><div class="f"><input type="date" id="mld" value="${today()}"></div><div class="f"><input type="text" inputmode="decimal" id="mlv" placeholder="Valor"></div></div><button class="btn ghost" data-act="mlogd" style="margin-top:8px">Apuntar</button>
+  ${hv.length>1?`<h2>Evolución</h2><div style="color:var(--ink)">${spark(m,320,70)}</div>`:''}
+  <h2>Historial</h2>${hv.map(x=>`<div class="row"><div class="rb"><div class="rt">${mFmt(m,x.v)}</div><div class="meta">${m.frec==='mes'?ML[toDate(x.d).getMonth()]+' '+x.d.slice(0,4):m.frec==='semana'?'Semana del '+fdate(x.d).toLowerCase():fdate(x.d)}</div></div><span class="ctl"><button data-mdel="${x.d}">Borrar</button></span></div>`).join('')||empty('Sin valores todavía.')}
+  <div class="pf"><button class="btn ghost" data-act="mrm" style="color:var(--late)">Eliminar métrica</button><button class="btn" data-act="close">Listo</button></div>`;$('#sheet').hidden=false}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.mf){const m=S.nodes.get(S.mEdit);if(!m)return;const f=t.dataset.mf;let v=t.value;if(f==='objetivo')v=v===''?null:parseFloat(v.replace(',','.'));if(f==='perfil')v=v||null;save({...m,[f]:v});openMet(S.mEdit)}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset)return;
+  if(t.dataset.mlog){e.preventDefault();if(t.value.trim()){logMet(t.dataset.mlog,t.value);t.value='';t.blur();setTimeout(render,0)}return}
+  if(t.dataset.mnew!==undefined){e.preventDefault();const v=t.value.trim();if(v){const n=addMet(v);openMet(n.id)}return}},true);
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(el=e.target.closest('[data-mlogb]')){stop();const i=document.querySelector(`[data-mlog="${el.dataset.mlogb}"]`);if(i&&i.value.trim()){logMet(el.dataset.mlogb,i.value);i.value='';i.blur();setTimeout(render,0)}else if(i)i.focus();return}
+  if(el=e.target.closest('[data-msug]')){stop();const n=addMet(el.dataset.msug);openMet(n.id);return}
+  if(el=e.target.closest('[data-mdel]')){stop();const m=S.nodes.get(S.mEdit);if(m){save({...m,valores:(m.valores||[]).filter(x=>x.d!==el.dataset.mdel)});openMet(m.id)}return}
+  if(el=e.target.closest('[data-met]')){stop();openMet(el.dataset.met);return}
+  if(el=e.target.closest('[data-act="mlogd"]')){stop();const v=$('#mlv').value;if(!v.trim())return;logMet(S.mEdit,v,$('#mld').value||today());openMet(S.mEdit);return}
+  if(el=e.target.closest('[data-act="mrm"]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}const m=S.nodes.get(S.mEdit);if(m){const prev={...m};save({...m,estado:'archivo'});$('#sheet').hidden=true;render();toast('Métrica eliminada',()=>save(prev))}return}
+},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
