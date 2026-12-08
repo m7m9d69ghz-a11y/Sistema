@@ -180,11 +180,14 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .wk button.has::after{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
 .mh,.mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mh span{font-size:12px;color:var(--mut);text-align:center;padding:4px 0}
-.mo button{min-height:58px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:6px;gap:2px;border:1px solid var(--line)}
-.mo button b{font-size:15px;font-weight:600}
+.mo button{min-height:92px;border-radius:9px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:4px 2px;gap:2px;border:1px solid var(--line);overflow:hidden;min-width:0}
+.mo button b{text-align:center}.mo button i{font-style:normal;font-size:10px;letter-spacing:-.01em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:clip;border-radius:3px;padding:1px 3px;text-align:left;background:color-mix(in srgb,var(--ec) 16%,var(--bg));color:var(--ink);border-left:2px solid var(--ec)}
+.mo button i.h{background:none;border-left:0;padding-left:1px}.mo button i.h::before{content:'';display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--ec);margin-right:2px;vertical-align:1px}
+.mo button em{font-style:normal;font-size:9.5px;color:var(--mut);text-align:left;padding-left:3px}
+.mo button b{font-size:14px;font-weight:600;margin-bottom:1px}
 .mo button span{font-size:10.5px;color:var(--acc);font-weight:500;white-space:nowrap}
 .mo button.out{opacity:.35}
-.mo button.td b{color:var(--acc)}
+.mo button.td b{color:var(--bg);background:var(--acc);border-radius:50%;width:22px;height:22px;line-height:22px;align-self:center}
 h2.tdh span{color:var(--ink)}
 .calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .calh .nav{display:flex;gap:2px}
@@ -362,11 +365,11 @@ function saveLocal(){try{localStorage.setItem('sys.nodes',JSON.stringify(all()))
 function loadLocal(){try{for(const n of JSON.parse(localStorage.getItem('sys.nodes')||'[]'))if(n&&n.id)S.nodes.set(n.id,n)}catch(e){}}
 function save(n){
   n.upd=Date.now();S.nodes.set(n.id,n);render();
-  if(S.local||!col){saveLocal();return}
+  if(S.local||!col){saveLocal();schedSync();return}
   S.pending.add(n.id);
   col.doc(n.id).set(JSON.parse(JSON.stringify(n))).then(()=>S.pending.delete(n.id),()=>{S.pending.delete(n.id);toast('No se ha podido guardar. Revisa la conexión.')});
 }
-function del(id){S.nodes.delete(id);if(S.local||!col){saveLocal();return}col.doc(id).delete().catch(()=>{})}
+function del(id){S.nodes.delete(id);tomb(id);if(S.local||!col){saveLocal();schedSync();return}col.doc(id).delete().catch(()=>{})}
 function setSync(t){$('#sync').textContent=t}
 
 /* ---------- captura ---------- */
@@ -393,7 +396,7 @@ function hintHTML(v){
   return(bits.length?'<b>'+esc(bits.join(' · '))+'</b>':'')+(inbox?(bits.length?' · ':'')+'irá al Inbox':'');
 }
 function captureBox(){
-  return`<div class="cap"><div class="capin"><textarea id="cap" rows="1" placeholder="Captura algo…" enterkeyhint="done" aria-label="Capturar"></textarea>${dict||SRC?`<button class="ib${listening||recOn?' rec':''}" id="mic" aria-label="Dictar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}${getKey()?`<label class="ib" aria-label="Adjuntar imagen" style="cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="imgin" accept="image/*" hidden></label>`:''}<button class="ib" id="paste" aria-label="Pegar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button><button class="ib go" id="capgo" aria-label="Guardar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><div class="sug" id="sug" hidden></div><div class="hint" id="hint"></div></div>`;
+  return`<div class="cap"><div class="capin"><textarea id="cap" rows="1" placeholder="Captura algo…" enterkeyhint="done" aria-label="Capturar"></textarea>${dict||SRC||/iPhone|iPad/.test(navigator.userAgent)?`<button class="ib${listening||recOn?' rec':''}" id="mic" aria-label="Dictar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}${getKey()?`<label class="ib" aria-label="Adjuntar imagen" style="cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="imgin" accept="image/*" hidden></label>`:''}<button class="ib" id="paste" aria-label="Pegar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button><button class="ib go" id="capgo" aria-label="Guardar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><div class="sug" id="sug" hidden></div><div class="hint" id="hint"></div></div>`;
 }
 function suggest(c){
   const box=$('#sug');if(!box)return;
@@ -558,7 +561,8 @@ function vCal(){
     const first=new Date(dt.getFullYear(),dt.getMonth(),1),start=addDays(ymd(first),-((first.getDay()+6)%7));
     const days=[...Array(42)].map((_,i)=>addDays(start,i));
     const rows=days[35].slice(0,7)===ymd(first).slice(0,7)?6:5;
-    return head+`<div class="mh">${['lun','mar','mié','jue','vie','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mo">${days.slice(0,rows*7).map(x=>{const xd=toDate(x),its=onDay(x),bl=its.filter(n=>n.tipo==='bloque'||n.tipo==='turno').length,tk=its.length-bl;return`<button data-cd="${x}" data-cm="dia" class="${x.slice(0,7)!==d.slice(0,7)?'out':''} ${x===t?'td':''}"><b>${xd.getDate()}</b>${its.length?`<span>${bl?bl+' bl':''}${bl&&tk?' · ':''}${tk?tk+' t':''}</span>`:''}</button>`}).join('')}</div><div class="meta" style="margin-top:8px">bl = bloques · t = tareas y citas. Toca un día para verlo.</div>`;
+    return head+`<div class="mh">${['lun','mar','mié','jue','vie','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mo">${days.slice(0,rows*7).map(x=>{const xd=toDate(x),its=onDay(x).sort((a,b)=>(a.hora?0:1)-(b.hora?0:1)||byDate(a,b)),sh=its.slice(0,3),more=its.length-sh.length;
+  return`<button data-cd="${x}" data-cm="dia" class="${x.slice(0,7)!==d.slice(0,7)?'out':''} ${x===t?'td':''}"><b>${xd.getDate()}</b>${sh.map(n=>`<i class="${n.hora?'h':''}" style="--ec:${n.tipo==='turno'?'var(--pt)':aCol(n.perfil)}">${esc(plain(n.text))}</i>`).join('')}${more>0?`<em>+${more}</em>`:''}</button>`}).join('')}</div><div class="meta" style="margin-top:8px">Toca un día para verlo entero.</div>`;
   }
   const items=onDay(d),timed=items.filter(n=>n.hora).sort(byDate),untimed=items.filter(n=>!n.hora&&n.tipo!=='bloque');
   const lanes=[];const pos=timed.map(n=>{const s=Math.max(mins(n.hora),from*60),e=Math.max(n.fin?(mins(n.fin)<=mins(n.hora)?1440:mins(n.fin)):s+30,s+25);let l=lanes.findIndex(x=>x<=s);if(l<0){l=lanes.length;lanes.push(e)}else lanes[l]=e;return{n,s,e,l}});
@@ -754,7 +758,7 @@ function render(){
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
   S.dirty=false;
   syncCT();
-  syncAreas();ensureAreas();autoSnap();if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
+  syncAreas();ensureAreas();autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>cloudSync(true),800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
   if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
@@ -919,7 +923,7 @@ function exportData(){
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ol){commit(t);return}
-  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;for(const n of arr||[])if(n&&n.id){S.nodes.set(n.id,n);k++}saveLocal();render();toast(k+' elementos importados')}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
+  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;for(const n of arr||[])if(n&&n.id){S.nodes.set(n.id,{...n,upd:Date.now()});k++}saveLocal();schedSync();render();toast(k+' elementos importados')}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
 });
 
 /* ---------- IA (clave propia) ---------- */
@@ -983,13 +987,14 @@ async function sendChat(text){
   setTimeout(()=>{const l=$('#chatlog');if(l)l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})},50);
 }
 function setMic(on){recOn=on;const m=$('#mic');if(m)m.classList.toggle('rec',on)}
+function kbDict(){const c=$('#cap');if(c){c.focus();const h=$('#hint');if(h)h.textContent='Toca el micrófono del teclado (abajo a la derecha) y habla.'}}
 function aiMic(){
-  if(!SRC){toast('Usa el micrófono del teclado para dictar');return}
+  if(!SRC||navigator.standalone){kbDict();return}
   if(rec){rec.stop();return}
   try{rec=new SRC()}catch(e){toast('El dictado no está disponible');return}
   rec.lang='es-ES';rec.continuous=true;rec.interimResults=true;recText='';
   rec.onresult=e=>{let f='',t='';for(const r of e.results){if(r.isFinal)f+=r[0].transcript+' ';else t+=r[0].transcript}recText=f;const h=$('#hint');if(h)h.textContent='… '+(f+t)};
-  rec.onerror=()=>{};
+  rec.onerror=e=>{if(e&&/not-allowed|service-not-allowed|audio-capture/.test(e.error||'')){rec=null;setMic(false);kbDict()}};
   rec.onend=()=>{rec=null;setMic(false);const txt=recText.trim();if(txt)voiceDone(txt)};
   try{rec.start();setMic(true)}catch(e){rec=null;toast('No se pudo empezar a escuchar')}
 }
@@ -1026,6 +1031,7 @@ function openSettings(){
   <h2>Copia de seguridad</h2>
   <p class="meta" style="margin-top:0">Si borras el icono de la app se borran los datos. Exporta una copia de vez en cuando: elige «Guardar en Archivos» → iCloud Drive.</p>
   <p><button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label></p>
+  <h2>Copia en la nube</h2>${syncHTML()}
   <h2>Copias automáticas</h2><p class="meta" style="margin-top:0">Cada día se guarda una copia dentro del móvil (las últimas 7). Si algo sale mal, restaura una.</p>${snapHTML()}
   <h2>Contextos</h2><div class="f"><label for="ctxin">Dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>
   <h2>Capturar con Siri</h2><ol class="meta guide"><li>Abre la app Atajos y toca + para crear uno nuevo.</li><li>Añade la acción «Dictar texto».</li><li>Añade «Copiar en el portapapeles».</li><li>Añade «Mostrar notificación» con el texto «Copiado. Abre Sistema y toca Pegar».</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar».</li></ol><p class="meta">Luego, en el Inbox, toca el botón Pegar (el del portapapeles) y pulsa guardar.</p>`;
@@ -1134,7 +1140,7 @@ async function aiImage(file){
   if(!getKey()){toast('Conecta Claude en Ajustes para leer imágenes');return}
   toast('Leyendo la imagen…');
   try{
-    const bmp=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    let bmp;try{bmp=await createImageBitmap(file)}catch(e){bmp=await new Promise((ok,ko)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>ko(new Error('formato de imagen no compatible'));im.src=URL.createObjectURL(file)})}const sc=Math.min(1,1600/Math.max(bmp.width,bmp.height));
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
     const data=c.toDataURL('image/jpeg',0.85).split(',')[1];
     const projs=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo').map(n=>({id:n.id,texto:plain(n.text),perfil:n.perfil}));
@@ -1142,7 +1148,7 @@ async function aiImage(file){
     const r=pj(await callAI(sys,[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Procesa esta imagen.'}]}],1200));
     const made=[];
     for(const x of r.elementos||[]){if(!x||!x.texto)continue;const tipo=okTipo(x.tipo);const pid=x.proyectoId&&S.nodes.get(x.proyectoId)?x.proyectoId:null;
-      const n=newNode({text:String(x.texto).slice(0,300),tipo,perfil:okPerf(x.perfil)||(tipo?DEFP[tipo]||null:null),fecha:okDate(x.fecha),hora:okTime(x.hora),fin:okTime(x.fin),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:tipo&&tipo!=='proyecto'?pid:null});
+      const n=newNode({text:String(x.texto).slice(0,300),tipo,perfil:okPerf(x.perfil)||(tipo?defA(tipo):null),fecha:okDate(x.fecha),hora:okTime(x.hora),fin:okTime(x.fin),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:tipo&&tipo!=='proyecto'?pid:null});
       if((tipo==='cita'||tipo==='bloque')&&!n.fecha)n.fecha=today();extraInit(n,{});save(n);made.push(n.id)}
     toast(made.length?(made.length===1?'1 elemento guardado':made.length+' elementos guardados'):'No he encontrado nada que guardar',made.length?()=>{made.forEach(del);render()}:null);
   }catch(err){toast('No se pudo leer la imagen: '+err.message)}
@@ -1627,7 +1633,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(e.target.closest('[data-hfil-clear]')){stop();S.fc=S.ft=S.fe='';render();return}
   if(e.target.closest('#paste')){stop();const c=$('#cap');if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{t=(t||'').trim();if(!t){toast('No hay nada copiado');return}if(c){c.value=t;c.focus();c.dispatchEvent(new Event('input',{bubbles:true}))}}).catch(()=>toast('Permite pegar para usar este botón'));else toast('Tu navegador no permite pegar así');return}
   if(el=e.target.closest('[data-snap]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}
-    try{const arr=JSON.parse(localStorage.getItem('sys.snap.'+el.dataset.snap)||'[]');if(!arr.length)throw 0;exportSilent();S.nodes=new Map(arr.map(n=>[n.id,n]));saveLocal();$('#sheet').hidden=true;S.areasOk=false;render();toast('Copia del '+fdate(el.dataset.snap).toLowerCase()+' restaurada')}catch(err){toast('No se pudo restaurar esa copia')}return}
+    try{const arr=JSON.parse(localStorage.getItem('sys.snap.'+el.dataset.snap)||'[]');if(!arr.length)throw 0;exportSilent();const now=Date.now(),keep=new Set(arr.map(n=>n.id));for(const n of all())if(!keep.has(n.id))tomb(n.id);S.nodes=new Map(arr.map(n=>[n.id,{...n,upd:now}]));saveLocal();schedSync();$('#sheet').hidden=true;S.areasOk=false;render();toast('Copia del '+fdate(el.dataset.snap).toLowerCase()+' restaurada')}catch(err){toast('No se pudo restaurar esa copia')}return}
   if(el=e.target.closest('[data-act="review"]')){S.rk=el.dataset.rk||'sem'}
 },true);
 function exportSilent(){try{localStorage.setItem('sys.snap.antes',JSON.stringify(all()))}catch(e){}}
@@ -1676,6 +1682,60 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
     if(a==='repall'){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}for(const n of porRepartir())assignArea(n,'');renderRep();return}}
 },true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.newarea!==undefined){e.preventDefault();const v=t.value.trim();if(v){addArea(v);render();setTimeout(()=>{const i=document.querySelector('[data-newarea]');if(i)i.focus()},30)}}},true);
+/* ---------- sincronización en la nube (GitHub, cifrada) ---------- */
+const GH='https://api.github.com',GDESC='Sistema · sincronización (cifrada)',GFILE='sistema.enc.json';
+function ghCfg(){try{return JSON.parse(localStorage.getItem('sys.gh')||'null')}catch(e){return null}}
+function ghSet(c){try{c?localStorage.setItem('sys.gh',JSON.stringify(c)):localStorage.removeItem('sys.gh')}catch(e){}}
+function tombs(){try{return JSON.parse(localStorage.getItem('sys.tomb')||'{}')}catch(e){return{}}}
+function setTombs(t){const lim=Date.now()-90*864e5;for(const k in t)if(t[k]<lim)delete t[k];try{localStorage.setItem('sys.tomb',JSON.stringify(t))}catch(e){}}
+function tomb(id){const t=tombs();t[id]=Date.now();setTombs(t)}
+const b64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function gkey(pass,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(obj,pass){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const k=await gkey(pass,salt);
+  const raw=new TextEncoder().encode(JSON.stringify(obj));let data=raw;if(window.CompressionStream){try{data=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}catch(e){data=raw}}
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,data);return JSON.stringify({app:'Sistema',enc:1,gz:data!==raw?1:0,salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function dec(txt,pass){const o=JSON.parse(txt);const k=await gkey(pass,ub64(o.salt));let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(o.iv)},k,ub64(o.data))}catch(e){throw new Error('pass')}
+  if(o.gz)pt=await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return JSON.parse(new TextDecoder().decode(pt))}
+async function gh(path,opt={},tok){const r=await fetch(GH+path,{...opt,headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(r.status===401||r.status===403)throw new Error('token');if(!r.ok)throw new Error('http'+r.status);return r.status===204?null:r.json()}
+async function ghFind(tok){for(let pg=1;pg<=5;pg++){const l=await gh('/gists?per_page=100&page='+pg,{},tok);const g=l.find(x=>x.description===GDESC&&x.files&&x.files[GFILE]);if(g)return g.id;if(l.length<100)break}return null}
+async function ghRead(c){const g=await gh('/gists/'+c.gist,{},c.token);const f=g.files&&g.files[GFILE];if(!f)return null;
+  if(f.truncated){const r=await fetch(f.raw_url);return r.text()}return f.content}
+function mergeIn(rem){const T=tombs();for(const [id,t] of Object.entries(rem.tomb||{}))if(!T[id]||T[id]<t)T[id]=t;
+  let changed=false;for(const n of rem.nodos||[]){if(!n||!n.id)continue;const l=S.nodes.get(n.id);if(!l||(n.upd||n.creado||0)>(l.upd||l.creado||0)){S.nodes.set(n.id,n);changed=true}}
+  for(const [id,t] of Object.entries(T)){const l=S.nodes.get(id);if(l&&(l.upd||l.creado||0)<=t){S.nodes.delete(id);changed=true}}
+  setTombs(T);return changed}
+function sameAs(rem){const R=new Map((rem.nodos||[]).map(n=>[n.id,n.upd||n.creado||0]));if(R.size!==S.nodes.size)return false;for(const n of all())if(R.get(n.id)!==(n.upd||n.creado||0))return false;return true}
+let syncing=false,syncAgain=false,syncT=null;
+async function cloudSync(quiet){const c=ghCfg();if(!c||!S.ready||!S.local)return;if(syncing){syncAgain=true;return}syncing=true;S.syncSt='Sincronizando…';updSyncUI();
+  try{let rem={nodos:[],tomb:{}};const txt=await ghRead(c);if(txt)rem=await dec(txt,c.pass);
+    const ch=mergeIn(rem);if(ch){saveLocal();const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&$('#sheet').hidden)render()}
+    if(!sameAs(rem)||JSON.stringify(rem.tomb||{})!==JSON.stringify(tombs())){const body=await enc({nodos:all(),tomb:tombs(),t:Date.now()},c.pass);await gh('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:body}}})},c.token)}
+    lsSet('sys.lastSync',String(Date.now()));S.syncSt='';S.syncErr=''}
+  catch(e){S.syncSt='';S.syncErr=e.message==='pass'?'La contraseña no coincide con la de tus datos en la nube.':e.message==='token'?'El token de GitHub no es válido o ha caducado.':'Sin conexión. Se sincronizará más tarde.';if(!quiet)toast(S.syncErr)}
+  syncing=false;updSyncUI();if(syncAgain){syncAgain=false;setTimeout(()=>cloudSync(true),500)}}
+function schedSync(){if(!ghCfg())return;clearTimeout(syncT);syncT=setTimeout(()=>cloudSync(true),4000)}
+async function ghConnect(){const tok=($('#ghtok')||{}).value.trim(),pass=($('#ghpass')||{}).value;if(!tok||!pass){toast('Pon el token y una contraseña');return}if(pass.length<8){toast('La contraseña debe tener al menos 8 caracteres');return}
+  toast('Conectando…');try{let id=await ghFind(tok);
+    if(id){const txt=await ghRead({token:tok,gist:id});if(txt)await dec(txt,pass)}
+    else{const body=await enc({nodos:all(),tomb:tombs(),t:Date.now()},pass);const g=await gh('/gists',{method:'POST',body:JSON.stringify({description:GDESC,public:false,files:{[GFILE]:{content:body}}})},tok);id=g.id}
+    ghSet({token:tok,gist:id,pass});S.syncErr='';await cloudSync();if(!S.syncErr)toast('Sincronización activada');openSettings()}
+  catch(e){toast(e.message==='pass'?'Esa contraseña no abre los datos que ya tienes en la nube':e.message==='token'?'El token no es válido. Revisa que tenga permiso «gist».':'No se pudo conectar. Revisa la conexión.')}}
+function syncHTML(){const c=ghCfg(),ls=+lsGet('sys.lastSync')||0;
+  if(c)return`<p class="meta" style="margin-top:0" id="syncst">${syncLine()}</p><div class="bar"><button class="link" data-ghsync>Sincronizar ahora</button><button class="link" data-ghoff style="color:var(--late)">Desconectar este móvil</button></div>`;
+  return`<p class="meta" style="margin-top:0">Guarda tus datos cifrados en tu cuenta de GitHub. Si pierdes el móvil no pierdes nada, y puedes usar la app en otro dispositivo con el mismo token y contraseña.</p>
+  <ol class="meta guide"><li>En github.com: tu foto → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate new token (classic).</li><li>Nombre: Sistema. Caducidad: No expiration. Marca solo la casilla «gist». Genera y copia el token.</li><li>Pégalo aquí y elige una contraseña. Apúntala: sin ella nadie puede leer tus datos, tampoco tú.</li></ol>
+  <div class="f"><label for="ghtok">Token de GitHub</label><input id="ghtok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_…"></div>
+  <div class="f"><label for="ghpass">Contraseña de cifrado</label><input id="ghpass" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></div>
+  <div class="cardf"><button class="btn" data-ghcon>Activar</button></div>`}
+function syncLine(){const ls=+lsGet('sys.lastSync')||0;return S.syncSt||S.syncErr||(ls?'Sincronizado · '+(today()===ymd(new Date(ls))?'hoy':fdate(ymd(new Date(ls))).toLowerCase())+' a las '+pad(new Date(ls).getHours())+':'+pad(new Date(ls).getMinutes()):'Activada')}
+function updSyncUI(){const e=$('#syncst');if(e)e.textContent=syncLine()}
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(e.target.closest('[data-ghcon]')){stop();ghConnect();return}
+  if(e.target.closest('[data-ghsync]')){stop();cloudSync();return}
+  if(el=e.target.closest('[data-ghoff]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}ghSet(null);toast('Este móvil ya no sincroniza. Tus datos siguen aquí y en la nube.');openSettings();return}
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')cloudSync(true)});
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
