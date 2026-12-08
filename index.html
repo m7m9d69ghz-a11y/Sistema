@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Sistema">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131313" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-512.png">
 <link rel="manifest" href="manifest.json">
@@ -30,6 +30,73 @@ button{cursor:pointer;background:none;border:0;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
 .wrap{max-width:720px;margin:0 auto;padding:0 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* oscuro con profundidad */
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0c0c0f;--soft:#17171c;--accs:#24242b;--line:rgba(255,255,255,.07);--ink:#e4e4e1;--mut:#8d8d94;--acc:#e4e4e1;
+  --e1:linear-gradient(180deg,#1b1b21,#15151a);--e2:linear-gradient(180deg,#24242b,#1c1c22);
+  --sh:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45);
+  --shs:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.35);
+}
+:root:not([data-theme=light]) body{background:radial-gradient(120% 60% at 50% -10%,#1c1c24 0%,#0c0c0f 55%) fixed,#0c0c0f}
+:root:not([data-theme=light]) header{background:rgba(12,12,15,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:rgba(255,255,255,.05)}
+:root:not([data-theme=light]) .tb{background:rgba(14,14,18,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top-color:rgba(255,255,255,.06)}
+:root:not([data-theme=light]) .tb button.on::before{box-shadow:0 0 12px rgba(255,255,255,.35)}
+:root:not([data-theme=light]) .ov,:root:not([data-theme=light]) .setup,:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .next,:root:not([data-theme=light]) .kp>div,:root:not([data-theme=light]) .capin,:root:not([data-theme=light]) .bt{background:var(--e1);border:1px solid rgba(255,255,255,.06);box-shadow:var(--sh)}
+:root:not([data-theme=light]) .ov{border-left:4px solid var(--c)}:root:not([data-theme=light]) .ov.add{background:transparent;box-shadow:none;border:1px dashed rgba(255,255,255,.12)}
+:root:not([data-theme=light]) .ovk div{background:#0f0f13;box-shadow:inset 0 1px 3px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.03)}
+:root:not([data-theme=light]) .capin{border-radius:14px}:root:not([data-theme=light]) .capin:focus-within{border-color:rgba(255,255,255,.18);box-shadow:var(--sh),0 0 0 4px rgba(255,255,255,.04)}
+:root:not([data-theme=light]) .panel{background:linear-gradient(180deg,#1a1a20,#121216 40%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.6)}
+:root:not([data-theme=light]) .scrim{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:root:not([data-theme=light]) .menu,:root:not([data-theme=light]) .sug{background:var(--e2);border-color:rgba(255,255,255,.08);box-shadow:var(--sh)}
+:root:not([data-theme=light]) .tabs2 button.on,:root:not([data-theme=light]) .opts button.on{background:var(--e2);color:var(--ink);border-color:rgba(255,255,255,.12);box-shadow:var(--shs)}
+:root:not([data-theme=light]) .btn{background:linear-gradient(180deg,#f0f0ed,#d6d6d2);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.5)}
+:root:not([data-theme=light]) .btn.ghost{background:var(--e2);color:var(--ink);box-shadow:var(--shs)}
+:root:not([data-theme=light]) .ib.go{background:linear-gradient(180deg,#f0f0ed,#d0d0cc);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+:root:not([data-theme=light]) .opts button,:root:not([data-theme=light]) .hfs,:root:not([data-theme=light]) .chip{background:var(--e1);border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root:not([data-theme=light]) input,:root:not([data-theme=light]) select,:root:not([data-theme=light]) textarea{background-color:#101014}
+:root:not([data-theme=light]) .toast{background:var(--e2);color:var(--ink);border:1px solid rgba(255,255,255,.08);box-shadow:var(--sh)}
+:root:not([data-theme=light]) .row{border-bottom-color:rgba(255,255,255,.055)}
+:root:not([data-theme=light]) .ev.c-x{background:color-mix(in srgb,var(--ec) 20%,#121216);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.4)}
+:root:not([data-theme=light]) .mo button{background:var(--e1);border-color:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root:not([data-theme=light]) .mo button.out{opacity:.3}
+:root:not([data-theme=light]) .pb{background:#0f0f13;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+:root:not([data-theme=light]) .pb i{box-shadow:0 0 8px rgba(255,255,255,.25)}
+:root:not([data-theme=light]) .diar{background:#101014;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+:root:not([data-theme=light]) .gd{border-bottom-color:rgba(255,255,255,.06)}
+}
+:root[data-theme=dark]{
+  --bg:#0c0c0f;--soft:#17171c;--accs:#24242b;--line:rgba(255,255,255,.07);--ink:#e4e4e1;--mut:#8d8d94;--acc:#e4e4e1;
+  --e1:linear-gradient(180deg,#1b1b21,#15151a);--e2:linear-gradient(180deg,#24242b,#1c1c22);
+  --sh:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45);
+  --shs:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.45),0 4px 12px rgba(0,0,0,.35);
+}
+:root[data-theme=dark] body{background:radial-gradient(120% 60% at 50% -10%,#1c1c24 0%,#0c0c0f 55%) fixed,#0c0c0f}
+:root[data-theme=dark] header{background:rgba(12,12,15,.72);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom-color:rgba(255,255,255,.05)}
+:root[data-theme=dark] .tb{background:rgba(14,14,18,.78);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top-color:rgba(255,255,255,.06)}
+:root[data-theme=dark] .tb button.on::before{box-shadow:0 0 12px rgba(255,255,255,.35)}
+:root[data-theme=dark] .ov,:root[data-theme=dark] .setup,:root[data-theme=dark] .card,:root[data-theme=dark] .next,:root[data-theme=dark] .kp>div,:root[data-theme=dark] .capin,:root[data-theme=dark] .bt{background:var(--e1);border:1px solid rgba(255,255,255,.06);box-shadow:var(--sh)}
+:root[data-theme=dark] .ov{border-left:4px solid var(--c)}:root[data-theme=dark] .ov.add{background:transparent;box-shadow:none;border:1px dashed rgba(255,255,255,.12)}
+:root[data-theme=dark] .ovk div{background:#0f0f13;box-shadow:inset 0 1px 3px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.03)}
+:root[data-theme=dark] .capin{border-radius:14px}:root[data-theme=dark] .capin:focus-within{border-color:rgba(255,255,255,.18);box-shadow:var(--sh),0 0 0 4px rgba(255,255,255,.04)}
+:root[data-theme=dark] .panel{background:linear-gradient(180deg,#1a1a20,#121216 40%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 -20px 60px rgba(0,0,0,.6)}
+:root[data-theme=dark] .scrim{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+:root[data-theme=dark] .menu,:root[data-theme=dark] .sug{background:var(--e2);border-color:rgba(255,255,255,.08);box-shadow:var(--sh)}
+:root[data-theme=dark] .tabs2 button.on,:root[data-theme=dark] .opts button.on{background:var(--e2);color:var(--ink);border-color:rgba(255,255,255,.12);box-shadow:var(--shs)}
+:root[data-theme=dark] .btn{background:linear-gradient(180deg,#f0f0ed,#d6d6d2);color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 8px rgba(0,0,0,.5)}
+:root[data-theme=dark] .btn.ghost{background:var(--e2);color:var(--ink);box-shadow:var(--shs)}
+:root[data-theme=dark] .ib.go{background:linear-gradient(180deg,#f0f0ed,#d0d0cc);color:#111;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+:root[data-theme=dark] .opts button,:root[data-theme=dark] .hfs,:root[data-theme=dark] .chip{background:var(--e1);border-color:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root[data-theme=dark] input,:root[data-theme=dark] select,:root[data-theme=dark] textarea{background-color:#101014}
+:root[data-theme=dark] .toast{background:var(--e2);color:var(--ink);border:1px solid rgba(255,255,255,.08);box-shadow:var(--sh)}
+:root[data-theme=dark] .row{border-bottom-color:rgba(255,255,255,.055)}
+:root[data-theme=dark] .ev.c-x{background:color-mix(in srgb,var(--ec) 20%,#121216);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 2px 6px rgba(0,0,0,.4)}
+:root[data-theme=dark] .mo button{background:var(--e1);border-color:rgba(255,255,255,.05);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+:root[data-theme=dark] .mo button.out{opacity:.3}
+:root[data-theme=dark] .pb{background:#0f0f13;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+:root[data-theme=dark] .pb i{box-shadow:0 0 8px rgba(255,255,255,.25)}
+:root[data-theme=dark] .diar{background:#101014;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+:root[data-theme=dark] .gd{border-bottom-color:rgba(255,255,255,.06)}
+
 </style>
 </head>
 <body>
