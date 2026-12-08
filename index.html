@@ -118,6 +118,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .blk{background:var(--soft);border-radius:18px;padding:2px 16px 12px;margin:12px 0}.blk>h2:first-child,.blk>.bgt:first-child{margin-top:14px}.blk h2{font-size:15px;color:var(--ink);font-weight:650}.blk h2 .hp{color:var(--ink);font-size:15px;font-weight:650}.blk .row{border-bottom-color:light-dark(#e4e4e1,#2a2a29)}.blk .row:last-child{border-bottom:0}.blk .qa{border-bottom:0;padding-bottom:4px}.blk .kp>div{background:var(--bg);border-color:transparent}
 .pg .blk{background:none;padding:0;margin:0;border-radius:0}
 .dp{position:relative;display:block;padding:10px 0;cursor:pointer}.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.tg{color:var(--ink);font-weight:500}.tgs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0}.chip{min-height:32px;padding:0 10px;border-radius:16px;background:var(--soft);font-size:14px;font-weight:500}.chip span{color:var(--mut);margin-left:2px}.tgs input{flex:1;min-width:90px;border:0;background:none;outline:0;font-size:16px;padding:6px 0}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -318,9 +319,9 @@ function fdate(s){if(!s)return'';const t=today();if(s===t)return'Hoy';if(s===add
 const longDate=s=>{const d=toDate(s);return DL[d.getDay()]+', '+d.getDate()+' de '+ML[d.getMonth()]};
 
 function parse(raw){
-  const o={tipo:null,perfil:null,fecha:null,hora:null,fin:null};
+  const o={tipo:null,perfil:null,fecha:null,hora:null,fin:null,tags:[]};
   let t=' '+raw+' ';
-  t=t.replace(/#([\p{L}]+)/gu,(m,w)=>{const k=norm(w);if(TIPOS[k]){o.tipo=TIPOS[k];return' '}if(k==='trabajo'){o.perfil='personal';o.trabajo=true;return' '}if(PERF[k]){o.perfil=PERF[k];return' '}return m});
+  t=t.replace(/#([\p{L}\d_-]+)/gu,(m,w)=>{const k=norm(w);if(PERF[k]){o.perfil=PERF[k];return' '}if(TIPOS[k]){const ty=TIPOS[k];if(!o.tipo)o.tipo=ty;else if(ty!==o.tipo&&!o.tags.includes(ty))o.tags.push(ty);return' '}if(!o.tags.includes(k))o.tags.push(k);return' '});
   t=t.replace(/\s(\d+(?:[.,]\d{1,2})?)\s?(?:€|eur(?:os)?)(?=[\s,.])/i,(m,a)=>{o.importe=parseFloat(a.replace(',','.'));return' '});
   t=t.replace(/(?:\sa\s+las?)?\s(\d{1,2})[:.](\d{2})(?:\s*[-–a]\s*(\d{1,2})[:.](\d{2}))?(?=[\s,.])/i,(m,a,b,c,d)=>{if(+a>23||+b>59)return m;o.hora=pad(a)+':'+b;if(c&&+c<24)o.fin=pad(c)+':'+d;return' '});
   const T=today();
@@ -358,7 +359,7 @@ function capture(raw){
   const pj=refs.map(i=>S.nodes.get(i)).find(x=>x&&x.tipo==='proyecto');
   const tipo=p.tipo;let fecha=p.fecha;
   if((tipo==='cita'||tipo==='bloque')&&!fecha)fecha=today();
-  const n=newNode({text:p.text,tipo,perfil:p.perfil||S.fp||DEFP[tipo]||(pj&&pj.perfil)||null,fecha,hora:p.hora,fin:p.fin||(tipo==='bloque'&&p.hora?plusH(p.hora):null),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:pj&&tipo!=='proyecto'?pj.id:null,refs});
+  const n=newNode({tags:p.tags,text:p.text,tipo,perfil:p.perfil||S.fp||DEFP[tipo]||(pj&&pj.perfil)||null,fecha,hora:p.hora,fin:p.fin||(tipo==='bloque'&&p.hora?plusH(p.hora):null),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:pj&&tipo!=='proyecto'?pj.id:null,refs});
   if(tipo==='bloque'&&!n.hora){n.hora='09:00';n.fin='10:00'}
   if(p.trabajo)n.trabajo=true;
   extraInit(n,p);
@@ -368,7 +369,7 @@ function capture(raw){
 function hintHTML(v){
   if(!v.trim())return'Escribe y pulsa Intro. Usa # para el tipo o el perfil y @ para enlazar.';
   const p=parse(resolve(v,S.pick)),bits=[];
-  if(p.tipo)bits.push(TL[p.tipo]);const pf=p.perfil||S.fp;if(pf)bits.push(PL[pf]);
+  if(p.tipo)bits.push(TL[p.tipo]);if(p.tags.length)bits.push(p.tags.map(x=>'#'+x).join(' '));const pf=p.perfil||S.fp;if(pf)bits.push(PL[pf]);
   if(p.fecha)bits.push(fdate(p.fecha));if(p.hora)bits.push(p.hora+(p.fin?'–'+p.fin:''));
   const inbox=!p.tipo||!pf;
   return(bits.length?'<b>'+esc(bits.join(' · '))+'</b>':'')+(inbox?(bits.length?' · ':'')+'irá al Inbox':'');
@@ -407,6 +408,7 @@ function row(n,o={}){
   if(n.hora&&o.time!==false)meta.push(n.hora+(n.fin?'–'+n.fin:''));
   if(n.estado==='en curso'||n.estado==='esperando')meta.push(n.estado==='en curso'?'En curso':'Esperando');
   if(n.proyecto&&!o.noProj){const p=S.nodes.get(n.proyecto);if(p)meta.push(esc(plain(p.text)))}
+  if(n.tags&&n.tags.length)meta.push(n.tags.map(x=>`<span class="tg">#${esc(x)}</span>`).join(' '));
   if(n.importe!=null&&n.tipo!=='meta')meta.unshift(eur(n.importe));
   if(n.tipo==='fijo'&&n.proximo)meta.push('Próximo pago: '+fdate(n.proximo));
   if(n.perfil&&(!S.fp||n.trabajo&&S.fp!=='trabajo'||S.fp==='trabajo'&&!n.trabajo))meta.push(ptag(n.perfil,n));
@@ -619,6 +621,7 @@ function sheetHTML(n){
   const sel=(f,opts)=>`<select data-f="${f}">${opts.map(([v,l])=>`<option value="${v}" ${(n[f]||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const projs=all().filter(x=>x.tipo==='proyecto'&&x.id!==n.id&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.proyecto));
   let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['bloque','#bloque'],['turno','#turno'],['rutina','#rutina'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['quizas','#algundia'],['meta','#meta'],['deuda','#deuda'],['habito','#habito'],['plato','#plato']]))
+    +fr('Etiquetas',`<div class="tgs">${(n.tags||[]).map(x=>`<button class="chip" data-rmtag="${esc(x)}" aria-label="Quitar ${esc(x)}">#${esc(x)} <span aria-hidden="true">×</span></button>`).join('')}<input data-addtag placeholder="+ etiqueta" enterkeyhint="done" autocomplete="off" autocapitalize="off"></div>`)
     +(FIXP.includes(n.tipo)?'':fr('Perfil',`<div class="opts">${['personal','negocio'].map(p=>`<button data-sp="${p}" class="${n.perfil===p?'on':''}">${PL[p]}</button>`).join('')}${TW.includes(n.tipo)&&n.perfil!=='negocio'?`<button data-tw class="${n.trabajo?'on':''}">#trabajo</button>`:''}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['hecho','Hecho']]));
   if(n.tipo==='proyecto'||n.tipo==='objetivo')f+=fr('Estado',sel('estado',[['activo','Activo'],['en pausa','En pausa'],['hecho','Terminado']]));
@@ -664,6 +667,7 @@ function inherit(u){
 function lineText(n,v){
   const p=parse(resolve(v,S.epick));const u={...n,text:p.text,refs:refsOf(p.text)};
   if(p.tipo){u.tipo=p.tipo;if(p.tipo==='proyecto')u.estado='activo'}if(p.perfil)u.perfil=p.perfil;
+  if(p.tags.length)u.tags=[...new Set([...(n.tags||[]),...p.tags])];
   if(p.fecha)u.fecha=p.fecha;if(p.hora)u.hora=p.hora;if(p.fin)u.fin=p.fin;
   if((u.tipo==='cita'||u.tipo==='bloque')&&!u.fecha)u.fecha=today();
   return inherit(u);
@@ -1025,7 +1029,7 @@ function payRow(f){const r=row(f,{date:false,ctl:f.proximo?`<span class="ctl"><b
 function habRow(h){const st=new Set(h.hechos||[]),t=today(),on=st.has(t);
   const days=[6,5,4,3,2,1,0].map(k=>`<i class="${st.has(addDays(t,-k))?'on':''}"></i>`).join('');
   return`<div class="hab"><div class="rb" data-open="${esc(h.id)}"><div class="rt">${rt(h.text)}</div><div class="meta">Racha: ${racha(h)} días</div></div><div class="days" aria-hidden="true">${days}</div><button class="hbtn${on?' on':''}" data-hab="${esc(h.id)}">${on?'Hecho':'Hoy'}</button></div>`}
-function secCompras(){const it=all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
+function secCompras(){const it=all().filter(n=>(n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n))&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Compras','compras',`<span>${it.length||''}</span>`)}${list(it,{date:false})}${qa('compra','Añadir a la compra…')}`}
 function secDinero(full){
   const t=today(),me=ymd(new Date(toDate(t).getFullYear(),toDate(t).getMonth()+1,0));
@@ -1120,7 +1124,7 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 
 
-function migrar(){for(const n of all())if(n.perfil==='trabajo')save({...n,perfil:'personal',trabajo:true})}
+function migrar(){for(const n of all()){if(n.perfil==='trabajo')save({...n,perfil:'personal'});else if(n.tipo==='turno'&&n.text&&!/^trabajo/i.test(n.text))save({...n,text:'Trabajo · '+n.text})}}
 function secDeudas(){const d=all().filter(n=>n.tipo==='deuda'&&n.estado!=='archivo'&&n.estado!=='hecho'&&vis(n)).sort((a,b)=>(a.proximo||'9').localeCompare(b.proximo||'9'));
   const tot=d.reduce((a,n)=>a+(n.pendiente||0),0);
   const r=n=>{const pc=n.total?Math.min(100,Math.round((n.total-(n.pendiente??n.total))/n.total*100)):0;return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.pendiente!=null?'Te quedan '+eur(n.pendiente):'Pon cuánto debes'}${n.frec==='unico'?' · de una vez':n.importe!=null?' · cuota '+eur(n.importe):''}${n.proximo?' · '+fdate(n.proximo):''}</div>${n.total?`<div class="pb"><i style="width:${pc}%"></i></div>`:''}</div></div>`};
@@ -1167,11 +1171,12 @@ function secObjetivos(){const ob=all().filter(n=>n.tipo==='objetivo'&&vis(n)&&n.
 function secSemana(){const t=today(),w=addDays(t,7);const it=all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha>=t&&n.fecha<=w&&isAg(n)).sort(byDate);
   return`${H('Próximos 7 días','semana')}${it.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')||empty('Nada esta semana.')}`}
 const PAGES={bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
-const TINFO=[['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
+const TINFO=[['etiquetas','Puedes poner varias etiquetas a la vez. La primera de tipo (#tarea, #nota…) decide qué es; el resto son etiquetas libres para agrupar, como #salud o #fabi. Si añades #compra a una tarea, también sale en la lista de la compra.','Comprar salmón mañana #tarea #compra #cena'],['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
 function vTags(){
   const cnt=k=>all().filter(n=>n.tipo===k&&n.estado!=='archivo').length;
   return`<div class="meta" style="margin-bottom:8px">Escribe estas etiquetas al capturar y la app sabe qué es cada cosa y dónde ponerla. Toca una para ver todo lo que tienes con ella.</div>
-  ${TINFO.map(([k,d,ex])=>`<div class="row" data-gobt="${k}"><span class="tag" style="flex:none;margin-top:2px">#${k}</span><div class="rb"><div>${d}</div><div class="meta">Ej.: ${esc(ex)}</div></div><span class="meta" style="align-self:center">${cnt(k)}</span></div>`).join('')}
+  ${TINFO.map(([k,d,ex])=>`<div class="row" ${SCH[k]?`data-gobt="${k}"`:''}><span class="tag" style="flex:none;margin-top:2px">${k==='etiquetas'?'# # #':'#'+k}</span><div class="rb"><div>${d}</div><div class="meta">Ej.: ${esc(ex)}</div></div><span class="meta" style="align-self:center">${cnt(k)}</span></div>`).join('')}
+  ${(()=>{const c={};for(const n of all())if(n.estado!=='archivo')for(const x of n.tags||[])c[x]=(c[x]||0)+1;const k=Object.keys(c).sort();return k.length?`<h2>Tus etiquetas</h2><div class="tgs">${k.map(x=>`<button class="chip" data-tagsearch="${esc(x)}">#${esc(x)} <span>${c[x]}</span></button>`).join('')}</div>`:''})()}
   <h2>Perfiles</h2>
   <div class="row"><span class="pt p-personal" style="flex:none">#personal</span><div class="rb">Tu vida personal, incluidos tus turnos de trabajo, compras, dinero y hábitos.</div></div>
   <div class="row"><span class="pt p-negocio" style="flex:none">#negocio</span><div class="rb">Todo lo que te lleva a abrir tu negocio.</div></div>
@@ -1224,10 +1229,11 @@ function rvSteps(){
 function renderReview(){const st=rvSteps(),i=Math.min(S.rv,st.length-1),[tt,body]=st[i];
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="rvclose" aria-label="Atrás">${ARW}</button><span class="tag">Paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
   <div class="pf"><button class="btn ghost" data-act="rvprev" ${i?'':'disabled'}>Atrás</button><button class="btn" data-act="${i===st.length-1?'rvdone':'rvnext'}">${i===st.length-1?'Terminar':'Siguiente'}</button></div>`;$('#sheet').hidden=false}
-function openSearch(){S.open=null;S.mode='search';
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
+function openSearch(pre){S.open=null;S.mode='search';
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;if(pre){$('#q').value=pre;doSearch(pre)}else setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
-  const hit=n=>norm(plain(n.text)+' '+(n.body||'')+' '+(n.desc||'')).includes(q);
+  const tq=q.startsWith('#')?q.slice(1):null;
+  const hit=n=>tq!==null?(n.tipo===tq||(n.tags||[]).includes(tq)||(TIPOS[tq]&&n.tipo===TIPOS[tq])):norm(plain(n.text)+' '+(n.body||'')+' '+(n.desc||'')+' '+(n.tags||[]).join(' ')).includes(q);
   const res=all().filter(n=>n.text&&n.tipo!=='config'&&hit(n)).sort((a,b)=>(a.estado==='archivo')-(b.estado==='archivo')||(b.upd||b.creado)-(a.upd||a.creado)).slice(0,60);
   r.innerHTML=res.length?res.map(n=>row(n,{tag:true})).join(''):empty('Sin resultados.')}
 document.addEventListener('click',e=>{
@@ -1356,7 +1362,7 @@ function makeTurnos(){readTF();const f=S.tf,ts=getTipos();saveTF();
     if(f.rep)for(const o of all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===d))del(o.id);
     const tp=ts.find(y=>y.id===x.t);const ints=tp?tp.tramos.map(r=>[tp.nombre,r[0],r[1]]):x.t==='otro'?[['Turno',x.a,x.b]]:[];
     if(ints.length)dias++;
-    for(const [nm,a,b] of ints){if(a&&b)save(newNode({text:nm,tipo:'turno',perfil:'personal',fecha:d,hora:a,fin:b}))}}
+    for(const [nm,a,b] of ints){if(a&&b)save(newNode({text:'Trabajo · '+nm,tipo:'turno',perfil:'personal',fecha:d,hora:a,fin:b}))}}
   $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.type==='date'&&t.dataset.f&&t.closest('#panel')){setTimeout(()=>{t.blur();renderSheet()},0)}
@@ -1377,6 +1383,12 @@ function purge(ids){const set=new Set(ids);let grow=true;while(grow){grow=false;
 document.addEventListener('click',e=>{let el;
   if(el=e.target.closest('[data-purge]')){e.stopPropagation();e.preventDefault();purge([el.dataset.purge]);return}
   if(el=e.target.closest('[data-purgeall]')){e.stopPropagation();e.preventDefault();if(el.dataset.sure){purge(all().filter(n=>n.estado==='archivo'&&n.tipo!=='config').map(n=>n.id))}else{el.dataset.sure='1';el.textContent='Toca otra vez para vaciar';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Vaciar archivo'}},3000)}}},true);
+document.addEventListener('click',e=>{let el;
+  if(el=e.target.closest('[data-rmtag]')){e.stopPropagation();e.preventDefault();const n=S.nodes.get(S.open);if(n){save({...n,tags:(n.tags||[]).filter(x=>x!==el.dataset.rmtag)});renderSheet()}return}
+  if(el=e.target.closest('[data-tagsearch]')){e.stopPropagation();e.preventDefault();openSearch('#'+el.dataset.tagsearch);return}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.addtag!==undefined&&(e.key==='Enter'||e.key===' '||e.key===',')){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;const n=S.nodes.get(S.open);if(!n)return;
+  if(TIPOS[v]&&!n.tipo){setField(n,'tipo',TIPOS[v])}else if(PERF[v]){save({...n,perfil:PERF[v]})}else save({...n,tags:[...new Set([...(n.tags||[]),TIPOS[v]||v])]});
+  t.value='';t.blur();renderSheet();setTimeout(()=>{const i=document.querySelector('[data-addtag]');if(i)i.focus()},30)}});
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
