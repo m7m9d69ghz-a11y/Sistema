@@ -427,15 +427,21 @@ function ctlMove(n,gk){return`<span class="ctl"><button data-mv="up" data-id="${
 function ctlDate(n){const t=today();return`<span class="ctl">${n.fecha!==t?`<button data-qd="${esc(n.id)}" data-dv="${t}">Hoy</button>`:''}${n.fecha!==addDays(t,1)?`<button data-qd="${esc(n.id)}" data-dv="${addDays(t,1)}">Mañana</button>`:''}</span>`}
 function group(gk,arr){arr.sort((a,b)=>dOrd(a)-dOrd(b));S.groups[gk]=arr.map(n=>n.id);return arr.map(n=>row(n,{date:false,ctl:arr.length>1?ctlMove(n,gk):''})).join('')}
 function vHoyTabs(){
-  const t=today(),w=addDays(t,7),T=tasks();
-  const tabs=[['hoy','Hoy',null],['sem','7 días',n=>n.fecha>t&&n.fecha<=w],['mas','Más adelante',n=>n.fecha>w],['curso','En curso',n=>n.estado==='en curso'||n.estado==='esperando'],['sin','Sin fecha',n=>!n.fecha],['quizas','Algún día',n=>false]];
-  const cur=tabs.find(x=>x[0]===S.qt)||tabs[0];
-  const nh=T.filter(n=>n.fecha&&n.fecha<=t).length;
-  const bar=`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===cur[0]?'on':''}">${x[1]}<i>${x[0]==='quizas'?all().filter(n=>n.tipo==='quizas'&&n.estado!=='archivo').length:x[2]?T.filter(x[2]).length:nh}</i></button>`).join('')}</div>`;
-  if(!cur[2])return bar+hoyBanners()+vHoy();
-  if(cur[0]==='quizas'){const q=all().filter(n=>n.tipo==='quizas'&&n.estado!=='archivo').sort((a,b)=>b.creado-a.creado);return bar+`<div class="meta" style="margin-bottom:6px">Ideas y cosas que quizás harás. No ensucian tus tareas.</div>`+(q.map(n=>row(n,{ctl:`<span class="ctl"><button data-activar="${esc(n.id)}">Activar</button></span>`})).join('')||empty('Nada en Algún día.'))+qa('quizas','Añadir a Algún día…')}
-  const items=T.filter(cur[2]).sort(byDate);
-  return bar+(items.length?items.map(n=>row(n,{ctl:cur[0]==='sin'?ctlQ(n):ctlDate(n)})).join(''):empty(cur[0]==='sin'?'Nada sin fecha.':'Nada aquí.'));
+  const t=today(),T=tasks(),dt=toDate(t),sun=addDays(t,(7-dt.getDay())%7),sun2=addDays(sun,7);
+  const nq=all().filter(n=>n.tipo==='quizas'&&n.estado!=='archivo').length;
+  const tabs=[['hoy','Hoy',T.filter(n=>n.fecha&&n.fecha<=t).length],['prox','Próximas',T.filter(n=>n.fecha>t).length],['pend','Pendientes',T.filter(n=>!n.fecha).length],['quizas','Algún día',nq]];
+  if(!tabs.some(x=>x[0]===S.qt))S.qt='hoy';
+  const bar=`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
+  if(S.qt==='hoy')return bar+hoyBanners()+vHoy();
+  if(S.qt==='prox'){
+    const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n,{ctl:ctlDate(n)})).join(''):''};
+    const h=g('Esta semana',n=>n.fecha>t&&n.fecha<=sun)+g('Próxima semana',n=>n.fecha>sun&&n.fecha<=sun2)+g('Más adelante',n=>n.fecha>sun2);
+    return bar+(h||empty('No tienes tareas programadas para los próximos días.'));
+  }
+  if(S.qt==='pend'){const a=T.filter(n=>!n.fecha).sort(byDate);
+    return bar+`<div class="meta" style="margin-bottom:6px">Lo que harás pronto, sin día fijo. Pásalas a hoy o mándalas a Algún día.</div>`+(a.map(n=>row(n,{ctl:ctlQ(n)})).join('')||empty('Nada pendiente.'))}
+  const q=all().filter(n=>n.tipo==='quizas'&&n.estado!=='archivo').sort((a,b)=>b.creado-a.creado);
+  return bar+`<div class="meta" style="margin-bottom:6px">Ideas que quizás harás. No ensucian tus tareas.</div>`+(q.map(n=>row(n,{ctl:`<span class="ctl"><button data-activar="${esc(n.id)}">Activar</button></span>`})).join('')||empty('Nada en Algún día.'))+qa('quizas','Añadir a Algún día…');
 }
 function vHoy(){
   const t=today();S.groups={};
@@ -461,7 +467,7 @@ function vHoy(){
   ${nIn?`<div class="row" data-v="inbox"><span class="dot"></span><div class="rb"><div class="rt">${nIn} por procesar</div><div class="meta">Ve al Inbox para clasificarlas</div></div></div>`:''}
   ${late.length?`<h2>Atrasado<span></span></h2>${late.map(n=>row(n,{ctl:ctlDate(n)})).join('')}`:''}
   <h2>Agenda<button data-act="newblk">Nuevo bloque</button></h2>${agenda||empty('Sin bloques ni citas hoy.')}
-  <h2>Sin bloque</h2>${loose.length?group('suelto',loose):empty(blocks.length?'Todo lo de hoy está en un bloque.':'Nada más para hoy. Programa tareas desde 7 días o Sin fecha.')}
+  <h2>Sin bloque</h2>${loose.length?group('suelto',loose):empty(blocks.length?'Todo lo de hoy está en un bloque.':'Nada más para hoy. Usa «Planificar el día» o pasa tareas desde Próximas y Pendientes.')}
   ${done.length?`<h2>Hechas hoy</h2>${list(done,{date:false})}`:''}
   <p class="note">${S.local?`Tus datos se guardan en este dispositivo. <button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label>`:'Para preparar el día o hacer la revisión semanal, pídeselo a Claude en el chat.'}</p>`;
 }
@@ -1208,7 +1214,7 @@ function rvSteps(){
     ['Lo atrasado',late.length?`<p class="meta">Decide: ¿hoy, mañana o algún día?</p>`+noOpen(late.map(n=>row(n,{ctl:ctlQ(n)})).join('')):'<p>Nada atrasado.</p>'],
     ['Proyectos sin siguiente acción',sinAcc.length?`<p class="meta">Cada proyecto activo necesita una tarea concreta. Ábrelos y añade la siguiente.</p>`+sinAcc.map(projRow).join(''):'<p>Todos tus proyectos tienen siguiente acción.</p>'],
     ['En curso y esperando',seg.length?`<p class="meta">¿Sigue igual? ¿Hay que insistir a alguien?</p>`+list(seg):'<p>Nada en espera.</p>'],
-    ['La semana que viene',sem.length?sem.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')+`<p class="meta">¿Falta algún bloque o turno? Créalo desde Calendario.</p>`:'<p class="meta">Semana libre. ¿Quieres programar algo desde Sin fecha?</p>'],
+    ['La semana que viene',sem.length?sem.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')+`<p class="meta">¿Falta algún bloque o turno? Créalo desde Calendario.</p>`:'<p class="meta">Semana libre. ¿Quieres programar algo desde Pendientes?</p>'],
     ['Algún día / Quizás',q.length?`<p class="meta">¿Alguna se convierte ya en tarea?</p>`+noOpen(q.map(n=>row(n,{ctl:`<span class="ctl"><button data-activar="${esc(n.id)}">Activar</button></span>`})).join('')):'<p>Nada en Algún día.</p>'],
     ['Tu negocio',fases?vNegocio():'<p class="meta">Cuando crees las fases en Sistema → Negocio, aquí repasarás tu siguiente paso.</p>'],
     ['Listo',`<p>Revisión semanal hecha. Buen trabajo.</p>${S.local?'<button class="btn ghost" data-exp>Exportar copia de seguridad</button>':''}`]];
@@ -1225,7 +1231,7 @@ function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q
 document.addEventListener('click',e=>{
   const g=k=>e.target.closest('['+k+']');let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=g('data-quizas')){stop();const n=S.nodes.get(el.dataset.quizas);if(n){const prev={...n};save({...n,tipo:'quizas',fecha:null,hora:null});toast('Movida a Algún día',()=>save(prev))}refreshSheet();return}
-  if(el=g('data-activar')){stop();const n=S.nodes.get(el.dataset.activar);if(n){save({...n,tipo:'tarea',estado:'pendiente'});toast('Ahora es una tarea sin fecha')}refreshSheet();return}
+  if(el=g('data-activar')){stop();const n=S.nodes.get(el.dataset.activar);if(n){save({...n,tipo:'tarea',estado:'pendiente'});toast('Ahora está en Pendientes')}refreshSheet();return}
   if(el=g('data-mkblk')){stop();const p=el.dataset.mkblk;S.plan=false;const n=newNode({text:'Bloque',tipo:'bloque',perfil:p,fecha:today(),hora:'09:00',fin:'11:00'});save(n);openNode(n.id);return}
   if(e.target.closest('#srch')){stop();openSearch();return}
   if(el=g('data-act')){const a=el.dataset.act;const go=f=>{stop();f()};
@@ -1329,7 +1335,7 @@ function renderPlan(){const t=today(),T=tasks();S.psel=S.psel||new Set();
   ${tur.length?`<p class="meta" style="margin:4px 0 0">Hoy trabajas ${tur.map(x=>x.hora+'–'+x.fin).join(' y ')}.</p>`:''}
   <h2>1 · Ya tienes para hoy<span>${hoy.length}</span></h2>${hoy.length?noOpen(list(hoy,{date:false})):'<p class="meta">Nada todavía.</p>'}
   <input class="qa" data-plnew placeholder="Añadir una tarea para hoy…" enterkeyhint="done" autocomplete="off">
-  <h2>2 · Elige qué más entra hoy</h2>${(late.length||prox.length||sin.length)?grp('Atrasadas',late)+grp('Próximos días',prox)+grp('Sin fecha',sin):'<p class="meta">No hay más tareas pendientes.</p>'}
+  <h2>2 · Elige qué más entra hoy</h2>${(late.length||prox.length||sin.length)?grp('Atrasadas',late)+grp('Próximos días',prox)+grp('Pendientes',sin):'<p class="meta">No hay más tareas pendientes.</p>'}
   <h2>3 · Bloques</h2>${pfs.length?pfs.map(p=>`<div class="row"><span class="pt p-${p}" style="flex:none">#${p}</span><div class="rb">${nT(hoy.filter(n=>n.perfil===p).length)} hoy</div>${blk(p)?'<span class="meta">Tiene bloque</span>':`<span class="ctl"><button data-mkblk="${p}">Crear bloque</button></span>`}</div>`).join(''):'<p class="meta">Cuando tengas tareas para hoy, aquí creas sus bloques.</p>'}
   ${getKey()?'<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="plai">Que Claude me prepare el día</button></div>':''}
   <div class="pf" style="position:sticky;bottom:0;background:var(--bg);padding-bottom:4px"><button class="btn ghost" data-act="plclose">Listo</button><button class="btn" data-act="plsel" ${k?'':'disabled'}>${k?'Pasar '+k+' a hoy':'Selecciona tareas'}</button></div>`;
