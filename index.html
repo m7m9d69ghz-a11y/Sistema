@@ -517,7 +517,7 @@ function vInbox(){
 }
 function resolveBack(text){return String(text||'').replace(/@\{([\w-]+)\}/g,(m,i)=>{const r=S.nodes.get(i);if(!r)return'';const name=plain(r.text).replace(/^@/,'');S.epick[name]=i;return'@'+name})}
 function vCal(){
-  const d=S.cal,dt=toDate(d),mon=addDays(d,-((dt.getDay()+6)%7)),t=today(),H=52,from=6,cm=S.cm||'dia';
+  const d=S.cal,dt=toDate(d),mon=addDays(d,-((dt.getDay()+6)%7)),t=today(),H=52,from=0,cm=S.cm||'dia';
   const onDay=x=>all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha===x&&isAg(n));
   const week=[...Array(7)].map((_,i)=>addDays(mon,i));
   const modes=`<div class="tabs2">${[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,l])=>`<button data-cm="${k}" class="${k===cm?'on':''}">${l}</button>`).join('')}</div>`;
@@ -555,7 +555,7 @@ function vSys(){
   if(S.bopen&&SCH[S.bopen])return vProy();
   if(S.page){const pg=PAGES[S.page];if(pg){let h=pg(true);h=h.replace(/<h2><button class="hp" data-page="[^"]*">([^<]*)<span[^>]*> ›<\/span><\/button>/g,(m,tt)=>tt===PT[S.page]?'<h2 class="r0">':'<h2>'+tt);return`<div class="pg"><div class="hero"><h1>${PT[S.page]||''}</h1><p>${pageSum(S.page)}</p></div>${h}</div>`}}
   const sBases=`${H('Bases','bases')}<div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Todas tus bases de datos</div><div class="meta">Proyectos, tareas, notas, compras, deudas, turnos…</div></div><span class="meta" style="align-self:center">›</span></div>`;
-  if(S.prof==='negocio')return tabs+vNegocio()+B(secObjetivos())+(all().some(n=>n.tipo==='habito'&&n.perfil==='negocio'&&n.estado!=='archivo')?B(secHabitos()):'')+B(sBases);
+
   const t=today(),w=addDays(t,7),T=tasks();
   const late=T.filter(n=>n.fecha&&n.fecha<t),hoy=T.filter(n=>n.fecha===t),sem=T.filter(n=>n.fecha>t&&n.fecha<=w);
   const nIn=all().filter(n=>inInbox(n)&&n.perfil===S.fp).length;
@@ -569,8 +569,8 @@ function vSys(){
   const sProj=secProyectos(),sSeg=secSeguimiento();
   const sAg=`${H('Próximos 7 días','semana')}${agenda.length?agenda.map(n=>{const r=agendaRow(n);return r.replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · ')}).join(''):empty('Nada con hora esta semana.')}`;
   const sNot=secNotas();
-  if(S.fp==='personal')return tabs+kp+[secObjetivos(),secCompras(),secHabitos(),secHorario(),secDinero(),secDeudas(),secRutinas(),sSeg,sProj,secCarta(),sAg,sNot,sBases].map(B).join('');
-  return tabs+kp+[secObjetivos(),sProj,sSeg,sAg,sNot,sBases].map(B).join('');
+
+  return tabs+panelBlocks(S.prof||'todo',{kp,sProj,sSeg,sAg,sNot,sBases});
 }
 function cell(n,k){
   if(k==='estado')return EST[n.estado]||'';if(k==='perfil')return n.perfil?PL[n.perfil]:'';
@@ -730,6 +730,7 @@ function render(){
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
+  if(S.view==='cal'&&(S.cm||'dia')==='dia'&&S.calTop!==S.cal){S.calTop=S.cal;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
   if(S.rv!=null&&!S.open){if(!(p.contains(document.activeElement)))renderReview()}else if(S.plan&&!S.open){if(!(p.contains(document.activeElement)))renderPlan()}
   if(S.open){if(!(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))renderSheet();else S.sdirty=true}
 }
@@ -1389,6 +1390,30 @@ document.addEventListener('click',e=>{let el;
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.addtag!==undefined&&(e.key==='Enter'||e.key===' '||e.key===',')){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;const n=S.nodes.get(S.open);if(!n)return;
   if(TIPOS[v]&&!n.tipo){setField(n,'tipo',TIPOS[v])}else if(PERF[v]){save({...n,perfil:PERF[v]})}else save({...n,tags:[...new Set([...(n.tags||[]),TIPOS[v]||v])]});
   t.value='';t.blur();renderSheet();setTimeout(()=>{const i=document.querySelector('[data-addtag]');if(i)i.focus()},30)}});
+const PBL={cifras:'Cifras',camino:'Camino hasta abrir',objetivos:'Objetivos',compras:'Compras',habitos:'Hábitos',horario:'Horario de trabajo',dinero:'Dinero',deudas:'Deudas',rutinas:'Rutinas',seguimiento:'Seguimiento',proyectos:'Proyectos',carta:'Carta',semana:'Próximos 7 días',notas:'Notas',bases:'Bases'};
+const PDEF={personal:['cifras','objetivos','compras','habitos','horario','dinero','deudas','rutinas','seguimiento','proyectos','carta','semana','notas','bases'],negocio:['camino','objetivos','habitos','proyectos','seguimiento','semana','notas','bases'],todo:['cifras','objetivos','proyectos','seguimiento','semana','notas','bases']};
+const POFF={negocio:['proyectos','seguimiento','semana','notas']};
+function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
+  let list=cur?cur.filter(x=>PBL[x.k]):PDEF[pf].map(k=>({k,on:!(POFF[pf]||[]).includes(k)}));
+  for(const k of all_)if(!list.some(x=>x.k===k)&&!(k==='camino'&&pf!=='negocio'))list.push({k,on:false});
+  return list}
+function savePanelCfg(pf,list){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,panels:{...(c.panels||{}),[pf]:list}})}
+function panelBlocks(pf,x){const out=[];
+  for(const {k,on} of panelCfg(pf)){if(!on)continue;
+    const h={cifras:()=>x.kp,camino:()=>vNegocio(),objetivos:()=>B(secObjetivos()),compras:()=>B(secCompras()),habitos:()=>B(secHabitos()),horario:()=>B(secHorario()),dinero:()=>B(secDinero()),deudas:()=>B(secDeudas()),rutinas:()=>B(secRutinas()),seguimiento:()=>B(x.sSeg),proyectos:()=>B(x.sProj),carta:()=>B(secCarta()),semana:()=>B(x.sAg),notas:()=>B(x.sNot),bases:()=>B(x.sBases)}[k];
+    if(h)out.push(h())}
+  return out.join('')+`<p style="text-align:center;margin:18px 0 0"><button class="link" data-act="editpanel">Editar este panel</button></p>`}
+function openPanelEdit(){const pf=S.prof||'todo',list=panelCfg(pf);S.open=null;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">panel ${pf==='todo'?'Todo':PL[pf]}</span></div><div class="ttl">Editar panel</div>
+  <p class="meta" style="margin-top:2px">Elige qué bloques ves y en qué orden. Puedes cambiarlo cuando quieras${pf==='negocio'?', por ejemplo quitar «Camino hasta abrir» cuando abras':''}.</p>
+  ${list.map((x,i)=>`<div class="row"><label class="selr" style="display:flex;gap:12px;flex:1;cursor:pointer"><input type="checkbox" data-pbon="${i}" ${x.on?'checked':''}><div class="rb">${PBL[x.k]}</div></label><span class="ctl"><button data-pbmv="${i}:-1" aria-label="Subir" ${i?'':'disabled'}>↑</button><button data-pbmv="${i}:1" aria-label="Bajar" ${i<list.length-1?'':'disabled'}>↓</button></span></div>`).join('')}
+  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="pbreset">Restablecer</button><button class="btn" data-act="close">Listo</button></div>`;$('#sheet').hidden=false}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pbon!==undefined){const pf=S.prof||'todo',l=panelCfg(pf);l[+t.dataset.pbon].on=t.checked;savePanelCfg(pf,l)}});
+document.addEventListener('click',e=>{let el;
+  if(el=e.target.closest('[data-pbmv]')){e.stopPropagation();e.preventDefault();const [i,d]=el.dataset.pbmv.split(':').map(Number),pf=S.prof||'todo',l=panelCfg(pf),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];savePanelCfg(pf,l);openPanelEdit();return}
+  if(el=e.target.closest('[data-act]')){const a=el.dataset.act;
+    if(a==='editpanel'){e.stopPropagation();openPanelEdit();return}
+    if(a==='pbreset'){e.stopPropagation();const pf=S.prof||'todo',c=S.nodes.get('cfg-app');if(c){const ps={...(c.panels||{})};delete ps[pf];save({...c,panels:ps})}openPanelEdit();return}}},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
