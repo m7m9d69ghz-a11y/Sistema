@@ -116,7 +116,7 @@ h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .menu button:hover{background:var(--soft)}
 .menu button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);align-self:center}
 </style>
-<header><div class="wrap"><div class="top"><div class="hd"><button class="ib" id="back" hidden aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
+<header><div class="wrap"><div class="top"><div class="hd"><button class="ib" id="back" hidden aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="filt" hidden aria-label="Filtros"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><i class="fdot" hidden></i></button><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
 <nav class="menu" id="prof" aria-label="Perfil" hidden><button data-p="">Todo</button><button data-p="personal">Personal</button><button data-p="negocio">Negocio</button></nav></div></div></header>
 
 <style>
@@ -214,6 +214,8 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .mrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.wls .mrow:last-child{border-bottom:0}.mi{flex:1;min-width:0}.mn{font-size:13px;color:var(--mut);font-weight:600}.mv{font-size:20px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.mv span{font-size:13px;font-weight:600;margin-left:4px}
 .up{color:#12B76A}.dn{color:var(--late)}.spk{flex:none;color:var(--ink);opacity:.8}
 .mlog{display:flex;gap:8px;margin:6px 0 10px}.mlog input{flex:1;min-width:0;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink)}
+#filt{position:relative}.fdot{position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--late)}
+.fact{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);margin:0 0 6px}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -444,11 +446,11 @@ function saveLocal(){try{localStorage.setItem('sys.nodes',JSON.stringify(all()))
 function loadLocal(){try{for(const n of JSON.parse(localStorage.getItem('sys.nodes')||'[]'))if(n&&n.id)S.nodes.set(n.id,n)}catch(e){}}
 function save(n){
   n.upd=Date.now();S.nodes.set(n.id,n);render();
-  if(S.local||!col){saveLocal();schedSync();return}
+  if(S.local||!col){saveLocal();markDirty(n.id);schedSync();sbSched();return}
   S.pending.add(n.id);
   col.doc(n.id).set(JSON.parse(JSON.stringify(n))).then(()=>S.pending.delete(n.id),()=>{S.pending.delete(n.id);toast('No se ha podido guardar. Revisa la conexión.')});
 }
-function del(id){S.nodes.delete(id);tomb(id);if(S.local||!col){saveLocal();schedSync();return}col.doc(id).delete().catch(()=>{})}
+function del(id){S.nodes.delete(id);tomb(id);if(S.local||!col){saveLocal();markDirty(id);schedSync();sbSched();return}col.doc(id).delete().catch(()=>{})}
 function setSync(t){$('#sync').textContent=t}
 
 /* ---------- captura ---------- */
@@ -542,7 +544,7 @@ function vHoyTabs(){
   const nq=all().filter(n=>n.tipo==='quizas'&&n.estado!=='archivo').length;
   const tabs=[['hoy','Hoy',T.filter(n=>n.fecha&&n.fecha<=t).length],['prox','Próximas',T.filter(n=>n.fecha>t).length],['pend','Pendientes',T.filter(n=>!n.fecha).length],['quizas','Algún día',nq]];
   if(!tabs.some(x=>x[0]===S.qt))S.qt='hoy';
-  const bar=hoyFilters()+`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
+  const bar=hoyActive()+`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
   if(S.qt==='hoy'){const wd=waitDue();return bar+hoyBanners()+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
   if(S.qt==='prox'){
     const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n)).join(''):''};
@@ -845,7 +847,8 @@ function render(){
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
   S.dirty=false;
   syncCT();
-  syncAreas();ensureAreas();if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar()}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>cloudSync(true),800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
+  {const f=$('#filt');if(f){f.hidden=S.view!=='hoy';const d=f.querySelector('.fdot');if(d)d.hidden=!(S.fc||S.ft||S.fe)}}
+  syncAreas();ensureAreas();if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar()}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
   if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
@@ -1010,7 +1013,7 @@ function exportData(){
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ol){commit(t);return}
-  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;for(const n of arr||[])if(n&&n.id){S.nodes.set(n.id,{...n,upd:Date.now()});k++}saveLocal();schedSync();render();toast(k+' elementos importados')}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
+  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;for(const n of arr||[])if(n&&n.id){S.nodes.set(n.id,{...n,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();render();toast(k+' elementos importados')}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
 });
 
 /* ---------- IA (clave propia) ---------- */
@@ -1118,7 +1121,7 @@ function openSettings(){
   <h2>Copia de seguridad</h2>
   <p class="meta" style="margin-top:0">Si borras el icono de la app se borran los datos. Exporta una copia de vez en cuando: elige «Guardar en Archivos» → iCloud Drive.</p>
   <p><button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label></p>
-  <h2>Copia en la nube</h2>${syncHTML()}
+  ${acctHTML()}${!sbOn()||ghCfg()?`<h2>Copia en GitHub</h2>${syncHTML()}`:''}
   <h2>Copias automáticas</h2><p class="meta" style="margin-top:0">Cada día se guarda una copia dentro del móvil (las últimas 7). Si algo sale mal, restaura una.</p>${snapHTML()}
   <h2>Contextos</h2><div class="f"><label for="ctxin">Dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>
   <h2>Capturar con Siri</h2><ol class="meta guide"><li>Abre la app Atajos y toca + para crear uno nuevo.</li><li>Añade la acción «Dictar texto».</li><li>Añade «Copiar en el portapapeles».</li><li>Añade «Mostrar notificación» con el texto «Copiado. Abre Sistema y toca Pegar».</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar».</li></ol><p class="meta">Luego, en el Inbox, toca el botón Pegar (el del portapapeles) y pulsa guardar.</p>`;
@@ -1340,8 +1343,9 @@ function hoyBanners(){
   const t=today(),out=[];
   if(new Date().getDay()===0&&lsGet('sys.lastReview')!==t)out.push(`<div class="next" data-act="review"><small>Es domingo</small><b>Revisión semanal</b><div class="meta">Unos minutos para dejar todo en orden.</div></div>`);
   {const dm=new Date().getDate(),mo=new Date().getMonth();if(dm<=7&&mo%3===0&&lsGet('sys.lastQ')!==qk())out.push(`<div class="next" data-act="review" data-rk="tri"><small>Empieza el trimestre</small><b>Revisión trimestral</b><div class="meta">Revisa tus áreas y fija los objetivos de los próximos tres meses.</div></div>`);else if(dm<=7&&lsGet('sys.lastMonth')!==ym())out.push(`<div class="next" data-act="review" data-rk="mes"><small>Empieza el mes</small><b>Revisión mensual</b><div class="meta">Repasa áreas, objetivos y proyectos.</div></div>`)}
+  if(sbOn()&&!sbSess())out.push(`<div class="next" data-goacct><small>${S.sbErr?'Sesión caducada':'Tus datos, a salvo'}</small><b>${S.sbErr?'Vuelve a entrar en tu cuenta':'Crea tu cuenta o entra'}</b><div class="meta">Guarda todo en la nube y úsalo en cualquier dispositivo.</div></div>`);
   const lb=lsGet('sys.lastBackup'),dd=lb?Math.round((toDate(t)-toDate(lb))/864e5):null;
-  if(S.local&&all().length>5&&(dd===null||dd>=7))out.push(`<div class="next" data-exp><small>Copia de seguridad</small><b>${dd===null?'Aún no has hecho ninguna copia':'Hace '+dd+' días de tu última copia'}</b><div class="meta">Toca para exportarla y guárdala en Archivos o iCloud.</div></div>`);
+  if(S.local&&!sbSess()&&all().length>5&&(dd===null||dd>=7))out.push(`<div class="next" data-exp><small>Copia de seguridad</small><b>${dd===null?'Aún no has hecho ninguna copia':'Hace '+dd+' días de tu última copia'}</b><div class="meta">Toca para exportarla y guárdala en Archivos o iCloud.</div></div>`);
   const late=tasks().filter(n=>n.fecha&&n.fecha<t).length;
   return out.join('')+`<div class="bar" style="margin:2px 0 4px"><button class="link" data-act="plan">Planificar el día${late?' ('+late+' atrasadas)':''}</button><span class="meta">Revisión: <button class="link" data-act="review" data-rk="sem">semanal</button> · <button class="link" data-act="review" data-rk="mes">mensual</button> · <button class="link" data-act="review" data-rk="tri">trimestral</button></span></div>`;
 }
@@ -1666,6 +1670,10 @@ function getCtx(){const c=S.nodes.get('cfg-app');return(c&&c.ctx)||CTXDEF}
 const TIEMPOS=[['5','5 min'],['15','15 min'],['30','30 min'],['60','1 hora'],['120','2 h o más']];
 const ENERG=[['baja','Baja'],['media','Media'],['alta','Alta']];
 function fOk(n){if(S.fc&&n.ctx!==S.fc)return false;if(S.ft&&(!n.tiempo||+n.tiempo>+S.ft))return false;if(S.fe&&n.energia!==S.fe)return false;return true}
+function hoyActive(){const p=[];if(S.fc)p.push(esc(S.fc));if(S.ft)p.push('Hasta '+(TIEMPOS.find(x=>x[0]===S.ft)||['',''])[1]);if(S.fe)p.push('Energía '+(ENERG.find(x=>x[0]===S.fe)||['',''])[1].toLowerCase());
+  return p.length?`<div class="fact"><span>Filtrado: ${p.join(' · ')}</span><button class="link" data-hfil-clear>Quitar</button></div>`:''}
+function openFilters(){S.open=null;const s=(k,l,opts)=>`<div class="q">${l}</div><div class="opts"><button data-hfv="${k}:" class="${!S[k]?'on':''}">Todos</button>${opts.map(([v,t])=>`<button data-hfv="${k}:${esc(v)}" class="${S[k]===v?'on':''}">${esc(t)}</button>`).join('')}</div>`;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">filtros</span></div><div class="ttl">Filtrar tareas</div><p class="meta" style="margin-top:2px">Muestra solo lo que puedes hacer ahora.</p>${s('fc','Contexto',getCtx().map(c=>[c,c]))}${s('ft','Tiempo disponible',TIEMPOS.map(([v,t])=>[v,'Hasta '+t]))}${s('fe','Energía',ENERG)}<div class="pf"><button class="btn ghost" data-hfil-clear>Quitar filtros</button><button class="btn" data-act="close">Ver tareas</button></div>`;$('#sheet').hidden=false}
 function hoyFilters(){const s=(k,l,opts)=>`<select data-hfil="${k}" class="hfs${S[k]?' on':''}" aria-label="${l}"><option value="">${l}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${S[k]===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
   const any=S.fc||S.ft||S.fe;
   return`<div class="hfil">${s('fc','Contexto',getCtx().map(c=>[c,c]))}${s('ft','Tiempo',TIEMPOS.map(([v,t])=>[v,'Hasta '+t]))}${s('fe','Energía',ENERG)}${any?'<button class="link" data-hfil-clear>Quitar</button>':''}</div>`}
@@ -1723,10 +1731,12 @@ function autoSnap(){if(S.snapOk||!S.ready||!S.local)return;S.snapOk=true;const t
   try{localStorage.setItem('sys.snaps',JSON.stringify(nl.slice(0,7)))}catch(e){}}
 function snapHTML(){const l=snaps();return l.length?l.map(d=>`<div class="row"><span class="dot"></span><div class="rb"><div class="rt">${fdate(d)}</div><div class="meta">${(()=>{try{return JSON.parse(localStorage.getItem('sys.snap.'+d)||'[]').length+' elementos'}catch(e){return''}})()}</div></div><span class="ctl"><button data-snap="${d}">Restaurar</button></span></div>`).join(''):'<p class="meta">La primera se hará hoy al abrir la app.</p>'}
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
-  if(e.target.closest('[data-hfil-clear]')){stop();S.fc=S.ft=S.fe='';render();return}
+  if(e.target.closest('[data-hfil-clear]')){stop();S.fc=S.ft=S.fe='';render();if(!$('#sheet').hidden)openFilters();return}
+  if(e.target.closest('#filt')){stop();openFilters();return}
+  if(el=e.target.closest('[data-hfv]')){stop();const [k,...v]=el.dataset.hfv.split(':');S[k]=v.join(':');render();openFilters();return}
   if(e.target.closest('#paste')){stop();const c=$('#cap');if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{t=(t||'').trim();if(!t){toast('No hay nada copiado');return}if(c){c.value=t;c.focus();c.dispatchEvent(new Event('input',{bubbles:true}))}}).catch(()=>toast('Permite pegar para usar este botón'));else toast('Tu navegador no permite pegar así');return}
   if(el=e.target.closest('[data-snap]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}
-    try{const arr=JSON.parse(localStorage.getItem('sys.snap.'+el.dataset.snap)||'[]');if(!arr.length)throw 0;exportSilent();const now=Date.now(),keep=new Set(arr.map(n=>n.id));for(const n of all())if(!keep.has(n.id))tomb(n.id);S.nodes=new Map(arr.map(n=>[n.id,{...n,upd:now}]));saveLocal();schedSync();$('#sheet').hidden=true;S.areasOk=false;render();toast('Copia del '+fdate(el.dataset.snap).toLowerCase()+' restaurada')}catch(err){toast('No se pudo restaurar esa copia')}return}
+    try{const arr=JSON.parse(localStorage.getItem('sys.snap.'+el.dataset.snap)||'[]');if(!arr.length)throw 0;exportSilent();const now=Date.now(),keep=new Set(arr.map(n=>n.id));for(const n of all())if(!keep.has(n.id))tomb(n.id);S.nodes=new Map(arr.map(n=>[n.id,{...n,upd:now}]));saveLocal();if(sbSess()){const d=dirty();for(const n of arr)d.add(n.id);for(const id of Object.keys(tombs()))d.add(id);setDirty(d)}schedSync();sbSched();$('#sheet').hidden=true;S.areasOk=false;render();toast('Copia del '+fdate(el.dataset.snap).toLowerCase()+' restaurada')}catch(err){toast('No se pudo restaurar esa copia')}return}
   if(el=e.target.closest('[data-act="review"]')){S.rk=el.dataset.rk||'sem'}
 },true);
 function exportSilent(){try{localStorage.setItem('sys.snap.antes',JSON.stringify(all()))}catch(e){}}
@@ -1927,6 +1937,60 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 },true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.add!=='blkc')return;e.preventDefault();e.stopPropagation();
   const b=S.nodes.get(S.open),v=t.value.trim();if(!b||!v)return;const c=newNode({text:v,tipo:'compra',perfil:null,sinArea:true});save(c);save({...S.nodes.get(b.id),items:[...(b.items||[]),c.id]});t.value='';renderSheet();setTimeout(()=>{const i=document.querySelector('[data-add="blkc"]');if(i)i.focus()},30)},true);
+/* ---------- cuentas y sincronización (Supabase) ---------- */
+const SB_URL='',SB_KEY='';
+const sbOn=()=>!!(SB_URL&&SB_KEY);
+function sbSess(){try{return JSON.parse(localStorage.getItem('sys.sb')||'null')}catch(e){return null}}
+function sbSetSess(s){try{s?localStorage.setItem('sys.sb',JSON.stringify(s)):localStorage.removeItem('sys.sb')}catch(e){}}
+function dirty(){try{return new Set(JSON.parse(localStorage.getItem('sys.dirty')||'[]'))}catch(e){return new Set()}}
+function setDirty(d){try{localStorage.setItem('sys.dirty',JSON.stringify([...d]))}catch(e){}}
+function markDirty(id){if(!sbOn()||!sbSess())return;const d=dirty();d.add(id);setDirty(d)}
+async function sbAuth(path,body){const r=await fetch(SB_URL+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_code||j.msg||j.error_description||j.error||('http'+r.status));return j}
+function sbKeep(j){const s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+((j.expires_in||3600)-60)*1000,uid:j.user&&j.user.id,email:j.user&&j.user.email};sbSetSess(s);return s}
+async function sbToken(){let s=sbSess();if(!s)throw new Error('nosess');if(Date.now()<s.exp)return s.at;
+  try{const j=await sbAuth('token?grant_type=refresh_token',{refresh_token:s.rt});s=sbKeep(j);return s.at}catch(e){if(/refresh|invalid|not_found|session/i.test(e.message)){sbSetSess(null);S.sbErr='Tu sesión ha caducado. Vuelve a entrar.'}throw e}}
+async function sbRest(path,opt={}){const t=await sbToken();const r=await fetch(SB_URL+'/rest/v1/'+path,{...opt,headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json',...(opt.headers||{})}});if(!r.ok)throw new Error('http'+r.status);return r.status===204||r.status===201&&!(opt.headers||{}).Prefer?.includes('representation')?null:r.json().catch(()=>null)}
+let sbBusy=false,sbAgain=false,sbT=null;
+async function sbSync(quiet){if(!sbOn()||!sbSess()||!S.ready)return;if(sbBusy){sbAgain=true;return}sbBusy=true;S.syncSt='Sincronizando…';updSyncUI();
+  try{const D=dirty();let since=+lsGet('sys.sbPull')||0,mx=since,changed=false;const T=tombs();
+    for(let off=0;off<100000;off+=1000){const rows=await sbRest(`nodes?select=id,data,upd,deleted&upd=gt.${Math.max(0,since-600000)}&order=upd.asc&offset=${off}&limit=1000`);
+      for(const r of rows||[]){mx=Math.max(mx,r.upd);const l=S.nodes.get(r.id);
+        if(r.deleted){if(l&&(l.upd||l.creado||0)<=r.upd){S.nodes.delete(r.id);changed=true;D.delete(r.id)}if(!T[r.id]||T[r.id]<r.upd)T[r.id]=r.upd}
+        else if(!l||(r.upd>(l.upd||l.creado||0))){if(T[r.id]&&T[r.id]>=r.upd)continue;S.nodes.set(r.id,r.data);changed=true;D.delete(r.id)}}
+      if(!rows||rows.length<1000)break}
+    setTombs(T);if(changed){saveLocal();const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))&&$('#sheet').hidden)render()}
+    const ids=[...D];for(let i=0;i<ids.length;i+=400){const batch=ids.slice(i,i+400).map(id=>{const n=S.nodes.get(id);return n?{id,data:n,upd:n.upd||n.creado||Date.now(),deleted:false}:{id,data:{},upd:T[id]||Date.now(),deleted:true}});
+      await sbRest('nodes?on_conflict=user_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(batch)});
+      const d2=dirty();for(const b of batch)d2.delete(b.id);setDirty(d2)}
+    lsSet('sys.sbPull',String(mx));lsSet('sys.lastSync',String(Date.now()));S.syncSt='';S.syncErr='';S.sbErr=''}
+  catch(e){S.syncSt='';S.syncErr=S.sbErr||(e.message==='nosess'?'':'Sin conexión. Se sincronizará más tarde.');if(!quiet&&S.syncErr)toast(S.syncErr)}
+  sbBusy=false;updSyncUI();if(sbAgain){sbAgain=false;setTimeout(()=>sbSync(true),500)}}
+function sbSched(){if(!sbOn()||!sbSess())return;clearTimeout(sbT);sbT=setTimeout(()=>sbSync(true),2500)}
+const AERR={invalid_credentials:'Email o contraseña incorrectos.',email_not_confirmed:'Confirma tu email: te hemos enviado un enlace.',user_already_exists:'Ya existe una cuenta con ese email. Entra con tu contraseña.',weak_password:'La contraseña es demasiado débil: usa al menos 8 caracteres.',over_email_send_rate_limit:'Demasiados intentos. Espera unos minutos.',validation_failed:'Revisa el email.'};
+async function sbLogin(mode){const em=($('#sbem')||{}).value.trim(),pw=($('#sbpw')||{}).value;if(!em||!pw){toast('Escribe tu email y una contraseña');return}if(pw.length<8){toast('La contraseña debe tener al menos 8 caracteres');return}
+  try{if(mode==='up'){const j=await sbAuth('signup',{email:em,password:pw});if(!j.access_token){toast('Cuenta creada. Abre el email que te hemos enviado para confirmarla y luego entra.');return}await sbStart(j);return}
+    const j=await sbAuth('token?grant_type=password',{email:em,password:pw});await sbStart(j)}
+  catch(e){toast(AERR[e.message]||'No se pudo: '+e.message)}}
+async function sbStart(j){const prev=lsGet('sys.sbUser');const s=sbKeep(j);
+  if(prev&&prev!==s.uid){exportSilent();S.nodes=new Map();saveLocal();setTombs({});lsSet('sys.sbPull','0')}
+  lsSet('sys.sbUser',s.uid);if(!prev||prev!==s.uid){lsSet('sys.sbPull','0');setDirty(new Set(all().map(n=>n.id)))}
+  toast('Sesión iniciada');await sbSync();S.areasOk=false;openSettings();render()}
+async function sbForgot(){const em=($('#sbem')||{}).value.trim();if(!em){toast('Escribe tu email arriba');return}try{await sbAuth('recover',{email:em});toast('Te hemos enviado un email para cambiar la contraseña')}catch(e){toast(AERR[e.message]||'No se pudo enviar')}}
+function acctHTML(){if(!sbOn())return'';const s=sbSess();
+  if(s)return`<h2>Tu cuenta</h2><p class="meta" style="margin-top:0">Conectado como <b>${esc(s.email||'')}</b>. Tus datos se guardan en tu cuenta y se sincronizan entre tus dispositivos.</p><p class="meta" id="syncst">${syncLine()}</p><div class="bar"><button class="link" data-sbsync>Sincronizar ahora</button><button class="link" data-sbout style="color:var(--late)">Cerrar sesión</button></div>`;
+  return`<h2>Tu cuenta</h2>${S.sbErr?`<p class="meta" style="color:var(--late);margin-top:0">${esc(S.sbErr)}</p>`:''}<p class="meta" style="margin-top:0">Entra o crea una cuenta para guardar tus datos en la nube y usarlos en todos tus dispositivos. Lo que ya tienes aquí se sube a tu cuenta.</p>
+  <div class="f"><label for="sbem">Email</label><input id="sbem" type="email" autocomplete="email" autocapitalize="off" spellcheck="false"></div>
+  <div class="f"><label for="sbpw">Contraseña</label><input id="sbpw" type="password" autocomplete="current-password" placeholder="Mínimo 8 caracteres"></div>
+  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-sbup>Crear cuenta</button><button class="btn" data-sbin>Entrar</button></div><p style="margin:8px 0 0"><button class="link" data-sbforgot>He olvidado la contraseña</button></p>`}
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(e.target.closest('[data-sbin]')){stop();sbLogin('in');return}
+  if(e.target.closest('[data-sbup]')){stop();sbLogin('up');return}
+  if(e.target.closest('[data-sbforgot]')){stop();sbForgot();return}
+  if(e.target.closest('[data-sbsync]')){stop();sbSync();return}
+  if(el=e.target.closest('[data-sbout]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Tus datos se quedan en este móvil';return}const s=sbSess();sbSetSess(null);if(s)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.at}}).catch(()=>{});toast('Sesión cerrada');openSettings();return}
+  if(e.target.closest('[data-goacct]')){stop();openSettings();setTimeout(()=>{const i=$('#sbem');if(i)i.scrollIntoView({block:'center'})},80);return}
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sbSync(true)});
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
