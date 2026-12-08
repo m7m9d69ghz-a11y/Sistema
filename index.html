@@ -656,7 +656,8 @@ function vCal(){
 function vSys(){
   let sv=S.sv||'panel';if(sv==='bases')sv='panel';
   const tb=(k,l)=>`<button data-sv="${k}" class="${sv===k?'on':''}">${l}</button>`;
-  const tabs=`<div class="tabs2">${tb('panel','Panel')}${tb('claude','Claude')}${tb('tags','Guía')}${tb('archivo','Archivo')}</div>`;
+  if(S.prof&&sv!=='panel'){S.sv=sv='panel'}
+  const tabs=S.prof?'':`<div class="tabs2">${tb('panel','Panel')}${tb('claude','Claude')}${tb('tags','Guía')}${tb('archivo','Archivo')}</div>`;
   if(sv==='claude')return tabs+vChat();
   if(sv==='archivo')return tabs+vArchivo();
   if(sv==='tags')return tabs+vGuia();
