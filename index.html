@@ -117,6 +117,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .bg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bt{border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;min-height:84px;display:flex;flex-direction:column;justify-content:space-between}.bt b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1}.bt span{color:var(--mut);font-size:14px}.bgt{font-size:12.5px;color:var(--mut);margin:14px 0 6px}.bg.sm{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.bg.sm .bt{min-height:64px;padding:10px;border-radius:12px}.bg.sm .bt b{font-size:20px}.bg.sm .bt span{font-size:12.5px}
 .blk{background:var(--soft);border-radius:18px;padding:2px 16px 12px;margin:12px 0}.blk>h2:first-child,.blk>.bgt:first-child{margin-top:14px}.blk h2{font-size:15px;color:var(--ink);font-weight:650}.blk h2 .hp{color:var(--ink);font-size:15px;font-weight:650}.blk .row{border-bottom-color:light-dark(#e4e4e1,#2a2a29)}.blk .row:last-child{border-bottom:0}.blk .qa{border-bottom:0;padding-bottom:4px}.blk .kp>div{background:var(--bg);border-color:transparent}
 .pg .blk{background:none;padding:0;margin:0;border-radius:0}
+.dp{position:relative;display:block;padding:10px 0;cursor:pointer}.dp input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -621,21 +622,21 @@ function sheetHTML(n){
     +(FIXP.includes(n.tipo)?'':fr('Perfil',`<div class="opts">${['personal','negocio'].map(p=>`<button data-sp="${p}" class="${n.perfil===p?'on':''}">${PL[p]}</button>`).join('')}${TW.includes(n.tipo)&&n.perfil!=='negocio'?`<button data-tw class="${n.trabajo?'on':''}">#trabajo</button>`:''}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['hecho','Hecho']]));
   if(n.tipo==='proyecto'||n.tipo==='objetivo')f+=fr('Estado',sel('estado',[['activo','Activo'],['en pausa','En pausa'],['hecho','Terminado']]));
-  if(n.tipo==='objetivo')f+=fr('Fecha límite',`<input type="date" data-f="limite" value="${n.limite||''}">`);
+  if(n.tipo==='objetivo')f+=fr('Fecha límite',`${dp('limite',n.limite)}`);
   if(n.tipo==='proyecto'){const ob=all().filter(x=>x.tipo==='objetivo'&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.objetivo));f+=fr('Objetivo',`<select data-f="objetivo" class="rel"><option value="">Ninguno</option>${ob.map(x=>`<option value="${esc(x.id)}" ${n.objetivo===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`)}
   const num=(k,v)=>`<input type="number" inputmode="decimal" step="0.01" data-f="${k}" value="${v??''}" placeholder="0">`;
-  if(n.tipo==='fijo')f+=fr('Importe €',num('importe',n.importe))+fr('Cada',sel('frec',Object.entries(FREC)))+fr('Próximo pago',`<input type="date" data-f="proximo" value="${n.proximo||''}">`);
-  if(n.tipo==='deuda')f+=fr('Pago',sel('frec',[['unico','Pago único'],...Object.entries(FREC)]))+fr(n.frec==='unico'?'Importe €':'Cuota €',num('importe',n.importe))+fr('Total €',num('total',n.total))+fr('Pendiente €',num('pendiente',n.pendiente))+fr(n.frec==='unico'?'Fecha de pago':'Próximo pago',`<input type="date" data-f="proximo" value="${n.proximo||''}">`);
-  if(n.tipo==='meta')f+=fr('Objetivo €',num('objetivo',n.objetivo))+fr('Ahorrado €',num('ahorrado',n.ahorrado))+fr('Fecha límite',`<input type="date" data-f="limite" value="${n.limite||''}">`);
+  if(n.tipo==='fijo')f+=fr('Importe €',num('importe',n.importe))+fr('Cada',sel('frec',Object.entries(FREC)))+fr('Próximo pago',`${dp('proximo',n.proximo)}`);
+  if(n.tipo==='deuda')f+=fr('Debes €',num('total',n.total))+fr('Te queda €',num('pendiente',n.pendiente))+fr('Cómo pagas',sel('frec',[['unico','De una vez'],...Object.entries(FREC)]))+(n.frec==='unico'?'':fr('Cuota €',num('importe',n.importe)))+fr(n.frec==='unico'?'Fecha de pago':'Próximo pago',dp('proximo',n.proximo));
+  if(n.tipo==='meta')f+=fr('Objetivo €',num('objetivo',n.objetivo))+fr('Ahorrado €',num('ahorrado',n.ahorrado))+fr('Fecha límite',`${dp('limite',n.limite)}`);
   if(n.tipo==='plato')f+=fr('Tipo',sel('cat',[['comida','Comida'],['bebida','Bebida']]))+fr('Precio €',num('importe',n.importe))+fr('Descripción',`<input data-f="desc" value="${esc(n.desc||'')}" placeholder="Ingredientes, ración…">`);
   if(n.tipo==='rutina')f+=fr('Días',`<div class="dsel">${[1,2,3,4,5,6,0].map(d=>`<button data-dia="${d}" class="${(n.dias||[]).includes(d)?'on':''}">${DIAS[d]}</button>`).join('')}</div>`);
   if(n.tipo==='habito')f+=fr('Racha',`<span>${racha(n)} días seguidos</span>`);
-  if(task||n.tipo==='bloque'||n.tipo==='turno')f+=fr('Fecha',`<input type="date" data-f="fecha" value="${n.fecha||''}">`)+fr(n.tipo==='bloque'||n.tipo==='turno'?'Empieza':'Hora',`<input type="time" data-f="hora" value="${n.hora||''}">`);
+  if(task||n.tipo==='bloque'||n.tipo==='turno')f+=fr('Fecha',`${dp('fecha',n.fecha)}`)+fr(n.tipo==='bloque'||n.tipo==='turno'?'Empieza':'Hora',`<input type="time" data-f="hora" value="${n.hora||''}">`);
   if(n.tipo==='bloque'||n.tipo==='turno')f+=fr('Termina',`<input type="time" data-f="fin" value="${n.fin||''}">`);
   if(task||n.tipo==='nota')f+=fr('Proyecto',`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`);
   const par=n.parent&&S.nodes.get(n.parent);
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
-  let sec=`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
+  let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
   if(n.body)sec+=`<div class="meta" style="white-space:pre-wrap;margin-top:8px">${esc(n.body)}</div>`;
   if(n.tipo==='proyecto'){
     const op=all().filter(x=>x.proyecto===n.id&&isTask(x)&&x.parent!==n.id).sort(byDate),dn=all().filter(x=>x.proyecto===n.id&&(x.tipo==='tarea'||x.tipo==='cita')&&x.estado==='hecho'),nt=all().filter(x=>x.proyecto===n.id&&x.tipo==='nota'&&x.estado!=='archivo'&&x.parent!==n.id);
@@ -768,7 +769,7 @@ function process(){
     u.estado=P.tipo==='objetivo'?'activo':'pendiente';u.hora=null;u.fin=null;
     if(P.tipo==='objetivo'){u.limite=P.fecha||null;u.fecha=null}
     if(P.tipo==='meta'){u.objetivo=num(P.importe);u.ahorrado=0;u.limite=P.fecha||null;u.fecha=null}
-    if(P.tipo==='fijo'||P.tipo==='deuda'){u.importe=num(P.importe);u.frec=P.frec||'mensual';u.proximo=P.fecha||null;u.fecha=null;if(P.tipo==='deuda'){u.total=num(P.total)??(u.frec==='unico'?u.importe:null);u.pendiente=u.total}}
+    if(P.tipo==='fijo'||P.tipo==='deuda'){u.importe=num(P.importe);u.frec=P.frec||(P.tipo==='deuda'?'unico':'mensual');u.proximo=P.fecha||null;u.fecha=null;if(P.tipo==='deuda'){u.total=num(P.total)??(u.frec==='unico'?u.importe:null);u.pendiente=u.total}}
     if(P.tipo==='turno'){u.fecha=P.fecha||today();u.hora=P.hora||'09:00';u.fin=P.fin||'17:00';u.trabajo=true}
     if(P.tipo==='plato'){u.importe=num(P.importe);u.cat=P.cat||'comida';u.trabajo=true;u.fecha=null}
     if(P.tipo==='compra'||P.tipo==='habito'||P.tipo==='rutina')u.fecha=null;
@@ -1014,7 +1015,7 @@ function extraInit(n,p){p=p||{};const t=n.tipo;
   if(t==='rutina'){if(!n.dias)n.dias=[1,2,3,4,5];n.fecha=null;n.hora=null}
   if(t==='plato'){if(!n.cat)n.cat='comida';n.fecha=null}
   if(t==='compra'){n.fecha=null;n.hora=null}
-  if(t==='deuda'){if(!n.frec)n.frec='mensual';if(!n.proximo)n.proximo=n.fecha||null;n.fecha=null;n.hora=null}
+  if(t==='deuda'){if(!n.frec)n.frec='unico';if(n.total==null&&n.importe!=null){n.total=n.importe;if(n.frec==='unico')n.importe=null}if(n.pendiente==null&&n.total!=null)n.pendiente=n.total;if(!n.proximo)n.proximo=n.fecha||null;n.fecha=null;n.hora=null}
 
   if(t&&!n.perfil&&DEFP[t])n.perfil=DEFP[t];
   return n;
@@ -1122,18 +1123,18 @@ document.addEventListener('change',e=>{const t=e.target;
 function migrar(){for(const n of all())if(n.perfil==='trabajo')save({...n,perfil:'personal',trabajo:true})}
 function secDeudas(){const d=all().filter(n=>n.tipo==='deuda'&&n.estado!=='archivo'&&n.estado!=='hecho'&&vis(n)).sort((a,b)=>(a.proximo||'9').localeCompare(b.proximo||'9'));
   const tot=d.reduce((a,n)=>a+(n.pendiente||0),0);
-  const r=n=>{const pc=n.total?Math.min(100,Math.round((n.total-(n.pendiente??n.total))/n.total*100)):0;return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.pendiente!=null?'Quedan '+eur(n.pendiente):'Sin total'}${n.importe!=null?' · '+(n.frec==='unico'?'pago único ':'cuota ')+eur(n.importe):''}${n.proximo?' · '+fdate(n.proximo):''}</div>${n.total?`<div class="pb"><i style="width:${pc}%"></i></div>`:''}</div></div>`};
+  const r=n=>{const pc=n.total?Math.min(100,Math.round((n.total-(n.pendiente??n.total))/n.total*100)):0;return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.pendiente!=null?'Te quedan '+eur(n.pendiente):'Pon cuánto debes'}${n.frec==='unico'?' · de una vez':n.importe!=null?' · cuota '+eur(n.importe):''}${n.proximo?' · '+fdate(n.proximo):''}</div>${n.total?`<div class="pb"><i style="width:${pc}%"></i></div>`:''}</div></div>`};
   return`${H('Deudas','deudas',tot?`<span class="meta">${eur(tot)} pendiente</span>`:'')}${d.map(r).join('')||empty('Sin deudas.')}${qa('deuda','Nueva deuda… (ej. Préstamo coche 120€)')}`}
 function syncDeudas(){
   for(const t of all().filter(x=>x.deuda&&x.tipo==='tarea'&&x.estado==='hecho'&&!x.aplicado)){
     const d=S.nodes.get(t.deuda);save({...t,aplicado:true});if(!d)continue;
-    const u={...d};const c=u.importe||0;if(u.pendiente!=null)u.pendiente=Math.max(0,Math.round((u.pendiente-c)*100)/100);
+    const u={...d};const c=u.frec==='unico'?(u.pendiente??u.importe??0):(u.importe||0);if(u.pendiente!=null)u.pendiente=Math.max(0,Math.round((u.pendiente-c)*100)/100);
     if(u.frec==='unico'||(u.pendiente!=null&&u.pendiente<=0)){u.estado='hecho';u.proximo=null}else u.proximo=nextDate(u.proximo||t.fecha||today(),u.frec||'mensual');
     save(u);toast(u.estado==='hecho'?'Deuda pagada del todo':'Pago apuntado · quedan '+eur(u.pendiente||0));
   }
   for(const d of all().filter(x=>x.tipo==='deuda'&&x.estado!=='archivo'&&x.estado!=='hecho'&&x.proximo)){
     const open=all().find(x=>x.deuda===d.id&&x.tipo==='tarea'&&x.estado!=='archivo'&&!x.aplicado&&x.estado!=='hecho');
-    const txt='Pagar '+plain(d.text)+(d.importe!=null?' · '+eur(d.importe):'');
+    const amt=d.frec==='unico'?(d.pendiente??d.importe):d.importe;const txt='Pagar '+plain(d.text)+(amt!=null?' · '+eur(amt):'');
     if(!open)save(newNode({text:txt,tipo:'tarea',perfil:d.perfil||'personal',fecha:d.proximo,deuda:d.id}));
     else if(open.fecha!==d.proximo||open.text!==txt)save({...open,fecha:d.proximo,text:txt});
   }
@@ -1149,6 +1150,7 @@ function headMenu(){
   const it=items.find(x=>x[1]===cur)||items[0];ps.textContent=it[2];
   m.innerHTML=items.map(([k,val,l])=>`<button data-${k}="${val}" class="${val===cur?'on':''}">${l}</button>`).join('');
 }
+function dp(k,v){return`<label class="dp">${v?fdate(v)+' · '+toDate(v).getDate()+' '+ML[toDate(v).getMonth()]:'<span style="color:var(--mut)">Elegir fecha</span>'}<input type="date" data-f="${k}" value="${v||''}" aria-label="Fecha"></label>`}
 function B(h){return`<section class="blk">${h}</section>`}
 function H(t,pg,right){return`<h2><button class="hp" data-page="${pg}">${t}<span aria-hidden="true"> ›</span></button>${right||''}</h2>`}
 function projRow(p){const ts=all().filter(n=>n.proyecto===p.id&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado!=='archivo');const dn=ts.filter(n=>n.estado==='hecho').length;const op=ts.filter(isTask).sort(byDate);const pc=ts.length?Math.round(dn/ts.length*100):0;
@@ -1357,6 +1359,7 @@ function makeTurnos(){readTF();const f=S.tf,ts=getTipos();saveTF();
     for(const [nm,a,b] of ints){if(a&&b)save(newNode({text:nm,tipo:'turno',perfil:'personal',fecha:d,hora:a,fin:b}))}}
   $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.type==='date'&&t.dataset.f&&t.closest('#panel')){setTimeout(()=>{t.blur();renderSheet()},0)}
   if(t.dataset.tday!==undefined){readTF();openTurnos();return}
   if(t.dataset.tn!==undefined){const ts=getTipos();ts[+t.dataset.tn].nombre=t.value.trim()||'Turno';saveTF();return}
   if(t.dataset.tt){const [i,j,k]=t.dataset.tt.split('-').map(Number);getTipos()[i].tramos[j][k]=t.value;saveTF();return}});
