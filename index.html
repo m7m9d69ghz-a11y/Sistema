@@ -49,7 +49,7 @@ h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .menu button:hover{background:var(--soft)}
 .menu button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);align-self:center}
 </style>
-<header><div class="wrap"><div class="top"><div><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
+<header><div class="wrap"><div class="top"><div class="hd"><button class="ib" id="back" hidden aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
 <nav class="menu" id="prof" aria-label="Perfil" hidden><button data-p="">Todo</button><button data-p="personal">Personal</button><button data-p="negocio">Negocio</button></nav></div></div></header>
 
 <style>
@@ -110,7 +110,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .hf button{flex:none;min-height:34px;padding:0 11px;border-radius:17px;font-size:13.5px;font-weight:500;color:var(--mut);display:flex;align-items:center;gap:6px}
 .hf button i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .hf button.on{background:var(--soft);color:var(--ink)}
-#psel[hidden]{display:none}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
+#psel[hidden]{display:none}.hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
 .ev.c-negocio{border-left-color:var(--pn);background:color-mix(in srgb,var(--pn) 12%,var(--bg))}
@@ -268,6 +268,8 @@ const DIAS=['D','L','M','X','J','V','S'];
 const PERF={personal:'personal',trabajo:'trabajo',negocio:'negocio'};
 const PL={personal:'Personal',negocio:'Negocio'};
 const TL={tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',quizas:'Algún día',habito:'Hábito',turno:'Turno',rutina:'Rutina',plato:'Plato'};
+const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const PT={compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
 const SCH={
   proyecto:{l:'Proyectos',cols:[['estado','Estado'],['perfil','Perfil'],['_ab','Abiertas'],['_prox','Próxima']]},
@@ -533,7 +535,7 @@ function vSys(){
   if(sv==='bases')return tabs+vProy();
   if(sv==='archivo')return tabs+vArchivo();
   if(sv==='tags')return tabs+vTags();
-  if(S.page){const pg=PAGES[S.page];if(pg)return`<button class="link" data-page="">‹ Panel</button>`+pg(true)}
+  if(S.page){const pg=PAGES[S.page];if(pg)return pg(true)}
   if(S.prof==='negocio')return tabs+secObjetivos()+vNegocio();
   const t=today(),w=addDays(t,7),T=tasks();
   const late=T.filter(n=>n.fecha&&n.fecha<t),hoy=T.filter(n=>n.fecha===t),sem=T.filter(n=>n.fecha>t&&n.fecha<=w);
@@ -628,7 +630,7 @@ function sheetHTML(n){
   }
   const back=all().filter(x=>x.id!==n.id&&x.estado!=='archivo'&&(x.refs||[]).includes(n.id));
   if(back.length)sec+=`<h2>Mencionado en</h2>${list(back,{tag:true})}`;
-  return`<div class="ph"><button data-act="${S.stack.length?'back':'close'}">${S.stack.length?'Atrás':'Cerrar'}</button><span class="tag">${n.tipo?'#'+n.tipo:'sin supertag'}</span></div>
+  return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo?'#'+n.tipo:'sin supertag'}</span></div>
   <input class="ttl" data-f="text" value="${esc(txt)}" aria-label="Título">${refsOf(n.text).length?`<div class="prv">${rt(n.text)}</div>`:''}
   <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}
   <div class="pf"><button class="btn ghost" data-act="arch">${n.estado==='archivo'?'Restaurar':'Archivar'}</button><button class="btn" data-act="close">Listo</button></div>`;
@@ -698,7 +700,7 @@ function render(){
   if(S.ready)setTimeout(syncDeudas,0);
   const capF=a&&a.id==='cap',selS=capF?a.selectionStart:0,selE=capF?a.selectionEnd:0;
   try{localStorage.setItem('sys.ui',JSON.stringify({view:S.view,prof:S.prof}))}catch(e){}
-  $('#vt').textContent=VT[S.view];headMenu();
+  $('#vt').textContent=S.view==='proy'&&S.page?PT[S.page]||VT[S.view]:VT[S.view];headMenu();$('#back').hidden=!(S.view==='proy'&&S.page);if(S.view==='proy'&&S.page){$('#ptog').classList.add('np');$('#psel').hidden=true}
   const nIn=all().filter(n=>inInbox(n)&&visIn(n)).length;
   document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.view);if(b.dataset.v==='inbox')b.innerHTML='Inbox'+(nIn?`<sup>${nIn}</sup>`:'')});
   $('#view').innerHTML=!S.ready?empty('Cargando tu sistema…'):({hoy:vHoyTabs,inbox:vInbox,cal:vCal,proy:vSys}[S.view])();
@@ -947,7 +949,7 @@ async function voiceDone(txt){
 }
 function openSettings(){
   const p=$('#panel');S.open=null;
-  p.innerHTML=`<div class="ph"><button data-act="close">Cerrar</button><span class="tag">ajustes</span></div>
+  p.innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">ajustes</span></div>
   <div class="ttl">Ajustes</div>
   <h2>Claude</h2>
   <div class="f"><label for="k">Clave de API</label><input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(getKey())}" placeholder="sk-ant-…"></div>
@@ -1056,7 +1058,7 @@ function genRutinas(){const t=today(),dw=toDate(t).getDay();let k=0;
     save(newNode({text:plain(r.text),tipo:'tarea',perfil:r.perfil||'personal',fecha:t,rutina:r.id,proyecto:r.proyecto||null}));k++}
   if(k)toast(k===1?'1 tarea de rutina para hoy':k+' tareas de rutina para hoy')}
 function openTurnos(){S.tf=S.tf||{days:[1,2,3,4,5],desde:'09:00',hasta:'17:00',sem:'4',ini:today()};const f=S.tf;S.open=null;
-  $('#panel').innerHTML=`<div class="ph"><button data-act="close">Cerrar</button><span class="tag">#turno</span></div><div class="ttl">Añadir turnos</div>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Añadir turnos</div>
   <div class="q">Días</div><div class="dsel">${[1,2,3,4,5,6,0].map(d=>`<button data-td="${d}" class="${f.days.includes(d)?'on':''}">${DIAS[d]}</button>`).join('')}</div>
   <div class="two"><div class="f"><label>De</label><input type="time" id="tf-desde" value="${f.desde}"></div><div class="f"><label>A</label><input type="time" id="tf-hasta" value="${f.hasta}"></div></div>
   <div class="two"><div class="f"><label>Desde el día</label><input type="date" id="tf-ini" value="${f.ini}"></div><div class="f"><label>Durante</label><select id="tf-sem">${[['1','1 semana'],['2','2 semanas'],['4','4 semanas'],['8','8 semanas']].map(([v,l])=>`<option value="${v}" ${f.sem===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
@@ -1209,20 +1211,20 @@ function rvSteps(){
     ['Listo',`<p>Revisión semanal hecha. Buen trabajo.</p>${S.local?'<button class="btn ghost" data-exp>Exportar copia de seguridad</button>':''}`]];
 }
 function renderReview(){const st=rvSteps(),i=Math.min(S.rv,st.length-1),[tt,body]=st[i];
-  $('#panel').innerHTML=`<div class="ph"><button data-act="rvclose">Cerrar</button><span class="tag">Paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="rvclose" aria-label="Atrás">${ARW}</button><span class="tag">Paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
   <div class="pf"><button class="btn ghost" data-act="rvprev" ${i?'':'disabled'}>Atrás</button><button class="btn" data-act="${i===st.length-1?'rvdone':'rvnext'}">${i===st.length-1?'Terminar':'Siguiente'}</button></div>`;$('#sheet').hidden=false}
 function renderPlan(){const t=today();
   const late=tasks().filter(n=>n.fecha&&n.fecha<t).sort(byDate),hoy=tasks().filter(n=>n.fecha===t&&!n.hora),sin=tasks().filter(n=>!n.fecha).sort(byDate).slice(0,12);
   const pfs=[...new Set(hoy.map(n=>n.perfil).filter(Boolean))];
   const blk=p=>all().some(b=>b.tipo==='bloque'&&b.estado!=='archivo'&&b.fecha===t&&b.perfil===p);
-  $('#panel').innerHTML=`<div class="ph"><button data-act="plclose">Cerrar</button><span class="tag">plan del día</span></div><div class="ttl">Planificar ${longDate(t).toLowerCase()}</div>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="plclose" aria-label="Atrás">${ARW}</button><span class="tag">plan del día</span></div><div class="ttl">Planificar ${longDate(t).toLowerCase()}</div>
   <h2>1 · Atrasadas<span>${late.length}</span></h2>${late.length?`<button class="btn ghost" data-act="pllate">Pasar todas a hoy</button>`+noOpen(late.map(n=>row(n,{ctl:ctlQ(n)})).join('')):'<p class="meta">Nada atrasado.</p>'}
   <h2>2 · Elige qué más entra hoy</h2>${sin.length?noOpen(sin.map(n=>row(n,{ctl:ctlQ(n)})).join('')):'<p class="meta">No hay tareas sin fecha.</p>'}
   <h2>3 · Bloques</h2>${pfs.length?pfs.map(p=>`<div class="row"><span class="pt p-${p}" style="flex:none">#${p}</span><div class="rb">${nT(hoy.filter(n=>n.perfil===p).length)} hoy</div>${blk(p)?'<span class="meta">Tiene bloque</span>':`<span class="ctl"><button data-mkblk="${p}">Crear bloque</button></span>`}</div>`).join(''):'<p class="meta">Aún no hay tareas para hoy.</p>'}
   ${getKey()?'<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="plai">Que Claude me prepare el día</button></div>':''}
   <div class="pf"><span></span><button class="btn" data-act="plclose">Listo</button></div>`;$('#sheet').hidden=false}
 function openSearch(){S.open=null;S.mode='search';
-  $('#panel').innerHTML=`<div class="ph"><button data-act="close">Cerrar</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
   const hit=n=>norm(plain(n.text)+' '+(n.body||'')+' '+(n.desc||'')).includes(q);
   const res=all().filter(n=>n.text&&n.tipo!=='config'&&hit(n)).sort((a,b)=>(a.estado==='archivo')-(b.estado==='archivo')||(b.upd||b.creado)-(a.upd||a.creado)).slice(0,60);
@@ -1248,6 +1250,18 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('input',e=>{if(e.target.id==='q')doSearch(e.target.value)});
 function refreshSheet(){if(S.rv!=null)renderReview();else if(S.plan)renderPlan()}
+function goBack(){
+  const sh=$('#sheet');
+  if(!sh.hidden){
+    if(S.open&&S.stack.length){S.open=S.stack.pop();renderSheet();return}
+    if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;
+    S.open=null;S.stack=[];sh.hidden=true;render();return}
+  if(S.view==='proy'&&S.page){S.page='';render();scrollTo(0,0)}
+}
+document.getElementById('back').addEventListener('click',goBack);
+let sx=null,sy=0;
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX<28?t.clientX:null;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0];if(t.clientX-sx>70&&Math.abs(t.clientY-sy)<60)goBack();sx=null},{passive:true});
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
