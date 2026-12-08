@@ -1299,7 +1299,7 @@ function tfInit(){
   const t=today(),mon=addDays(t,-((toDate(t).getDay()+6)%7));
   S.tf={v:2,ini:mon,sem:'1',rep:true,
     tipos:saved.tipos||{manana:['08:00','16:00'],tarde:['16:00','00:00'],partido:['12:00','16:00','20:00','00:00']},
-    days:saved.days||{1:{t:'manana'},2:{t:'manana'},3:{t:'tarde'},4:{t:'partido'},5:{t:'partido'},6:{t:'libre'},0:{t:'libre'}}};
+    days:saved.days||{1:{t:'libre'},2:{t:'libre'},3:{t:'libre'},4:{t:'libre'},5:{t:'libre'},6:{t:'libre'},0:{t:'libre'}}};
   return S.tf;
 }
 
