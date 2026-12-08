@@ -267,6 +267,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mins=h=>{const [a,b]=h.split(':').map(Number);return a*60+b};
 const plusH=h=>{const m=Math.min(mins(h)+60,1439);return pad(Math.floor(m/60))+':'+pad(m%60)};
 const TIPOS={tarea:'tarea',accion:'tarea',proyecto:'proyecto',nota:'nota',idea:'nota',cita:'cita',bloque:'bloque',compra:'compra',meta:'meta',ahorro:'meta',fijo:'fijo',pago:'fijo',deuda:'deuda',prestamo:'deuda',objetivo:'objetivo',quizas:'quizas',algundia:'quizas',habito:'habito',turno:'turno',rutina:'rutina',plato:'plato',carta:'plato'};
+const FIXP=['compra','meta','fijo','deuda','turno','plato'];
 const TW=['tarea','cita','bloque','proyecto','nota','rutina','turno','plato',null,undefined];
 const MORE=['bloque','compra','habito','meta','fijo','deuda','turno','rutina','plato'];
 const DEFP={quizas:'personal',compra:'personal',meta:'personal',fijo:'personal',deuda:'personal',habito:'personal',rutina:'personal',turno:'personal',plato:'personal'};
@@ -501,7 +502,7 @@ function vInbox(){
   return`${captureBox()}<div class="card"><div class="cardh"><span>${S.pi+1} de ${items.length} · ${fdate(n.dia)}</span><span><button data-act="prev" aria-label="Anterior">Anterior</button><button data-act="skip">Saltar</button></span></div>
   <textarea data-pf="text" rows="2" aria-label="Texto">${esc(P.text)}</textarea>
   <div class="q">¿Qué es?</div><div class="opts">${opt('tipo','tarea','Tarea')}${opt('tipo','proyecto','Proyecto')}${opt('tipo','objetivo','Objetivo')}${opt('tipo','nota','Nota o idea')}${opt('tipo','cita','Cita')}${opt('tipo','quizas','Algún día')}${opt('tipo','archivo','No sirve')}${(S.pmore||MORE.includes(P.tipo))?MORE.map(k=>opt('tipo',k,TL[k])).join(''):'<button data-act="pmore">Más…</button>'}</div>
-  ${P.tipo&&P.tipo!=='archivo'?`<div class="q">Perfil</div><div class="opts">${opt('perfil','personal','Personal')}${opt('perfil','negocio','Negocio')}${P.perfil==='personal'&&TW.includes(P.tipo)?opt('trabajo','si','#trabajo'):''}</div>${extra}`:''}
+  ${P.tipo&&P.tipo!=='archivo'&&!FIXP.includes(P.tipo)?`<div class="q">Perfil</div><div class="opts">${opt('perfil','personal','Personal')}${opt('perfil','negocio','Negocio')}${P.perfil==='personal'&&TW.includes(P.tipo)?opt('trabajo','si','#trabajo'):''}</div>`:''}${P.tipo&&P.tipo!=='archivo'?extra:''}
   <div class="cardf"><button class="btn" data-act="process" ${ok?'':'disabled'}>${P.tipo==='archivo'?'Archivar':'Procesar'}</button></div></div>`;
 }
 function resolveBack(text){return String(text||'').replace(/@\{([\w-]+)\}/g,(m,i)=>{const r=S.nodes.get(i);if(!r)return'';const name=plain(r.text).replace(/^@/,'');S.epick[name]=i;return'@'+name})}
@@ -610,7 +611,7 @@ function sheetHTML(n){
   const sel=(f,opts)=>`<select data-f="${f}">${opts.map(([v,l])=>`<option value="${v}" ${(n[f]||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const projs=all().filter(x=>x.tipo==='proyecto'&&x.id!==n.id&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.proyecto));
   let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['bloque','#bloque'],['turno','#turno'],['rutina','#rutina'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['quizas','#algundia'],['meta','#meta'],['deuda','#deuda'],['habito','#habito'],['plato','#plato']]))
-    +fr('Perfil',`<div class="opts">${['personal','negocio'].map(p=>`<button data-sp="${p}" class="${n.perfil===p?'on':''}">${PL[p]}</button>`).join('')}${TW.includes(n.tipo)&&n.perfil!=='negocio'?`<button data-tw class="${n.trabajo?'on':''}">#trabajo</button>`:''}</div>`);
+    +(FIXP.includes(n.tipo)?'':fr('Perfil',`<div class="opts">${['personal','negocio'].map(p=>`<button data-sp="${p}" class="${n.perfil===p?'on':''}">${PL[p]}</button>`).join('')}${TW.includes(n.tipo)&&n.perfil!=='negocio'?`<button data-tw class="${n.trabajo?'on':''}">#trabajo</button>`:''}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['hecho','Hecho']]));
   if(n.tipo==='proyecto'||n.tipo==='objetivo')f+=fr('Estado',sel('estado',[['activo','Activo'],['en pausa','En pausa'],['hecho','Terminado']]));
   if(n.tipo==='objetivo')f+=fr('Fecha límite',`<input type="date" data-f="limite" value="${n.limite||''}">`);
