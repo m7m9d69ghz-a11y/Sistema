@@ -1069,7 +1069,7 @@ function vNegocio(){
   const nf=next&&S.nodes.get(next.proyecto);
   return`${next?`<div class="next" data-open="${esc(next.id)}"><small>Siguiente paso${nf?' · Fase '+nf.fase:''}</small><b>${esc(plain(next.text))}</b>${next.fecha?`<div class="meta">${fdate(next.fecha)}</div>`:''}</div>`:`<div class="next"><small>Siguiente paso</small><b>Añade la próxima tarea en una fase</b></div>`}
   <div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${pc}%</b><span>Camino hasta abrir</span><div class="pb"><i style="width:${pc}%;background:var(--pn)"></i></div></div><div><b>${dias!=null?dias:'–'}</b><span>${ap?'Días para abrir':'Sin fecha de apertura'}</span></div></div>
-  <div class="fr"><label>Apertura</label><div><input type="date" data-cfg="apertura" value="${ap||''}"></div></div>
+  <div class="fr"><label>Apertura</label><div><label class="dp">${ap?fdate(ap)+' · '+toDate(ap).getDate()+' '+ML[toDate(ap).getMonth()]+' '+toDate(ap).getFullYear():'<span style="color:var(--mut)">Elegir fecha de apertura</span>'}<input type="date" data-cfg="apertura" value="${ap||''}" aria-label="Fecha de apertura"></label></div></div>
   <section class="blk"><h2>Fases</h2>${fases.map(f=>{const ts=tk(f),d=ts.filter(x=>x.estado==='hecho').length,p2=ts.length?Math.round(d/ts.length*100):0;return`<div class="row" data-open="${esc(f.id)}"><span class="time" style="width:22px;color:var(--pn)">${f.fase}</span><div class="rb"><div class="rt">${rt(f.text)}</div><div class="pb"><i style="width:${p2}%;background:var(--pn)"></i></div></div><span class="meta" style="align-self:center">${d}/${ts.length}</span></div>`}).join('')}
 </section>
   <section class="blk"><h2>Esta semana</h2>${ag.length?list(ag):empty('Nada con fecha esta semana.')}</section>`;
