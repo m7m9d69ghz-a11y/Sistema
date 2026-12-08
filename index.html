@@ -651,7 +651,7 @@ function sheetHTML(n){
   return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo?'#'+n.tipo:'sin supertag'}</span></div>
   <input class="ttl" data-f="text" value="${esc(txt)}" aria-label="Título">${refsOf(n.text).length?`<div class="prv">${rt(n.text)}</div>`:''}
   <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}
-  <div class="pf"><button class="btn ghost" data-act="arch">${n.estado==='archivo'?'Restaurar':'Archivar'}</button><button class="btn" data-act="close">Listo</button></div>`;
+  <div class="pf"><button class="btn ghost" data-act="${n.tipo==='turno'?'delnode':'arch'}">${n.tipo==='turno'?'Eliminar turno':(n.estado==='archivo'?'Restaurar':'Archivar')}</button><button hidden data-act="arch">${n.estado==='archivo'?'Restaurar':'Archivar'}</button><button class="btn" data-act="close">Listo</button></div>`;
 }
 /* ---------- esquema ---------- */
 function inherit(u){
@@ -1038,12 +1038,12 @@ function secDinero(){
   ${H('Gastos fijos','dinero')}<div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${eur(left)}</b><span>Por pagar este mes</span></div><div><b>${eur(mens)}</b><span>Fijos al mes</span></div></div>${up.slice(0,8).map(payRow).join('')||empty('Sin gastos fijos. Ejemplo: Alquiler 650€ 01/01')}${qa('fijo','Nuevo gasto fijo… (ej. Gimnasio 35€ 05/01)')}`}
 function secHabitos(){const h=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Hábitos','habitos')}${h.map(habRow).join('')||empty('Sin hábitos.')}${qa('habito','Nuevo hábito… (ej. Leer 20 minutos)')}`}
-function secHorario(){
+function secHorario(full){
   const t=today(),dt=toDate(t),mon=addDays(t,-((dt.getDay()+6)%7)),sun=addDays(mon,6),m0=t.slice(0,7);
   const tu=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&vis(n));
   const wk=tu.filter(n=>n.fecha>=mon&&n.fecha<=sun).sort(byDate);
   const hw=wk.reduce((a,n)=>a+hrsNum(n),0),hm=tu.filter(n=>(n.fecha||'').slice(0,7)===m0).reduce((a,n)=>a+hrsNum(n),0);
-  return`${H('Horario','horario','<button data-act="turnos">Mi semana</button>')}<div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${fmtH(hw)} h</b><span>Esta semana</span></div><div><b>${fmtH(hm)} h</b><span>Este mes</span></div></div>${wk.map(n=>agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · ')).join('')||empty('Sin turnos esta semana.')}`}
+  return`${H('Horario','horario','<span style="display:flex;gap:14px"><button data-act="tipos">Tipos</button><button data-act="turnos">Mi semana</button></span>')}<div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${fmtH(hw)} h</b><span>Esta semana</span></div><div><b>${fmtH(hm)} h</b><span>Este mes</span></div></div>${wk.map(n=>agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · ')).join('')||empty('Sin turnos esta semana.')}${full?(()=>{const nx=tu.filter(n=>n.fecha>sun&&n.fecha<=addDays(sun,28)).sort(byDate);return`<h2>Próximas semanas</h2>`+(nx.map(n=>agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · ')).join('')||empty('Sin turnos creados.'))})():''}<p class="meta" style="margin-top:10px">Toca un turno para cambiar su horario o eliminarlo.</p>`}
 function secRutinas(){const r=all().filter(n=>n.tipo==='rutina'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Rutinas','rutinas')}<div class="meta" style="margin-bottom:4px">Se crean solas como tareas con fecha los días marcados.</div>${r.map(n=>row(n,{ctl:`<span class="meta" style="align-self:center">${cell(n,'_dias')||'Sin días'}</span>`})).join('')||empty('Sin rutinas.')}${qa('rutina','Nueva rutina… (ej. Hacer pedido de bebidas)')}`}
 function secCarta(){const p=all().filter(n=>n.tipo==='plato'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
@@ -1293,35 +1293,7 @@ function tfInit(){
     days:saved.days||{1:{t:'manana'},2:{t:'manana'},3:{t:'tarde'},4:{t:'partido'},5:{t:'partido'},6:{t:'libre'},0:{t:'libre'}}};
   return S.tf;
 }
-function openTurnos(){const f=tfInit();S.open=null;
-  const tm=(id,v)=>`<input type="time" id="${id}" value="${v||''}">`;
-  const dayRow=d=>{const x=f.days[d]||{t:'libre'};return`<div class="fr"><label>${DL[d]}</label><div><select data-tday="${d}">${Object.entries(TT).map(([k,l])=>`<option value="${k}" ${x.t===k?'selected':''}>${l}</option>`).join('')}</select>${x.t==='otro'?`<div class="two" style="margin-bottom:8px">${tm('tf-o1-'+d,x.a||'09:00')}${tm('tf-o2-'+d,x.b||'17:00')}</div>`:''}</div></div>`};
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Tu semana de turnos</div>
-  <p class="meta" style="margin-top:2px">Elige qué turno haces cada día. Se crean en el calendario y suman tus horas.</p>
-  <div class="two"><div class="f"><label>Semana del</label><input type="date" id="tf-ini" value="${f.ini}"></div><div class="f"><label>Repetir</label><select id="tf-sem">${[['1','Solo esta semana'],['2','2 semanas'],['4','4 semanas'],['8','8 semanas']].map(([v,l])=>`<option value="${v}" ${f.sem===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
-  <div style="margin-top:14px;border-top:1px solid var(--line)">${[1,2,3,4,5,6,0].map(dayRow).join('')}</div>
-  <details style="margin-top:16px"><summary class="link" style="cursor:pointer">Tus horarios de mañana, tarde y partido</summary>
-  <div class="f"><label>Mañana</label><div class="two">${tm('tf-m1',f.tipos.manana[0])}${tm('tf-m2',f.tipos.manana[1])}</div></div>
-  <div class="f"><label>Tarde</label><div class="two">${tm('tf-t1',f.tipos.tarde[0])}${tm('tf-t2',f.tipos.tarde[1])}</div></div>
-  <div class="f"><label>Partido · primera parte</label><div class="two">${tm('tf-p1',f.tipos.partido[0])}${tm('tf-p2',f.tipos.partido[1])}</div></div>
-  <div class="f"><label>Partido · segunda parte</label><div class="two">${tm('tf-p3',f.tipos.partido[2])}${tm('tf-p4',f.tipos.partido[3])}</div></div></details>
-  <label class="row" style="cursor:pointer;margin-top:10px"><input type="checkbox" id="tf-rep" ${f.rep?'checked':''} style="width:20px;height:20px;margin:2px 0 0"><div class="rb">Sustituir los turnos que ya tenga esos días</div></label>
-  <div class="cardf"><button class="btn" data-act="mkturnos">Crear turnos</button></div>`;
-  $('#sheet').hidden=false}
-function readTF(){const f=tfInit();const g=id=>{const e=$('#'+id);return e?e.value:null};
-  f.ini=g('tf-ini')||f.ini;f.sem=g('tf-sem')||f.sem;const rp=$('#tf-rep');if(rp)f.rep=rp.checked;
-  if(g('tf-m1')!=null){f.tipos={manana:[g('tf-m1'),g('tf-m2')],tarde:[g('tf-t1'),g('tf-t2')],partido:[g('tf-p1'),g('tf-p2'),g('tf-p3'),g('tf-p4')]}}
-  for(const d of [0,1,2,3,4,5,6]){const s=document.querySelector('[data-tday="'+d+'"]');if(s){const x={t:s.value};if(s.value==='otro'){x.a=g('tf-o1-'+d)||'09:00';x.b=g('tf-o2-'+d)||'17:00'}f.days[d]=x}}
-}
-function makeTurnos(){readTF();const f=S.tf;lsSet('sys.semana',JSON.stringify({tipos:f.tipos,days:f.days}));
-  const mon=addDays(f.ini,-((toDate(f.ini).getDay()+6)%7));let k=0,dias=0;
-  for(let i=0;i<(+f.sem)*7;i++){const d=addDays(mon,i),x=f.days[toDate(d).getDay()]||{t:'libre'};
-    if(f.rep)for(const o of all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===d))save({...o,estado:'archivo'});
-    const ints=x.t==='manana'?[['Mañana',...f.tipos.manana]]:x.t==='tarde'?[['Tarde',...f.tipos.tarde]]:x.t==='partido'?[['Partido',f.tipos.partido[0],f.tipos.partido[1]],['Partido',f.tipos.partido[2],f.tipos.partido[3]]]:x.t==='otro'?[['Turno',x.a,x.b]]:[];
-    if(ints.length)dias++;
-    for(const [nm,a,b] of ints){if(!a||!b)continue;save(newNode({text:nm,tipo:'turno',perfil:'personal',trabajo:true,fecha:d,hora:a,fin:b}));k++}}
-  $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.tday!==undefined){readTF();openTurnos()}});
+
 function renderPlan(){const t=today(),T=tasks();S.psel=S.psel||new Set();
   const pnl=$('#panel'),st=pnl.scrollTop;
   const late=T.filter(n=>n.fecha&&n.fecha<t).sort(byDate),prox=T.filter(n=>n.fecha>t).sort(byDate).slice(0,40),sin=T.filter(n=>!n.fecha).sort(byDate).slice(0,40);
@@ -1346,6 +1318,56 @@ document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act="plsel"]');if(!el)return;e.stopPropagation();e.preventDefault();
   const t=today(),ids=[...(S.psel||[])],prev=ids.map(id=>({...S.nodes.get(id)})).filter(n=>n.id);
   ids.forEach(id=>{const n=S.nodes.get(id);if(n)save({...n,fecha:t})});S.psel=new Set();renderPlan();toast(ids.length===1?'1 tarea pasada a hoy':ids.length+' tareas pasadas a hoy',()=>{prev.forEach(save);renderPlan()})},true);
+function getTipos(){const f=tfInit();if(!Array.isArray(f.tipos)){const o=f.tipos||{};const tw=(a,b)=>[a||'09:00',b||'17:00'];
+  f.tipos=[{id:'manana',nombre:'Mañana',tramos:[tw(...(o.manana||['08:00','16:00']))]},{id:'tarde',nombre:'Tarde',tramos:[tw(...(o.tarde||['16:00','00:00']))]},{id:'partido',nombre:'Partido',tramos:[tw((o.partido||[])[0]||'12:00',(o.partido||[])[1]||'16:00'),tw((o.partido||[])[2]||'20:00',(o.partido||[])[3]||'00:00')]}];saveTF()}
+  return f.tipos}
+function saveTF(){lsSet('sys.semana',JSON.stringify({tipos:S.tf.tipos,days:S.tf.days}))}
+function tipoTxt(x){return x.tramos.map(r=>r[0]+'–'+r[1]).join(' y ')}
+function openTipos(){const ts=getTipos();S.open=null;
+  const tm=(k,v)=>`<input type="time" data-tt="${k}" value="${v||''}">`;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="turnos" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Tipos de turno</div>
+  <p class="meta" style="margin-top:2px">Define tus horarios. Luego los eliges para cada día en «Mi semana».</p>
+  ${ts.map((x,i)=>`<section class="blk"><div class="f" style="margin-top:12px"><label>Nombre</label><input data-tn="${i}" value="${esc(x.nombre)}"></div>
+    <div class="f"><label>${x.tramos.length>1?'Primera parte':'Horario'}</label><div class="two">${tm(i+'-0-0',x.tramos[0][0])}${tm(i+'-0-1',x.tramos[0][1])}</div></div>
+    ${x.tramos[1]?`<div class="f"><label>Segunda parte</label><div class="two">${tm(i+'-1-0',x.tramos[1][0])}${tm(i+'-1-1',x.tramos[1][1])}</div></div>`:''}
+    <div class="bar" style="margin-top:10px"><button class="link" data-t2="${i}">${x.tramos[1]?'Quitar segunda parte':'Añadir segunda parte (partido)'}</button><button class="link" data-tdel="${i}" style="color:var(--late)">Eliminar</button></div></section>`).join('')}
+  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="tnew">Nuevo tipo</button><button class="btn" data-act="turnos">Listo</button></div>`;
+  $('#sheet').hidden=false}
+function openTurnos(){const f=tfInit(),ts=getTipos();S.open=null;
+  const tm=(id,v)=>`<input type="time" id="${id}" value="${v||''}">`;
+  const opts=[['libre','Libre'],...ts.map(x=>[x.id,x.nombre]),['otro','Otro horario']];
+  const dayRow=d=>{const x=f.days[d]||{t:'libre'};const tp=ts.find(y=>y.id===x.t);return`<div class="fr"><label>${DL[d]}</label><div><select data-tday="${d}">${opts.map(([k,l])=>`<option value="${k}" ${x.t===k?'selected':''}>${esc(l)}</option>`).join('')}</select>${tp?`<div class="meta" style="margin:-4px 0 8px">${tipoTxt(tp)}</div>`:''}${x.t==='otro'?`<div class="two" style="margin-bottom:8px">${tm('tf-o1-'+d,x.a||'09:00')}${tm('tf-o2-'+d,x.b||'17:00')}</div>`:''}</div></div>`};
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Mi semana de turnos</div>
+  <p class="meta" style="margin-top:2px">Elige el turno de cada día. Se crean en el calendario y en Hoy, y suman tus horas.</p>
+  <div class="two"><div class="f"><label>Semana del</label><input type="date" id="tf-ini" value="${f.ini}"></div><div class="f"><label>Repetir</label><select id="tf-sem">${[['1','Solo esta semana'],['2','2 semanas'],['4','4 semanas'],['8','8 semanas']].map(([v,l])=>`<option value="${v}" ${f.sem===v?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div style="margin-top:14px;border-top:1px solid var(--line)">${[1,2,3,4,5,6,0].map(dayRow).join('')}</div>
+  <p style="margin:12px 0 0"><button class="link" data-act="tipos">Editar tipos de turno (mañana, tarde, partido…)</button></p>
+  <label class="row selr" style="margin-top:6px"><input type="checkbox" id="tf-rep" ${f.rep?'checked':''}><div class="rb">Sustituir los turnos que ya tenga esos días</div></label>
+  <div class="cardf"><button class="btn" data-act="mkturnos">Crear turnos</button></div>`;
+  $('#sheet').hidden=false}
+function readTF(){const f=tfInit();const g=id=>{const e=$('#'+id);return e?e.value:null};
+  f.ini=g('tf-ini')||f.ini;f.sem=g('tf-sem')||f.sem;const rp=$('#tf-rep');if(rp)f.rep=rp.checked;
+  for(const d of [0,1,2,3,4,5,6]){const s=document.querySelector('[data-tday="'+d+'"]');if(s){const x={t:s.value};if(s.value==='otro'){x.a=g('tf-o1-'+d)||'09:00';x.b=g('tf-o2-'+d)||'17:00'}f.days[d]=x}}}
+function makeTurnos(){readTF();const f=S.tf,ts=getTipos();saveTF();
+  const mon=addDays(f.ini,-((toDate(f.ini).getDay()+6)%7));let dias=0;
+  for(let i=0;i<(+f.sem)*7;i++){const d=addDays(mon,i),x=f.days[toDate(d).getDay()]||{t:'libre'};
+    if(f.rep)for(const o of all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===d))del(o.id);
+    const tp=ts.find(y=>y.id===x.t);const ints=tp?tp.tramos.map(r=>[tp.nombre,r[0],r[1]]):x.t==='otro'?[['Turno',x.a,x.b]]:[];
+    if(ints.length)dias++;
+    for(const [nm,a,b] of ints){if(a&&b)save(newNode({text:nm,tipo:'turno',perfil:'personal',fecha:d,hora:a,fin:b}))}}
+  $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.tday!==undefined){readTF();openTurnos();return}
+  if(t.dataset.tn!==undefined){const ts=getTipos();ts[+t.dataset.tn].nombre=t.value.trim()||'Turno';saveTF();return}
+  if(t.dataset.tt){const [i,j,k]=t.dataset.tt.split('-').map(Number);getTipos()[i].tramos[j][k]=t.value;saveTF();return}});
+document.addEventListener('click',e=>{const g=k=>e.target.closest('['+k+']');let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(el=g('data-t2')){stop();const x=getTipos()[+el.dataset.t2];if(x.tramos[1])x.tramos=[x.tramos[0]];else x.tramos.push(['20:00','00:00']);saveTF();openTipos();return}
+  if(el=g('data-tdel')){stop();const ts=getTipos(),i=+el.dataset.tdel,gone=ts[i];ts.splice(i,1);for(const d in S.tf.days)if(S.tf.days[d].t===gone.id)S.tf.days[d]={t:'libre'};saveTF();openTipos();toast('Tipo «'+gone.nombre+'» eliminado',()=>{ts.splice(i,0,gone);saveTF();openTipos()});return}
+  if(el=g('data-act')){const a=el.dataset.act;
+    if(a==='tipos'){stop();readTF();openTipos();return}
+    if(a==='tnew'){stop();getTipos().push({id:'t'+uid(),nombre:'Nuevo turno',tramos:[['09:00','17:00']]});saveTF();openTipos();setTimeout(()=>{const ins=document.querySelectorAll('[data-tn]');const l=ins[ins.length-1];if(l){l.focus();l.select()}},50);return}
+    if(a==='delnode'){stop();const n=S.nodes.get(S.open);if(n){const prev={...n};del(n.id);S.open=null;S.stack=[];$('#sheet').hidden=true;render();toast(TL[n.tipo]?TL[n.tipo]+' eliminado':'Eliminado',()=>{save(prev)})}return}}
+},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
