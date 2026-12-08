@@ -1071,7 +1071,7 @@ function vNegocio(){
   <section class="blk"><h2>Esta semana</h2>${ag.length?list(ag):empty('Nada con fecha esta semana.')}</section>`;
 }
 function vArchivo(){const it=all().filter(n=>n.estado==='archivo'&&n.tipo!=='config'&&n.text).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado)).slice(0,200);
-  return`<div class="meta" style="margin-bottom:6px">Lo archivado no se borra. Puedes recuperarlo cuando quieras.</div>${it.map(n=>row(n,{tag:true,ctl:`<span class="ctl"><button data-rest="${esc(n.id)}">Recuperar</button></span>`})).join('')||empty('El archivo está vacío.')}`}
+  return`<div class="bar" style="margin-bottom:6px"><span class="meta">Recupera lo que quieras o bórralo para siempre con la papelera.</span>${it.length?'<button class="link" data-purgeall style="color:var(--late)">Vaciar archivo</button>':''}</div>${it.map(n=>row(n,{tag:true,ctl:`<span class="ctl"><button data-rest="${esc(n.id)}">Recuperar</button><button data-purge="${esc(n.id)}" aria-label="Borrar para siempre" style="color:var(--late)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button></span>`})).join('')||empty('El archivo está vacío.')}`}
 function genRutinas(){const t=today(),dw=toDate(t).getDay();let k=0;
   for(const r of all().filter(n=>n.tipo==='rutina'&&n.estado!=='archivo'&&(n.dias||[]).includes(dw))){
     if(all().some(x=>x.rutina===r.id&&x.fecha===t))continue;
@@ -1371,6 +1371,12 @@ document.addEventListener('click',e=>{const g=k=>e.target.closest('['+k+']');let
     if(a==='tnew'){stop();getTipos().push({id:'t'+uid(),nombre:'Nuevo turno',tramos:[['09:00','17:00']]});saveTF();openTipos();setTimeout(()=>{const ins=document.querySelectorAll('[data-tn]');const l=ins[ins.length-1];if(l){l.focus();l.select()}},50);return}
     if(a==='delnode'){stop();const n=S.nodes.get(S.open);if(n){const prev={...n};del(n.id);S.open=null;S.stack=[];$('#sheet').hidden=true;render();toast(TL[n.tipo]?TL[n.tipo]+' eliminado':'Eliminado',()=>{save(prev)})}return}}
 },true);
+function purge(ids){const set=new Set(ids);let grow=true;while(grow){grow=false;for(const n of all())if(n.parent&&set.has(n.parent)&&!set.has(n.id)){set.add(n.id);grow=true}}
+  const prev=[...set].map(id=>S.nodes.get(id)).filter(Boolean).map(n=>({...n}));set.forEach(id=>del(id));render();
+  toast(prev.length===1?'Borrado para siempre':prev.length+' cosas borradas para siempre',()=>{prev.forEach(save);render()})}
+document.addEventListener('click',e=>{let el;
+  if(el=e.target.closest('[data-purge]')){e.stopPropagation();e.preventDefault();purge([el.dataset.purge]);return}
+  if(el=e.target.closest('[data-purgeall]')){e.stopPropagation();e.preventDefault();if(el.dataset.sure){purge(all().filter(n=>n.estado==='archivo'&&n.tipo!=='config').map(n=>n.id))}else{el.dataset.sure='1';el.textContent='Toca otra vez para vaciar';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Vaciar archivo'}},3000)}}},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
