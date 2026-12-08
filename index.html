@@ -266,16 +266,16 @@ const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const mins=h=>{const [a,b]=h.split(':').map(Number);return a*60+b};
 const plusH=h=>{const m=Math.min(mins(h)+60,1439);return pad(Math.floor(m/60))+':'+pad(m%60)};
-const TIPOS={tarea:'tarea',accion:'tarea',proyecto:'proyecto',nota:'nota',idea:'nota',cita:'cita',bloque:'bloque',compra:'compra',meta:'meta',ahorro:'meta',fijo:'fijo',pago:'fijo',deuda:'deuda',prestamo:'deuda',objetivo:'objetivo',quizas:'quizas',algundia:'quizas',habito:'habito',turno:'turno',rutina:'rutina',plato:'plato',carta:'plato'};
+const TIPOS={tarea:'tarea',accion:'tarea',proyecto:'proyecto',nota:'nota',idea:'nota',cita:'cita',bloque:'bloque',compra:'compra',meta:'meta',ahorro:'meta',fijo:'fijo',pago:'fijo',deuda:'deuda',prestamo:'deuda',objetivo:'objetivo',quizas:'quizas',algundia:'quizas',habito:'habito',turno:'turno',trabajo:'turno',rutina:'rutina',plato:'plato',carta:'plato'};
 const FIXP=['compra','meta','fijo','deuda','turno','plato'];
-const TW=['tarea','cita','bloque','proyecto','nota','rutina','turno','plato',null,undefined];
+const TW=[];
 const MORE=['bloque','compra','habito','meta','fijo','deuda','turno','rutina','plato'];
 const DEFP={quizas:'personal',compra:'personal',meta:'personal',fijo:'personal',deuda:'personal',habito:'personal',rutina:'personal',turno:'personal',plato:'personal'};
 const FREC={semanal:'Cada semana',mensual:'Cada mes',trimestral:'Cada 3 meses',anual:'Cada año'};
 const DIAS=['D','L','M','X','J','V','S'];
 const PERF={personal:'personal',trabajo:'trabajo',negocio:'negocio'};
 const PL={personal:'Personal',negocio:'Negocio'};
-const TL={tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',quizas:'Algún día',habito:'Hábito',turno:'Turno',rutina:'Rutina',plato:'Plato'};
+const TL={tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Meta de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const PT={bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
@@ -413,7 +413,7 @@ function row(n,o={}){
   return`<div class="row${done?' done':''}" data-open="${esc(n.id)}">${task?`<button class="chk" data-chk="${esc(n.id)}" aria-label="Completar"></button>`:'<span class="dot"></span>'}<div class="rb"><div class="rt">${rt(n.text)}</div>${meta.length?`<div class="meta">${meta.join(' · ')}</div>`:''}</div>${o.ctl||''}</div>`;
 }
 function agendaRow(n){
-  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+nT(blockTasks(n).length):n.tipo==='turno'?'Turno · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
+  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+nT(blockTasks(n).length):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
 }
 const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
@@ -533,7 +533,7 @@ function vCal(){
   <h2>Horario<button data-act="newblk">Nuevo bloque</button></h2>
   <div class="grid" style="height:${(24-from)*H}px">${[...Array(24-from)].map((_,i)=>`<div class="hr" style="top:${i*H}px">${pad(i+from)}:00</div>`).join('')}
   ${d===t&&nm>=from*60?`<div class="now" style="top:${(nm-from*60)/60*H}px"></div>`:''}
-  ${pos.map(({n,s,e,l})=>`<div class="ev${n.tipo==='bloque'||n.tipo==='turno'?' b':''} c-${n.trabajo?'trabajo':n.perfil||'x'}" data-open="${esc(n.id)}" style="top:${(s-from*60)/60*H+1}px;height:${(e-s)/60*H-2}px;left:calc(44px + (100% - 44px)*${l}/${L});width:calc((100% - 44px)/${L} - 3px)"><b>${esc(plain(n.text))}</b><span>${n.hora}${n.fin?'–'+n.fin:''}${n.tipo==='bloque'?' · '+nT(blockTasks(n).length):''}</span></div>`).join('')}</div>`;
+  ${pos.map(({n,s,e,l})=>`<div class="ev${n.tipo==='bloque'||n.tipo==='turno'?' b':''} c-${n.tipo==='turno'?'trabajo':n.perfil||'x'}" data-open="${esc(n.id)}" style="top:${(s-from*60)/60*H+1}px;height:${(e-s)/60*H-2}px;left:calc(44px + (100% - 44px)*${l}/${L});width:calc((100% - 44px)/${L} - 3px)"><b>${esc(plain(n.text))}</b><span>${n.hora}${n.fin?'–'+n.fin:''}${n.tipo==='bloque'?' · '+nT(blockTasks(n).length):''}</span></div>`).join('')}</div>`;
 }
 function vSys(){
   let sv=S.sv||'panel';if(sv==='bases')sv='panel';
@@ -885,7 +885,7 @@ const pj=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new E
 const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:null,okTime=v=>/^\d{2}:\d{2}$/.test(v||'')?v:null;
 const okPerf=v=>v==='trabajo'?'personal':PL[v]?v:null,okTipo=v=>TL[v]?v:null;
 function snapshot(){return all().filter(n=>n.estado!=='archivo'&&(n.tipo||!n.parent)).sort((a,b)=>b.creado-a.creado).slice(0,400).map(n=>({id:n.id,texto:plain(n.text),tipo:n.tipo||'sin procesar',perfil:n.perfil,fecha:n.fecha,hora:n.hora,fin:n.fin,estado:n.estado,proyectoId:n.proyecto||null}))}
-const RULES='Su sistema: Inbox (capturar y procesar) → Hoy (ordenar el día; con pestañas 7 días, Más adelante, En curso y Sin fecha para clasificar) → Calendario (ver). Perfiles: personal y negocio; no se mezclan. Lo del trabajo es personal con la etiqueta trabajo. Tipos: tarea, cita, proyecto, nota, bloque. Reglas: 1) Un bloque del calendario son las tareas con fecha de su perfil ese día: si creas un bloque, crea también sus tareas con esa fecha y perfil; nunca dejes un bloque enlazado solo a un proyecto. 2) Toda tarea que crees lleva fecha, para que salga en Qué hacer. 3) Archivar, no borrar.';
+const RULES='Su sistema: Inbox (capturar y procesar) → Hoy (ordenar el día; con pestañas 7 días, Más adelante, En curso y Sin fecha para clasificar) → Calendario (ver). Perfiles: personal y negocio; no se mezclan. Los turnos de trabajo son el tipo turno. Tipos: tarea, cita, proyecto, nota, bloque. Reglas: 1) Un bloque del calendario son las tareas con fecha de su perfil ese día: si creas un bloque, crea también sus tareas con esa fecha y perfil; nunca dejes un bloque enlazado solo a un proyecto. 2) Toda tarea que crees lleva fecha, para que salga en Qué hacer. 3) Archivar, no borrar.';
 function applyActions(acts){
   const out=[];
   for(const a of Array.isArray(acts)?acts:[]){
@@ -990,7 +990,7 @@ document.addEventListener('input',e=>{if(e.target.id==='chatin')autosize(e.targe
 
 /* ---------- módulos ---------- */
 function eur(x){x=+x||0;return x.toLocaleString('es-ES',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2})+' €'}
-function ptag(p,n){if(n&&n.trabajo)return`<span class="pt p-trabajo">#trabajo</span>`;return PL[p]?`<span class="pt p-${p}">#${p}</span>`:''}
+function ptag(p,n){if(n&&n.tipo==='turno')return`<span class="pt p-trabajo">#turno</span>`;return PL[p]?`<span class="pt p-${p}">#${p}</span>`:''}
 function isAg(n){return(n.tipo==='bloque'||n.tipo==='turno')&&n.estado!=='archivo'||isTask(n)}
 function hrsNum(n){if(!n.hora||!n.fin)return 0;let d=mins(n.fin)-mins(n.hora);if(d<0)d+=1440;return d/60}
 function fmtH(x){return String(Math.round(x*10)/10).replace('.',',')}
@@ -1008,7 +1008,7 @@ function extraInit(n,p){p=p||{};const t=n.tipo;
   if(t==='plato'){if(!n.cat)n.cat='comida';n.fecha=null}
   if(t==='compra'){n.fecha=null;n.hora=null}
   if(t==='deuda'){if(!n.frec)n.frec='mensual';if(!n.proximo)n.proximo=n.fecha||null;n.fecha=null;n.hora=null}
-  if((t==='turno'||t==='plato')&&n.trabajo===undefined)n.trabajo=true;
+
   if(t&&!n.perfil&&DEFP[t])n.perfil=DEFP[t];
   return n;
 }
@@ -1158,14 +1158,13 @@ function secObjetivos(){const ob=all().filter(n=>n.tipo==='objetivo'&&vis(n)&&n.
 function secSemana(){const t=today(),w=addDays(t,7);const it=all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha>=t&&n.fecha<=w&&isAg(n)).sort(byDate);
   return`${H('Próximos 7 días','semana')}${it.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')||empty('Nada esta semana.')}`}
 const PAGES={bases:()=>basesHome(),compras:secCompras,dinero:secDinero,deudas:secDeudas,habitos:secHabitos,horario:secHorario,rutinas:secRutinas,carta:secCarta,objetivos:secObjetivos,proyectos:secProyectos,seguimiento:secSeguimiento,notas:()=>secNotas(true),semana:secSemana};
-const TINFO=[['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Tu horario de trabajo. Suma las horas de la semana y del mes.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
+const TINFO=[['quizas','Algún día / Quizás: ideas que no harás ahora. Viven aparte y las activas cuando quieras.','Aprender a hacer pan #algundia'],['tarea','Una acción concreta. Con fecha sale en Hoy y en sus pestañas.','Llamar al gestor mañana #tarea'],['proyecto','Algo que necesita varias tareas. Lo que escribes dentro se enlaza solo.','Web del negocio #proyecto'],['objetivo','Una meta grande. Sus proyectos se enlazan a él desde el campo Objetivo.','Ahorrar para la entrada #objetivo'],['nota','Una idea o información para guardar.','Idea de topping #nota'],['cita','Algo con día y hora fijos.','Dentista jueves 10:00 #cita'],['bloque','Un hueco del calendario. Agrupa las tareas con fecha de su perfil ese día.','Recetas lunes 9:00-11:00 #bloque'],['turno','Turno de trabajo: tu horario. Sale en Hoy y en el calendario y suma tus horas. También vale #trabajo.','Turno sábado 10:00-18:00 #turno'],['rutina','Una tarea que se crea sola, con fecha, los días que marques.','Hacer pedido #rutina'],['compra','Lista de la compra. La marcas y desaparece.','Leche #compra'],['habito','Algo que quieres hacer cada día. Lleva tu racha.','Leer 20 minutos #habito'],['meta','Meta de ahorro con barra de progreso.','Viaje 1500€ #meta'],['fijo','Gasto que se repite, con su próximo pago.','Alquiler 650€ 01/01 #fijo'],['deuda','Deuda con pagos. Crea la tarea de cada pago y descuenta lo pagado.','Préstamo coche 120€ #deuda'],['plato','Plato o bebida de la carta.','Café 1,50€ #plato']];
 function vTags(){
   const cnt=k=>all().filter(n=>n.tipo===k&&n.estado!=='archivo').length;
   return`<div class="meta" style="margin-bottom:8px">Escribe estas etiquetas al capturar y la app sabe qué es cada cosa y dónde ponerla. Toca una para ver todo lo que tienes con ella.</div>
   ${TINFO.map(([k,d,ex])=>`<div class="row" data-gobt="${k}"><span class="tag" style="flex:none;margin-top:2px">#${k}</span><div class="rb"><div>${d}</div><div class="meta">Ej.: ${esc(ex)}</div></div><span class="meta" style="align-self:center">${cnt(k)}</span></div>`).join('')}
   <h2>Perfiles</h2>
-  <div class="row"><span class="pt p-personal" style="flex:none">#personal</span><div class="rb">Tu vida personal. Es el perfil por defecto de compras, dinero y hábitos.</div></div>
-  <div class="row"><span class="pt p-trabajo" style="flex:none">#trabajo</span><div class="rb">Lo de tu trabajo. Vive dentro de Personal: turnos, rutinas y carta.</div></div>
+  <div class="row"><span class="pt p-personal" style="flex:none">#personal</span><div class="rb">Tu vida personal, incluidos tus turnos de trabajo, compras, dinero y hábitos.</div></div>
   <div class="row"><span class="pt p-negocio" style="flex:none">#negocio</span><div class="rb">Todo lo que te lleva a abrir tu negocio.</div></div>
   <h2>Conectar</h2>
   <div class="row"><span class="tag" style="flex:none">@</span><div class="rb">Enlaza con un proyecto, objetivo o nota mientras escribes. <div class="meta">Ej.: Pedir presupuesto horno @Montaje #tarea</div></div></div>
@@ -1283,7 +1282,7 @@ function pageSum(k){const v=n=>vis(n)&&n.estado!=='archivo';const c=t=>all().fil
   return'';
 }
 function basesHome(sm){
-  const groups=[['Organización',['objetivo','proyecto','tarea','cita','bloque','nota','quizas']],['Personal',['compra','habito','meta','fijo','deuda']],['Trabajo',['turno','rutina','plato']]];
+  const groups=[['Organización',['objetivo','proyecto','tarea','cita','bloque','nota','quizas']],['Personal',['compra','habito','meta','fijo','deuda']],['Más',['turno','rutina','plato']]];
   const cnt=k=>all().filter(n=>n.tipo===k&&vis(n)&&n.estado!=='archivo'&&!inInbox(n)&&((k!=='tarea'&&k!=='cita')||n.estado!=='hecho')).length;
   return groups.map(([g,ks])=>`<div class="bgt">${g}</div><div class="bg${sm?' sm':''}">${ks.filter(k=>SCH[k]).map(k=>`<button class="bt" data-bopen="${k}"><b>${cnt(k)}</b><span>${SCH[k].l}</span></button>`).join('')}</div>`).join('');
 }
