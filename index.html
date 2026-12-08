@@ -254,8 +254,8 @@ const SCH={
   bloque:{l:'Bloques',cols:[['fecha','Fecha'],['hora','Hora'],['fin','Fin'],['perfil','Perfil'],['_tar','Tareas']]}};
 const EST={pendiente:'Pendiente','en curso':'En curso',esperando:'Esperando',hecho:'Hecho',activo:'Activo','en pausa':'En pausa',archivo:'Archivo'};
 const TAGS=['tarea','proyecto','nota','cita','bloque','personal','trabajo','negocio'];
-const S={nodes:new Map(),view:'inbox',prof:'',cal:today(),qt:'hoy',pt:'proy',open:null,stack:[],proc:{},pi:0,pick:{},epick:{},draft:'',ready:false,local:false,pending:new Set(),dirty:false,sdirty:false,sug:[],si:0,groups:{},bt:'proyecto',bm:'lista',bf:'abiertos',closed:new Set(),line:null};
-try{const v=JSON.parse(localStorage.getItem('sys.ui')||'{}');if(VT[v.view])S.view=v.view;if(v.prof in PL||v.prof==='')S.prof=v.prof}catch(e){}
+const S={nodes:new Map(),view:'hoy',prof:'',cal:today(),qt:'hoy',pt:'proy',open:null,stack:[],proc:{},pi:0,pick:{},epick:{},draft:'',ready:false,local:false,pending:new Set(),dirty:false,sdirty:false,sug:[],si:0,groups:{},bt:'proyecto',bm:'lista',bf:'abiertos',closed:new Set(),line:null};
+try{const v=JSON.parse(localStorage.getItem('sys.ui')||'{}');if(v.prof in PL||v.prof==='')S.prof=v.prof}catch(e){}
 let col=null,dict=null,listening=false;
 
 const all=()=>[...S.nodes.values()];
