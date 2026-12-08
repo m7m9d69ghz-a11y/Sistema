@@ -1526,7 +1526,7 @@ const PDEF={area:['cifras','objetivos','proyectos','seguimiento','semana','notas
 const POFF={negocio:['semana','notas']};
 function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
   const an=norm((getAreas().find(a=>a.id===pf)||{}).nombre||'');const pre=Object.keys(APRE).find(k=>an.includes(k));
-  let list=cur?cur.filter(x=>PBL[x.k]):(PDEF[pf]||(pre?['cifras',...APRE[pre]]:PDEF.area)).map(k=>({k,on:!(POFF[pf]||[]).includes(k)}));
+  let list=cur?cur.filter(x=>PBL[x.k]):(PDEF[pf]||(pre?[...new Set(['cifras',...APRE[pre],...PDEF.area])]:PDEF.area)).map(k=>({k,on:!(POFF[pf]||[]).includes(k)}));
   for(const k of all_)if(!list.some(x=>x.k===k))list.push({k,on:k==='recursos'});
   return list}
 function savePanelCfg(pf,list){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,panels:{...(c.panels||{}),[pf]:list}})}
