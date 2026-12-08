@@ -524,12 +524,13 @@ function row(n,o={}){
   return`<div class="row${done?' done':''}" data-open="${esc(n.id)}">${task?`<button class="chk" data-chk="${esc(n.id)}" aria-label="Completar"></button>`:'<span class="dot"></span>'}<div class="rb"><div class="rt">${rt(n.text)}</div>${meta.length?`<div class="meta">${meta.join(' · ')}</div>`:''}</div>${o.ctl||''}</div>`;
 }
 function agendaRow(n){
-  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+nT(blockTasks(n).length):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
+  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+bLbl(n):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
 }
 const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
 const nT=k=>k+(k===1?' tarea':' tareas');
-const blockTasks=b=>all().filter(n=>isTask(n)&&n.fecha===b.fecha&&n.perfil===b.perfil&&!n.hora);
+const bLbl=b=>{const k=blockTasks(b).length;return b.cont==='compra'?k+' por comprar':nT(k)};
+const blockTasks=b=>b.cont==='compra'?all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo'&&(b.items||[]).includes(n.id)):all().filter(n=>isTask(n)&&n.fecha===b.fecha&&n.perfil===b.perfil&&!n.hora);
 
 /* ---------- vistas ---------- */
 const dOrd=n=>n.ordenHoy??(1e13+n.creado);
@@ -654,7 +655,7 @@ function vCal(){
   <h2>Horario<button data-act="newblk">Nuevo bloque</button></h2>
   <div class="grid" style="height:${(24-from)*H}px">${[...Array(24-from)].map((_,i)=>`<div class="hr" style="top:${i*H}px">${pad(i+from)}:00</div>`).join('')}
   ${d===t&&nm>=from*60?`<div class="now" style="top:${(nm-from*60)/60*H}px"></div>`:''}
-  ${pos.map(({n,s,e,l})=>`<div class="ev${n.tipo==='bloque'||n.tipo==='turno'?' b':''} c-x" data-open="${esc(n.id)}" style="--ec:${n.tipo==='turno'?'var(--pt)':aCol(n.perfil)};top:${(s-from*60)/60*H+1}px;height:${(e-s)/60*H-2}px;left:calc(44px + (100% - 44px)*${l}/${L});width:calc((100% - 44px)/${L} - 3px)"><b>${esc(plain(n.text))}</b><span>${n.hora}${n.fin?'–'+n.fin:''}${n.tipo==='bloque'?' · '+nT(blockTasks(n).length):''}</span></div>`).join('')}</div>`;
+  ${pos.map(({n,s,e,l})=>`<div class="ev${n.tipo==='bloque'||n.tipo==='turno'?' b':''} c-x" data-open="${esc(n.id)}" style="--ec:${n.tipo==='turno'?'var(--pt)':aCol(n.perfil)};top:${(s-from*60)/60*H+1}px;height:${(e-s)/60*H-2}px;left:calc(44px + (100% - 44px)*${l}/${L});width:calc((100% - 44px)/${L} - 3px)"><b>${esc(plain(n.text))}</b><span>${n.hora}${n.fin?'–'+n.fin:''}${n.tipo==='bloque'?' · '+bLbl(n):''}</span></div>`).join('')}</div>`;
 }
 function vSys(){
   let sv=S.sv||'panel';if(sv==='bases')sv='panel';
@@ -754,18 +755,24 @@ function sheetHTML(n){
   if(n.tipo==='habito')f+=fr('Racha',`<span>${racha(n)} días seguidos</span>`);
   if(task||n.tipo==='bloque'||n.tipo==='turno')f+=fr('Fecha',`${dp('fecha',n.fecha)}`)+fr(n.tipo==='bloque'||n.tipo==='turno'?'Empieza':'Hora',`<input type="time" data-f="hora" value="${n.hora||''}">`);
   if(n.tipo==='bloque'||n.tipo==='turno')f+=fr('Termina',`<input type="time" data-f="fin" value="${n.fin||''}">`);
+  if(n.tipo==='bloque')f+=fr('Contenido',sel('cont',[['','Tareas'],['compra','Compra']]));
   if(n.tipo==='nota'||n.tipo==='recurso')f+=temaList()+fr('Tema',`<input data-f="tema" list="temas" value="${esc(n.tema||'')}" placeholder="Sin tema">`)+fr('Idea clave',`<textarea data-f="clave" rows="2" placeholder="Lo esencial, en una frase">${esc(n.clave||'')}</textarea>`);
   if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`);
   const par=n.parent&&S.nodes.get(n.parent);
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
-  let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
+  let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)||(n.tipo==='bloque'&&n.cont==='compra')?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
   if(n.body)sec+=`<div class="meta" style="white-space:pre-wrap;margin-top:8px">${esc(n.body)}</div>`;
   if(n.tipo==='proyecto'){
     const op=all().filter(x=>x.proyecto===n.id&&isTask(x)&&x.parent!==n.id).sort(byDate),dn=all().filter(x=>x.proyecto===n.id&&(x.tipo==='tarea'||x.tipo==='cita')&&x.estado==='hecho'),nt=all().filter(x=>x.proyecto===n.id&&x.tipo==='nota'&&x.estado!=='archivo'&&x.parent!==n.id);
     sec+=`<h2>Tareas enlazadas</h2><p class="meta" style="margin:0 0 4px">Marca con ★ la siguiente acción.</p>${op.map(x=>row(x,{noProj:true,ctl:`<span class="ctl"><button data-sig="${esc(x.id)}" aria-label="Siguiente acción" style="font-size:17px">${x.sig?'★':'☆'}</button></span>`})).join('')||empty('Escribe en Contenido con #tarea, o enlaza tareas desde su campo Proyecto.')}<input class="addin" data-add="proj" placeholder="Añadir tarea… (admite mañana, lunes, 12/01)" enterkeyhint="done">${nt.length?`<h2>Notas enlazadas</h2>${list(nt,{noProj:true})}`:''}${dn.length?`<h2>Hechas</h2>${list(dn,{noProj:true})}`:''}`;
   }
   if(n.tipo==='objetivo'){const ps=all().filter(x=>x.objetivo===n.id&&x.tipo==='proyecto'&&x.estado!=='archivo');sec+=`<h2>Proyectos de este objetivo</h2>${ps.map(projRow).join('')||empty('Enlaza proyectos desde el campo Objetivo de cada proyecto.')}`}
-  if(n.tipo==='bloque'){
+  if(n.tipo==='bloque'&&n.cont==='compra'){
+    const sel_=blockTasks(n),rest=all().filter(x=>x.tipo==='compra'&&x.estado!=='archivo'&&!(n.items||[]).includes(x.id)).sort((a,b)=>a.creado-b.creado);
+    sec+=`<h2>Para comprar en este bloque<span>${sel_.length}</span></h2><div class="meta" style="margin-bottom:6px">Márcalo al comprarlo y sale de la cesta.</div>${sel_.map(x=>row(x,{ctl:`<span class="ctl"><button data-bsel="${esc(x.id)}">Quitar</button></span>`})).join('')||empty('Elige abajo lo que vas a comprar.')}
+    <h2>Tu cesta<span>${rest.length}</span>${rest.length>1?'<button data-bselall>Todo</button>':''}</h2>${rest.map(x=>`<div class="row" data-bsel="${esc(x.id)}"><span class="chk"></span><div class="rb"><div class="rt">${esc(plain(x.text))}</div></div><span class="meta" style="align-self:center">Añadir</span></div>`).join('')||empty('La cesta está vacía.')}
+    <input class="addin" data-add="blkc" placeholder="Añadir algo nuevo a comprar…" enterkeyhint="done">`;
+  }else if(n.tipo==='bloque'){
     const bt=blockTasks(n);
     sec+=`<h2>Tareas del bloque</h2><div class="meta" style="margin-bottom:6px">Tareas de ${n.perfil?PL[n.perfil]:'su perfil'} con fecha ${fdate(n.fecha).toLowerCase()} y sin hora. También salen en Hoy.</div>${list(bt,{date:false})||empty('Añade las tareas de este bloque.')}<input class="addin" data-add="blk" placeholder="Añadir tarea al bloque…" enterkeyhint="done" ${n.perfil&&n.fecha?'':'disabled'}>`;
   }
@@ -1912,6 +1919,14 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(el=e.target.closest('[data-act="mlogd"]')){stop();const v=$('#mlv').value;if(!v.trim())return;logMet(S.mEdit,v,$('#mld').value||today());openMet(S.mEdit);return}
   if(el=e.target.closest('[data-act="mrm"]')){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='¿Seguro? Toca otra vez';return}const m=S.nodes.get(S.mEdit);if(m){const prev={...m};save({...m,estado:'archivo'});$('#sheet').hidden=true;render();toast('Métrica eliminada',()=>save(prev))}return}
 },true);
+/* ---------- bloque de compra ---------- */
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(e.target.closest('[data-chk]'))return;
+  if(el=e.target.closest('[data-bsel]')){stop();const b=S.nodes.get(S.open);if(!b)return;const id=el.dataset.bsel,it=b.items||[];save({...b,items:it.includes(id)?it.filter(x=>x!==id):[...it,id]});renderSheet();return}
+  if(e.target.closest('[data-bselall]')){stop();const b=S.nodes.get(S.open);if(!b)return;const all_=all().filter(x=>x.tipo==='compra'&&x.estado!=='archivo').map(x=>x.id);save({...b,items:[...new Set([...(b.items||[]),...all_])]});renderSheet();return}
+},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.add!=='blkc')return;e.preventDefault();e.stopPropagation();
+  const b=S.nodes.get(S.open),v=t.value.trim();if(!b||!v)return;const c=newNode({text:v,tipo:'compra',perfil:null,sinArea:true});save(c);save({...S.nodes.get(b.id),items:[...(b.items||[]),c.id]});t.value='';renderSheet();setTimeout(()=>{const i=document.querySelector('[data-add="blkc"]');if(i)i.focus()},30)},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
