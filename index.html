@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v91"><title>Sistema</title>
+<meta name="sysver" content="v92"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -226,7 +226,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .tgin{align-items:center}.tgin input{flex:1;min-width:90px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:6px 2px;outline:0}
 details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}details.more>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 0;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'– '}
 .xd{position:relative;margin:4px 0 8px;display:block;width:100%}.xd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.xd>summary::-webkit-details-marker{display:none}.xd .car{margin-left:auto;color:var(--mut)}.xd[open] .car{transform:rotate(180deg)}
-.xd.org{margin:18px 0 4px}.xd.org>summary{background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:13px 0!important}
+.xd.org{margin:18px 0 4px}.xd.org .ddm{margin:0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;overflow:visible}.xd.org .ddm button,.xd.org .ddm details.sub>summary{padding:12px 0 12px 14px!important;background:none!important;border-bottom:1px solid var(--line)!important}.xd.org .ddm details.sub>summary i{right:2px}.xd.org .ddm b{font-weight:500}.xd.org[open]>summary{border-bottom-color:transparent!important}.xd.org>summary{background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:13px 0!important}
 .ddm{margin-top:6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.ddm button{display:block;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}.ddm button:last-child{border-bottom:0}.ddm b{display:block;font-size:15px;font-weight:600}.ddm span{font-size:13px;color:var(--mut)}
 .ddm.grid2{display:grid;grid-template-columns:1fr 1fr}.ddm.grid2 button{border-right:1px solid var(--line)}.ddm.grid2 button:nth-child(2n){border-right:0}
 .hab .days{display:flex;gap:3px}.hd7{width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:600;color:var(--mut);background:var(--soft);display:grid;place-items:center;padding:0}.hd7.on{background:#12B76A;color:#fff}
@@ -983,7 +983,7 @@ function render0(){
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
-  if(S.view==='cal'&&(S.cm||'dia')==='dia'&&!S.calInit){S.calInit=true;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
+  if(false&&S.view==='cal'&&(S.cm||'dia')==='dia'&&!S.calInit){S.calInit=true;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
   if(S.rv!=null&&!S.open){if(!(p.contains(document.activeElement)))renderReview()}else if(S.plan&&!S.open){if(!(p.contains(document.activeElement)))renderPlan()}
   if(S.open){if(!S.pdown&&!(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))renderSheet();else S.sdirty=true}
 }
