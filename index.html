@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v64"><title>Sistema</title>
+<meta name="sysver" content="v65"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -243,6 +243,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .tpg{margin-top:8px}.tpg small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px}
 .ptext{width:100%;font:inherit;font-size:20px;font-weight:600;border:0;background:none;color:var(--ink);resize:none;padding:4px 0;outline:0}
 .inr .rt{font-weight:500}
+.row.blk{background:none;border-radius:0;margin:0;padding:9px 0}.row.blk.bx{border-bottom:0}.bkids{margin:0 0 6px 21px;padding-left:22px;border-left:1.5px solid var(--line)}.bkids .row:last-child{border-bottom:0}.bkids .empty{padding:6px 0 10px}
 .bfold{order:3;flex:none;align-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);font-size:15px;transition:transform .15s;margin-left:auto}.bfold.fo{transform:rotate(-90deg)}.row.blk{display:flex}
 .phl{display:flex;gap:14px;font-size:14px}
 .sheet.qfull #panel{height:94vh;max-height:94vh;display:flex;flex-direction:column}.qwrap{display:flex;flex-direction:column;min-height:100%}
@@ -629,7 +630,7 @@ function vHoy(){
   const agenda=[...blocks,...turnos,...citas].sort(byDate).map(n=>{
     if(n.tipo!=='bloque')return agendaRow(n);
     const bt=blockTasks(n).filter(x=>!inBlock.has(x.id));bt.forEach(x=>inBlock.add(x.id));
-    const fo=bFold().has(n.id);return agendaRow(n).replace('<div class="rb">',`<button class="bfold${fo?' fo':''}" data-bfold="${esc(n.id)}" aria-label="${fo?'Expandir':'Recoger'} tareas" aria-expanded="${!fo}">▾</button><div class="rb">`)+(fo?'':`<div style="padding-left:64px">${bt.length?group('b'+n.id,bt):'<div class="empty" style="font-size:14px">Sin tareas asignadas.</div>'}</div>`);
+    const fo=bFold().has(n.id);return agendaRow(n).replace('class="row blk','class="row blk'+(fo?'':' bx')).replace('<div class="rb">',`<button class="bfold${fo?' fo':''}" data-bfold="${esc(n.id)}" aria-label="${fo?'Expandir':'Recoger'} tareas" aria-expanded="${!fo}">▾</button><div class="rb">`)+(fo?'':`<div class="bkids">${bt.length?group('b'+n.id,bt):'<div class="empty" style="font-size:14px">Sin tareas asignadas.</div>'}</div>`);
   }).join('');
   const loose=tasks().filter(n=>n.fecha===t&&!n.hora&&!inBlock.has(n.id)&&!isTop(n));
   const done=all().filter(n=>vis(n)&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.fecha===t);
