@@ -235,7 +235,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .ohw{position:relative;flex:none;align-self:center}.ohw span{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:13px;color:var(--mut);pointer-events:none;border:1px solid var(--line);border-radius:9px;background:var(--bg)}.ohw:has(input:invalid) span{display:flex}
 .oht{width:96px;flex:none;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);color:var(--ink);align-self:center}.hbtn.ay{margin-right:6px;opacity:.8}
 @keyframes swl{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}@keyframes swr{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}#view.swl{animation:swl .18s ease-out}#view.swr{animation:swr .18s ease-out}
-.hgrp{display:flex;align-items:center;gap:4px;position:relative}.hdd>summary{list-style:none;cursor:pointer;width:30px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--mut);font-size:14px}.hdd>summary::-webkit-details-marker{display:none}.hdd[open]>summary{background:var(--soft)}
+.hgrp{display:flex;align-items:center;gap:4px;position:relative}.hdd>summary{list-style:none;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-size:16px;border:1px solid var(--line);background:var(--bg)}.hdone{font-size:13px;font-weight:600;color:#fff;background:#12B76A;border-radius:999px;padding:5px 10px}.hdd>summary::-webkit-details-marker{display:none}.hdd[open]>summary{background:var(--soft)}
 .hddm{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:210px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden}.hddm button,.hdo{display:flex;justify-content:space-between;align-items:center;width:100%;padding:11px 14px;border-bottom:1px solid var(--line);font-size:15px;text-align:left}.hddm em{font-style:normal;font-size:13px;color:var(--mut)}.hdo{border-bottom:0;position:relative}.hdo input{position:absolute;inset:0;opacity:0;width:100%}.hdo::after{content:'Elegir';font-size:13px;color:var(--mut)}
 .ddm details.sub>summary{list-style:none;cursor:pointer;display:block;position:relative;padding:11px 14px;border-bottom:1px solid var(--line)}.ddm details.sub>summary::-webkit-details-marker{display:none}.ddm details.sub>summary b{display:block;font-size:15px;font-weight:600}.ddm details.sub>summary span{font-size:13px;color:var(--mut)}.ddm details.sub>summary i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:18px}.ddm details.sub[open]>summary i{transform:translateY(-50%) rotate(90deg)}.ddm details.sub>button{padding-left:28px}.ddm details.sub:last-child>button:last-child{border-bottom:0}
 [data-goarea],[data-gotag]{cursor:pointer}
@@ -244,6 +244,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .ptext{width:100%;font:inherit;font-size:20px;font-weight:600;border:0;background:none;color:var(--ink);resize:none;padding:4px 0;outline:0}
 .inr .rt{font-weight:500}
 .bfold{order:3;flex:none;align-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);font-size:15px;transition:transform .15s;margin-left:auto}.bfold.fo{transform:rotate(-90deg)}.row.blk{display:flex}
+.phl{display:flex;gap:14px;font-size:14px}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -285,7 +286,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .wk b{font-size:17px;font-weight:600;color:var(--ink)}
 .wk button.sel{background:var(--ink)}
 .wk button.sel,.wk button.sel b{color:var(--bg)}
-.wk button.td b{color:var(--acc)}
+.wk button.td b{color:var(--acc)}.wk button.sel.td b{color:var(--bg)}
 .wk button.has::after{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.6}
 .mh,.mo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .mh span{font-size:12px;color:var(--mut);text-align:center;padding:4px 0}
@@ -493,7 +494,7 @@ function capture(raw){
   if(tipo==='bloque'&&!n.hora){n.hora='09:00';n.fin='10:00'}
   if(p.trabajo)n.trabajo=true;
   extraInit(n,p);
-  S.draft='';save(n);S.lastCap=n;if(S.view==='inbox'&&inInbox(n))setTimeout(()=>openProc(n.id),60);
+  S.draft='';save(n);S.lastCap=n;if(S.capOpen&&inInbox(n))setTimeout(()=>openProc(n.id),60);S.capOpen=false;
   toast(inInbox(n)?'Al Inbox para procesar':'Guardado: '+TL[tipo]);
 }
 function hintHTML(v){
@@ -505,7 +506,7 @@ function hintHTML(v){
   return(bits.length?'<b>'+esc(bits.join(' · '))+'</b>':'')+(inbox?(bits.length?' · ':'')+'irá al Inbox':'');
 }
 function captureBox(){
-  return`<div class="cap"><div class="capin"><textarea id="cap" rows="1" placeholder="Captura algo…" enterkeyhint="done" aria-label="Capturar"></textarea>${dict||SRC||/iPhone|iPad/.test(navigator.userAgent)?`<button class="ib${listening||recOn?' rec':''}" id="mic" aria-label="Dictar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}${getKey()?`<label class="ib" aria-label="Adjuntar imagen" style="cursor:pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><input type="file" id="imgin" accept="image/*" hidden></label>`:''}<button class="ib" id="paste" aria-label="Pegar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button><button class="ib go" id="capgo" aria-label="Guardar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><div class="sug" id="sug" hidden></div><div class="hint" id="hint"></div></div>`;
+  return`<div class="cap"><div class="capin"><textarea id="cap" rows="1" placeholder="Captura algo…" enterkeyhint="done" aria-label="Capturar"></textarea>${dict||SRC||/iPhone|iPad/.test(navigator.userAgent)?`<button class="ib${listening||recOn?' rec':''}" id="mic" aria-label="Dictar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}<button class="ib" id="capplus" aria-label="Capturar con más opciones"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="ib go" id="capgo" aria-label="Guardar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div><div class="sug" id="sug" hidden></div><div class="hint" id="hint"></div></div>`;
 }
 function suggest(c){
   const box=$('#sug');if(!box)return;
@@ -560,7 +561,7 @@ const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
 const nT=k=>k+(k===1?' tarea':' tareas');
 const bLbl=b=>{const k=blockTasks(b).length;return b.cont==='compra'?k+' por comprar':nT(k)};
-const blockTasks=b=>b.cont==='compra'?all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo'&&(b.items||[]).includes(n.id)):[...all().filter(n=>n.parent===b.id&&n.estado!=='archivo'&&n.estado!=='hecho'),...all().filter(n=>isTask(n)&&n.blk===b.id&&n.parent!==b.id),...all().filter(n=>isTask(n)&&n.fecha===b.fecha&&n.perfil===b.perfil&&!n.hora&&n.parent!==b.id&&(!n.blk||!S.nodes.get(n.blk)))];
+const blockTasks=b=>b.cont==='compra'?all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo'&&(b.items||[]).includes(n.id)):[...all().filter(n=>n.parent===b.id&&n.estado!=='archivo'&&n.estado!=='hecho'),...all().filter(n=>isTask(n)&&n.blk===b.id&&n.parent!==b.id),...all().filter(n=>isTask(n)&&!!b.perfil&&n.fecha===b.fecha&&n.perfil===b.perfil&&!n.hora&&n.parent!==b.id&&(!n.blk||!S.nodes.get(n.blk)))];
 
 /* ---------- vistas ---------- */
 const dOrd=n=>n.ordenHoy??(1e13+n.creado);
@@ -659,7 +660,7 @@ function vInbox(){
   return captureBox()+fl+`<h2>Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
 function drawProc(){const n=S.nodes.get(S.procOpen);if(!n||!inInbox(n)){S.procOpen=null;$('#sheet').hidden=true;return}
   if(S.proc.id!==n.id)S.proc={};const pnl=$('#panel'),st=pnl.scrollTop;
-  pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plater" aria-label="Cerrar">${ARW}</button><span class="meta">Capturado ${fdate(n.dia||today()).toLowerCase()}</span><span></span></div>${procCard(n)}`;$('#sheet').hidden=false;pnl.scrollTop=st}
+  pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plater" aria-label="Cerrar">${ARW}</button><span class="meta">${n.text?'Capturado '+fdate(n.dia||today()).toLowerCase():'Nueva captura'}</span><span class="phl"><button class="link" data-ppaste>Pegar</button>${getKey()?`<label class="link" style="cursor:pointer">Foto<input type="file" id="imgin" accept="image/*" hidden></label>`:''}</span></div>${procCard(n)}`;$('#sheet').hidden=false;pnl.scrollTop=st}
 function openProc(id){S.open=null;S.procOpen=id;S.tq='';drawProc();setTimeout(()=>{const q=document.querySelector('[data-tq]');if(q&&!S.proc.tipo)q.focus()},80)}
 function tipoPicker(cur){const q=norm(S.tq||'');const gs=tipoGroups().map(([l,o])=>[l,o.filter(([v,t])=>!q||norm(t).includes(q)||norm(v).includes(q))]).filter(([l,o])=>o.length);
   return`<input class="tq" data-tq value="${esc(S.tq||'')}" placeholder="Buscar tipo… (tarea, nota, deuda…)" autocapitalize="off" enterkeyhint="done"><div class="tpk">${tpkInner(cur)}</div>`}
@@ -684,7 +685,7 @@ function vCal(){
     return head+`<div class="mh">${['lun','mar','mié','jue','vie','sáb','dom'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mo">${days.slice(0,rows*7).map(x=>{const xd=toDate(x),its=onDay(x).sort((a,b)=>(a.hora?0:1)-(b.hora?0:1)||byDate(a,b)),sh=its.slice(0,3),more=its.length-sh.length;
   return`<button data-cd="${x}" data-cm="dia" class="${x.slice(0,7)!==d.slice(0,7)?'out':''} ${x===t?'td':''}"><b>${xd.getDate()}</b>${sh.map(n=>`<i class="${n.hora?'h':''}" style="--ec:${n.tipo==='turno'?'var(--pt)':aCol(n.perfil)}">${esc(plain(n.text))}</i>`).join('')}${more>0?`<em>+${more}</em>`:''}</button>`}).join('')}</div><div class="meta" style="margin-top:8px">Toca un día para verlo entero.</div>`;
   }
-  const items=onDay(d),timed=items.filter(n=>n.hora).sort(byDate),untimed=items.filter(n=>!n.hora);
+  const items=onDay(d),timed=items.filter(n=>n.hora).sort(byDate),inBk=new Set(items.filter(n=>n.tipo==='bloque').flatMap(b=>blockTasks(b).map(x=>x.id))),untimed=items.filter(n=>!n.hora&&!inBk.has(n.id));
   const lanes=[];const pos=timed.map(n=>{const s=Math.max(mins(n.hora),from*60),e=Math.max(n.fin?(mins(n.fin)<=mins(n.hora)?1440:mins(n.fin)):s+30,s+25);let l=lanes.findIndex(x=>x<=s);if(l<0){l=lanes.length;lanes.push(e)}else lanes[l]=e;return{n,s,e,l}});
   const L=Math.max(lanes.length,1);
   const now=new Date(),nm=now.getHours()*60+now.getMinutes();
@@ -1163,7 +1164,7 @@ function openSettings(){
   ${acctHTML()}${!sbOn()||ghCfg()?`<h2>Copia en GitHub</h2>${syncHTML()}`:''}
   <h2>Copias automáticas</h2><p class="meta" style="margin-top:0">Cada día se guarda una copia dentro del móvil (las últimas 7). Si algo sale mal, restaura una.</p>${snapHTML()}
   <h2>Contextos</h2><div class="f"><label for="ctxin">Dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>
-  <h2>Capturar con Siri</h2><ol class="meta guide"><li>Abre la app Atajos y toca + para crear uno nuevo.</li><li>Añade la acción «Dictar texto».</li><li>Añade «Copiar en el portapapeles».</li><li>Añade «Mostrar notificación» con el texto «Copiado. Abre Sistema y toca Pegar».</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar».</li></ol><p class="meta">Luego, en el Inbox, toca el botón Pegar (el del portapapeles) y pulsa guardar.</p>`;
+  <h2>Capturar con Siri</h2><ol class="meta guide"><li>Abre la app Atajos y toca + para crear uno nuevo.</li><li>Añade la acción «Dictar texto».</li><li>Añade «Copiar en el portapapeles».</li><li>Añade «Mostrar notificación» con el texto «Copiado. Abre Sistema y toca Pegar».</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar».</li></ol><p class="meta">Luego, en el Inbox, toca + y después «Pegar».</p>`;
   $('#mdl').value=getModel();try{$('#theme').value=localStorage.getItem('sys.theme')||''}catch(e){}$('#sheet').hidden=false;
 }
 document.addEventListener('click',e=>{
@@ -1208,7 +1209,7 @@ const qa=(k,ph,extra)=>`<input class="qa" data-qa="${k}" ${extra||''} placeholde
 function payRow(f){const r=row(f,{date:false,ctl:f.proximo?`<span class="ctl"><button data-pay="${esc(f.id)}">Pagado</button></span>`:''});return f.proximo?r:r.replace('<div class="rb">','<div class="rb">').replace(/(<div class="rt">.*?<\/div>)/,'$1<div class="meta late">Toca para poner el día de pago</div>')}
 function habRow(h){const st=new Set(h.hechos||[]),t=today(),on=st.has(t);
   const days=[6,5,4,3,2,1,0].map(k=>`<i class="${st.has(addDays(t,-k))?'on':''}"></i>`).join('');const dd=[[t,'Hoy'],[addDays(t,-1),'Ayer'],[addDays(t,-2),'Anteayer']].map(([d,l])=>`<button data-hdone="${esc(h.id)}|${d}"><span>${l}</span><em>${st.has(d)?'Hecho ✓':'Completar'}</em></button>`).join('');
-  return`<div class="hab"><div class="rb" data-open="${esc(h.id)}"><div class="rt">${rt(h.text)}</div><div class="meta">Racha: ${racha(h)} días</div></div><div class="days" aria-hidden="true">${days}</div><div class="hgrp"><button class="hbtn${on?' on':''}" data-hab="${esc(h.id)}">${on?'Hecho':'Hoy'}</button><details class="hdd"><summary aria-label="Completar otro día">▾</summary><div class="hddm">${dd}<label class="hdo"><span>Otro día</span><input type="date" max="${t}" data-hdate="${esc(h.id)}"></label></div></details></div></div>`}
+  return`<div class="hab"><div class="rb" data-open="${esc(h.id)}"><div class="rt">${rt(h.text)}</div><div class="meta">Racha: ${racha(h)} días</div></div><div class="days" aria-hidden="true">${days}</div><div class="hgrp">${on?'<span class="hdone">Hecho</span>':''}<details class="hdd"><summary aria-label="Completar">▾</summary><div class="hddm">${dd}<label class="hdo"><span>Otro día</span><input type="date" max="${t}" data-hdate="${esc(h.id)}"></label></div></details></div></div>`}
 function secCompras(){const it=all().filter(n=>(n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n))&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Compras','compras',`<span>${it.length||''}</span>`)}${list(it,{date:false})}${qa('compra','Añadir a la compra…')}`}
 function secDinero(full){
@@ -2157,12 +2158,17 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 },true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-inproc]')){stop();openProc(el.dataset.inproc);return}
-  if(el=e.target.closest('[data-act="plater"]')){stop();S.procOpen=null;S.proc={};$('#sheet').hidden=true;render();return}
+  if(el=e.target.closest('[data-act="plater"]')){stop();const n=S.nodes.get(S.procOpen),tx=(S.proc.text||'').trim();if(n){if(!tx&&!n.text)del(n.id);else if(tx&&tx!==resolveBack(n.text)){const r=resolve(tx,S.epick);save({...n,text:r,refs:refsOf(r)})}}S.blankCap=null;S.procOpen=null;S.proc={};$('#sheet').hidden=true;render();return}
 },true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.tq!==undefined){S.tq=t.value;const c=document.querySelector('.tpk');if(c)c.innerHTML=tpkInner(S.proc.tipo)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.tq!==undefined){e.preventDefault();const b=document.querySelector('.tpk [data-pk]');if(b)b.click()}},true);
 function bFold(){try{return new Set(JSON.parse(localStorage.getItem('sys.bfold')||'[]'))}catch(e){return new Set()}}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-bfold]');if(!el)return;e.stopPropagation();e.preventDefault();const f=bFold(),id=el.dataset.bfold;f.has(id)?f.delete(id):f.add(id);try{localStorage.setItem('sys.bfold',JSON.stringify([...f].slice(-200)))}catch(_){}render()},true);
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(e.target.closest('#capplus')){stop();const c=$('#cap'),v=(c&&c.value||'').trim();if(v){S.capOpen=true;capture(c.value);return}
+    const n=newNode({text:'',estado:'pendiente',perfil:null});save(n);S.blankCap=n.id;openProc(n.id);setTimeout(()=>{const t=document.querySelector('.ptext');if(t)t.focus()},90);return}
+  if(e.target.closest('[data-ppaste]')){stop();if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(t=>{t=(t||'').trim();if(!t){toast('No hay nada copiado');return}S.proc.text=(S.proc.text?S.proc.text+' ':'')+t;drawProc()}).catch(()=>toast('Permite pegar para usar este botón'));return}
+},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
