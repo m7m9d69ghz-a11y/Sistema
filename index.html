@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v94"><title>Sistema</title>
+<meta name="sysver" content="v95"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -658,11 +658,11 @@ function vHoy(){
   const done=all().filter(n=>vis(n)&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.fecha===t);
   const hf=`<div class="hf">${[['','Todo'],['personal','Personal'],['trabajo','Trabajo'],['negocio','Negocio']].map(([k,l])=>`<button data-hf="${k}" class="${S.hf===k?'on':''} ${k?'p-'+k:''}">${k?'<i></i>':''}${l}</button>`).join('')}</div>`;
   return`${isT&&pagos.length?`<h2>Pagos de hoy</h2>${pagos.map(payRow).join('')}`:''}
-  ${isT&&habs.length?`<h2>Hábitos</h2>${habs.map(habRow).join('')}`:''}
   ${isT&&nIn?`<div class="row" data-v="inbox"><span class="dot"></span><div class="rb"><div class="rt">${nIn} por procesar</div><div class="meta">Ve al Inbox para clasificarlas</div></div></div>`:''}
   ${isT&&late.length?`<h2>Atrasado<span></span></h2>${late.map(n=>row(n,{ctl:ctlDate(n)})).join('')}`:''}
   <h2>Agenda<button data-act="newblk">Nuevo bloque</button></h2>${bdays(t).map(n=>bdRow(n,t)).join('')}${agenda||(bdays(t).length?'':empty('Sin bloques ni citas hoy.'))}
   <h2>Sin bloque</h2>${loose.length?group('suelto',loose):empty(blocks.length?'Todo lo de hoy está en un bloque.':'Nada más para hoy. Usa «Organizar el día» o pasa tareas desde Próximas y Pendientes.')}
+  ${isT&&habs.length?`<h2>Hábitos</h2>${habs.map(habRow).join('')}`:''}
   ${orgMenu(isT?late.length:0)}
   ${done.length?`<h2>Hechas hoy<button data-gohist>Ver historial</button></h2>${list(done,{date:false})}`:`<p style="margin-top:14px"><button class="link" data-gohist>Ver historial de lo completado</button></p>`}
 `;
