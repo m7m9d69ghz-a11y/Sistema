@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v75"><title>Sistema</title>
+<meta name="sysver" content="v76"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -234,7 +234,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .nmeta{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
 .padd{margin:8px 0 4px}
 #filt[hidden],#cart[hidden]{display:none}#cart{position:relative}.cnum{position:absolute;top:3px;right:1px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);line-height:1}.cnum[hidden]{display:none}
-.shs h2{margin-top:16px}.shr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.shr .sck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;color:#fff}.shr.on .sck{background:#12B76A;border-color:#12B76A}.shr.on .stx{text-decoration:line-through;color:var(--mut)}.shr .stx{flex:1;font-size:16px}.shr .ssec{position:relative;flex:none;color:var(--mut);font-size:18px;width:30px;text-align:center}.shr .ssec select{position:absolute;inset:0;opacity:0;font-size:16px}
+.shs h2{margin-top:16px}.psug{margin:4px 0 8px}.psug button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--line);font-size:16px;color:var(--ink)}.psug button b{font-weight:500}.psug button span{color:var(--mut);font-size:13px}.psug button:disabled{opacity:.45}.shr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.shr .sck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;color:#fff}.shr.on .sck{background:#12B76A;border-color:#12B76A}.shr.on .stx{text-decoration:line-through;color:var(--mut)}.shr .stx{flex:1;font-size:16px}.shr .ssec{position:relative;flex:none;color:var(--mut);font-size:18px;width:30px;text-align:center}.shr .ssec select{position:absolute;inset:0;opacity:0;font-size:16px}
 .bchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bchips button{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;color:var(--ink)}.bchips button.on{background:var(--accs);color:var(--mut)}.bchips button i{font-style:normal;color:var(--mut);margin-left:4px}.bchips button.sel{border-color:var(--ink)}
 .shr .stx small{display:block;font-size:12.5px;margin-top:1px}.she{display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0}.she input,.she select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-width:0}.she2{display:flex;gap:6px}.she2>*{flex:1}.she2 .btn{flex:none}
 .secr{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}.secr input{flex:1;font:inherit;font-size:16px;border:0;background:none;color:var(--ink);padding:6px 0;min-width:0}.secr button{width:30px;height:30px;border-radius:50%;color:var(--mut);font-size:16px}.secr button:disabled{opacity:.25}
@@ -443,7 +443,7 @@ const PERF={};
 const PL={};
 const FORMATOS=[['','—'],['libro','Libro'],['articulo','Artículo'],['video','Vídeo'],['podcast','Podcast'],['curso','Curso'],['web','Web'],['otro','Otro']],LECT=[['porleer','Por ver'],['leyendo','En curso'],['leido','Visto']];
 const GCAT=['Comida','Restaurantes','Transporte','Ocio','Casa','Ropa','Salud','Regalos','Suscripciones','Trabajo','Otros'];
-const TL={gasto:'Gasto',metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Objetivo de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
+const TL={gasto:'Gasto',producto:'Producto',metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Objetivo de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const PT={historial:'Historial',metricas:'Métricas',tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',personas:'Personas',bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
@@ -474,7 +474,7 @@ let col=null,dict=null,listening=false;
 
 const all=()=>[...S.nodes.values()];
 const plain=s=>String(s||'').replace(/@\{([\w-]+)\}/g,(m,i)=>{const r=S.nodes.get(i);return r?'@'+r.text.replace(/@\{[\w-]+\}/g,''):''});
-const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='diario'&&n.tipo!=='metrica'&&(!n.tipo||(!n.perfil&&!n.sinArea&&Object.keys(PL).length>0&&!['compra','habito','turno','plato','persona','gasto'].includes(n.tipo)));
+const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='diario'&&n.tipo!=='metrica'&&(!n.tipo||(!n.perfil&&!n.sinArea&&Object.keys(PL).length>0&&!['compra','habito','turno','plato','persona','gasto','producto'].includes(n.tipo)));
 const ord=n=>n.orden??n.creado;
 const kids=id=>all().filter(n=>n.parent===id&&n.estado!=='archivo').sort((a,b)=>ord(a)-ord(b));
 function anc(n,pred){let p=n&&n.parent&&S.nodes.get(n.parent),g=0;while(p&&g++<50){if(pred(p))return p;p=p.parent&&S.nodes.get(p.parent)}return null}
@@ -1312,52 +1312,77 @@ function saveC(o){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'co
 function autoSec(t){const x=snorm(t),m=appC().secMap||{};if(m[x])return m[x];const w=x.split(/[^a-zñ]+/).filter(Boolean);
   for(const[k,,kw]of SECS){const ks=kw.split(' ');if(ks.some(kk=>w.some(ww=>ww===kk||ww===kk+'s'||ww===kk+'es'||ww.startsWith(kk)&&kk.length>=5)))return k}return'otros'}
 const shopItems=()=>all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo');
+const prods=()=>all().filter(n=>n.tipo==='producto'&&n.estado!=='archivo');
 const BASDEF=['Leche','Huevos','Pan','Fruta','Verdura','Pollo','Arroz','Pasta','Yogur','Café','Aceite','Papel higiénico'];
-const basicos=()=>(appC().basicos||BASDEF).map(b=>typeof b==='string'?{t:b}:b);
 const secList=()=>appC().secciones||[...SECS.map(x=>({k:x[0],l:x[1]})),{k:'otros',l:'Otros'}];
 const secLbl=k=>(secList().find(x=>x.k===k)||{l:'Otros'}).l;
-const secOf=n=>{const k=n.sec||autoSec(n.text);return secList().some(x=>x.k===k)?k:'otros'};
-function addShop(t,o={}){t=t.trim();if(!t)return;const ex=shopItems().find(n=>snorm(n.text)===snorm(t));if(ex){if(ex.estado==='hecho')save({...ex,estado:'pendiente'});return}save(newNode({text:t,tipo:'compra',estado:'pendiente',perfil:null,cant:o.cant||null,sec:o.sec||null,nota:o.nota||null}))}
-function openShop(){S.open=null;S.shop=true;S.shedit=null;S.bsel=null;drawShop();$('#sheet').hidden=false}
-function drawShop(){const it=shopItems(),pend=it.filter(n=>n.estado!=='hecho'),got=it.filter(n=>n.estado==='hecho'),sl=secList(),last=appC().lastShop||[];
-  const opts=n=>`<option value="">…</option><option value="__edit">Editar</option><optgroup label="Mover a">${sl.map(x=>`<option value="${esc(x.k)}">${esc(x.l)}</option>`).join('')}</optgroup><option value="__del">Quitar de la lista</option>`;
-  const chk=on=>on?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'';
-  const r=n=>S.shedit===n.id?`<div class="shr shed"><div class="she"><input data-she="text" value="${esc(plain(n.text))}" placeholder="Nombre"><div class="she2"><input data-she="cant" value="${esc(n.cant||'')}" placeholder="Cantidad"><input data-she="nota" value="${esc(n.nota||'')}" placeholder="Nota (marca, tamaño…)"></div><div class="she2"><select data-she="sec">${sl.map(x=>`<option value="${esc(x.k)}"${secOf(n)===x.k?' selected':''}>${esc(x.l)}</option>`).join('')}</select><button class="btn" data-shsave="${esc(n.id)}">Guardar</button></div></div></div>`
-    :`<div class="shr${n.estado==='hecho'?' on':''}"><button class="sck" data-shop="${esc(n.id)}" aria-label="${n.estado==='hecho'?'Desmarcar':'Comprado'}">${chk(n.estado==='hecho')}</button><span class="stx" data-shop="${esc(n.id)}">${esc(plain(n.text))}${n.cant?` <span class="meta">· ${esc(n.cant)}</span>`:''}${n.nota?`<small class="meta">${esc(n.nota)}</small>`:''}</span><span class="ssec" aria-label="Opciones">⋯<select data-ssec="${esc(n.id)}">${opts(n)}</select></span></div>`;
+const secOf=n=>{const p=n.prod&&S.nodes.get(n.prod),k=(p&&p.sec)||n.sec||autoSec(n.text);return secList().some(x=>x.k===k)?k:'otros'};
+const prodBy=t=>prods().find(p=>snorm(p.text)===snorm(t));
+function ensureProd(t,o={}){let p=prodBy(t);if(p)return p;p=newNode({text:t.trim(),tipo:'producto',estado:'pendiente',perfil:null,sinArea:true,sec:o.sec||autoSec(t),cant:o.cant||null,marca:o.marca||null,nota:o.nota||null,veces:0});save(p);return p}
+function migrateShop(){if(appC().prodsOk)return;for(const b of(appC().basicos||BASDEF))ensureProd(typeof b==='string'?b:b.t,typeof b==='string'?{}:b);for(const n of shopItems()){const p=ensureProd(n.text,{sec:n.sec,cant:n.cant,nota:n.nota});if(n.prod!==p.id)save({...n,prod:p.id})}for(const x of appC().lastShop||[])ensureProd(x.t,x);saveC({prodsOk:true})}
+function addShop(t,o={}){t=(t||'').trim();if(!t&&!o.prod)return;const p=o.prod?S.nodes.get(o.prod):ensureProd(t,o);const ex=shopItems().find(n=>n.prod===p.id||snorm(n.text)===snorm(p.text));if(ex){if(ex.estado==='hecho')save({...ex,estado:'pendiente'});return}save(newNode({text:p.text,tipo:'compra',estado:'pendiente',perfil:null,sinArea:true,prod:p.id,cant:o.cant||p.cant||null}))}
+function openShop(){S.open=null;S.shop=true;S.sv2='cesta';S.sprod=null;S.sq='';migrateShop();drawShop();$('#sheet').hidden=false}
+const SCK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function sugHTML(q){const x=snorm(q),inB=new Set(shopItems().map(n=>n.prod));
+  if(!x){const fr=prods().filter(p=>!inB.has(p.id)).sort((a,b)=>(b.veces||0)-(a.veces||0)||(b.last||0)-(a.last||0)).slice(0,12);return fr.length?`<div class="bchips">${fr.map(p=>`<button data-spadd="${esc(p.id)}">${esc(plain(p.text))}</button>`).join('')}</div>`:''}
+  const L=prods().filter(p=>snorm(p.text).includes(x)).sort((a,b)=>(snorm(a.text).startsWith(x)?0:1)-(snorm(b.text).startsWith(x)?0:1)||(b.veces||0)-(a.veces||0)).slice(0,6),ex=L.some(p=>snorm(p.text)===x);
+  return`<div class="psug">${L.map(p=>`<button data-spadd="${esc(p.id)}"${inB.has(p.id)?' disabled':''}><b>${esc(plain(p.text))}</b><span>${inB.has(p.id)?'En la lista':esc(secLbl(p.sec||autoSec(p.text)))}</span></button>`).join('')}${ex?'':`<button data-pnew><b>+ Añadir «${esc(q.trim())}»</b><span>Nuevo</span></button>`}</div>`}
+function drawShop(){const pn=$('#panel');
+  if(S.sprod)return drawProd();if(S.sv2==='prods')return drawProds();
+  const it=shopItems(),pend=it.filter(n=>n.estado!=='hecho'),got=it.filter(n=>n.estado==='hecho'),sl=secList(),last=appC().lastShop||[];
+  const sub=n=>{const p=S.nodes.get(n.prod)||{};return[n.cant||p.cant||'',p.marca||''].filter(Boolean).map(esc).join(' · ')};
+  const r=n=>`<div class="shr${n.estado==='hecho'?' on':''}"><button class="sck" data-shop="${esc(n.id)}" aria-label="${n.estado==='hecho'?'Desmarcar':'Comprado'}">${n.estado==='hecho'?SCK:''}</button><span class="stx" data-pitem="${esc(n.id)}">${esc(plain(n.text))}${sub(n)?`<small class="meta">${sub(n)}</small>`:''}</span></div>`;
   const groups=sl.map(x=>[x,pend.filter(n=>secOf(n)===x.k)]).filter(([,l])=>l.length);
-  const on=new Set(pend.map(n=>snorm(n.text)));const B=basicos();
-  const bform=S.bsel!=null&&B[S.bsel]?(b=>`<div class="she" style="margin:6px 0"><input data-bse="t" value="${esc(b.t)}" placeholder="Nombre"><div class="she2"><input data-bse="cant" value="${esc(b.cant||'')}" placeholder="Cantidad habitual"><select data-bse="sec">${sl.map(x=>`<option value="${esc(x.k)}"${(b.sec||autoSec(b.t))===x.k?' selected':''}>${esc(x.l)}</option>`).join('')}</select></div><div class="she2"><button class="btn ghost" data-bdel="${S.bsel}" style="color:var(--late)">Quitar básico</button><button class="btn" data-bsave="${S.bsel}">Guardar</button></div></div>`)(B[S.bsel]):'';
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="shclose" aria-label="Atrás">${ARW}</button><span class="tag">${pend.length?pend.length+' por comprar':'Lista vacía'}</span></div><div class="ttl">Compra</div>
-  <input class="addin" data-shopadd placeholder="Añadir…" enterkeyhint="done" style="margin-top:8px">
-  <div class="shs">${groups.map(([x,l])=>`<h2>${esc(x.l)}<span>${l.length}</span></h2>${l.map(r).join('')}`).join('')||`<p class="empty">No hay nada apuntado.</p>${last.length?`<p><button class="btn ghost" data-act="shrep">Repetir la última compra · ${last.length}</button></p>`:''}`}
+  pn.innerHTML=`<div class="ph"><button class="bk" data-act="shclose" aria-label="Atrás">${ARW}</button><span class="tag">${pend.length?pend.length+' por comprar':'Lista vacía'}</span></div><div class="ttl">Compra</div>
+  <input class="addin" data-sq placeholder="Buscar o añadir…" enterkeyhint="done" autocomplete="off" value="${esc(S.sq||'')}" style="margin-top:8px"><div id="psug">${sugHTML(S.sq||'')}</div>
+  <div class="shs">${groups.map(([x,l])=>`<h2>${esc(x.l)}</h2>${l.map(r).join('')}`).join('')||`<p class="empty">La lista está vacía.</p>${last.length?`<p><button class="btn ghost" data-act="shrep">Repetir la última compra</button></p>`:''}`}
   ${got.length?`<h2>En la cesta<span>${got.length}</span></h2>${got.map(r).join('')}`:''}</div>
   ${got.length?`<div class="pf"><span></span><button class="btn" data-act="shdone">Compra hecha</button></div>`:''}
-  <details class="dlog" style="margin-top:14px"${S.bedit?' open':''}><summary>Básicos</summary><div class="bchips">${B.map((b,i)=>`<button data-bas="${i}" class="${on.has(snorm(b.t))?'on':''}${S.bedit&&S.bsel===i?' sel':''}">${esc(b.t)}${b.cant?` <i>${esc(b.cant)}</i>`:''}</button>`).join('')}</div>${bform}
-  ${S.bedit?`<input class="addin" data-basadd placeholder="Añadir un básico…" enterkeyhint="done"><p><button class="link" data-act="bedit">Listo</button></p>`:`<p class="meta" style="margin:2px 0 0">Toca uno cuando se acabe y pasa a la lista. <button class="link" data-act="bedit">Editar básicos</button></p>`}</details>
-  <details class="dlog"${S.secedit?' open':''}><summary>Secciones</summary>${sl.map((x,i)=>`<div class="secr"><input data-secren="${esc(x.k)}" value="${esc(x.l)}"><button data-secmv="${i}|-1" ${i?'':'disabled'} aria-label="Subir">↑</button><button data-secmv="${i}|1" ${i<sl.length-1?'':'disabled'} aria-label="Bajar">↓</button>${x.k==='otros'?'<span style="width:30px"></span>':`<button data-secdel="${esc(x.k)}" aria-label="Borrar sección">×</button>`}</div>`).join('')}
-  <input class="addin" data-secadd placeholder="Nueva sección…" enterkeyhint="done" style="margin-top:6px"><p class="meta">Ordénalas como los pasillos de tu súper. Lo de una sección borrada pasa a Otros.</p></details>`}
-const saveSecs=l=>{S.secedit=true;saveC({secciones:l})};
-document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  <p style="margin-top:18px"><button class="link" data-sv2="prods">Tus productos</button></p>`}
+function drawProds(){const sl=secList(),q=snorm(S.pq||''),P=prods().filter(p=>!q||snorm(p.text).includes(q));
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-sv2="cesta" aria-label="Atrás">${ARW}</button><span class="tag">${prods().length} productos</span></div><div class="ttl">Tus productos</div>
+  <input class="addin" data-pq placeholder="Buscar…" autocomplete="off" value="${esc(S.pq||'')}" style="margin-top:8px">
+  <div class="shs">${sl.map(x=>{const L=P.filter(p=>(sl.some(y=>y.k===p.sec)?p.sec:'otros')===x.k).sort((a,b)=>plain(a.text).localeCompare(plain(b.text)));return L.length?`<h2>${esc(x.l)}<span>${L.length}</span></h2>${L.map(p=>`<div class="row" data-popen="${esc(p.id)}"><div class="rb"><div class="rt">${esc(plain(p.text))}</div>${[p.marca,p.cant].filter(Boolean).length?`<div class="meta">${[p.marca,p.cant].filter(Boolean).map(esc).join(' · ')}</div>`:''}</div><span class="meta" style="align-self:center">›</span></div>`).join('')}`:''}).join('')||'<p class="empty">Nada con ese nombre.</p>'}</div>
+  <details class="dlog" style="margin-top:16px"><summary>Secciones</summary>${sl.map((x,i)=>`<div class="secr"><input data-secren="${esc(x.k)}" value="${esc(x.l)}"><button data-secmv="${i}|-1" ${i?'':'disabled'} aria-label="Subir">↑</button><button data-secmv="${i}|1" ${i<sl.length-1?'':'disabled'} aria-label="Bajar">↓</button>${x.k==='otros'?'<span style="width:30px"></span>':`<button data-secdel="${esc(x.k)}" aria-label="Borrar sección">×</button>`}</div>`).join('')}
+  <input class="addin" data-secadd placeholder="Nueva sección…" enterkeyhint="done" style="margin-top:6px"><p class="meta">Ordénalas como los pasillos de tu súper.</p></details>`}
+function drawProd(){const p=S.nodes.get(S.sprod);if(!p){S.sprod=null;return drawShop()}const sl=secList(),inB=shopItems().find(n=>n.prod===p.id&&n.estado!=='hecho');
+  const F=(l,h)=>`<div class="fr"><label>${l}</label><div>${h}</div></div>`,I=(k,ph)=>`<input data-pf2="${k}" value="${esc(p[k]||'')}" placeholder="${ph}">`;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-pback aria-label="Atrás">${ARW}</button><span class="tag">producto</span></div>
+  <input class="ttl" data-pf2="text" value="${esc(plain(p.text))}" style="border:0;background:none;width:100%;color:var(--ink);padding:0">
+  ${F('Sección',`<select data-pf2="sec">${sl.map(x=>`<option value="${esc(x.k)}" ${(p.sec||'otros')===x.k?'selected':''}>${esc(x.l)}</option>`).join('')}</select>`)}
+  ${F('Marca',I('marca','La que prefieres'))}${F('Cantidad habitual',I('cant','Ej. 2, 1 kg'))}${F('Dónde',I('tienda','Tienda o súper'))}${F('Precio aprox.',I('precio','€'))}${F('Nota',I('nota','Lo que quieras recordar'))}
+  ${F('Comprado',`<span>${p.veces||0} ${p.veces===1?'vez':'veces'}${p.last?' · última '+fdate(ymd(new Date(p.last))).toLowerCase():''}</span>`)}
+  <div class="cardf" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" data-pdel="${esc(p.id)}" style="color:var(--late)">Borrar producto</button>${inB?`<button class="btn ghost" data-pout="${esc(inB.id)}">Quitar de la lista</button>`:`<button class="btn" data-spadd="${esc(p.id)}">Añadir a la lista</button>`}</div>`}
+const saveSecs=l=>saveC({secciones:l});
+document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e.stopImmediatePropagation();e.preventDefault()};
   if(el=e.target.closest('[data-shop]')){stop();const n=S.nodes.get(el.dataset.shop);if(n)save({...n,estado:n.estado==='hecho'?'pendiente':'hecho'});drawShop();return}
-  if(el=e.target.closest('[data-shsave]')){stop();const n=S.nodes.get(el.dataset.shsave),v=k=>($('#panel [data-she="'+k+'"]')||{}).value||'';if(n){const tx=v('text').trim()||n.text,sec=v('sec');save({...n,text:tx,cant:v('cant').trim()||null,nota:v('nota').trim()||null,sec});saveC({secMap:{...(appC().secMap||{}),[snorm(tx)]:sec}})}S.shedit=null;drawShop();return}
-  if(el=e.target.closest('[data-bas]')){stop();const i=+el.dataset.bas,b=basicos()[i];if(!b)return;if(S.bedit){S.bsel=S.bsel===i?null:i}else{const ex=shopItems().find(n=>snorm(n.text)===snorm(b.t)&&n.estado!=='hecho');if(ex)save({...ex,estado:'archivo'});else addShop(b.t,{cant:b.cant,sec:b.sec})}drawShop();return}
-  if(el=e.target.closest('[data-bsave]')){stop();const i=+el.dataset.bsave,B=basicos(),v=k=>($('#panel [data-bse="'+k+'"]')||{}).value||'';if(B[i]){B[i]={t:v('t').trim()||B[i].t,cant:v('cant').trim()||null,sec:v('sec')||null};saveC({basicos:B})}S.bsel=null;drawShop();return}
-  if(el=e.target.closest('[data-bdel]')){stop();const i=+el.dataset.bdel,B=basicos();B.splice(i,1);saveC({basicos:B});S.bsel=null;drawShop();return}
-  if(e.target.closest('[data-act="bedit"]')){stop();S.bedit=!S.bedit;S.bsel=null;drawShop();return}
-  if(el=e.target.closest('[data-secmv]')){stop();const[i,d]=el.dataset.secmv.split('|').map(Number),l=secList().slice(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveSecs(l);drawShop();return}
-  if(el=e.target.closest('[data-secdel]')){stop();const k=el.dataset.secdel;for(const n of shopItems().filter(n=>secOf(n)===k))save({...n,sec:'otros'});saveSecs(secList().filter(x=>x.k!==k));drawShop();return}
-  if(e.target.closest('[data-act="shdone"]')){stop();const g=shopItems().filter(n=>n.estado==='hecho');saveC({lastShop:g.map(n=>({t:plain(n.text),cant:n.cant||null,sec:n.sec||null,nota:n.nota||null}))});for(const n of g)save({...n,estado:'archivo'});toast('Compra hecha');drawShop();return}
-  if(e.target.closest('[data-act="shrep"]')){stop();for(const x of appC().lastShop||[])addShop(x.t,{cant:x.cant,sec:x.sec,nota:x.nota});toast('Lista repetida');drawShop();return}
-  if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.bedit=false;S.shedit=null;S.bsel=null;S.secedit=false;$('#sheet').hidden=true;render();return}
+  if(el=e.target.closest('[data-pitem]')){stop();const n=S.nodes.get(el.dataset.pitem);if(n){if(!n.prod){const p=ensureProd(n.text);save({...n,prod:p.id})}S.sprod=S.nodes.get(n.id).prod;S.sfrom=S.sv2;drawShop();$('#panel').scrollTop=0}return}
+  if(el=e.target.closest('[data-spadd]')){stop();if(el.disabled)return;addShop('',{prod:el.dataset.spadd});S.sq='';if(S.sprod){toast('Añadido a la lista')}drawShop();return}
+  if(e.target.closest('[data-pnew]')){stop();addShop(S.sq);S.sq='';drawShop();return}
+  if(el=e.target.closest('[data-pout]')){stop();const n=S.nodes.get(el.dataset.pout);if(n)save({...n,estado:'archivo'});drawShop();return}
+  if(el=e.target.closest('[data-pdel]')){stop();const p=S.nodes.get(el.dataset.pdel);if(p){save({...p,estado:'archivo'});for(const n of shopItems().filter(n=>n.prod===p.id&&n.estado!=='hecho'))save({...n,estado:'archivo'});toast('Producto borrado',()=>save(p))}S.sprod=null;drawShop();return}
+  if(e.target.closest('[data-pback]')){stop();S.sprod=null;drawShop();return}
+  if(el=e.target.closest('[data-popen]')){stop();S.sprod=el.dataset.popen;drawShop();$('#panel').scrollTop=0;return}
+  if(el=e.target.closest('[data-sv2]')){stop();S.sv2=el.dataset.sv2;S.pq='';drawShop();$('#panel').scrollTop=0;return}
+  if(el=e.target.closest('[data-secmv]')){stop();const[i,d]=el.dataset.secmv.split('|').map(Number),l=secList().slice(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveSecs(l);drawShop();const dd=$('#panel details.dlog');if(dd)dd.open=true;return}
+  if(el=e.target.closest('[data-secdel]')){stop();const k=el.dataset.secdel;for(const p of prods().filter(p=>p.sec===k))save({...p,sec:'otros'});saveSecs(secList().filter(x=>x.k!==k));drawShop();const dd=$('#panel details.dlog');if(dd)dd.open=true;return}
+  if(e.target.closest('[data-act="shdone"]')){stop();const g=shopItems().filter(n=>n.estado==='hecho'),now=Date.now();saveC({lastShop:g.map(n=>({t:plain(n.text),prod:n.prod||null,cant:n.cant||null}))});for(const n of g){save({...n,estado:'archivo'});const p=n.prod&&S.nodes.get(n.prod);if(p)save({...p,veces:(p.veces||0)+1,last:now})}toast('Compra hecha');drawShop();return}
+  if(e.target.closest('[data-act="shrep"]')){stop();for(const x of appC().lastShop||[]){if(x.prod&&S.nodes.get(x.prod))addShop('',{prod:x.prod,cant:x.cant});else addShop(x.t,{cant:x.cant})}toast('Lista repetida');drawShop();return}
+  if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.sprod=null;S.sq='';$('#sheet').hidden=true;render();return}
 },true);
 document.addEventListener('click',e=>{if(e.target.closest('#cart')){e.stopPropagation();e.preventDefault();openShop()}},true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('[data-shopadd],[data-basadd],[data-secadd]'))return;e.preventDefault();const v=t.value.trim();if(!v)return;let sel='[data-shopadd]';
-  if(t.matches('[data-shopadd]'))addShop(v);else if(t.matches('[data-basadd]')){sel='[data-basadd]';if(!basicos().some(x=>snorm(x.t)===snorm(v)))saveC({basicos:[...basicos(),{t:v}]})}else{sel='[data-secadd]';saveSecs([...secList(),{k:'c'+Date.now().toString(36),l:v}])}
-  drawShop();const n=$('#panel '+sel);if(n)n.focus()},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
-  if(t.dataset.secren!==undefined){e.stopImmediatePropagation();const v=t.value.trim();if(!v)return;saveSecs(secList().map(x=>x.k===t.dataset.secren?{...x,l:v}:x));return}
-  if(!t.dataset.ssec)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.ssec);if(!n)return;const v=t.value;
-  if(v==='__edit'){S.shedit=n.id}else if(v==='__del'){save({...n,estado:'archivo'});toast('Quitado')}else if(v){save({...n,sec:v});saveC({secMap:{...(appC().secMap||{}),[snorm(n.text)]:v}})}drawShop()},true);
+document.addEventListener('input',e=>{const t=e.target;if(!S.shop||!t.dataset)return;
+  if(t.dataset.sq!==undefined){S.sq=t.value;const b=$('#psug');if(b)b.innerHTML=sugHTML(t.value);return}
+  if(t.dataset.pq!==undefined){S.pq=t.value;const pos=t.selectionStart;drawProds();const n=$('#panel [data-pq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}},true);
+document.addEventListener('pointerdown',e=>{if(S.shop&&e.target.closest('#psug button'))e.preventDefault()},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!S.shop||!t.matches)return;
+  if(t.matches('[data-sq]')){e.preventDefault();const v=t.value.trim();if(!v)return;const p=prodBy(v);addShop(v,p?{prod:p.id}:{});S.sq='';drawShop();const n=$('#panel [data-sq]');if(n)n.focus();return}
+  if(t.matches('[data-pf2],[data-secren]')){e.preventDefault();t.blur();return}
+  if(t.matches('[data-secadd]')){e.preventDefault();const v=t.value.trim();if(!v)return;saveSecs([...secList().filter(x=>x.k!=='otros'),{k:'c'+Date.now().toString(36),l:v},...secList().filter(x=>x.k==='otros')]);drawShop();const dd=$('#panel details.dlog');if(dd)dd.open=true;const n=$('#panel [data-secadd]');if(n)n.focus()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!S.shop||!t.dataset)return;
+  if(t.dataset.pf2){e.stopImmediatePropagation();const p=S.nodes.get(S.sprod);if(!p)return;const k=t.dataset.pf2,v=t.value.trim();if(k==='text'&&!v){t.value=plain(p.text);return}
+    save({...p,[k]:v||null});if(k==='text'){for(const n of shopItems().filter(n=>n.prod===p.id))save({...n,text:v})}if(k==='sec')saveC({secMap:{...(appC().secMap||{}),[snorm(p.text)]:v}});return}
+  if(t.dataset.secren!==undefined){e.stopImmediatePropagation();const v=t.value.trim();if(!v)return;saveSecs(secList().map(x=>x.k===t.dataset.secren?{...x,l:v}:x));return}},true);
 function secCompras(){const it=all().filter(n=>(n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n))&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Compras','compras',`<span>${it.length||''}</span>`)}${list(it,{date:false})}${qa('compra','Añadir a la compra…')}`}
 function secDinero(full){
