@@ -451,7 +451,7 @@ const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='d
 const ord=n=>n.orden??n.creado;
 const kids=id=>all().filter(n=>n.parent===id&&n.estado!=='archivo').sort((a,b)=>ord(a)-ord(b));
 function anc(n,pred){let p=n&&n.parent&&S.nodes.get(n.parent),g=0;while(p&&g++<50){if(pred(p))return p;p=p.parent&&S.nodes.get(p.parent)}return null}
-const vis=n=>!S.fp||n.perfil===S.fp||(['compra','habito','fijo','deuda','meta','turno','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
+const vis=n=>!S.fp||n.tipo==='habito'||n.perfil===S.fp||(['compra','habito','fijo','deuda','meta','turno','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
 const visIn=n=>!S.fp||!n.perfil||n.perfil===S.fp;
 const isTask=n=>(n.tipo==='tarea'||n.tipo==='cita')&&['pendiente','en curso','esperando'].includes(n.estado)&&!inInbox(n);
 const tasks=()=>all().filter(n=>isTask(n)&&vis(n)&&(S.view!=='hoy'||fOk(n)));
@@ -601,7 +601,7 @@ function vHoy(){
   const blocks=all().filter(n=>vis(n)&&!inInbox(n)&&n.tipo==='bloque'&&n.estado!=='archivo'&&n.fecha===t).sort(byDate);
   const citas=tasks().filter(n=>n.fecha===t&&n.hora);
   const turnos=all().filter(n=>vis(n)&&n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===t);
-  const habs=all().filter(n=>vis(n)&&n.tipo==='habito'&&n.estado!=='archivo').sort((a,b)=>a.creado-b.creado);
+  const habs=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo').sort((a,b)=>a.creado-b.creado);
   const pagos=all().filter(n=>vis(n)&&n.tipo==='fijo'&&n.estado!=='archivo'&&n.proximo&&n.proximo<=t);
   const late=tasks().filter(n=>n.fecha&&n.fecha<t).sort(byDate);
   const inBlock=new Set();
@@ -1232,7 +1232,7 @@ function secDinero(full){
   const up=fijos.slice().sort((a,b)=>(a.proximo||'9').localeCompare(b.proximo||'9')||a.creado-b.creado);
   return`${H('Metas de ahorro','dinero')}${metas.map(mrow).join('')||empty('Sin metas. Ejemplo: Viaje 1500€')}${qa('meta','Nueva meta… (ej. Viaje 1500€)')}
   ${H('Gastos fijos','dinero')}<div class="kp" style="grid-template-columns:1fr 1fr"><div><b>${eur(left)}</b><span>Por pagar este mes</span></div><div><b>${eur(mens)}</b><span>Fijos al mes</span></div></div>${(full?up:up.slice(0,8)).map(payRow).join('')||empty('Sin gastos fijos. Ejemplo: Alquiler 650€ 01/01')}${qa('fijo','Nuevo gasto fijo… (ej. Gimnasio 35€ 05/01)')}`}
-function secHabitos(full){const h=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
+function secHabitos(full){const h=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo').sort((a,b)=>a.creado-b.creado);
   return`${H('Hábitos','habitos')}${h.map(habRow).join('')||empty('Sin hábitos.')}${qa('habito','Nuevo hábito… (ej. Leer 20 minutos)')}`}
 function secHorario(full){
   const t=today(),dt=toDate(t),mon=addDays(t,-((dt.getDay()+6)%7)),sun=addDays(mon,6),m0=t.slice(0,7);
@@ -1918,7 +1918,7 @@ function wg(k){const t=today(),A=f=>all().filter(n=>n.estado!=='archivo'&&vis(n)
   case'notas':{const ns=A(n=>n.tipo==='nota'&&!inInbox(n)).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado));return{t:'Notas',big:ns.length,sub:'notas',lines:L(ns,n=>li(esc(plain(n.text)))),empty:'Sin notas'}}
   case'recursos':{const r=A(n=>n.tipo==='recurso'&&!inInbox(n)).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado));return{t:'Recursos',big:r.length,sub:'guardados',lines:L(r,n=>li(esc(plain(n.text)))),empty:'Sin recursos'}}
   case'compras':{const c=A(n=>n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n));return{t:'Compras',big:c.length,sub:'por comprar',lines:L(c,n=>li(esc(plain(n.text)))),empty:'Lista vacía'}}
-  case'habitos':{const h=A(n=>n.tipo==='habito'),dn=h.filter(n=>(n.hechos||[]).includes(t)).length;return{t:'Hábitos',big:dn+'/'+h.length,sub:'hechos hoy',lines:L(h,n=>li(esc(plain(n.text)),racha(n)+' días')),empty:'Sin hábitos'}}
+  case'habitos':{const h=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'),dn=h.filter(n=>(n.hechos||[]).includes(t)).length;return{t:'Hábitos',big:dn+'/'+h.length,sub:'hechos hoy',lines:L(h,n=>li(esc(plain(n.text)),racha(n)+' días')),empty:'Sin hábitos'}}
   case'horario':{const dt=toDate(t),mon=addDays(t,-((dt.getDay()+6)%7)),sun=addDays(mon,6),tu=A(n=>n.tipo==='turno'),hw=tu.filter(n=>n.fecha>=mon&&n.fecha<=sun).reduce((a,n)=>a+hrsNum(n),0),nx=tu.filter(n=>n.fecha>=t).sort(byDate);
     return{t:'Horario de trabajo',big:fmtH(hw)+' h',sub:'esta semana',lines:L(nx,n=>li(fdate(n.fecha),n.hora+'–'+(n.fin||''))),empty:'Sin turnos próximos'}}
   case'rutinas':{const r=A(n=>n.tipo==='rutina');return{t:'Rutinas',big:r.length,sub:'rutinas',lines:L(r,n=>li(esc(plain(n.text)))),empty:'Sin rutinas'}}
