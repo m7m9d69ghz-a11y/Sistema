@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v120"><title>Sistema</title>
+<meta name="sysver" content="v121"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1504,7 +1504,7 @@ function drawShop(){const pn=$('#panel');
   const groups=sl.map(x=>[x,pend.filter(n=>secOf(n)===x.k)]).filter(([,l])=>l.length);
   pn.innerHTML=`${shTop()}
   <input class="addin" data-sq placeholder="Añadir… (escribe y elige)" enterkeyhint="done" autocomplete="off" value="${esc(S.sq||'')}" style="margin-top:8px"><div id="psug">${sugHTML(S.sq||'')}</div>
-  <div class="shs">${groups.map(([x,l])=>`<h2>${esc(x.l)}</h2>${l.map(r).join('')}`).join('')||`<p class="empty">La cesta está vacía.</p>${last.length?`<p><button class="btn ghost" data-act="shrep">Repetir la última compra</button></p>`:''}`}
+  <div class="shs">${groups.map(([x,l])=>`<h2>${esc(x.l)}</h2>${l.map(r).join('')}`).join('')||`<p class="empty">La cesta está vacía.</p>`}
   ${got.length?`<h2>Ya en el carro<span>${got.length}</span></h2>${got.map(r).join('')}`:''}</div>
   ${got.length?`<div class="pf"><span></span><button class="btn" data-act="shdone">Compra hecha</button></div>`:''}
 `}
