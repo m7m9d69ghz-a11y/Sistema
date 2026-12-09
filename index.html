@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v60"><title>Sistema</title>
+<meta name="sysver" content="v61"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -270,6 +270,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .sh3{font-size:14px;font-weight:600;margin:14px 0 6px}
 .hnv,.hback{pointer-events:auto}#psel .hback{pointer-events:auto}.hnv{display:inline-grid;place-items:center;width:34px;height:40px;font-size:30px;font-weight:400;color:var(--mut);vertical-align:middle;margin:0 2px;cursor:pointer}.hnv:first-child{margin-left:-8px}.hback{color:var(--ink);font-weight:600;cursor:pointer}
 .gl{font-style:normal;font-size:10px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 5px;margin-left:3px;vertical-align:1px}
+.cnt{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:var(--late);color:#fff;font-size:12px;font-weight:700;text-align:center;vertical-align:2px}.row.cl .rt{cursor:pointer}.row.cl .dcd{font-size:15px;padding:8px 13px}.dcd select{position:absolute;inset:0;opacity:0;width:100%}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -1724,7 +1725,7 @@ function vOverview(){const as=getAreas(),t=today();
     return`<button class="ov" data-area="${esc(a.id)}" style="--c:${a.color}"><div class="ovh"><i></i><b>${esc(a.nombre)}</b><span>›</span></div>
     <div class="ovk"><div><b>${hoy}</b><span>Hoy</span></div><div class="${late?'w':''}"><b>${late}</b><span>Atrasadas</span></div><div><b>${ps.length}</b><span>Proyectos</span></div></div>
     ${nx?`<div class="ovn"><small>Siguiente acción</small>${esc(plain(nx.text))}</div>`:''}${sin?`<div class="ovw">${sin} ${sin===1?'proyecto':'proyectos'} sin siguiente acción</div>`:''}</button>`};
-  const sb=`<div class="row" data-page="historial" style="margin-top:6px"><span class="dot"></span><div class="rb"><div class="rt">Historial</div><div class="meta">Todo lo que has completado: tareas, proyectos, objetivos y hábitos</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Bases</div><div class="meta">Todas tus colecciones: tareas, proyectos, notas, recursos, personas…</div></div><span class="meta" style="align-self:center">›</span></div>`;
+  const nCl=cleanData().total;const sb=`<div class="row" data-goclean style="margin-top:6px"><span class="dot"></span><div class="rb"><div class="rt">Limpieza${nCl?` <span class="cnt">${nCl}</span>`:''}</div><div class="meta">${nCl?'Cosas mal colocadas o olvidadas para revisar':'Todo en orden'}</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="historial"><span class="dot"></span><div class="rb"><div class="rt">Historial</div><div class="meta">Todo lo que has completado: tareas, proyectos, objetivos y hábitos</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Bases</div><div class="meta">Todas tus colecciones: tareas, proyectos, notas, recursos, personas…</div></div><span class="meta" style="align-self:center">›</span></div>`;
   return`${as.length?'':setupCard()}${as.map(card).join('')}${as.length?setupCard():''}${B(sb)}`}
 function nextAction(aid){const T=all().filter(n=>isTask(n)&&(!aid||n.perfil===aid));const s=T.filter(n=>n.sig).sort(byDate)[0];return s||T.filter(n=>n.fecha).sort(byDate)[0]||null}
 function openArea(id){const a=getAreas().find(x=>x.id===id);if(!a)return;S.open=null;S.aEdit=id;
@@ -1795,6 +1796,7 @@ function rvMes(){const t=today(),m0=ym();
     ['Objetivos',ob.length?`<p class="meta">¿Siguen siendo importantes? ¿Avanzan? Termina o pausa los que no.</p>${secObjetivos().replace(/<h2>[\s\S]*?<\/h2>/,'')}`:'<p class="meta">Sin objetivos activos. ¿Quieres fijar alguno para este mes?</p>'],
     ['Proyectos',ps.length?`<p class="meta">Pausa los que no vas a tocar este mes. Cada activo debe tener su ★ siguiente acción.</p>${ps.map(projRow).join('')}`:'<p>Sin proyectos activos.</p>'],
     ['Algún día',q.length?`<p class="meta">¿Toca activar alguna? ¿Borrar las que ya no te interesan?</p>`+noOpen(q.map(n=>row(n,{ctl:`<span class="ctl"><button data-activar="${esc(n.id)}">Activar</button></span>`})).join('')):'<p>Nada en Algún día.</p>'],
+    ['Limpieza',(()=>{const D=cleanData();return D.total?`<p>Hay <b>${D.total}</b> ${D.total===1?'cosa':'cosas'} mal colocadas u olvidadas.</p><button class="btn" data-goclean>Abrir la limpieza</button>`:'<p>Todo en orden. Nada que limpiar.</p>'})()],
     ['El mes en cifras',`<div class="ovk"><div><b>${dn}</b><span>Tareas hechas</span></div><div><b>${rc}</b><span>Recursos nuevos</span></div><div><b>${ps.length}</b><span>Proyectos</span></div></div>`],
     ['Listo','<p>Revisión mensual hecha.</p>']]}
 function rvTri(){const ob=all().filter(n=>n.tipo==='objetivo'&&n.estado!=='archivo'&&n.estado!=='hecho');
@@ -2350,6 +2352,39 @@ function chronic(){return tasks().filter(n=>(n.aplaz||0)>=3).sort((a,b)=>b.aplaz
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='stv'){try{localStorage.setItem('sys.start',t.value)}catch(_){}toast('La app se abrirá en '+t.options[t.selectedIndex].text);return}if(t.id==='dend'){try{localStorage.setItem('sys.dayend',t.value)}catch(_){}toast('Guardado');render();return}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sg')&&d.open){S.sgOpen=d.dataset.sg;document.querySelectorAll('details.sg[open]').forEach(x=>{if(x!==d)x.open=false})}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-hd]');if(!el)return;e.stopPropagation();e.preventDefault();const k=+el.dataset.hd;S.qt='hoy';S.hday=k===0?'':addDays(S.hday||today(),k);if(S.hday===today())S.hday='';render();scrollTo(0,0)},true);
+/* ---------- limpieza guiada ---------- */
+function cleanData(){const t=today(),old=addDays(t,-14),mes=Date.now()-30*864e5;
+  const leg=porRepartir();
+  const projOk=id=>{const p=S.nodes.get(id);return p&&p.tipo==='proyecto'&&p.estado!=='hecho'&&p.estado!=='archivo'};
+  const orf=tasks().filter(n=>n.proyecto&&!projOk(n.proyecto));
+  const emp=all().filter(p=>p.tipo==='proyecto'&&p.estado==='activo'&&!p.fase&&(!all().some(x=>x.proyecto===p.id&&isTask(x))||(p.upd||p.creado)<mes&&!all().some(x=>x.proyecto===p.id&&(x.upd||0)>mes)));
+  const fg=tasks().filter(n=>(n.fecha&&n.fecha<old&&!n.rep)||(n.estado==='esperando'&&!n.insistir));
+  return{leg,orf,emp,fg,total:leg.length+orf.length+emp.length+fg.length}}
+function renderClean(){S.open=null;S.clean=true;const D=cleanData(),t=today();const as=getAreas();
+  const actProj=all().filter(p=>p.tipo==='proyecto'&&p.estado==='activo').sort((a,b)=>plain(a.text).localeCompare(plain(b.text)));
+  const sec=(tt,why,items,fn)=>items.length?`<h2>${tt}<span>${items.length}</span></h2><p class="meta" style="margin:0 0 4px">${why}</p>${items.map(fn).join('')}`:'';
+  const r=(n,meta,acts)=>`<div class="row cl"><div class="rb"><div class="rt" data-open="${esc(n.id)}">${esc(plain(n.text))||'Sin título'}</div><div class="meta">${meta}</div><div class="opts dco">${acts}</div></div></div>`;
+  const B=(id,k,l,c)=>`<button data-cl="${esc(id)}|${k}"${c?` class="${c}"`:''}>${l}</button>`;
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="clclose" aria-label="Atrás">${ARW}</button><span class="tag">limpieza</span></div><div class="ttl">Limpieza</div>
+  <p class="meta" style="margin-top:2px">${D.total?`Hay ${D.total} ${D.total===1?'cosa':'cosas'} que revisar. Cada una se arregla con un toque.`:'Todo en orden. No hay nada mal colocado.'}</p>
+  ${sec('De áreas antiguas','Siguen en «Personal» o «Negocio», que ya no existen.',D.leg,n=>r(n,esc(TL[n.tipo]||'Sin tipo'),`<label class="dcd">Elegir área<select data-clarea="${esc(n.id)}"><option value=""></option>${as.map(a=>`<option value="${esc(a.id)}">${esc(a.nombre)}</option>`).join('')}</select></label>${B(n.id,'noarea','Sin área')}`))}
+  ${sec('Tareas sin proyecto vivo','Su proyecto está terminado, archivado o ya no existe.',D.orf,n=>r(n,'Proyecto: '+esc(plain((S.nodes.get(n.proyecto)||{}).text||'borrado')),`${actProj.length?`<label class="dcd">Mover a…<select data-clproj="${esc(n.id)}"><option value=""></option>${actProj.map(p=>`<option value="${esc(p.id)}">${esc(plain(p.text))}</option>`).join('')}</select></label>`:''}${B(n.id,'loose','Dejar suelta')}${B(n.id,'arch','Archivar')}`))}
+  ${sec('Proyectos parados','Activos pero sin tareas o sin movimiento desde hace un mes.',D.emp,p=>r(p,all().some(x=>x.proyecto===p.id&&isTask(x))?'Sin cambios en 30 días':'Sin tareas',`${B(p.id,'addt','Añadir tarea')}${B(p.id,'pause','Pausar')}${B(p.id,'done','Terminar')}`))}
+  ${sec('Cosas olvidadas','Atrasadas hace más de 2 semanas, o esperando sin fecha para insistir.',D.fg,n=>r(n,n.estado==='esperando'&&!n.insistir?'Esperando'+(n.quien?' a '+esc(n.quien):'')+' · sin fecha para insistir':'<span class="late">Desde '+fdate(n.fecha).toLowerCase()+'</span>',n.estado==='esperando'&&!n.insistir?`${B(n.id,'ins3','Insistir en 3 días')}${B(n.id,'hoy','Ya no espero')}`:`${B(n.id,'hoy','Hoy')}${B(n.id,'man','Mañana')}<label class="dcd">Otro día<input type="date" data-cldate="${esc(n.id)}" min="${t}"></label>${B(n.id,'alg','Algún día')}${B(n.id,'arch','Borrar')}`))}
+  <div class="pf"><span></span><button class="btn" data-act="clclose">Listo</button></div>`;$('#sheet').hidden=false}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;const done=()=>{e.stopImmediatePropagation();renderClean()};
+  if(t.dataset.clarea&&t.value){const n=S.nodes.get(t.dataset.clarea);if(n)assignArea(n,t.value);return done()}
+  if(t.dataset.clproj&&t.value){const n=S.nodes.get(t.dataset.clproj),p=S.nodes.get(t.value);if(n)save({...n,proyecto:t.value,perfil:n.perfil||(p&&p.perfil)||null});return done()}
+  if(t.dataset.cldate&&t.value){const n=S.nodes.get(t.dataset.cldate);if(n)save({...n,fecha:t.value});return done()}},true);
+document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(el=e.target.closest('[data-cl]')){stop();const [id,k]=el.dataset.cl.split('|'),n=S.nodes.get(id);if(!n)return;const t=today();
+    if(k==='noarea')assignArea(n,'');else if(k==='loose')save({...n,proyecto:null});else if(k==='arch'){const prev={...n};save({...n,estado:'archivo'});toast('Archivado',()=>save(prev))}
+    else if(k==='addt'){S.clean=false;openNode(n.id);return}else if(k==='pause')save({...n,estado:'en pausa'});else if(k==='done')save({...n,estado:'hecho'});
+    else if(k==='hoy')save({...n,fecha:t,estado:n.estado==='esperando'?'pendiente':n.estado});else if(k==='man')save({...n,fecha:addDays(t,1)});else if(k==='alg')save({...n,tipo:'quizas',fecha:null,hora:null});else if(k==='ins3')save({...n,insistir:addDays(t,3)});
+    renderClean();return}
+  if(e.target.closest('[data-act="clclose"]')){stop();S.clean=false;$('#sheet').hidden=true;render();return}
+  if(e.target.closest('[data-goclean]')){stop();renderClean();return}
+},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
