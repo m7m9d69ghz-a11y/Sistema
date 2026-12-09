@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v116"><title>Sistema</title>
+<meta name="sysver" content="v117"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -681,7 +681,7 @@ function vHoy(){
   const citas=tasks().filter(n=>n.fecha===t&&n.hora);
   const turnos=all().filter(n=>vis(n)&&n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha===t);
   const habs=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&habToday(n)).sort((a,b)=>a.creado-b.creado);
-  const pagos=all().filter(n=>vis(n)&&n.tipo==='fijo'&&n.estado!=='archivo'&&n.proximo&&n.proximo<=t);
+  const pagos=all().filter(n=>vis(n)&&n.tipo==='gasto'&&n.fijo&&n.estado!=='archivo'&&n.fecha===t);
   const late=tasks().filter(n=>n.fecha&&n.fecha<t).sort(byDate);
   const inBlock=new Set();
   const agenda=[...blocks,...turnos,...citas].sort(byDate).map(n=>{
@@ -692,7 +692,7 @@ function vHoy(){
   const loose=tasks().filter(n=>n.fecha===t&&!n.hora&&!inBlock.has(n.id)&&!isTop(n));
   const done=all().filter(n=>vis(n)&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.fecha===t);
   const hf=`<div class="hf">${[['','Todo'],['personal','Personal'],['trabajo','Trabajo'],['negocio','Negocio']].map(([k,l])=>`<button data-hf="${k}" class="${S.hf===k?'on':''} ${k?'p-'+k:''}">${k?'<i></i>':''}${l}</button>`).join('')}</div>`;
-  return`${isT&&pagos.length?`<h2>${pagos.some(f=>f.mov==='ingreso')?(pagos.every(f=>f.mov==='ingreso')?'Cobros de hoy':'Pagos y cobros de hoy'):'Pagos de hoy'}</h2>${pagos.map(payRow).join('')}`:''}
+  return`${isT&&pagos.length?`<h2>${pagos.some(f=>f.mov==='ingreso')?(pagos.every(f=>f.mov==='ingreso')?'Cobros de hoy':'Pagos y cobros de hoy'):'Pagos de hoy'}</h2><div class="hpay">${pagos.map(n=>`<div class="frow" data-open="${esc(n.id)}"><div class="rb"><div class="rt">${esc(plain(n.text))}</div><div class="meta">${n.mov==='ingreso'?'Cobro fijo':'Pago fijo'} · apuntado hoy</div></div><b class="${n.mov==='ingreso'?'pos':''}">${n.mov==='ingreso'?'+':'−'}${eur(n.importe||0)}</b></div>`).join('')}</div>`:''}
   ${isT&&nIn?`<div class="row" data-v="inbox"><span class="dot"></span><div class="rb"><div class="rt">${nIn} por procesar</div><div class="meta">Ve al Inbox para clasificarlas</div></div></div>`:''}
   ${isT&&late.length?`<h2>Atrasado<span></span></h2>${late.map(n=>row(n,{ctl:ctlDate(n)})).join('')}`:''}
   <h2>Agenda<button data-act="newblk">Nuevo bloque</button></h2>${bdays(t).map(n=>bdRow(n,t)).join('')}${agenda||(bdays(t).length?'':empty('Sin bloques ni citas hoy.'))}
