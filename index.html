@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v73"><title>Sistema</title>
+<meta name="sysver" content="v74"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -11,6 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark" id="mcs">
+<script>function applyTheme(th){const r=document.documentElement;if(th)r.dataset.theme=th;else delete r.dataset.theme;const m=document.getElementById('mcs');if(m)m.content=th||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(x=>{if(th)x.content=th==='dark'?'#0c0c0f':'#ffffff';else x.content=x.media.includes('dark')?'#0c0c0f':'#ffffff'})}try{applyTheme(localStorage.getItem('sys.theme')||'')}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-512.png">
 <link rel="manifest" href="manifest.json">
@@ -707,6 +709,12 @@ function drawProc(){const n=S.nodes.get(S.procOpen);if(!n||!inInbox(n)){S.procOp
 function bdays(d){const md=d.slice(5);return all().filter(n=>n.tipo==='persona'&&n.estado!=='archivo'&&n.cumple&&n.cumple.slice(5)===md)}
 const bdRow=(n,d)=>{const y=+d.slice(0,4)-(+n.cumple.slice(0,4));return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">Cumpleaños de ${esc(plain(n.text).replace(/^@/,''))}</div>${y>0&&y<120?`<div class="meta">Cumple ${y} años</div>`:''}</div></div>`};
 function inAge(n){const d=n.dia||today(),k=Math.round((toDate(today())-toDate(d))/864e5);return k>3?`<span class="old">hace ${k} días</span>`:fdate(d)}
+function mkProj(name,area){const p=newNode({text:name.trim(),tipo:'proyecto',estado:'activo',perfil:area&&area!=='none'?area:null,sinArea:!area||area==='none'});save(p);toast('Proyecto creado');return p.id}
+window.addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT'||t.value!=='__new'||!(t.dataset.f==='proyecto'||t.dataset.pf==='proyecto'))return;e.stopImmediatePropagation();S.newProj=t.dataset.f?'f':'pf';if(S.newProj==='f')renderSheet();else render();setTimeout(()=>{const i=document.querySelector('[data-newproj]');if(i)i.focus()},60)},true);
+function doNewProj(i){const v=i.value.trim(),k=i.dataset.newproj;S.newProj=null;if(!v){k==='f'?renderSheet():render();return}
+  if(k==='f'){const n=S.nodes.get(S.open);if(n){const id=mkProj(v,n.perfil);save({...S.nodes.get(n.id),proyecto:id})}renderSheet()}else{S.proc.proyecto=mkProj(v,S.proc.perfil);render()}}
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.newproj)return;e.preventDefault();doNewProj(t)},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.newproj&&S.newProj)setTimeout(()=>{if(S.newProj&&document.contains(t))doNewProj(t)},150)},true);
 function nextIn(cur){const it=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)&&n.id!==cur).sort((a,b)=>b.creado-a.creado);return it[0]||null}
 function goNextIn(cur,msg,undo){const nx=nextIn(cur);if(nx){S.proc={};openProc(nx.id);const k=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).length;toast(msg+' · quedan '+k,undo)}else{S.procOpen=null;$('#sheet').hidden=true;render();toast(msg+' · Inbox vacío',undo)}}
 function openProc(id){S.open=null;S.procOpen=id;S.tq='';drawProc();setTimeout(()=>{const q=document.querySelector('[data-tq]');if(q&&!S.proc.tipo)q.focus()},80)}
@@ -852,7 +860,7 @@ function sheetHTML(n){
   if(n.tipo==='cita')f+=fr('Lugar',`<input data-f="lugar" value="${esc(n.lugar||'')}" placeholder="Dónde">`)+fr('Con',`<input data-f="con" value="${esc(n.con||'')}" placeholder="Con quién">`);
   if(n.tipo==='compra')f+=fr('Cantidad',`<input data-f="cant" value="${esc(n.cant||'')}" placeholder="Ej. 2, 1 kg">`);
   if(n.tipo==='nota'||n.tipo==='recurso')f+=temaList()+fr('Tema',`<input data-f="tema" list="temas" value="${esc(n.tema||'')}" placeholder="Sin tema">`)+fr('Idea clave',`<textarea data-f="clave" rows="2" placeholder="Lo esencial, en una frase">${esc(n.clave||'')}</textarea>`);
-  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}</select>`);
+  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',S.newProj==='f'?`<input class="qin" data-newproj="f" placeholder="Nombre del proyecto nuevo" enterkeyhint="done" style="text-align:left">`:`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}<option value="__new">+ Nuevo proyecto…</option></select>`);
   const par=n.parent&&S.nodes.get(n.parent);
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
   let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)||(n.tipo==='bloque'&&n.cont==='compra')?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
@@ -1419,7 +1427,7 @@ async function aiImage(file){
     toast(made.length?(made.length===1?'1 elemento guardado':made.length+' elementos guardados'):'No he encontrado nada que guardar',made.length?()=>{made.forEach(del);render()}:null);
   }catch(err){toast('No se pudo leer la imagen: '+err.message)}
 }
-try{const th=localStorage.getItem('sys.theme');if(th)document.documentElement.dataset.theme=th}catch(e){}
+try{applyTheme(localStorage.getItem('sys.theme')||'')}catch(e){}
 document.addEventListener('click',e=>{
   const g=k=>e.target.closest('['+k+']');let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=g('data-hf')){stop();S.hf=el.dataset.hf;render();return}
@@ -1436,7 +1444,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.qa&&e.key==='Enter'){e.preventDefault();quickAdd(t)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.cfg){const c=S.nodes.get('cfg-negocio')||newNode({id:'cfg-negocio',tipo:'config',estado:'archivo',text:''});t.blur();save({...c,[t.dataset.cfg]:t.value||null});return}
-  if(t.id==='theme'){try{localStorage.setItem('sys.theme',t.value)}catch(err){}if(t.value)document.documentElement.dataset.theme=t.value;else delete document.documentElement.dataset.theme;return}
+  if(t.id==='theme'){try{localStorage.setItem('sys.theme',t.value)}catch(err){}applyTheme(t.value);return}
   if(t.id==='imgin'&&t.files&&t.files[0]){const f=t.files[0];t.value='';aiImage(f)}
 });
 
@@ -2528,7 +2536,7 @@ function procRows(n){let P=S.proc;const t=today();
   const cu=[['','Sin fecha'],['hoy','Hoy'],['man','Mañana'],['fecha','Elegir fecha…'],['alg','Algún día']],cv=P.someday?'alg':!P.fecha?'':P.fecha===t?'hoy':P.fecha===addDays(t,1)?'man':'fecha';
   const cuando=l=>R(l,cv==='fecha'?fdate(P.fecha):lab(cu,cv),`<select data-pcuando>${cu.map(([v,x])=>`<option value="${v}" ${cv===v?'selected':''}>${x}</option>`).join('')}</select>`,!cv)+(cv==='fecha'||S.pcf?D('fecha','Fecha'):'');
   const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(P.perfil==='none'||!P.perfil||x.perfil===P.perfil)),po=[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])];
-  const proj=ps.length?R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',po),!P.proyecto):'';
+  const proj=S.newProj==='pf'?`<label class="qrow"><span>Proyecto</span><input class="qin" data-newproj="pf" placeholder="Nombre del proyecto nuevo" enterkeyhint="done"></label>`:R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',[...po,['__new','+ Nuevo proyecto…']]),!P.proyecto);
   if(ty==='tarea'){const ro=REP;r+=cuando('Cuándo')+(cv&&cv!=='alg'?H('hora','Hora'):'')+proj+D('limite',P.rep?'Repetir hasta':'Límite',P.rep?'Siempre':'Sin límite')+R('Se repite',lab(ro,P.rep||'','No se repite'),S_('rep',ro),!P.rep);
     const co=[['','—'],...getCtx().map(c=>[c,c])],tio=[['','—'],...TIEMPOS],eo=[['','—'],...ENERG];r+=R('Contexto',lab(co,P.ctx),S_('ctx',co),!P.ctx)+R('Tiempo',lab(tio,P.tiempo),S_('tiempo',tio),!P.tiempo)+R('Energía',lab(eo,P.energia),S_('energia',eo),!P.energia)}
   else if(ty==='proyecto')r+=T('primera','Primera tarea','La siguiente acción')+(P.primera?cuando('Cuándo'):'');
