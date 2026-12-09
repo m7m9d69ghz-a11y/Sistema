@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v59"><title>Sistema</title>
+<meta name="sysver" content="v60"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -269,6 +269,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .tg0{width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;flex:none}.tg0::after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
 .sh3{font-size:14px;font-weight:600;margin:14px 0 6px}
 .hnv,.hback{pointer-events:auto}#psel .hback{pointer-events:auto}.hnv{display:inline-grid;place-items:center;width:34px;height:40px;font-size:30px;font-weight:400;color:var(--mut);vertical-align:middle;margin:0 2px;cursor:pointer}.hnv:first-child{margin-left:-8px}.hback{color:var(--ink);font-weight:600;cursor:pointer}
+.gl{font-style:normal;font-size:10px;font-weight:600;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:0 5px;margin-left:3px;vertical-align:1px}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -465,7 +466,8 @@ const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='d
 const ord=n=>n.orden??n.creado;
 const kids=id=>all().filter(n=>n.parent===id&&n.estado!=='archivo').sort((a,b)=>ord(a)-ord(b));
 function anc(n,pred){let p=n&&n.parent&&S.nodes.get(n.parent),g=0;while(p&&g++<50){if(pred(p))return p;p=p.parent&&S.nodes.get(p.parent)}return null}
-const vis=n=>!S.fp||n.tipo==='habito'||n.perfil===S.fp||(['compra','habito','fijo','deuda','meta','turno','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
+const GLOB=['habito','compra','fijo','deuda','turno'];
+const vis=n=>!S.fp||GLOB.includes(n.tipo)||n.perfil===S.fp||(['compra','habito','fijo','deuda','meta','turno','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
 const visIn=n=>!S.fp||!n.perfil||n.perfil===S.fp;
 const isTask=n=>(n.tipo==='tarea'||n.tipo==='cita')&&['pendiente','en curso','esperando'].includes(n.estado)&&!inInbox(n);
 const tasks=()=>all().filter(n=>isTask(n)&&vis(n)&&(S.view!=='hoy'||fOk(n)));
@@ -778,12 +780,13 @@ function vProy(){
     bloque:[['abiertos','Próximos',n=>n.estado!=='archivo'&&n.fecha>=today()],['hechos','Pasados',n=>n.estado!=='archivo'&&n.fecha<today()],['todos','Todos',n=>n.estado!=='archivo']],
     nota:[['abiertos','Todas',n=>n.estado!=='archivo']]}[ty]||[['abiertos','Todos',n=>n.estado!=='archivo']];
   const f=F.find(x=>x[0]===S.bf)||F[0];
-  const items=all().filter(n=>n.tipo===ty&&vis(n)&&!inInbox(n)&&f[2](n)).sort(ty==='nota'||ty==='proyecto'?(a,b)=>b.creado-a.creado:byDate);
+  const aOk=n=>!S.ba||S.fp?true:S.ba==='none'?!n.perfil||!PL[n.perfil]:n.perfil===S.ba;
+  const items=all().filter(n=>n.tipo===ty&&vis(n)&&!inInbox(n)&&f[2](n)&&aOk(n)).sort(ty==='nota'||ty==='proyecto'?(a,b)=>b.creado-a.creado:byDate);
   const chev='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
   const chips=`<div class="pg"><div class="hero"><h1>${sc.l}</h1><p>${all().filter(n=>n.tipo===ty&&vis(n)&&n.estado!=='archivo'&&!inInbox(n)).length} en total</p></div></div>`;
-  const bar=`<div class="bsel">${F.length>1?`<label class="dd"><select data-bsel="bf" aria-label="Filtro">${F.map(x=>`<option value="${x[0]}" ${x[0]===f[0]?'selected':''}>${x[1]}</option>`).join('')}</select>${chev}</label>`:''}<div class="vt" role="group" aria-label="Vista"><button data-bm="lista" class="${S.bm==='lista'?'on':''}" aria-label="Lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button><button data-bm="tabla" class="${S.bm==='tabla'?'on':''}" aria-label="Tabla"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></button></div></div>`;
+  const bar=`<div class="bsel">${!S.fp&&getAreas().length?`<label class="dd"><select data-bsel="ba" aria-label="Área"><option value="">Todas las áreas</option>${getAreas().map(a=>`<option value="${esc(a.id)}" ${S.ba===a.id?'selected':''}>${esc(a.nombre)}</option>`).join('')}<option value="none" ${S.ba==='none'?'selected':''}>Sin área</option></select>${chev}</label>`:''}${F.length>1?`<label class="dd"><select data-bsel="bf" aria-label="Filtro">${F.map(x=>`<option value="${x[0]}" ${x[0]===f[0]?'selected':''}>${x[1]}</option>`).join('')}</select>${chev}</label>`:''}<div class="vt" role="group" aria-label="Vista"><button data-bm="lista" class="${S.bm==='lista'?'on':''}" aria-label="Lista"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg></button><button data-bm="tabla" class="${S.bm==='tabla'?'on':''}" aria-label="Tabla"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg></button></div></div>`;
   const add=`<h2>${items.length} ${sc.l.toLowerCase()}<button data-act="new" data-ty="${ty}">Nuevo</button></h2>`;
-  if(!items.length)return chips+bar+add+empty('Nada aquí. Captura con #'+ty+'.');
+  if(!items.length)return chips+bar+add+empty('Nada aquí. Pulsa «Nuevo» o captura y elige este tipo.');
   if(S.bm==='tabla')return chips+bar+add+`<div class="tbl"><table><thead><tr><th>Nombre</th>${sc.cols.map(c=>`<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${items.map(n=>`<tr data-open="${esc(n.id)}"><td>${esc(plain(n.text))}</td>${sc.cols.map(c=>`<td class="n">${esc(cell(n,c[0]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   if(ty==='proyecto')return chips+bar+add+items.map(p=>{const ts=all().filter(n=>n.proyecto===p.id&&isTask(n)).sort(byDate);const nx=ts.find(x=>x.fecha);return`<div class="row" data-open="${esc(p.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(p.text)}</div><div class="meta">${[p.estado==='en pausa'?'En pausa':p.estado==='hecho'?'Terminado':'',ts.length?ts.length+' abiertas':(p.estado==='activo'?'<span class="late">Sin siguiente acción</span>':''),nx?'próxima '+fdate(nx.fecha):'',p.perfil?ptag(p.perfil,p):''].filter(Boolean).join(' · ')}</div></div></div>`}).join('');
   return chips+bar+add+list(items);
@@ -1056,7 +1059,7 @@ document.addEventListener('keydown',e=>{
   if(t.classList.contains('ttl')&&e.key==='Enter'){e.preventDefault();t.blur()}
   if(e.key==='Escape'&&S.open){S.open=null;S.stack=[];renderSheet();render()}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.bsel){if(t.dataset.bsel==='bt'){S.bt=t.value;S.bf='abiertos'}else S.bf=t.value;t.blur();render()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.bsel){if(t.dataset.bsel==='bt'){S.bt=t.value;S.bf='abiertos'}else if(t.dataset.bsel==='ba')S.ba=t.value;else S.bf=t.value;t.blur();render()}});
 document.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.ol){S.line=t.dataset.ol;$('#olbar').hidden=false}});
 document.addEventListener('focusout',()=>setTimeout(()=>{
   const a=document.activeElement;
@@ -1510,10 +1513,10 @@ function pageSum(k){const v=n=>vis(n)&&n.estado!=='archivo';const c=t=>all().fil
   return'';
 }
 function basesHome(sm){
-  const groups=[['Organización',['objetivo','proyecto','tarea','cita','bloque','nota','recurso','persona','quizas']],['Tus tipos',getCT().map(d=>d.tag)],['Personal',['compra','habito','meta','fijo','deuda']],['Más',['turno','rutina','plato']]];
+  const groups=[['Acción',['tarea','cita','bloque','turno']],['Planificación',['objetivo','meta','proyecto']],['Conocimiento',['nota','recurso','persona','lugar']],['Seguimiento',['habito','metrica']],['Listas',['compra','quizas']],['Dinero',['fijo','deuda']],['Negocio',['plato']],['Tus tipos',getCT().map(d=>d.tag).filter(t=>t!=='lugar')]];
   const cnt=k=>all().filter(n=>n.tipo===k&&vis(n)&&n.estado!=='archivo'&&!inInbox(n)&&((k!=='tarea'&&k!=='cita')||n.estado!=='hecho')).length;
-  return groups.map(([g,ks])=>`<div class="bgt">${g}</div><div class="bg${sm?' sm':''}">${ks.filter(k=>SCH[k]).map(k=>`<button class="bt" data-bopen="${k}"><b>${cnt(k)}</b><span>${SCH[k].l}</span></button>`).join('')}</div>`).join('');
-}
+  const lbl=k=>k==='metrica'?'Métricas':k==='meta'?'Objetivos de ahorro':SCH[k]?SCH[k].l:(ctDef(k)||{}).nombre||k;
+  return`<p class="meta" style="margin:0 0 6px">Cada cosa vive en su base. <b>Globales</b> (se ven enteras en cualquier área): Hábitos, Compras, Gastos fijos, Deudas y Turnos. El resto se filtra por área.</p>`+groups.map(([g,ks])=>{const v=ks.filter(k=>SCH[k]||k==='metrica');return v.length?`<div class="bgt">${g}</div><div class="bg${sm?' sm':''}">${v.map(k=>k==='metrica'?`<button class="bt" data-page="metricas"><b>${all().filter(n=>n.tipo==='metrica'&&vis(n)&&n.estado!=='archivo').length}</b><span>Métricas</span></button>`:`<button class="bt" data-bopen="${k}"><b>${cnt(k)}</b><span>${lbl(k)}${GLOB.includes(k)?' <i class="gl">global</i>':''}</span></button>`).join('')}</div>`:''}).join('')}
 const TT={libre:'Libre',manana:'Mañana',tarde:'Tarde',partido:'Partido',otro:'Otro horario'};
 function tfInit(){
   if(S.tf&&S.tf.v===2)return S.tf;
