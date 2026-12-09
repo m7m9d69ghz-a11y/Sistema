@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v61"><title>Sistema</title>
+<meta name="sysver" content="v62"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1374,7 +1374,7 @@ function headMenu(){
   const it=items.find(x=>x[1]===cur)||items[0];ps.textContent=it[2];
   m.innerHTML=items.map(([k,val,l])=>`<button data-${k}="${val}" class="${val===cur?'on':''}">${l}</button>`).join('');
 }
-function dp(k,v){return`<label class="dp">${v?fdate(v)+' · '+toDate(v).getDate()+' '+ML[toDate(v).getMonth()]:'<span style="color:var(--mut)">Elegir fecha</span>'}<input type="date" data-f="${k}" value="${v||''}" aria-label="Fecha"></label>`}
+function dp(k,v){return`<div class="tmw"><label class="dp" style="flex:1">${v?fdate(v)+' · '+toDate(v).getDate()+' '+ML[toDate(v).getMonth()]:'<span style="color:var(--mut)">Elegir fecha</span>'}<input type="date" data-f="${k}" value="${v||''}" aria-label="Fecha"></label>${v?`<button class="tmx" data-clrd="${k}" aria-label="Quitar fecha">Quitar</button>`:''}</div>`}
 function B(h){return`<section class="blk">${h}</section>`}
 function H(t,pg,right){return`<h2><button class="hp" data-page="${pg}">${t}<span aria-hidden="true"> ›</span></button>${right||''}</h2>`}
 function pjPc(p){const ts=all().filter(n=>n.proyecto===p.id&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado!=='archivo');if(p.estado==='hecho')return 100;return ts.length?Math.round(ts.filter(n=>n.estado==='hecho').length/ts.length*100):0}
@@ -2385,6 +2385,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(e.target.closest('[data-act="clclose"]')){stop();S.clean=false;$('#sheet').hidden=true;render();return}
   if(e.target.closest('[data-goclean]')){stop();renderClean();return}
 },true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-clrd]');if(!el)return;e.stopPropagation();e.preventDefault();const n=S.nodes.get(S.open);if(!n)return;const f=el.dataset.clrd,u={...n,[f]:null};if(f==='fecha'){u.hora=null;u.fin=null}save(u);renderSheet();toast(f==='fecha'?'Sin fecha: la tienes en Pendientes':'Fecha quitada')},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
