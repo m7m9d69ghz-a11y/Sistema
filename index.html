@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v115"><title>Sistema</title>
+<meta name="sysver" content="v116"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -228,6 +228,8 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .wmon{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.wmon>div:first-child span{display:block;font-size:12.5px;color:var(--mut)}.wio{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px;color:var(--mut)}.wio b{color:var(--ink);font-weight:600}.wio b.pos{color:#12B76A}.wratio{height:5px;border-radius:3px;background:var(--line);margin:10px 0 6px;overflow:hidden}.wratio i{display:block;height:100%;background:var(--ink);opacity:.6;border-radius:3px}.wratio i.neg{background:var(--late);opacity:1}.wbig.neg{color:var(--late)}
 .wnt{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line)}.wnt:last-child{border-bottom:0}.wnt span{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wnt small{flex:none;font-size:12.5px;color:var(--mut)}
 .wpv{font-size:11.5px;color:var(--mut);margin-top:-2px}
+.ppov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 0}.ppbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}.ppbox .ppick{margin:0}.ppbox .ppr{max-height:42vh;overflow-y:auto}.ppnone{display:block;margin:10px 2px 2px;color:var(--late)}
+.ppbtn{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:6px 0;text-align:left;width:100%}.ppbtn.none{color:var(--mut)}
 .selnew{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .wnr{cursor:pointer}.wnx{font-size:13.5px;color:var(--mut);line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wnm{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
 .wareas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wa{text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.wa span{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wa span i{flex:none;width:8px;height:8px;border-radius:50%}.wa small{font-size:12.5px;color:var(--mut)}.wa small.late,.wa em.late{color:var(--late);font-style:normal}
@@ -756,7 +758,11 @@ window.addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT'||t
 function ppick(k){return`<div class="ppick"><input class="qin" data-newproj="${k}" placeholder="Busca o escribe un nombre nuevo" enterkeyhint="done" autocomplete="off"><div class="ppr">${ppres(k,'')}</div><button class="link" data-ppcancel="${k}">Cancelar</button></div>`}
 function ppres(k,q){const x=norm(q.trim()),ps=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&n.estado!=='hecho'&&(!x||norm(plain(n.text)).includes(x))).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado)).slice(0,8);
   const ex=ps.some(n=>norm(plain(n.text))===x);return ps.map(n=>`<button data-pickproj="${esc(n.id)}" data-k="${k}"><b>${esc(plain(n.text))}</b>${n.perfil&&PL[n.perfil]?`<span>${esc(PL[n.perfil])}</span>`:''}</button>`).join('')+(x&&!ex?`<button data-pcreate="${k}"><b>+ Crear «${esc(q.trim())}»</b><span>Proyecto nuevo</span></button>`:'')+(!ps.length&&!x?'<p class="meta">Aún no tienes proyectos. Escribe un nombre para crearlo.</p>':'')}
-function pickProj(k,id){S.newProj=null;if(k==='f'){const n=S.nodes.get(S.open);if(n)save({...n,proyecto:id});renderSheet()}else{S.proc.proyecto=id;render()}}
+function pickProj(k,id){S.newProj=null;id=id||null;const o=document.querySelector('.ppov');if(o)o.remove();if(k==='f'){const n=S.nodes.get(S.open);if(n)save({...n,proyecto:id});renderSheet()}else{S.proc.proyecto=id;render()}}
+function openPP(k){const o0=document.querySelector('.ppov');if(o0)o0.remove();const cur=k==='f'?(S.nodes.get(S.open)||{}).proyecto:S.proc&&S.proc.proyecto;const d=document.createElement('div');d.className='ppov';
+  d.innerHTML=`<div class="ppbox"><div class="ppick"><input class="qin" data-newproj="${k}" placeholder="Buscar o crear proyecto" enterkeyhint="done" autocomplete="off"><div class="ppr">${ppres(k,'')}</div>${cur?`<button class="link ppnone" data-pickproj="" data-k="${k}">Quitar proyecto</button>`:''}</div></div>`;
+  d.addEventListener('click',e=>{if(e.target===d)d.remove()});document.body.appendChild(d);setTimeout(()=>{const i=d.querySelector('input');if(i)i.focus()},30)}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ppopen]');if(!el)return;e.stopPropagation();e.preventDefault();openPP(el.dataset.ppopen)},true);
 function doNewProj(i){const v=i.value.trim(),k=i.dataset.newproj;if(!v)return;const m=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&norm(plain(n.text))===norm(v))[0];
   if(m)return pickProj(k,m.id);const area=k==='f'?(S.nodes.get(S.open)||{}).perfil:S.proc.perfil;pickProj(k,mkProj(v,area))}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.newproj)return;e.preventDefault();doNewProj(t)},true);
@@ -1016,7 +1022,7 @@ function sheetHTML(n){
   if(n.tipo==='cita')f+=fr('Lugar',`<input data-f="lugar" value="${esc(n.lugar||'')}" placeholder="Dónde">`)+fr('Con',`<input data-f="con" value="${esc(n.con||'')}" placeholder="Con quién">`);
   if(n.tipo==='compra')f+=fr('Cantidad',`<input data-f="cant" value="${esc(n.cant||'')}" placeholder="Ej. 2, 1 kg">`);
   if(n.tipo==='nota'||n.tipo==='recurso')f+=temaList()+fr('Tema',`<input data-f="tema" list="temas" value="${esc(n.tema||'')}" placeholder="Sin tema">`)+fr('Idea clave',`<textarea data-f="clave" rows="2" placeholder="Lo esencial, en una frase">${esc(n.clave||'')}</textarea>`);
-  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',S.newProj==='f'?ppick('f'):`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}<option value="__new">Buscar o crear…</option></select>`);
+  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',`<button class="ppbtn${n.proyecto&&S.nodes.get(n.proyecto)?'':' none'}" data-ppopen="f">${n.proyecto&&S.nodes.get(n.proyecto)?esc(plain(S.nodes.get(n.proyecto).text)):'Ninguno'}</button>`);
   const par=n.parent&&S.nodes.get(n.parent);
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
   let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)||(n.tipo==='bloque'&&n.cont==='compra')?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
@@ -2929,7 +2935,7 @@ function procRows(n){let P=S.proc;const t=today();
   const cu=[['','Sin fecha'],['hoy','Hoy'],['man','Mañana'],['fecha','Elegir fecha…'],['alg','Algún día']],cv=P.someday?'alg':!P.fecha?'':P.fecha===t?'hoy':P.fecha===addDays(t,1)?'man':'fecha';
   const cuando=l=>R(l,cv==='fecha'?fdate(P.fecha):lab(cu,cv),`<select data-pcuando>${cu.map(([v,x])=>`<option value="${v}" ${cv===v?'selected':''}>${x}</option>`).join('')}</select>`,!cv)+(cv==='fecha'||S.pcf?D('fecha','Fecha'):'');
   const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(P.perfil==='none'||!P.perfil||x.perfil===P.perfil)),po=[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])];
-  const proj=S.newProj==='pf'?`<div class="qrow" style="display:block"><span>Proyecto</span>${ppick('pf')}</div>`:R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',[...po,['__new','Buscar o crear…']]),!P.proyecto);
+  const proj=`<div class="qrow" data-ppopen="pf"><span>Proyecto</span><b class="${P.proyecto?'':'qm'}">${lab(po,P.proyecto,'Ninguno')}</b></div>`;
   if(ty==='tarea'){const ro=REP;r+=cuando('Cuándo')+(cv&&cv!=='alg'?H('hora','Hora'):'')+proj+R('Se repite',lab(ro,P.rep||'','No se repite'),S_('rep',ro),!P.rep)+(P.rep==='ndias'?`<label class="qrow"><span>Cada cuántos días</span><input class="qin" type="number" inputmode="numeric" min="1" data-pf="repN" value="${esc(P.repN||2)}"></label>`:'')+D('limite',P.rep?'Repetir hasta':'Límite',P.rep?'Siempre':'Sin límite');
     const co=[['','—'],...getCtx().map(c=>[c,c])],tio=[['','—'],...TIEMPOS],eo=[['','—'],...ENERG];r+=R('Contexto',lab(co,P.ctx),S_('ctx',co),!P.ctx)+R('Tiempo',lab(tio,P.tiempo),S_('tiempo',tio),!P.tiempo)+R('Energía',lab(eo,P.energia),S_('energia',eo),!P.energia)}
   else if(ty==='proyecto')r+=T('primera','Primera tarea','La siguiente acción')+(P.primera?cuando('Cuándo'):'');
