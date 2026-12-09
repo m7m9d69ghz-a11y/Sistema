@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v127"><title>Sistema</title>
+<meta name="sysver" content="v128"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1296,7 +1296,7 @@ function exportICS(){const t=today(),esc2=x=>String(x||'').replace(/[\\,;]/g,m=>
   const data=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Sistema//ES','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR'].join('\r\n'),fn='sistema-calendario.ics';
   try{const f=new File([data],fn,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Calendario de Sistema'}).catch(()=>{});return}}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
-document.addEventListener('click',e=>{if(!e.target.closest('[data-ics]'))return;e.preventDefault();e.stopPropagation();exportICS()},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ics]');if(!el)return;e.preventDefault();e.stopPropagation();const d=el.closest('details.xd');if(d)d.open=false;exportICS()},true);
 function exportData(){
   lsSet('sys.lastBackup',today());
   const data=JSON.stringify({app:'Sistema',version:2,exportado:new Date().toISOString(),nodos:all()},null,1);
@@ -2658,6 +2658,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 function orgMenu(late){return`<details class="xd org"><summary>Organizar${late?` · <span class="late">${late} atrasadas</span>`:''}<span class="car">▾</span></summary><div class="ddm">
   <button data-orgdo="org"><b>Organizar el día</b><span>Crea bloques o pon hora a las tareas de este día</span></button>
   <button data-orgdo="week"><b>Organizar la semana</b><span>Reparte tus tareas pendientes entre los próximos días</span></button>
+  <button data-ics><b>Pasar al calendario del iPhone</b><span>Tus citas, bloques y pagos, con aviso</span></button>
   <button data-orgdo="close"><b>Cerrar el día</b><span>Lo que no terminaste, a otro día, y la nota del día</span></button>
   <details class="sub"><summary><b>Revisión</b><span>Semanal, mensual o trimestral</span><i>›</i></summary>
   <button data-orgdo="rv:sem"><b>Semanal</b><span>Inbox, proyectos y la semana que viene</span></button>
