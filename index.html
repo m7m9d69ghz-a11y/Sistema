@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v93"><title>Sistema</title>
+<meta name="sysver" content="v94"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1141,7 +1141,7 @@ function exportData(){
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ol){commit(t);return}
-  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;for(const n of arr||[])if(n&&n.id){S.nodes.set(n.id,{...n,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();render();toast(k+' elementos importados')}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
+  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;let sk=0;for(const n of arr||[])if(n&&n.id){if(n.tipo==='producto'&&!S.nodes.has(n.id)&&prods().some(p=>snorm(p.text)===snorm(n.text))){sk++;continue}S.nodes.set(n.id,{...n,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();render();toast(k+' elementos importados'+(sk?' · '+sk+' ya los tenías':''))}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
 });
 
 /* ---------- IA (clave propia) ---------- */
