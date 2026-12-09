@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v77"><title>Sistema</title>
+<meta name="sysver" content="v78"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -442,9 +442,10 @@ const DIAS=['D','L','M','X','J','V','S'];
 const PERF={};
 const PL={};
 const FORMATOS=[['','—'],['libro','Libro'],['articulo','Artículo'],['video','Vídeo'],['podcast','Podcast'],['curso','Curso'],['web','Web'],['otro','Otro']],LECT=[['porleer','Por ver'],['leyendo','En curso'],['leido','Visto']];
+const ICAT=['Nómina','Trabajo extra','Ventas','Regalo','Devolución','Otros'];
 const gcats=()=>((S.nodes.get('cfg-app')||{}).gcat||GCAT);
 const GCAT=['Comida','Restaurantes','Transporte','Ocio','Casa','Ropa','Salud','Regalos','Suscripciones','Trabajo','Otros'];
-const TL={gasto:'Gasto',producto:'Producto',metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Objetivo de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
+const TL={gasto:'Gasto',ingreso:'Ingreso',producto:'Producto',metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Objetivo de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const PT={historial:'Historial',metricas:'Métricas',tareas:'Tareas',pagos:'Próximos pagos',recursos:'Recursos',personas:'Personas',bases:'Bases',compras:'Compras',dinero:'Dinero',deudas:'Deudas',habitos:'Hábitos',horario:'Horario',rutinas:'Rutinas',carta:'Carta',objetivos:'Objetivos',proyectos:'Proyectos',seguimiento:'Seguimiento',notas:'Notas',semana:'Próximos 7 días'};
 const VT={hoy:'Hoy',inbox:'Inbox',hacer:'Qué hacer',cal:'Calendario',proy:'Sistema'};
@@ -859,7 +860,7 @@ function sheetHTML(n){
   if(n.tipo==='fijo')f+=fr('Importe €',num('importe',n.importe))+fr('Cada',sel('frec',Object.entries(FREC)))+fr('Próximo pago',`${dp('proximo',n.proximo)}`);
   if(n.tipo==='deuda')f+=fr('Debes €',num('total',n.total))+fr('Te queda €',num('pendiente',n.pendiente))+fr('Cómo pagas',sel('frec',[['unico','De una vez'],...Object.entries(FREC)]))+(n.frec==='unico'?'':fr('Cuota €',num('importe',n.importe)))+fr(n.frec==='unico'?'Fecha de pago':'Próximo pago',dp('proximo',n.proximo));
   if(n.tipo==='meta')f+=fr('Objetivo €',num('objetivo',n.objetivo))+fr('Ahorrado €',num('ahorrado',n.ahorrado))+fr('Fecha límite',`${dp('limite',n.limite)}`);
-  if(n.tipo==='gasto')f+=fr('Es',sel('mov',[['gasto','Gasto'],['ingreso','Ingreso']]))+fr('Importe €',num('importe',n.importe))+fr('Categoría',sel('cat',[['','—'],...gcats().map(x=>[x,x])]))+fr('Día',`${dp('fecha',n.fecha)}`);
+  if(n.tipo==='gasto')f+=fr('Es',sel('mov',[['gasto','Gasto'],['ingreso','Ingreso']]))+fr('Importe €',num('importe',n.importe))+fr('Categoría',sel('cat',[['','—'],...(n.mov==='ingreso'?ICAT:gcats()).map(x=>[x,x])]))+fr('Día',`${dp('fecha',n.fecha)}`);
   if(n.tipo==='plato')f+=fr('Tipo',sel('cat',[['comida','Comida'],['bebida','Bebida']]))+fr('Precio €',num('importe',n.importe))+fr('Descripción',`<input data-f="desc" value="${esc(n.desc||'')}" placeholder="Ingredientes, ración…">`);
   if(n.tipo==='rutina'||n.tipo==='habito')f+=fr('Días',`<div class="dsel">${[1,2,3,4,5,6,0].map(d=>`<button data-dia="${d}" class="${(n.dias||[]).includes(d)?'on':''}">${DIAS[d]}</button>`).join('')}</div>`);
   if(n.tipo==='habito')f+=fr('Racha',`<span>${racha(n)} días seguidos</span>`);
@@ -1005,6 +1006,7 @@ function process(){
   const P=S.proc,n=S.nodes.get(P.id);if(!n)return;
   const text=resolve(P.text,S.epick).trim()||n.text;
   if(P.tipo==='archivo'){const prev={...n},wasP=S.procOpen;if(S.procOpen){S.procOpen=null;$('#sheet').hidden=true}save({...n,text,estado:'archivo'});S.proc={};if(wasP)goNextIn(n.id,'Archivado',()=>save(prev));else toast('Archivado',()=>save(prev));return}
+  if(P.tipo==='ingreso'){P.tipo='gasto';P.mov='ingreso'}else if(P.tipo==='gasto')P.mov='gasto';
   const pa=!P.perfil||P.perfil==='none'?null:P.perfil;const u={...n,text,refs:refsOf(text),tipo:P.tipo,perfil:pa,sinArea:!pa,trabajo:false,tags:P.tags||n.tags||[]};
   if(P.tipo==='proyecto'||P.tipo==='objetivo'){}
   if(P.tipo==='tarea'&&P.someday){u.tipo='quizas';P.fecha=null}
@@ -2275,7 +2277,7 @@ const TL0={};
 function tcfg(){return(S.nodes.get('cfg-app')||{}).tipoCfg||{}}
 function applyTipoCfg(){const c=tcfg();for(const k in TL0)if(!(c[k]&&c[k].nombre))TL[k]=TL0[k];for(const k in c)if(c[k].nombre){if(!(k in TL0))TL0[k]=TL[k];TL[k]=c[k].nombre}}
 function tipoGroups(){const g0=tipoGroups0(),c=tcfg();return g0.map(([l,o])=>[l,o.filter(([v])=>!(c[v]&&c[v].oculto)||S.proc&&S.proc.tipo===v).map(([v,x])=>[v,c[v]&&c[v].nombre||x])]).filter(([,o])=>o.length)}
-function tipoGroups0(){const g=[['Acción',[['tarea','Tarea'],['cita','Cita'],['bloque','Bloque de tiempo']]],['Objetivos y proyectos',[['objetivo','Objetivo'],['meta','Objetivo de ahorro'],['proyecto','Proyecto']]],['Información',[['nota','Nota o idea'],['recurso','Recurso'],['persona','Persona']]],['Listas y hábitos',[['compra','Compra'],['habito','Hábito']]],['Dinero',[['gasto','Gasto o ingreso'],['fijo','Gasto fijo'],['deuda','Deuda']]],['Trabajo y negocio',[['turno','Turno de trabajo'],['plato','Plato o bebida']]]];
+function tipoGroups0(){const g=[['Acción',[['tarea','Tarea'],['cita','Cita'],['bloque','Bloque de tiempo']]],['Objetivos y proyectos',[['objetivo','Objetivo'],['meta','Objetivo de ahorro'],['proyecto','Proyecto']]],['Información',[['nota','Nota o idea'],['recurso','Recurso'],['persona','Persona']]],['Listas y hábitos',[['compra','Compra'],['habito','Hábito']]],['Dinero',[['gasto','Gasto'],['ingreso','Ingreso'],['fijo','Gasto fijo'],['deuda','Deuda']]],['Trabajo y negocio',[['turno','Turno de trabajo'],['plato','Plato o bebida']]]];
   const ct=getCT();if(ct.length)g.push(['Tus tipos',ct.map(d=>[d.tag,d.nombre])]);g.push(['Otro',[['archivo','No sirve (archivar)']]]);return g}
 function tipoSelect(cur,attr){return`<select ${attr} class="bigsel"><option value="" ${cur?'':'selected'} disabled>Elige qué es…</option>${tipoGroups().map(([l,o])=>`<optgroup label="${l}">${o.map(([v,t])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select>`}
 function areaSelect(cur,attr){return getAreas().length?`<select ${attr}><option value="none" ${!cur||cur==='none'?'selected':''}>Sin área</option>${getAreas().map(a=>`<option value="${esc(a.id)}" ${cur===a.id?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`:''}
@@ -2612,7 +2614,7 @@ function procRows(n){let P=S.proc;const t=today();
   else if(ty==='meta')r+=T('importe','Objetivo €','0',1)+D('fecha','Fecha límite','Sin fecha');
   else if(ty==='fijo'){const fo=Object.entries(FREC);r+=T('importe','Importe €','0',1)+R('Cada',lab(fo,P.frec||'mensual'),S_('frec',fo,P.frec||'mensual'))+D('fecha','Próximo pago')}
   else if(ty==='deuda'){const fo=[['unico','Pago único'],...Object.entries(FREC)];r+=T('importe','Cuota o importe €','0',1)+T('total','Total €','0',1)+R('Pago',lab(fo,P.frec||'mensual'),S_('frec',fo,P.frec||'mensual'))+D('fecha','Próximo pago')}
-  else if(ty==='gasto'){const mo=[['gasto','Gasto'],['ingreso','Ingreso']],go=[['','—'],...gcats().map(x=>[x,x])];if(!P.fecha)P.fecha=t;r+=R('Es',lab(mo,P.mov||'gasto'),S_('mov',mo,P.mov||'gasto'))+T('importe','Importe €','0',1)+R('Categoría',lab(go,P.gcat||''),S_('gcat',go),!P.gcat)+D('fecha','Día')}
+  else if(ty==='gasto'||ty==='ingreso'){const go=[['','—'],...(ty==='ingreso'?ICAT:gcats()).map(x=>[x,x])];if(!P.fecha)P.fecha=t;r+=T('importe','Importe €','0',1)+R('Categoría',lab(go,P.gcat||''),S_('gcat',go),!P.gcat)+D('fecha','Día')}
   else if(ctDef(ty)){P.cf=P.cf||{...(n.campos||{})};for(const c of ctDef(ty).campos){const v=P.cf[c.id];const a=`data-pcf="${esc(c.id)}"`;
       if(c.tipo==='opciones')r+=R(esc(c.nombre),v?esc(v):'—',`<select ${a}><option value="">—</option>${(c.opciones||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`,!v);
       else if(c.tipo==='casilla')r+=R(esc(c.nombre),v?'Sí':'No',`<select ${a}><option value="">No</option><option value="1" ${v?'selected':''}>Sí</option></select>`,!v);
