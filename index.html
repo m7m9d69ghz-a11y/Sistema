@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v81"><title>Sistema</title>
+<meta name="sysver" content="v82"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1349,10 +1349,10 @@ function shTop(){const k=shopItems().filter(n=>n.estado!=='hecho').length,v=S.sv
 function drawProds(){const sl=secList(),q=snorm(S.pq||''),P=prods().filter(p=>!q||snorm(p.text).includes(q)),inB=new Map(shopItems().filter(n=>n.estado!=='hecho').map(n=>[n.prod,n.id]));
   const row=p=>{const b=inB.get(p.id);return`<div class="prow"><div class="rb" data-popen="${esc(p.id)}"><div class="rt">${esc(plain(p.text))}</div>${[p.marca,p.cant].filter(Boolean).length?`<div class="meta">${[p.marca,p.cant].filter(Boolean).map(esc).join(' · ')}</div>`:''}</div>${b?`<button class="ptg on" data-pout="${esc(b)}" aria-label="Quitar de la lista">${SCK}</button>`:`<button class="ptg" data-spadd="${esc(p.id)}" aria-label="Añadir a la lista">+</button>`}</div>`};
   $('#panel').innerHTML=`${shTop()}
-  <input class="addin" data-pq placeholder="Buscar en tus productos…" autocomplete="off" value="${esc(S.pq||'')}" style="margin-top:8px">
-  <input class="addin" data-pnewin placeholder="+ Nuevo producto" enterkeyhint="done" style="margin-top:8px">
+  <input class="addin" data-pq placeholder="Buscar o crear producto…" autocomplete="off" enterkeyhint="done" value="${esc(S.pq||'')}" style="margin-top:8px">
+  ${q&&!prods().some(p=>snorm(p.text)===q)?`<div class="psug"><button data-pcreate2><b>+ Crear «${esc((S.pq||'').trim())}»</b><span>Producto nuevo</span></button></div>`:''}
   <p class="meta" style="margin:8px 0 0">Toca + para ponerlo en la lista. Toca el nombre para editarlo.</p>
-  <div class="shs">${sl.map(x=>{const L=P.filter(p=>(sl.some(y=>y.k===p.sec)?p.sec:'otros')===x.k).sort((a,b)=>plain(a.text).localeCompare(plain(b.text)));return L.length?`<h2>${esc(x.l)}<span>${L.length}</span></h2>${L.map(row).join('')}`:''}).join('')||'<p class="empty">Nada con ese nombre.</p>'}</div>
+  <div class="shs">${sl.map(x=>{const L=P.filter(p=>(sl.some(y=>y.k===p.sec)?p.sec:'otros')===x.k).sort((a,b)=>plain(a.text).localeCompare(plain(b.text)));return L.length?`<h2>${esc(x.l)}<span>${L.length}</span></h2>${L.map(row).join('')}`:''}).join('')||(q?'':'<p class="empty">Aún no tienes productos.</p>')}</div>
   <details class="dlog" style="margin-top:16px"><summary>Secciones</summary>${sl.map((x,i)=>`<div class="secr"><input data-secren="${esc(x.k)}" value="${esc(x.l)}"><button data-secmv="${i}|-1" ${i?'':'disabled'} aria-label="Subir">↑</button><button data-secmv="${i}|1" ${i<sl.length-1?'':'disabled'} aria-label="Bajar">↓</button>${x.k==='otros'?'<span style="width:30px"></span>':`<button data-secdel="${esc(x.k)}" aria-label="Borrar sección">×</button>`}</div>`).join('')}
   <input class="addin" data-secadd placeholder="Nueva sección…" enterkeyhint="done" style="margin-top:6px"><p class="meta">Ordénalas como los pasillos de tu súper.</p></details>`}
 function drawProd(){const p=S.nodes.get(S.sprod);if(!p){S.sprod=null;return drawShop()}const sl=secList(),inB=shopItems().find(n=>n.prod===p.id&&n.estado!=='hecho');
@@ -1371,6 +1371,7 @@ document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e
   if(e.target.closest('[data-pnew]')){stop();addShop(S.sq);S.sq='';drawShop();return}
   if(el=e.target.closest('[data-pout]')){stop();const st=$('#panel').scrollTop;const n=S.nodes.get(el.dataset.pout);if(n)save({...n,estado:'archivo'});drawShop();$('#panel').scrollTop=st;return}
   if(el=e.target.closest('[data-pdel]')){stop();const p=S.nodes.get(el.dataset.pdel);if(p){save({...p,estado:'archivo'});for(const n of shopItems().filter(n=>n.prod===p.id&&n.estado!=='hecho'))save({...n,estado:'archivo'});toast('Producto borrado',()=>save(p))}S.sprod=null;drawShop();return}
+  if(e.target.closest('[data-pcreate2]')){stop();const v=(S.pq||'').trim();if(!v)return;const p=prodBy(v)||ensureProd(v);toast('Producto creado');S.pq='';S.sprod=p.id;drawShop();return}
   if(e.target.closest('[data-pback]')){stop();S.sprod=null;drawShop();return}
   if(el=e.target.closest('[data-popen]')){stop();S.sprod=el.dataset.popen;drawShop();$('#panel').scrollTop=0;return}
   if(el=e.target.closest('[data-sv2]')){stop();S.sv2=el.dataset.sv2;S.pq='';drawShop();$('#panel').scrollTop=0;return}
@@ -1384,11 +1385,11 @@ document.addEventListener('click',e=>{if(e.target.closest('#cart')){e.stopPropag
 document.addEventListener('input',e=>{const t=e.target;if(!S.shop||!t.dataset)return;
   if(t.dataset.sq!==undefined){S.sq=t.value;const b=$('#psug');if(b)b.innerHTML=sugHTML(t.value);return}
   if(t.dataset.pq!==undefined){S.pq=t.value;const pos=t.selectionStart;drawProds();const n=$('#panel [data-pq]');if(n){n.focus();n.setSelectionRange(pos,pos)}}},true);
-document.addEventListener('pointerdown',e=>{if(S.shop&&e.target.closest('#psug button'))e.preventDefault()},true);
+document.addEventListener('pointerdown',e=>{if(S.shop&&e.target.closest('.psug button'))e.preventDefault()},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!S.shop||!t.matches)return;
   if(t.matches('[data-sq]')){e.preventDefault();const v=t.value.trim();if(!v)return;const p=prodBy(v);addShop(v,p?{prod:p.id}:{});S.sq='';drawShop();const n=$('#panel [data-sq]');if(n)n.focus();return}
   if(t.matches('[data-pf2],[data-secren]')){e.preventDefault();t.blur();return}
-  if(t.matches('[data-pnewin]')){e.preventDefault();const v=t.value.trim();if(!v)return;const ex=prodBy(v);const p=ex||ensureProd(v);toast(ex?'Ya lo tenías':'Producto creado');S.sprod=p.id;drawShop();return}
+  if(t.matches('[data-pq]')){e.preventDefault();const v=t.value.trim();if(!v)return;const ex=prodBy(v);const p=ex||ensureProd(v);if(!ex)toast('Producto creado');S.pq='';S.sprod=p.id;drawShop();return}
   if(t.matches('[data-secadd]')){e.preventDefault();const v=t.value.trim();if(!v)return;saveSecs([...secList().filter(x=>x.k!=='otros'),{k:'c'+Date.now().toString(36),l:v},...secList().filter(x=>x.k==='otros')]);drawShop();const dd=$('#panel details.dlog');if(dd)dd.open=true;const n=$('#panel [data-secadd]');if(n)n.focus()}},true);
 document.addEventListener('change',e=>{const t=e.target;if(!S.shop||!t.dataset)return;
   if(t.dataset.pf2){e.stopImmediatePropagation();const p=S.nodes.get(S.sprod);if(!p)return;const k=t.dataset.pf2,v=t.value.trim();if(k==='text'&&!v){t.value=plain(p.text);return}
