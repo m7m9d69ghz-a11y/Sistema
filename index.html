@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v63"><title>Sistema</title>
+<meta name="sysver" content="v64"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -570,6 +570,7 @@ function row(n,o={}){
   if(n.hora&&o.time!==false)meta.push(n.hora+(n.fin?'–'+n.fin:''));
   if(n.estado==='en curso'||n.estado==='esperando')meta.push(n.estado==='en curso'?'En curso':'Esperando'+(n.quien?' a '+esc(n.quien):'')+(n.insistir?' · insistir '+fdate(n.insistir).toLowerCase():''));
   if(n.limite&&isTask(n)){const t0=today();meta.push(`<span class="${n.limite<t0?'late':n.limite<=addDays(t0,2)?'soon':''}">Límite ${fdate(n.limite).toLowerCase()}</span>`)}if(n.rep&&isTask(n))meta.push('↻ '+repLbl(n));if((n.aplaz||0)>=3&&isTask(n)&&n.estado!=='hecho')meta.push(`<span class="late">Aplazada ${n.aplaz} veces</span>`);
+  if(o.blkh&&isTask(n)){const b=blkOf(n);if(b&&b.hora)meta.unshift('Bloque '+b.hora+(b.fin?'–'+b.fin:''))}
   if(n.ctx&&isTask(n))meta.push(esc(n.ctx));if(n.tiempo&&isTask(n))meta.push((TIEMPOS.find(x=>x[0]===n.tiempo)||['',''])[1]);
   if(n.proyecto&&!o.noProj){const p=S.nodes.get(n.proyecto);if(p)meta.push(esc(plain(p.text)))}
   if(n.sig&&isTask(n))meta.unshift('<span class="tg">★ Siguiente acción</span>');
@@ -584,12 +585,13 @@ function row(n,o={}){
   return`<div class="row${done?' done':''}" data-open="${esc(n.id)}">${task?`<button class="chk" data-chk="${esc(n.id)}" aria-label="Completar"></button>`:'<span class="dot"></span>'}<div class="rb"><div class="rt">${rt(n.text)}</div>${meta.length?`<div class="meta">${meta.join(' · ')}</div>`:''}</div>${S.view==='hoy'&&!S.hday&&isTask(n)&&!done?`<button class="topb${isTop(n)?' on':''}" data-top="${esc(n.id)}" aria-label="${isTop(n)?'Quitar de importantes':'Marcar como importante'}">${isTop(n)?'★':'☆'}</button>`:''}${o.ctl||''}</div>`;
 }
 function agendaRow(n){
-  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora||'<span class="meta">Sin hora</span>'}${n.hora&&n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+bLbl(n):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div>${n.tipo==='bloque'&&S.view==='hoy'&&!S.hday&&n.fecha===today()?`<button class="topb${isTop(n)?' on':''}" data-top="${esc(n.id)}" aria-label="${isTop(n)?'Quitar de importantes':'Marcar como importante'}">${isTop(n)?'★':'☆'}</button>`:''}</div>`;
+  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora||'<span class="meta">Sin hora</span>'}${n.hora&&n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+bLbl(n):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
 }
 const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
 const nT=k=>k+(k===1?' tarea':' tareas');
-const bLbl=b=>{const k=blockTasks(b).length;return b.cont==='compra'?k+' por comprar':nT(k)};
+const blkOf=n=>{const b=(n.blk&&S.nodes.get(n.blk))||(n.parent&&S.nodes.get(n.parent));return b&&b.tipo==='bloque'&&b.estado!=='archivo'?b:null};
+const bLbl=b=>{const L=blockTasks(b),k=L.length;if(b.cont==='compra')return k+' por comprar';let x=nT(k);const est=L.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0);if(est){x+=' · '+fmtM(est)+' estimado';if(b.hora&&b.fin){const d=est-spanM(b.hora,b.fin);if(d>0)x+=` · <span class="late">te pasas ${fmtM(d)}</span>`}}return x};
 const blockTasks=b=>b.cont==='compra'?all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo'&&(b.items||[]).includes(n.id)):[...all().filter(n=>n.parent===b.id&&n.estado!=='archivo'&&n.estado!=='hecho'),...all().filter(n=>isTask(n)&&n.blk===b.id&&n.parent!==b.id),];
 
 /* ---------- vistas ---------- */
@@ -603,7 +605,7 @@ function vHoyTabs(){
   const tabs=[['hoy','Hoy',T.filter(n=>n.fecha&&n.fecha<=t).length],['prox','Próximas',T.filter(n=>n.fecha>t).length],['pend','Pendientes',T.filter(n=>!n.fecha).length],['quizas','Algún día',nq]];
   if(!tabs.some(x=>x[0]===S.qt))S.qt='hoy';
   const bar=hoyActive()+`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
-  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+orgMenu(0)+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>n.tipo==='bloque'?agendaRow(n):row(n)).join('')}`:'')+hoyBanners()+(ds.length?`<h2>Vence pronto</h2>${ds.map(n=>row(n)).join('')}`:'')+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
+  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+orgMenu(0)+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>row(n,{blkh:1})).join('')}`:'')+hoyBanners()+(ds.length?`<h2>Vence pronto</h2>${ds.map(n=>row(n)).join('')}`:'')+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
   if(S.qt==='prox'){
     const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n)).join(''):''};
     const h=g('Esta semana',n=>n.fecha>t&&n.fecha<=sun)+g('Próxima semana',n=>n.fecha>sun&&n.fecha<=sun2)+g('Más adelante',n=>n.fecha>sun2);
@@ -2292,7 +2294,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-blkarea]'
 function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.limite&&n.limite<=w&&(!n.fecha||n.fecha!==t)).sort((a,b)=>a.limite.localeCompare(b.limite))}
 /* ---------- top 3 y resumen del día ---------- */
 const isTop=n=>n.top===today()&&n.estado!=='hecho';
-function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&(isTask(n)||n.tipo==='bloque')&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
+function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&isTask(n)&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if(!el)return;e.stopPropagation();e.preventDefault();const n=S.nodes.get(el.dataset.top);if(!n)return;
   if(isTop(n)){save({...n,top:null});toast('Quitada de las 3 importantes');return}
   if(topList().length>=3){toast('Ya tienes 3 importantes hoy. Quita una primero.');return}
@@ -2300,9 +2302,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if
 function spanM(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=h1*60+m1,y=h2*60+m2;if(y<=x)y=1440;return y-x}
 function fmtM(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+r:h+' h'):r+' min'}
 function dayReport(){const t=today(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
-  const T=tasks().filter(n=>n.fecha===t&&n.estado!=='hecho');const est=T.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0),sin=T.filter(n=>!n.tiempo).length;
-  const fixed=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita')).map(n=>{const s=n.hora.split(':').map(Number),st=s[0]*60+s[1],en=n.fin?st+spanM(n.hora,n.fin):st+60;return[Math.max(st,nm),en]}).filter(([a,b])=>b>a);
-  let de=24;try{de=+(localStorage.getItem('sys.dayend')||24)}catch(e){}const end=de*60,busy=fixed.map(([x,y])=>[x,Math.min(y,end)]).reduce((a,[x,y])=>a+Math.max(0,y-x),0),free=Math.max(0,end-nm-busy);
+  const T=tasks().filter(n=>n.fecha===t&&n.estado!=='hecho');const TL0=T.filter(n=>{const b=blkOf(n);return!(b&&b.hora&&b.fecha===t)}),est=TL0.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0),sin=TL0.filter(n=>!n.tiempo).length;
+  const fixed=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const s=n.hora.split(':').map(Number),st=s[0]*60+s[1],en=n.fin?st+spanM(n.hora,n.fin):st+60;return[Math.max(st,nm),en]}).filter(([a,b])=>b>a);
+  let de=24;try{de=+(localStorage.getItem('sys.dayend')||24)}catch(e){}const end=de*60,busy=(()=>{let m=0,c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c);if(y>a){m+=y-a;c=y}}return m})(),free=Math.max(0,end-nm-busy);
   if(!T.length&&!busy)return'';
   const over=est>free;
   return`<div class="drep"><div><b>${T.length}</b><span>${T.length===1?'tarea':'tareas'}</span></div><div><b>${fmtM(est)}</b><span>estimado${sin?` · ${sin} sin tiempo`:''}</span></div><div><b>${fmtM(busy)}</b><span>ocupado</span></div><div class="${over?'w':''}"><b>${fmtM(free)}</b><span>libre hasta las ${de>=24?pad(de-24):de}:00</span></div></div>`}
