@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v95"><title>Sistema</title>
+<meta name="sysver" content="v96"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2509,7 +2509,7 @@ function secHistorial(){const q=norm(S.hq||''),lim=addDays(today(),-90);
   ${weekScore()}<div class="f" style="margin-top:10px"><input type="search" data-hq value="${esc(S.hq||'')}" placeholder="Buscar en el historial"></div>
   ${days.map(d=>`<h2>${d===today()?'Hoy':d===addDays(today(),-1)?'Ayer':fdate(d)}<span>${g[d].length}</span></h2>${g[d].sort((a,b)=>(a.k==='Hábito')-(b.k==='Hábito')).map(r).join('')}`).join('')||empty('Aún no hay nada completado.')}`}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.hq!==undefined){S.hq=t.value;const pos=t.selectionStart;render();const i=document.querySelector('[data-hq]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}},true);
-document.addEventListener('click',e=>{const el=e.target.closest('[data-gohist]');if(!el)return;e.stopPropagation();e.preventDefault();S.view='proy';S.prof='';S.sv='panel';S.bopen='';S.page='historial';render();scrollTo(0,0)},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-gohist]');if(!el)return;e.stopPropagation();e.preventDefault();pushRet();S.view='proy';S.prof='';S.sv='panel';S.bopen='';S.page='historial';render();scrollTo(0,0)},true);
 /* ---------- algún día como estado ---------- */
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.f!=='estado')return;const n=S.nodes.get(S.open);if(!n)return;
   if(t.value==='quizas'){e.stopImmediatePropagation();save({...n,tipo:'quizas',estado:'pendiente',fecha:null,hora:null});renderSheet();toast('Pasada a Algún día')}
