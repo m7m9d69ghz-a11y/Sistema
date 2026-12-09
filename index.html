@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v112"><title>Sistema</title>
+<meta name="sysver" content="v113"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1232,7 +1232,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
-  if(t.dataset.pf&&(t.type==='date'||t.tagName==='SELECT'||t.type==='time')){S.proc[t.dataset.pf]=t.value||null;t.blur();render();return}
+  if(t.dataset.pf&&(t.type==='date'||t.tagName==='SELECT'||t.type==='time')){S.proc[t.dataset.pf]=t.value||null;if(t.type==='date'){t._rr=render;return}t.blur();render();return}
   if(t.dataset.f){const n=S.nodes.get(S.open);if(n){setField(n,t.dataset.f,t.value);if(t.tagName==='SELECT'||t.dataset.f==='tipo'){t.blur();renderSheet()}}}
 });
 document.addEventListener('keydown',e=>{
@@ -1898,7 +1898,7 @@ function makeTurnos(){readTF();const f=S.tf,ts=getTipos();saveTF();
     for(const [nm,a,b] of ints){if(a&&b)save(newNode({text:'Trabajo · '+nm,tipo:'turno',perfil:S.fp||null,fecha:d,hora:a,fin:b}))}}
   $('#sheet').hidden=true;render();toast(dias===1?'1 día de turno creado':dias+' días de turno creados')}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
-  if(t.type==='date'&&t.dataset.f&&t.closest('#panel')){setTimeout(()=>{t.blur();renderSheet()},0)}
+  if(t.type==='date'&&t.dataset.f&&t.closest('#panel')){t._rr=renderSheet}
   if(t.dataset.tday!==undefined){readTF();openTurnos();return}
   if(t.dataset.tn!==undefined){const ts=getTipos();ts[+t.dataset.tn].nombre=t.value.trim()||'Turno';saveTF();return}
   if(t.dataset.tt){const [i,j,k]=t.dataset.tt.split('-').map(Number);getTipos()[i].tramos[j][k]=t.value;saveTF();return}});
@@ -2036,7 +2036,8 @@ const CTPL=[{tag:'lugar',nombre:'Lugar',campos:[['Categoría','opciones',['Resta
 {tag:'viaje',nombre:'Viaje',campos:[['Destino','texto'],['Desde','fecha'],['Hasta','fecha']]}];
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ctpl]');if(!el)return;e.stopPropagation();e.preventDefault();const x=CTPL.find(y=>y.tag===el.dataset.ctpl);if(!x||getCT().some(d=>d.tag===x.tag))return;
   saveCT([...getCT(),{id:'ct'+uid(),nombre:x.nombre,tag:x.tag,perfil:null,campos:x.campos.map(([nombre,tipo,opciones])=>({id:'c'+uid(),nombre,tipo,...(opciones?{opciones}:{})}))}]);toast(x.nombre+' activado');render()},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pcf===undefined)return;e.stopImmediatePropagation();S.proc.cf=S.proc.cf||{};S.proc.cf[t.dataset.pcf]=t.value;if(t.tagName==='SELECT'||t.type==='date'){t.blur();render()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pcf===undefined)return;e.stopImmediatePropagation();S.proc.cf=S.proc.cf||{};S.proc.cf[t.dataset.pcf]=t.value;if(t.type==='date'){t._rr=render;return}if(t.tagName==='SELECT'){t.blur();render()}},true);
+document.addEventListener('focusout',e=>{const t=e.target;if(t&&t._rr){const f=t._rr;t._rr=null;setTimeout(f,0)}},true);
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.pcf===undefined)return;S.proc.cf=S.proc.cf||{};S.proc.cf[t.dataset.pcf]=t.value},true);
 function slug(v){return norm(v).replace(/[^a-z0-9]/g,'').slice(0,24)||'tipo'}
 function openCT(id){const ts=getCT(),d=ts.find(x=>x.id===id);if(!d)return;S.open=null;S.ctId=id;
@@ -2048,7 +2049,7 @@ function openCT(id){const ts=getCT(),d=ts.find(x=>x.id===id);if(!d)return;S.open
   <p style="text-align:center;margin-top:18px"><button class="link" data-act="ctdel" style="color:var(--late)">Eliminar este tipo</button></p>`;$('#sheet').hidden=false}
 function editCT(f){const ts=getCT().map(x=>({...x,campos:x.campos.map(c=>({...c}))}));const d=ts.find(x=>x.id===S.ctId);if(!d)return;f(d,ts);saveCT(ts)}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
-  if(t.dataset.cf!==undefined&&S.open){const n=S.nodes.get(S.open);if(!n)return;const d=ctDef(n.tipo),c=d&&d.campos.find(x=>x.id===t.dataset.cf);let v=t.type==='checkbox'?t.checked:t.value;if(c&&c.tipo==='numero')v=v===''?null:parseFloat(String(v).replace(',','.'));save({...n,campos:{...(n.campos||{}),[t.dataset.cf]:v}});if(t.type==='date'){t.blur();renderSheet()}return}
+  if(t.dataset.cf!==undefined&&S.open){const n=S.nodes.get(S.open);if(!n)return;const d=ctDef(n.tipo),c=d&&d.campos.find(x=>x.id===t.dataset.cf);let v=t.type==='checkbox'?t.checked:t.value;if(c&&c.tipo==='numero')v=v===''?null:parseFloat(String(v).replace(',','.'));save({...n,campos:{...(n.campos||{}),[t.dataset.cf]:v}});if(t.type==='date'){t._rr=renderSheet}return}
   if(t.dataset.ctname!==undefined){editCT((d,ts)=>{const old=d.tag;let tg=slug(t.value);if(BUILTIN.has(tg)||ts.some(x=>x!==d&&x.tag===tg))tg=tg+'2';d.nombre=t.value.trim()||'Tipo';d.tag=tg;if(old!==tg)for(const n of all())if(n.tipo===old)save({...n,tipo:tg})});openCT(S.ctId);return}
   if(t.dataset.ctperf!==undefined){editCT(d=>{d.perfil=t.value});return}
   if(t.dataset.cfname!==undefined){editCT(d=>{d.campos[+t.dataset.cfname].nombre=t.value.trim()||'Campo'});return}
@@ -2735,7 +2736,7 @@ function qSave(){const Q=S.q;if(!Q||!Q.text.trim())return;const t=today();
   S.proc={id:n.id,text:raw,tipo,perfil:Q.perfil,tags:Q.tags,fecha:fecha||(['cita','bloque','turno'].includes(tipo)?t:null),hora:Q.hora||null,fin:Q.fin||null,proyecto:Q.proyecto||'',ctx:Q.ctx,tiempo:Q.tiempo,energia:Q.energia,limite:Q.limite||null,rep:Q.rep||null,repN:Q.repN||null,importe:Q.importe,frec:Q.frec||(tipo==='deuda'?'unico':'mensual'),primera:''};
   process();qClose()}
 document.addEventListener('input',e=>{const t=e.target;if(!S.q||!t.dataset||!t.dataset.q)return;if(t.dataset.q==='text'){S.q.text=t.value;autosize(t);const b=$('.qsend');if(b)b.disabled=!t.value.trim()}else if(t.dataset.q==='importe')S.q.importe=t.value},true);
-document.addEventListener('change',e=>{const t=e.target;if(!S.q||!t.dataset||!t.dataset.q||t.dataset.q==='text'||t.dataset.q==='importe')return;e.stopImmediatePropagation();S.q[t.dataset.q]=t.value||null;if(t.dataset.q==='dest'&&t.value!=='fecha')S.q.fecha=null;if(t.type!=='time')drawQuick()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!S.q||!t.dataset||!t.dataset.q||t.dataset.q==='text'||t.dataset.q==='importe')return;e.stopImmediatePropagation();S.q[t.dataset.q]=t.value||null;if(t.dataset.q==='dest'&&t.value!=='fecha')S.q.fecha=null;if(t.type==='date'){t._rr=drawQuick;return}if(t.type!=='time')drawQuick()},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(S.q&&t.dataset&&t.dataset.q&&t.type==='time'){S.q[t.dataset.q]=t.value||null;setTimeout(drawQuick,0)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(!S.q||!t.dataset||t.dataset.qtag===undefined)return;if(e.key==='Enter'||e.key===','||e.key===' '){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;S.q.tags=[...new Set([...S.q.tags,v])];drawQuick();setTimeout(()=>{const i=document.querySelector('[data-qtag]');if(i)i.focus()},30)}},true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
@@ -2834,7 +2835,7 @@ function renderClose(){S.open=null;S.dclose=true;const t=today();
   <div class="pf"><span></span><button class="btn" data-act="dcfin">Cerrar el día</button></div>`;$('#sheet').hidden=false}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.wday&&t.value){e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.wday);if(n){save({...n,fecha:t.value});toast(plain(n.text)+' → '+fdate(t.value).toLowerCase());renderWeekPlan()}return}
-  if(t.dataset.dcdate&&t.value){e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.dcdate);if(n){save({...n,fecha:t.value});S.dcm=S.dcm||{};S.dcm[n.id]=[plain(n.text),'Al '+fdate(t.value).toLowerCase()];renderClose()}return}},true);
+  if(t.dataset.dcdate&&t.value){e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.dcdate);if(n){save({...n,fecha:t.value});S.dcm=S.dcm||{};S.dcm[n.id]=[plain(n.text),'Al '+fdate(t.value).toLowerCase()];t._rr=renderClose}return}},true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-dc]')){stop();const [id,k]=el.dataset.dc.split('|'),n=S.nodes.get(id);if(!n)return;
     S.dcm=S.dcm||{};if(k==='hecho')save({...n,estado:'hecho',hecho:Date.now()});else if(k==='man'){save({...n,fecha:addDays(today(),1)});S.dcm[id]=[plain(n.text),'A mañana']}else if(k==='alg'){save({...n,tipo:'quizas',fecha:null,hora:null});S.dcm[id]=[plain(n.text),'A algún día']}renderClose();return}
