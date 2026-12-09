@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v133"><title>Sistema</title>
+<meta name="sysver" content="v134"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1131,7 +1131,7 @@ function render0(){
   {const f=$('#filt');if(f){f.hidden=!['hoy','cal'].includes(S.view);const d=f.querySelector('.fdot');if(d)d.hidden=!filtActive()}}
   syncAreas();ensureAreas();if(S.ready&&S.planRec!==today())setTimeout(recordPlan,0);if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar();{for(const n of all())if(n.tipo==='rutina')save({...n,tipo:'habito',hechos:n.hechos||[]});const M=['compra','habito','fijo','deuda','meta','turno','rutina','plato'];for(const n of all())if(n.perfil&&!PL[n.perfil]&&M.includes(n.tipo))save({...n,perfil:null,sinArea:true})}}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
-  if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas();autoFijos()},0)}
+  if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas();autoFijos();fixCierre()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
   const capF=a&&a.id==='cap',selS=capF?a.selectionStart:0,selE=capF?a.selectionEnd:0;
   try{localStorage.setItem('sys.ui',JSON.stringify({view:S.view,prof:S.prof}))}catch(e){}
@@ -2918,13 +2918,15 @@ function renderWeekPlan(){S.open=null;S.wplan=true;const t=today(),days=weekDays
   ${days.map(d=>{const L=dayLoad(d);return`<div class="wrow" data-wgo="${d}"><div class="wd"><b>${dl(d)}</b><span>${L.fx.map(n=>(n.tipo==='turno'?'Turno ':'')+n.hora+(n.fin?'–'+n.fin:'')).join(' · ')||'Sin turnos ni citas'}</span></div><div class="wn"><b>${L.T.length}</b><span>${L.T.length===1?'tarea':'tareas'}${L.est?' · '+fmtM(L.est):''}</span></div></div>`}).join('')}
   <h2>Pendientes sin día<span>${pend.length}</span></h2>${pend.map(n=>`<div class="row"><span class="dot"></span><div class="rb"><div class="rt">${esc(plain(n.text))}</div><div class="meta">${[n.fecha?'<span class="late">Atrasada '+fdate(n.fecha).toLowerCase()+'</span>':'',n.perfil&&PL[n.perfil]?ptag(n.perfil,n):'',n.tiempo?(TIEMPOS.find(x=>x[0]===n.tiempo)||['',''])[1]:''].filter(Boolean).join(' · ')}</div></div>${opt(n)}</div>`).join('')||empty('No tienes tareas pendientes sin día.')}
   <div class="pf"><span></span><button class="btn" data-act="wclose">Listo</button></div>`;$('#sheet').hidden=false}
-function renderClose(){S.open=null;S.dclose=true;const t=today();
+function cday(){const n=new Date(),m=n.getHours()*60+n.getMinutes();return m<dayWin()[0]&&m<6*60+1?addDays(today(),-1):today()}
+function fixCierre(){const c=S.nodes.get('cfg-app');if(!c||!c.cierres)return;const t=today(),y=addDays(t,-1),ci=c.cierres[t];if(!ci||c.cierres[y])return;const d0=toDate(t).getTime();if(ci.t-d0>6*3600*1000)return;const cs={...c.cierres};cs[y]=ci;delete cs[t];save({...c,cierres:cs});const dg=diario(t);if(dg&&!diario(y)&&(dg.creado||0)-d0<6*3600*1000)save({...dg,fecha:y})}
+function renderClose(){S.open=null;S.dclose=true;const t=cday();
   const open=tasks().filter(n=>n.fecha&&n.fecha<=t).sort(byDate),done=all().filter(n=>(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.hecho&&ymd(new Date(n.hecho))===t);
   const hb=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&habToday(n)),hd=hb.filter(h=>(h.hechos||[]).includes(t)).length;const dg=diario(t);
   const b=(id,k,l)=>`<button data-dc="${esc(id)}|${k}">${l}</button>`;
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="dcclose" aria-label="Atrás">${ARW}</button><span class="tag">hoy</span></div><div class="ttl">Cerrar el día</div>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="dcclose" aria-label="Atrás">${ARW}</button><span class="tag">${t===today()?'hoy':'ayer · '+fdate(t).toLowerCase()}</span></div><div class="ttl">Cerrar el día</div>
   <div class="drep" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px"><div><b>${done.length}</b><span>${done.length===1?'tarea hecha':'tareas hechas'}</span></div><div><b>${open.length}</b><span>sin terminar</span></div><div><b>${hd}/${hb.length}</b><span>hábitos</span></div></div>
-  <h2>Sin terminar<span>${open.length}</span></h2>${open.map(n=>`<div class="row dcr"><div class="rb"><div class="rt">${esc(plain(n.text))}</div>${n.fecha<t?`<div class="meta late">Desde ${fdate(n.fecha).toLowerCase()}</div>`:''}<div class="opts dco">${b(n.id,'hecho','Hecho')}${b(n.id,'man','Mañana')}<label class="dcd">Otro día<input type="date" data-dcdate="${esc(n.id)}" min="${addDays(t,1)}"></label>${b(n.id,'alg','Algún día')}</div></div></div>`).join('')||empty('Todo lo de hoy está hecho.')}
+  <h2>Sin terminar<span>${open.length}</span></h2>${open.map(n=>`<div class="row dcr"><div class="rb"><div class="rt">${esc(plain(n.text))}</div>${n.fecha<t?`<div class="meta late">Desde ${fdate(n.fecha).toLowerCase()}</div>`:''}<div class="opts dco">${b(n.id,'hecho','Hecho')}${b(n.id,'man','Mañana')}<label class="dcd">Otro día<input type="date" data-dcdate="${esc(n.id)}" min="${addDays(t,1)}"></label>${b(n.id,'alg','Algún día')}</div></div></div>`).join('')||empty('Todo lo de este día está hecho.')}
   <h2>Nota del día</h2><textarea class="diar" data-diario="${t}" rows="4" placeholder="¿Cómo te ha ido? ¿Qué has aprendido?">${esc(dg?dg.body||'':'')}</textarea>
   <div class="pf"><span></span><button class="btn" data-act="dcfin">Cerrar el día</button></div>`;$('#sheet').hidden=false}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
@@ -2932,10 +2934,10 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
   if(t.dataset.dcdate&&t.value){e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.dcdate);if(n){save({...n,fecha:t.value});S.dcm=S.dcm||{};S.dcm[n.id]=[plain(n.text),'Al '+fdate(t.value).toLowerCase()];t._rr=renderClose}return}},true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-dc]')){stop();const [id,k]=el.dataset.dc.split('|'),n=S.nodes.get(id);if(!n)return;
-    S.dcm=S.dcm||{};if(k==='hecho')save({...n,estado:'hecho',hecho:Date.now()});else if(k==='man'){save({...n,fecha:addDays(today(),1)});S.dcm[id]=[plain(n.text),'A mañana']}else if(k==='alg'){save({...n,tipo:'quizas',fecha:null,hora:null});S.dcm[id]=[plain(n.text),'A algún día']}renderClose();return}
+    S.dcm=S.dcm||{};if(k==='hecho')save({...n,estado:'hecho',hecho:Date.now()});else if(k==='man'){save({...n,fecha:addDays(cday(),1)});S.dcm[id]=[plain(n.text),'A mañana']}else if(k==='alg'){save({...n,tipo:'quizas',fecha:null,hora:null});S.dcm[id]=[plain(n.text),'A algún día']}renderClose();return}
   if(el=e.target.closest('[data-wgo]')){stop();S.wplan=false;$('#sheet').hidden=true;S.view='cal';S.cm='dia';S.cal=el.dataset.wgo;S.calInit=false;render();scrollTo(0,0);return}
   if(e.target.closest('[data-act="wclose"]')){stop();S.wplan=false;$('#sheet').hidden=true;render();return}
-  if(e.target.closest('[data-act="dcfin"]')){stop();const t=today(),ta=$('#panel textarea[data-diario]');if(ta)ta.dispatchEvent(new Event('change',{bubbles:true}));const hb=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&habToday(n));const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});const prev=(c.cierres||{})[t];const movs=[...(prev&&prev.movs||[]),...Object.values(S.dcm||{})];save({...c,cierres:{...(c.cierres||{}),[t]:{t:Date.now(),movs,hab:[hb.filter(h=>(h.hechos||[]).includes(t)).length,hb.length]}}});S.dcm={};S.dclose=false;$('#sheet').hidden=true;toast('Día cerrado');render();return}
+  if(e.target.closest('[data-act="dcfin"]')){stop();const t=cday(),ta=$('#panel textarea[data-diario]');if(ta)ta.dispatchEvent(new Event('change',{bubbles:true}));const hb=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&habToday(n));const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});const prev=(c.cierres||{})[t];const movs=[...(prev&&prev.movs||[]),...Object.values(S.dcm||{})];save({...c,cierres:{...(c.cierres||{}),[t]:{t:Date.now(),movs,hab:[hb.filter(h=>(h.hechos||[]).includes(t)).length,hb.length]}}});S.dcm={};S.dclose=false;$('#sheet').hidden=true;toast('Día cerrado');render();return}
   if(e.target.closest('[data-act="dcclose"]')){stop();S.dclose=false;$('#sheet').hidden=true;render();return}
   if(el=e.target.closest('[data-orgdo]')){const a=el.dataset.orgdo;if(a==='week'||a==='close'){stop();const d=el.closest('details.xd');if(d)d.open=false;a==='week'?renderWeekPlan():renderClose();return}}
   if(e.target.closest('[data-act="rvweek"]')){stop();renderWeekPlan();return}
