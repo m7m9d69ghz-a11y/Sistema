@@ -412,7 +412,7 @@ const TIPOS={recurso:'recurso',referencia:'recurso',articulo:'recurso',libro:'re
 const FIXP=[];
 const TW=[];
 const MORE=['bloque','compra','habito','meta','fijo','deuda','turno','rutina','plato'];
-const DEFP={quizas:'personal',compra:'personal',meta:'personal',fijo:'personal',deuda:'personal',habito:'personal',rutina:'personal',turno:'personal',plato:'personal'};
+const DEFP={};
 const FREC={semanal:'Cada semana',mensual:'Cada mes',trimestral:'Cada 3 meses',anual:'Cada año'};
 const DIAS=['D','L','M','X','J','V','S'];
 const PERF={};
@@ -898,7 +898,7 @@ function render0(){
   S.dirty=false;
   syncCT();
   {const f=$('#filt');if(f){f.hidden=!['hoy','cal','inbox'].includes(S.view);const d=f.querySelector('.fdot');if(d)d.hidden=!filtActive()}}
-  syncAreas();ensureAreas();if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar()}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
+  syncAreas();ensureAreas();if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar();{const M=['compra','habito','fijo','deuda','meta','turno','rutina','plato'];for(const n of all())if(n.perfil&&!PL[n.perfil]&&M.includes(n.tipo))save({...n,perfil:null,sinArea:true})}}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
   if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
@@ -1623,7 +1623,7 @@ const CT_SEEN=new Set();
 function syncCT(){
   for(const k of CT_SEEN){if(!ctDef(k)){delete PBL['ct:'+k];delete SCH[k];delete TL[k];if(TIPOS[k]===k)delete TIPOS[k]}}
   CT_SEEN.clear();
-  for(const d of getCT()){CT_SEEN.add(d.tag);TIPOS[d.tag]=d.tag;TL[d.tag]=d.nombre;DEFP[d.tag]=d.perfil||'personal';SCH[d.tag]={l:d.nombre,cols:d.campos.slice(0,4).map(c=>['cf:'+c.id,c.nombre])};PBL['ct:'+d.tag]=d.nombre}
+  for(const d of getCT()){CT_SEEN.add(d.tag);TIPOS[d.tag]=d.tag;TL[d.tag]=d.nombre;if(d.perfil&&d.perfil!=='personal'&&d.perfil!=='negocio')DEFP[d.tag]=d.perfil;SCH[d.tag]={l:d.nombre,cols:d.campos.slice(0,4).map(c=>['cf:'+c.id,c.nombre])};PBL['ct:'+d.tag]=d.nombre}
 }
 function cfVal(n,c){const v=(n.campos||{})[c.id];if(v==null||v==='')return'';
   if(c.tipo==='fecha')return fdate(v);if(c.tipo==='numero')return String(v).replace('.',',');if(c.tipo==='casilla')return v?'Sí':'No';
@@ -1666,7 +1666,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(el=e.target.closest('[data-cfdel]')){stop();editCT(d=>{d.campos.splice(+el.dataset.cfdel,1)});openCT(S.ctId);return}
   if(el=e.target.closest('[data-cfmv]')){stop();const [i,k]=el.dataset.cfmv.split(':').map(Number);editCT(d=>{const j=i+k;if(j<0||j>=d.campos.length)return;[d.campos[i],d.campos[j]]=[d.campos[j],d.campos[i]]});openCT(S.ctId);return}
   if(el=e.target.closest('[data-act]')){const a=el.dataset.act;
-    if(a==='ctnew'){stop();const ts=getCT().slice();let tg='nuevotipo',k=2;while(BUILTIN.has(tg)||ts.some(x=>x.tag===tg))tg='nuevotipo'+k++;const d={id:'ct'+uid(),nombre:'Nuevo tipo',tag:tg,perfil:'personal',campos:[]};ts.push(d);saveCT(ts);openCT(d.id);setTimeout(()=>{const i=document.querySelector('[data-ctname]');if(i){i.focus();i.select()}},50);return}
+    if(a==='ctnew'){stop();const ts=getCT().slice();let tg='nuevotipo',k=2;while(BUILTIN.has(tg)||ts.some(x=>x.tag===tg))tg='nuevotipo'+k++;const d={id:'ct'+uid(),nombre:'Nuevo tipo',tag:tg,perfil:null,campos:[]};ts.push(d);saveCT(ts);openCT(d.id);setTimeout(()=>{const i=document.querySelector('[data-ctname]');if(i){i.focus();i.select()}},50);return}
     if(a==='cfadd'){stop();editCT(d=>{d.campos.push({id:'f'+uid(),nombre:'Campo '+(d.campos.length+1),tipo:'texto'})});openCT(S.ctId);setTimeout(()=>{const l=document.querySelectorAll('[data-cfname]');const x=l[l.length-1];if(x){x.focus();x.select()}},50);return}
     if(a==='ctdel'){stop();if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Toca otra vez: sus elementos pasarán a ser notas';return}const ts=getCT(),d=ts.find(x=>x.id===S.ctId);if(!d)return;for(const n of all())if(n.tipo===d.tag)save({...n,tipo:'nota'});saveCT(ts.filter(x=>x!==d));$('#sheet').hidden=true;render();toast('Tipo eliminado');return}}
 },true);
