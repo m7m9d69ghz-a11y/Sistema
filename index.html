@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v128"><title>Sistema</title>
+<meta name="sysver" content="v129"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -237,6 +237,8 @@ details.eintro{padding:0!important}details.eintro summary{list-style:none;cursor
 .bsc{border:1px solid var(--line);border-radius:16px;padding:12px 14px 4px;margin-bottom:12px}.bsc .wgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.bsc .wgh span:first-child{font-size:13px;color:var(--mut);font-weight:600}
 .bsr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}.bsr:last-child{border-bottom:0}.bsrt{flex:1;min-width:0}.bsrt>span{display:block;font-size:15.5px}.bsrt small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bsr>b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.bsr>i{font-style:normal;color:var(--mut);font-size:18px}.bsr.z .bsrt span,.bsr.z>b{color:var(--mut)}
 .wrev{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 12px;cursor:pointer}.wrev span{font-size:15px;font-weight:600}.wrev small{grid-column:1;font-size:13px;color:var(--mut);margin-top:2px}.wrev i{grid-row:1/3;grid-column:2;font-style:normal;color:var(--mut);font-size:18px}
+.rvg{background:var(--soft);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.45}.rvg p{margin:0 0 6px}.rvg ol{margin:0 0 6px;padding-left:18px}.rvg li{margin:3px 0;color:var(--mut)}.rvg li b{color:var(--ink)}
+.rvadd{display:block;width:100%;box-sizing:border-box;margin-bottom:6px;font:inherit;font-size:16px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.rvd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:26px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--line)}.rvd b{font-size:14.5px}.rvd span{font-size:12.5px;color:var(--mut);text-align:right}
 .selnew{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .wnr{cursor:pointer}.wnx{font-size:13.5px;color:var(--mut);line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wnm{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
 .wareas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wa{text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.wa span{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wa span i{flex:none;width:8px;height:8px;border-radius:50%}.wa small{font-size:12.5px;color:var(--mut)}.wa small.late,.wa em.late{color:var(--late);font-style:normal}
@@ -1231,7 +1233,7 @@ document.addEventListener('click',e=>{
   if(el=g('data-pk')){const k=el.dataset.pk,v=el.dataset.pv;S.proc[k]=k==='fecha'?(v||null):(S.proc[k]===v&&k!=='tipo'?null:v);render();return}
   if(el=g('data-sp')){const n=S.nodes.get(S.open);if(n)save({...n,perfil:el.dataset.sp,trabajo:el.dataset.sp==='personal'?!!n.trabajo:false});return}
   if(el=g('data-act')){const a=el.dataset.act,n=S.open&&S.nodes.get(S.open);
-    if(a==='close'){if(S.mode==='search'&&!S.open&&S.rets&&S.rets.length&&popRet())return;S.open=null;S.stack=[];renderSheet();render()}
+    if(a==='close'){if(S.mode==='search'&&!S.open&&S.rets&&S.rets.length&&popRet())return;if(S.rvRet&&S.open){S.rvRet=false;S.open=null;render();renderReview();return}S.open=null;S.stack=[];renderSheet();render()}
     else if(a==='back'){S.open=S.stack.pop();renderSheet()}
     else if(a==='arch'&&n){const prev={...n};save({...n,estado:n.estado==='archivo'?(n.tipo==='proyecto'?'activo':'pendiente'):'archivo'});if(prev.estado!=='archivo'){S.open=null;S.stack=[];renderSheet();toast('Archivado',()=>save(prev))}}
     else if(a==='process')process();
@@ -1767,6 +1769,19 @@ function hoyBanners(){
   return out.join('');
 }
 function rvSteps(){if(S.rk==='mes')return rvMes();if(S.rk==='tri')return rvTri();return rvWeek()}
+function rvGaps(d){const L=all().filter(n=>vis(n)&&n.fecha===d&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&(isAg(n)||n.tipo==='cita'));
+  const iv=L.map(n=>{const a=mins(n.hora);let b=n.fin?mins(n.fin):a+(+n.tiempo||60);if(b<=a)b=24*60;return[a,b]}).sort((x,y)=>x[0]-y[0]);
+  const g=[];let cur=8*60;for(const[a,b]of iv){if(a-cur>=30)g.push([cur,a]);cur=Math.max(cur,b)}if(24*60-cur>=30)g.push([cur,24*60]);
+  const hh=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);return g.map(([a,b])=>hh(a)+'–'+hh(b))}
+function rvWeekAhead(sem){const t=today(),days=[1,2,3,4,5,6,7].map(k=>addDays(t,k));
+  const bd=d=>{const L=sem.filter(n=>n.fecha===d),noH=L.filter(n=>isTask(n)&&!n.hora),gp=rvGaps(d);
+    const head=`<div class="rvd"><b>${(()=>{const x=toDate(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'});return x.charAt(0).toUpperCase()+x.slice(1)})()}</b><span>${gp.length?'Libre: '+gp.join(' · '):'Sin huecos libres'}</span></div>`;
+    const rows=L.map(n=>n.hora?agendaRow(n):`<div class="row rvnh" data-open="${esc(n.id)}"><div class="rb"><div class="rt">${esc(plain(n.text))}</div><div class="meta late">Sin hora${gp.length?' · ¿en '+gp[0]+'?':''}</div></div><label class="ohw"><span>Poner hora</span><input type="time" data-rvh="${esc(n.id)}" aria-label="Poner hora"></label></div>`).join('');
+    return head+(rows||'<p class="meta" style="margin:2px 0 10px">Nada previsto.</p>')};
+  const nNoH=sem.filter(n=>isTask(n)&&!n.hora).length;
+  return`<div class="rvg"><p><b>Repasa tus próximos 7 días</b> y deja cada uno realista:</p><ol><li><b>¿Falta algo?</b> Una cita, un turno, algo que sabes que va a pasar. Apúntalo abajo.</li><li><b>¿Cabe todo?</b> Las tareas sin hora en días llenos se te pasan: ponles hora en un hueco libre.${nNoH?` <span class="late">Tienes ${nNoH} sin hora.</span>`:''}</li><li><b>¿Hay que preparar algo antes?</b> Si un día necesita algo previo, apúntalo para el día anterior.</li></ol><p class="meta">Toca cualquier cosa para cambiarla; al cerrarla vuelves aquí.</p></div>
+  <input class="qin rvadd" data-rvadd placeholder="Añadir lo que falte, ej.: dentista viernes 10:00" enterkeyhint="done" autocomplete="off">
+  ${days.map(bd).join('')}`}
 function rvWeek(){
   const t=today(),w=addDays(t,7);
   const nIn=all().filter(inInbox).length;
@@ -1782,7 +1797,7 @@ function rvWeek(){
     ['Proyectos sin siguiente acción',sinAcc.length?`<p class="meta">Cada proyecto activo necesita una tarea concreta. Ábrelos y añade la siguiente.</p>`+sinAcc.map(projRow).join(''):'<p>Todos tus proyectos tienen siguiente acción.</p>'],
     ['En curso y esperando',seg.length?`<p class="meta">¿Sigue igual? ¿Hay que insistir a alguien?</p>`+list(seg):'<p>Nada en espera.</p>'],
     ['Cómo fue la semana',`${weekScore()}${chronic().length?`<p class="meta" style="margin-top:12px">Llevas aplazando estas tareas 3 veces o más. ¿Divídela, pásala a Algún día o bórrala?</p>`+list(chronic()):'<p class="meta" style="margin-top:10px">Ninguna tarea aplazada de forma repetida.</p>'}`],
-    ['La semana que viene',sem.length?sem.map(n=>n.hora?agendaRow(n).replace('<div class="meta">','<div class="meta">'+fdate(n.fecha)+' · '):row(n)).join('')+`<p class="meta">¿Falta algún bloque o turno? Créalo desde Calendario.</p>`:'<p class="meta">Semana libre. ¿Quieres programar algo desde Pendientes?</p>'],
+    ['La semana que viene',rvWeekAhead(sem)],
     ['Planifica la semana',`<p class="meta">Reparte tus tareas pendientes entre los próximos 7 días según lo cargado que esté cada uno.</p><button class="btn" data-act="rvweek">Organizar la semana</button>`],
     ['Algún día / Quizás',q.length?`<p class="meta">¿Alguna se convierte ya en tarea?</p>`+noOpen(q.map(n=>row(n,{ctl:`<span class="ctl"><button data-activar="${esc(n.id)}">Activar</button></span>`})).join('')):'<p>Nada en Algún día.</p>'],
     ['Tu negocio',fases?vNegocio():'<p class="meta">Cuando crees las fases en Sistema → Negocio, aquí repasarás tu siguiente paso.</p>'],
@@ -1829,6 +1844,7 @@ function goBack(){
   const hr=S.rets&&S.rets.length;if(hr&&(!sh.hidden&&S.mode==='search'&&!S.open||sh.hidden)){popRet();return}
   if(!sh.hidden){
     if(S.open&&S.stack.length){S.open=S.stack.pop();renderSheet();return}
+    if(S.rvRet&&S.open){S.rvRet=false;S.open=null;render();renderReview();return}
     if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;if(S.shop){S.shop=false;S.bedit=false}
     S.open=null;S.stack=[];sh.hidden=true;render();return}
   if(S.view==='proy'&&S.vopen){S.vopen=null;render();scrollTo(0,0);return}
@@ -2998,6 +3014,9 @@ function procRows(n){let P=S.proc;const t=today();
   return r}
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pcuando===undefined)return;e.stopImmediatePropagation();const P=S.proc,v=t.value,d=today();P.someday=v==='alg';S.pcf=v==='fecha';
   if(v==='')P.fecha='';else if(v==='hoy')P.fecha=d;else if(v==='man')P.fecha=addDays(d,1);else if(v==='alg')P.fecha='';render()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rvh||!t.value)return;e.stopImmediatePropagation();t._rr=()=>{const n=S.nodes.get(t.dataset.rvh);if(n&&t.value){save({...n,hora:t.value});toast('Hora puesta: '+t.value)}if(S.rv!=null)renderReview()}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.rvadd===undefined)return;e.preventDefault();const v=t.value.trim();if(!v)return;capture(v);toast('Añadido');renderReview();setTimeout(()=>{const i=document.querySelector('[data-rvadd]');if(i)i.focus()},50)},true);
+document.addEventListener('click',e=>{if(S.rv!=null&&e.target.closest('#panel [data-open]')&&!e.target.closest('input,label'))S.rvRet=true},true);
 /* ---------- arranque ---------- */
 (function urlCap(){let q;try{q=new URLSearchParams(location.search).get('c')}catch(e){}if(!q||!q.trim())return;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
