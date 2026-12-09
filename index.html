@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v84"><title>Sistema</title>
+<meta name="sysver" content="v85"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -270,7 +270,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .hdot{background:#12B76A!important}
 .soon{color:#E08600}
 .topb{flex:none;align-self:center;width:34px;height:34px;font-size:20px;color:var(--mut);display:grid;place-items:center;border-radius:50%}.topb.on{color:#F5A800}
-.drep2{margin:2px 0 12px}.drep2 p{margin:0 0 7px;font-size:14px;color:var(--mut);line-height:1.45}.drep2 p b{color:var(--ink);font-weight:600}.drep2.w p,.drep2.w p b{color:var(--late)}.dbar{position:relative;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.dbar i{position:absolute;top:0;bottom:0}.dbar i.b{background:var(--mut);opacity:.55}.dbar i.t{background:var(--mut);opacity:.25}.drep2.w .dbar i.t{background:var(--late);opacity:.45}
+.drep2{margin:2px 0 12px}.drep2 .drnow{font-size:13.5px}.drx{margin:8px 0 0;font-size:13.5px;color:var(--mut)}.drx .link{font-size:13.5px;color:var(--mut);text-decoration:underline;text-underline-offset:2px}.drep2.w .drx .link{color:var(--late)}.drbox{margin-top:6px;border-top:1px solid var(--line)}.drr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.drr .btn{padding:6px 12px;font-size:14px}.drsel{position:relative;font-size:13.5px;color:var(--mut);flex:none}.drsel select{position:absolute;inset:0;opacity:0;font-size:16px}.drep2 p{margin:0 0 7px;font-size:14px;color:var(--mut);line-height:1.45}.drep2 p b{color:var(--ink);font-weight:600}.drep2.w p,.drep2.w p b{color:var(--late)}.dbar{position:relative;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.dbar i{position:absolute;top:0;bottom:0}.dbar i.b{background:var(--mut);opacity:.55}.dbar i.t{background:var(--mut);opacity:.25}.drep2.w .dbar i.t{background:var(--late);opacity:.45}
 .drep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}.drep div{background:var(--soft);border-radius:12px;padding:8px 8px 7px}.drep b{display:block;font-size:15px;font-weight:700;white-space:nowrap}.drep span{display:block;font-size:11px;color:var(--mut);line-height:1.25}.drep .w b{color:var(--late)}
 .wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.wd b{display:block;font-size:16px}.wd span,.wn span{font-size:12.5px;color:var(--mut)}.wn{text-align:right;flex:none}.wn b{display:block;font-size:18px}
 .wsel{flex:none;align-self:center;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:6px 6px;background:var(--bg);color:var(--ink);max-width:118px}
@@ -2529,8 +2529,17 @@ function dayReport(){const t=today(),now=new Date(),nm=now.getHours()*60+now.get
   const segs=[];for(const[x,y]of iv)segs.push(`<i class="b" style="left:${pc(x)}%;width:${pc(y)-pc(x)}%"></i>`);
   {let left=est,cur=nm;for(const[x,y]of[...iv,[end,end]]){if(left<=0)break;const g=Math.min(x,end)-cur;if(g>0){const u=Math.min(g,left);segs.push(`<i class="t" style="left:${pc(cur)}%;width:${pc(cur+u)-pc(cur)}%"></i>`);left-=u}cur=Math.max(cur,y)}}
   const hh=de>=24?'00:00':de+':00';
-  const msg=over?`Tus tareas suman <b>${fmtM(est)}</b> y solo te quedan <b>${fmtM(free)}</b> libres.`:`Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.${est?` Tus tareas sueltas suman ${fmtM(est)}.`:''}`;
-  return`<div class="drep2${over?' w':''}"><p>${msg}${sin?` <span class="meta">${sin} sin tiempo estimado.</span>`:''}</p><div class="dbar" aria-hidden="true">${segs.join('')}</div></div>`}
+  const msg=over?`Para tus tareas de hoy necesitas unos <b>${fmtM(est)}</b>, pero solo te quedan <b>${fmtM(free)}</b> libres.`:est?`Para tus tareas de hoy necesitas unos <b>${fmtM(est)}</b>. Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`:`Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`;
+  const evs=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const st=mins(n.hora);return{n,st,en:n.fin?st+spanM(n.hora,n.fin):st+60}}).sort((a,b)=>a.st-b.st);
+  const cur=evs.find(x=>x.st<=nm&&x.en>nm),nx=evs.find(x=>x.st>nm),nm2=x=>esc(plain(x.n.text)),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+  const nowL=cur?`Ahora: <b>${nm2(cur)}</b> hasta las ${hm(cur.en)}.`:nx?`Lo próximo: <b>${nm2(nx)}</b> a las ${nx.n.hora}.`:'';
+  const noT=TL0.filter(n=>!n.tiempo),mov=TL0.filter(n=>!isTop(n));
+  const xs=[];if(sin)xs.push(`<button class="link" data-drx="sin">${sin===1?'1 tarea no tiene':sin+' tareas no tienen'} tiempo estimado</button>`);if(over&&mov.length)xs.push(`<button class="link" data-drx="mov">Te faltan ${fmtM(est-free)}: mueve alguna a mañana</button>`);
+  const tso=TIEMPOS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  const box=S.drx==='sin'&&noT.length?`<div class="drbox">${noT.map(n=>`<div class="drr"><span>${esc(plain(n.text))}</span><label class="drsel">Poner tiempo<select data-drtime="${esc(n.id)}"><option value="">—</option>${tso}</select></label></div>`).join('')}</div>`:S.drx==='mov'&&over?`<div class="drbox">${mov.map(n=>`<div class="drr"><span>${esc(plain(n.text))}${n.tiempo?` <span class="meta">· ${fmtM(+n.tiempo)}</span>`:''}</span><button class="btn ghost" data-qd="${esc(n.id)}" data-dv="${addDays(t,1)}">Mañana</button></div>`).join('')}</div>`:'';
+  return`<div class="drep2${over?' w':''}"><p>${msg}</p>${nowL?`<p class="drnow">${nowL}</p>`:''}<div class="dbar" aria-hidden="true">${segs.join('')}</div>${xs.length?`<p class="drx">${xs.join(' · ')}</p>`:''}${box}</div>`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-drx]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();S.drx=S.drx===el.dataset.drx?null:el.dataset.drx;render()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.drtime)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.drtime);if(n&&t.value){save({...n,tiempo:t.value});toast('Tiempo puesto')}},true);
 /* ---------- semana, cierre del día y cumplimiento ---------- */
 function weekDays(){return[...Array(7)].map((_,i)=>addDays(today(),i))}
 function dayLoad(d){const its=all().filter(n=>vis(n)&&n.fecha===d&&n.estado!=='archivo'&&n.estado!=='hecho');const T=its.filter(isTask),fx=its.filter(n=>(n.tipo==='turno'||n.tipo==='cita')&&n.hora);
