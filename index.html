@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v65"><title>Sistema</title>
+<meta name="sysver" content="v66"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -220,6 +220,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .tgin{align-items:center}.tgin input{flex:1;min-width:90px;border:0;background:none;font:inherit;font-size:15px;color:var(--ink);padding:6px 2px;outline:0}
 details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}details.more>summary{cursor:pointer;font-size:15px;font-weight:600;padding:8px 0;list-style:none}details.more>summary::-webkit-details-marker{display:none}details.more>summary::before{content:'+ '}details.more[open]>summary::before{content:'– '}
 .xd{position:relative;margin:4px 0 8px;display:block;width:100%}.xd>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}.xd>summary::-webkit-details-marker{display:none}.xd .car{margin-left:auto;color:var(--mut)}.xd[open] .car{transform:rotate(180deg)}
+.xd.org{margin:18px 0 4px}.xd.org>summary{background:none!important;box-shadow:none!important;border:0!important;border-top:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;padding:13px 0!important}
 .ddm{margin-top:6px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.ddm button{display:block;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}.ddm button:last-child{border-bottom:0}.ddm b{display:block;font-size:15px;font-weight:600}.ddm span{font-size:13px;color:var(--mut)}
 .ddm.grid2{display:grid;grid-template-columns:1fr 1fr}.ddm.grid2 button{border-right:1px solid var(--line)}.ddm.grid2 button:nth-child(2n){border-right:0}
 .hab .days{display:flex;gap:3px}.hd7{width:22px;height:22px;border-radius:50%;font-size:10px;font-weight:600;color:var(--mut);background:var(--soft);display:grid;place-items:center;padding:0}.hd7.on{background:#12B76A;color:#fff}
@@ -570,7 +571,7 @@ function row(n,o={}){
   if(o.date!==false&&n.fecha)meta.push(`<span class="${n.fecha<today()&&!done&&task?'late':''}">${fdate(n.fecha)}</span>`);
   if(n.hora&&o.time!==false)meta.push(n.hora+(n.fin?'–'+n.fin:''));
   if(n.estado==='en curso'||n.estado==='esperando')meta.push(n.estado==='en curso'?'En curso':'Esperando'+(n.quien?' a '+esc(n.quien):'')+(n.insistir?' · insistir '+fdate(n.insistir).toLowerCase():''));
-  if(n.limite&&isTask(n)){const t0=today();meta.push(`<span class="${n.limite<t0?'late':n.limite<=addDays(t0,2)?'soon':''}">Límite ${fdate(n.limite).toLowerCase()}</span>`)}if(n.rep&&isTask(n))meta.push('↻ '+repLbl(n));if((n.aplaz||0)>=3&&isTask(n)&&n.estado!=='hecho')meta.push(`<span class="late">Aplazada ${n.aplaz} veces</span>`);
+  if(n.limite&&isTask(n)&&n.rep)meta.push('↻ '+repLbl(n)+' hasta '+fdate(n.limite).toLowerCase());else if(n.limite&&isTask(n)){const t0=today();meta.push(`<span class="${n.limite<t0?'late':n.limite<=addDays(t0,2)?'soon':''}">Límite ${fdate(n.limite).toLowerCase()}</span>`)}if(n.rep&&!n.limite&&isTask(n))meta.push('↻ '+repLbl(n));if((n.aplaz||0)>=3&&isTask(n)&&n.estado!=='hecho')meta.push(`<span class="late">Aplazada ${n.aplaz} veces</span>`);
   if(o.blkh&&isTask(n)){const b=blkOf(n);if(b&&b.hora)meta.unshift('Bloque '+b.hora+(b.fin?'–'+b.fin:''))}
   if(n.ctx&&isTask(n))meta.push(esc(n.ctx));if(n.tiempo&&isTask(n))meta.push((TIEMPOS.find(x=>x[0]===n.tiempo)||['',''])[1]);
   if(n.proyecto&&!o.noProj){const p=S.nodes.get(n.proyecto);if(p)meta.push(esc(plain(p.text)))}
@@ -606,7 +607,7 @@ function vHoyTabs(){
   const tabs=[['hoy','Hoy',T.filter(n=>n.fecha&&n.fecha<=t).length],['prox','Próximas',T.filter(n=>n.fecha>t).length],['pend','Pendientes',T.filter(n=>!n.fecha).length],['quizas','Algún día',nq]];
   if(!tabs.some(x=>x[0]===S.qt))S.qt='hoy';
   const bar=hoyActive()+`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===S.qt?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
-  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+orgMenu(0)+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>row(n,{blkh:1})).join('')}`:'')+hoyBanners()+(ds.length?`<h2>Vence pronto</h2>${ds.map(n=>row(n)).join('')}`:'')+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
+  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>row(n,{blkh:1})).join('')}`:'')+hoyBanners()+(ds.length?`<h2>Vence pronto</h2>${ds.map(n=>row(n)).join('')}`:'')+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
   if(S.qt==='prox'){
     const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n)).join(''):''};
     const h=g('Esta semana',n=>n.fecha>t&&n.fecha<=sun)+g('Próxima semana',n=>n.fecha>sun&&n.fecha<=sun2)+g('Más adelante',n=>n.fecha>sun2);
@@ -641,6 +642,7 @@ function vHoy(){
   ${isT&&late.length?`<h2>Atrasado<span></span></h2>${late.map(n=>row(n,{ctl:ctlDate(n)})).join('')}`:''}
   <h2>Agenda<button data-act="newblk">Nuevo bloque</button></h2>${agenda||empty('Sin bloques ni citas hoy.')}
   <h2>Sin bloque</h2>${loose.length?group('suelto',loose):empty(blocks.length?'Todo lo de hoy está en un bloque.':'Nada más para hoy. Usa «Organizar el día» o pasa tareas desde Próximas y Pendientes.')}
+  ${orgMenu(isT?late.length:0)}
   ${done.length?`<h2>Hechas hoy<button data-gohist>Ver historial</button></h2>${list(done,{date:false})}`:`<p style="margin-top:14px"><button class="link" data-gohist>Ver historial de lo completado</button></p>`}
   <p class="note">${S.local?`Tus datos se guardan en este dispositivo. <button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label>`:'Para preparar el día o hacer la revisión semanal, pídeselo a Claude en el chat.'}</p>`;
 }
@@ -1430,7 +1432,7 @@ function hoyBanners(){
   const lb=lsGet('sys.lastBackup'),dd=lb?Math.round((toDate(t)-toDate(lb))/864e5):null;
   if(S.local&&!sbSess()&&all().length>5&&(dd===null||dd>=7))out.push(`<div class="next" data-exp><small>Copia de seguridad</small><b>${dd===null?'Aún no has hecho ninguna copia':'Hace '+dd+' días de tu última copia'}</b><div class="meta">Toca para exportarla y guárdala en Archivos o iCloud.</div></div>`);
   const late=tasks().filter(n=>n.fecha&&n.fecha<t).length;
-  return out.join('')+orgMenu(late);
+  return out.join('');
 }
 function rvSteps(){if(S.rk==='mes')return rvMes();if(S.rk==='tri')return rvTri();return rvWeek()}
 function rvWeek(){
@@ -1763,7 +1765,7 @@ function hoyFilters(){const s=(k,l,opts)=>`<select data-hfil="${k}" class="hfs${
   return`<div class="hfil">${s('fc','Contexto',getCtx().map(c=>[c,c]))}${s('ft','Tiempo',TIEMPOS.map(([v,t])=>[v,'Hasta '+t]))}${s('fe','Energía',ENERG)}${any?'<button class="link" data-hfil-clear>Quitar</button>':''}</div>`}
 function waitDue(){const t=today();return all().filter(n=>(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='esperando'&&n.insistir&&n.insistir<=t&&vis(n)&&!inInbox(n))}
 function taskFields(n,fr){const rs=`<select data-f="rep">${REP.map(([v,l])=>`<option value="${v}" ${(n.rep||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
-  let g=fr('Límite',dp('limite',n.limite))+fr('Se repite',rs)+(n.rep==='ndias'?fr('Cada',`<input type="number" inputmode="numeric" min="1" data-f="repN" value="${n.repN||2}" style="width:80px"> días`):'');const sel=(f,opts)=>`<select data-f="${f}"><option value="">—</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${(n[f]||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  let g=fr(n.rep?'Repetir hasta':'Límite',dp('limite',n.limite))+fr('Se repite',rs)+(n.rep==='ndias'?fr('Cada',`<input type="number" inputmode="numeric" min="1" data-f="repN" value="${n.repN||2}" style="width:80px"> días`):'');const sel=(f,opts)=>`<select data-f="${f}"><option value="">—</option>${opts.map(([v,l])=>`<option value="${esc(v)}" ${(n[f]||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
   let f=g+fr('Contexto',sel('ctx',getCtx().map(c=>[c,c])))+fr('Tiempo',sel('tiempo',TIEMPOS))+fr('Energía',sel('energia',ENERG));
   if(n.estado==='esperando')f+=fr('Esperando a',`<input data-f="quien" value="${esc(n.quien||'')}" placeholder="Persona o empresa">`)+fr('Insistir el',dp('insistir',n.insistir));
   return f}
@@ -2233,7 +2235,7 @@ function drawQuick(){const Q=S.q,t=today(),pnl=$('#panel'),st=pnl.scrollTop;
   if(ty==='bloque'||ty==='turno')rows+=qRow('Termina',Q.fin||'—',`<input type="time" data-q="fin" value="${Q.fin||''}">`,!Q.fin);
   if(QIMP.includes(ty))rows+=`<label class="qrow"><span>${ty==='meta'?'Objetivo €':ty==='deuda'?'Cuota o importe €':'Importe €'}</span><input class="qin" inputmode="decimal" data-q="importe" value="${Q.importe??''}" placeholder="0"></label>`;
   if(ty==='fijo'||ty==='deuda')rows+=qRow('Se paga',esc(((ty==='deuda'?[['unico','Pago único']]:[]).concat(Object.entries(FREC)).find(x=>x[0]===(Q.frec||'mensual'))||['','Cada mes'])[1]),qSel('frec',(ty==='deuda'?[['unico','Pago único']]:[]).concat(Object.entries(FREC))));
-  if(ty==='tarea'){rows+=qRow('Límite',Q.limite?fdate(Q.limite):'Sin límite',`<input type="date" data-q="limite" value="${Q.limite||''}">`,!Q.limite)+qRow('Se repite',esc((REP.find(x=>x[0]===(Q.rep||''))||REP[0])[1]),qSel('rep',REP),!Q.rep);rows+=qRow('Contexto',esc(Q.ctx||'—'),qSel('ctx',[['','—'],...getCtx().map(c=>[c,c])]),!Q.ctx)+qRow('Tiempo',esc((TIEMPOS.find(x=>x[0]===Q.tiempo)||['','—'])[1]),qSel('tiempo',[['','—'],...TIEMPOS]),!Q.tiempo)+qRow('Energía',esc((ENERG.find(x=>x[0]===Q.energia)||['','—'])[1]),qSel('energia',[['','—'],...ENERG]),!Q.energia)}
+  if(ty==='tarea'){rows+=qRow(Q.rep?'Repetir hasta':'Límite',Q.limite?fdate(Q.limite):(Q.rep?'Siempre':'Sin límite'),`<input type="date" data-q="limite" value="${Q.limite||''}">`,!Q.limite)+qRow('Se repite',esc((REP.find(x=>x[0]===(Q.rep||''))||REP[0])[1]),qSel('rep',REP),!Q.rep);rows+=qRow('Contexto',esc(Q.ctx||'—'),qSel('ctx',[['','—'],...getCtx().map(c=>[c,c])]),!Q.ctx)+qRow('Tiempo',esc((TIEMPOS.find(x=>x[0]===Q.tiempo)||['','—'])[1]),qSel('tiempo',[['','—'],...TIEMPOS]),!Q.tiempo)+qRow('Energía',esc((ENERG.find(x=>x[0]===Q.energia)||['','—'])[1]),qSel('energia',[['','—'],...ENERG]),!Q.energia)}
   if(QPROJ.includes(ty)){const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(Q.perfil==='none'||!Q.perfil||x.perfil===Q.perfil));if(ps.length)rows+=qRow('Proyecto',esc(Q.proyecto?plain((S.nodes.get(Q.proyecto)||{}).text||''):'Ninguno'),qSel('proyecto',[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])]),!Q.proyecto)}
   rows+=`<div class="qrow qtags"><span>Etiquetas</span>${tagChips(Q.tags,'data-qtag','data-qtagrm')}</div>`;
   pnl.innerHTML=`<div class="qwrap"><div class="qtop"><button class="qx" data-act="qclose" aria-label="Cerrar">✕</button></div><div class="qrows">${rows}</div>
@@ -2290,7 +2292,7 @@ function repNext(n){const t=today();let d=n.fecha||t;const step=x=>{if(n.rep==='
   let nx=step(d),g=0;while(nx&&nx<=t&&g++<500)nx=step(nx);return nx}
 function repLbl(n){if(!n.rep)return'';if(n.rep==='ndias')return'Cada '+(n.repN||1)+' días';return(REP.find(x=>x[0]===n.rep)||['',''])[1]}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-chk]');if(!el)return;const n=S.nodes.get(el.dataset.chk);if(!n||!n.rep||n.estado==='hecho'||!isTask(n))return;
-  setTimeout(()=>{const nx=repNext(n);if(!nx)return;const c={...n};delete c.id;delete c.hecho;const k=newNode({...c,estado:'pendiente',fecha:nx,limite:n.limite&&n.fecha?addDays(nx,Math.round((toDate(n.limite)-toDate(n.fecha))/864e5)):null,sig:false});save(k);toast('Siguiente: '+fdate(nx).toLowerCase())},50)},true);
+  setTimeout(()=>{const nx=repNext(n);if(!nx)return;if(n.limite&&nx>n.limite){toast('Última repetición hecha');return}const c={...n};delete c.id;delete c.hecho;const k=newNode({...c,estado:'pendiente',fecha:nx,limite:n.limite||null,aplaz:0,sig:false});save(k);toast('Siguiente: '+fdate(nx).toLowerCase())},50)},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-blkarea]');if(!el)return;e.stopPropagation();e.preventDefault();const b=S.nodes.get(el.dataset.blkarea);if(!b||!b.perfil)return;let k=0;for(const n of all().filter(n=>isTask(n)&&n.perfil===b.perfil&&n.fecha===b.fecha&&!n.hora&&!n.blk)){save({...n,blk:b.id});k++}toast(k?k+(k===1?' tarea traída':' tareas traídas'):'No hay tareas de esta área para ese día');renderSheet()},true);
 function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.limite&&n.limite<=w&&(!n.fecha||n.fecha!==t)).sort((a,b)=>a.limite.localeCompare(b.limite))}
 /* ---------- top 3 y resumen del día ---------- */
@@ -2406,7 +2408,7 @@ function procRows(n){let P=S.proc;const t=today();
   const cuando=l=>R(l,cv==='fecha'?fdate(P.fecha):lab(cu,cv),`<select data-pcuando>${cu.map(([v,x])=>`<option value="${v}" ${cv===v?'selected':''}>${x}</option>`).join('')}</select>`,!cv)+(cv==='fecha'||S.pcf?D('fecha','Fecha'):'');
   const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(P.perfil==='none'||!P.perfil||x.perfil===P.perfil)),po=[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])];
   const proj=ps.length?R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',po),!P.proyecto):'';
-  if(ty==='tarea'){const ro=REP;r+=cuando('Cuándo')+(cv&&cv!=='alg'?H('hora','Hora'):'')+proj+D('limite','Límite','Sin límite')+R('Se repite',lab(ro,P.rep||'','No se repite'),S_('rep',ro),!P.rep);
+  if(ty==='tarea'){const ro=REP;r+=cuando('Cuándo')+(cv&&cv!=='alg'?H('hora','Hora'):'')+proj+D('limite',P.rep?'Repetir hasta':'Límite',P.rep?'Siempre':'Sin límite')+R('Se repite',lab(ro,P.rep||'','No se repite'),S_('rep',ro),!P.rep);
     const co=[['','—'],...getCtx().map(c=>[c,c])],tio=[['','—'],...TIEMPOS],eo=[['','—'],...ENERG];r+=R('Contexto',lab(co,P.ctx),S_('ctx',co),!P.ctx)+R('Tiempo',lab(tio,P.tiempo),S_('tiempo',tio),!P.tiempo)+R('Energía',lab(eo,P.energia),S_('energia',eo),!P.energia)}
   else if(ty==='proyecto')r+=T('primera','Primera tarea','La siguiente acción')+(P.primera?cuando('Cuándo'):'');
   else if(ty==='nota'||ty==='recurso')r+=temaList()+`<label class="qrow"><span>Tema</span><input class="qin" data-pf="tema" list="temas" value="${esc(P.tema||'')}" placeholder="Sin tema"></label>`+T('clave','Idea clave','Lo esencial')+proj;
