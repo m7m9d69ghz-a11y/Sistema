@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v79"><title>Sistema</title>
+<meta name="sysver" content="v80"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -266,6 +266,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .hdot{background:#12B76A!important}
 .soon{color:#E08600}
 .topb{flex:none;align-self:center;width:34px;height:34px;font-size:20px;color:var(--mut);display:grid;place-items:center;border-radius:50%}.topb.on{color:#F5A800}
+.drep2{margin:2px 0 12px}.drep2 p{margin:0 0 7px;font-size:14px;color:var(--mut);line-height:1.45}.drep2 p b{color:var(--ink);font-weight:600}.drep2.w p,.drep2.w p b{color:var(--late)}.dbar{position:relative;height:6px;border-radius:3px;background:var(--soft);overflow:hidden}.dbar i{position:absolute;top:0;bottom:0}.dbar i.b{background:var(--mut);opacity:.55}.dbar i.t{background:var(--mut);opacity:.25}.drep2.w .dbar i.t{background:var(--late);opacity:.45}
 .drep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 10px}.drep div{background:var(--soft);border-radius:12px;padding:8px 8px 7px}.drep b{display:block;font-size:15px;font-weight:700;white-space:nowrap}.drep span{display:block;font-size:11px;color:var(--mut);line-height:1.25}.drep .w b{color:var(--late)}
 .wrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.wd b{display:block;font-size:16px}.wd span,.wn span{font-size:12.5px;color:var(--mut)}.wn{text-align:right;flex:none}.wn b{display:block;font-size:18px}
 .wsel{flex:none;align-self:center;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:9px;padding:6px 6px;background:var(--bg);color:var(--ink);max-width:118px}
@@ -2501,8 +2502,13 @@ function dayReport(){const t=today(),now=new Date(),nm=now.getHours()*60+now.get
   const fixed=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const s=n.hora.split(':').map(Number),st=s[0]*60+s[1],en=n.fin?st+spanM(n.hora,n.fin):st+60;return[Math.max(st,nm),en]}).filter(([a,b])=>b>a);
   let de=24;try{de=+(localStorage.getItem('sys.dayend')||24)}catch(e){}const end=de*60,busy=(()=>{let m=0,c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c);if(y>a){m+=y-a;c=y}}return m})(),free=Math.max(0,end-nm-busy);
   if(!T.length&&!busy)return'';
-  const over=est>free;
-  return`<div class="drep"><div><b>${T.length}</b><span>${T.length===1?'tarea':'tareas'}</span></div><div><b>${fmtM(est)}</b><span>estimado${sin?` · ${sin} sin tiempo`:''}</span></div><div><b>${fmtM(busy)}</b><span>ocupado</span></div><div class="${over?'w':''}"><b>${fmtM(free)}</b><span>libre hasta las ${de>=24?pad(de-24):de}:00</span></div></div>`}
+  const over=est>free,span=Math.max(1,end-nm),pc=m=>Math.max(0,Math.min(100,(m-nm)/span*100));
+  const iv=(()=>{const L=[];let c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c,nm);if(y>a){if(L.length&&a<=L[L.length-1][1])L[L.length-1][1]=y;else L.push([a,y]);c=y}}return L})();
+  const segs=[];for(const[x,y]of iv)segs.push(`<i class="b" style="left:${pc(x)}%;width:${pc(y)-pc(x)}%"></i>`);
+  {let left=est,cur=nm;for(const[x,y]of[...iv,[end,end]]){if(left<=0)break;const g=Math.min(x,end)-cur;if(g>0){const u=Math.min(g,left);segs.push(`<i class="t" style="left:${pc(cur)}%;width:${pc(cur+u)-pc(cur)}%"></i>`);left-=u}cur=Math.max(cur,y)}}
+  const hh=de>=24?'00:00':de+':00';
+  const msg=over?`Tus tareas suman <b>${fmtM(est)}</b> y solo te quedan <b>${fmtM(free)}</b> libres.`:`Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.${est?` Tus tareas sueltas suman ${fmtM(est)}.`:''}`;
+  return`<div class="drep2${over?' w':''}"><p>${msg}${sin?` <span class="meta">${sin} sin tiempo estimado.</span>`:''}</p><div class="dbar" aria-hidden="true">${segs.join('')}</div></div>`}
 /* ---------- semana, cierre del día y cumplimiento ---------- */
 function weekDays(){return[...Array(7)].map((_,i)=>addDays(today(),i))}
 function dayLoad(d){const its=all().filter(n=>vis(n)&&n.fecha===d&&n.estado!=='archivo'&&n.estado!=='hecho');const T=its.filter(isTask),fx=its.filter(n=>(n.tipo==='turno'||n.tipo==='cita')&&n.hora);
