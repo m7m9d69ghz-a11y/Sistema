@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v85"><title>Sistema</title>
+<meta name="sysver" content="v86"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2408,13 +2408,6 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(el=e.target.closest('[data-act="oclose"]')){stop();S.org=false;S.osel=new Set();$('#sheet').hidden=true;render();return}
   if(el=e.target.closest('[data-hayer]')){stop();const h=S.nodes.get(el.dataset.hayer);if(h){const y=addDays(today(),-1),s2=new Set(h.hechos||[]);s2.has(y)?s2.delete(y):s2.add(y);save({...h,hechos:[...s2].sort().slice(-400)});toast(s2.has(y)?'Marcado como hecho ayer':'Desmarcado de ayer')}return}
 },true);
-/* ---------- deslizar para cambiar de pestaña ---------- */
-{let sx=0,sy=0,st=0,ok=false;const TABS=['inbox','hoy','cal','proy'];
-const hscroll=el=>{for(;el&&el!==document.body;el=el.parentElement){if(el.matches&&el.matches('input,textarea,select,[contenteditable]'))return true;if(el.scrollWidth>el.clientWidth+2){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
-document.addEventListener('touchstart',e=>{ok=false;if(!$('#sheet').hidden||S.open||e.touches.length!==1)return;const t=e.touches[0];if(t.clientX<30||t.clientX>innerWidth-30)return;if(!e.target.closest('#view')||hscroll(e.target))return;sx=t.clientX;sy=t.clientY;st=Date.now();ok=true},{passive:true});
-document.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.5||Date.now()-st>700)return;
-  const i=TABS.indexOf(S.view);if(i<0)return;const j=i+(dx<0?1:-1);if(j<0||j>=TABS.length)return;const b=$('.tb [data-v="'+TABS[j]+'"]');if(!b)return;b.click();
-  const v=$('#view');v.classList.remove('swl','swr');void v.offsetWidth;v.classList.add(dx<0?'swl':'swr')},{passive:true});}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-hdone]');if(!el)return;e.stopPropagation();e.preventDefault();const [id,d]=el.dataset.hdone.split('|');habToggle(id,d)},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hdate&&t.value){e.stopImmediatePropagation();habToggle(t.dataset.hdate,t.value)}},true);
 function habToggle(id,d){const h=S.nodes.get(id);if(!h)return;const s2=new Set(h.hechos||[]),was=s2.has(d);was?s2.delete(d):s2.add(d);save({...h,hechos:[...s2].sort().slice(-400)});const l=d===today()?'hoy':d===addDays(today(),-1)?'ayer':fdate(d).toLowerCase();toast(was?'Desmarcado '+l:'Hecho '+l);document.querySelectorAll('.hdd[open]').forEach(x=>x.open=false);if(!$('#sheet').hidden&&S.open===id)renderSheet()}
