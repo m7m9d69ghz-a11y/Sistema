@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v119"><title>Sistema</title>
+<meta name="sysver" content="v120"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -231,6 +231,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .ppov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 0}.ppbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}.ppbox .ppick{margin:0}.ppbox .ppr{max-height:42vh;overflow-y:auto}.ppnone{display:block;margin:10px 2px 2px;color:var(--late)}
 .ppbtn{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:6px 0;text-align:left;width:100%}.ppbtn.none{color:var(--mut)}
 .hpayl{font-size:13.5px;color:var(--mut);margin:6px 0 10px;line-height:1.5}.hpayl span{cursor:pointer;white-space:nowrap}.hpayl b{font-weight:600;color:var(--ink)}.hpayl b.pos{color:#12B76A}
+details.eintro{padding:0!important}details.eintro summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:14.5px;color:var(--mut);font-weight:500}details.eintro summary::-webkit-details-marker{display:none}details.eintro summary::after{content:'›';font-size:18px;transform:rotate(90deg);transition:transform .2s}details.eintro[open] summary::after{transform:rotate(-90deg)}details.eintro p{padding:0 14px;margin:0 0 10px}
 .selnew{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 .wnr{cursor:pointer}.wnx{font-size:13.5px;color:var(--mut);line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wnm{display:block;font-size:12.5px;color:var(--mut);margin-top:3px}
 .wareas{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wa{text-align:left;border:1px solid var(--line);border-radius:12px;padding:9px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}.wa span{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wa span i{flex:none;width:8px;height:8px;border-radius:50%}.wa small{font-size:12.5px;color:var(--mut)}.wa small.late,.wa em.late{color:var(--late);font-style:normal}
@@ -1225,7 +1226,7 @@ document.addEventListener('click',e=>{
   if(el=g('data-pk')){const k=el.dataset.pk,v=el.dataset.pv;S.proc[k]=k==='fecha'?(v||null):(S.proc[k]===v&&k!=='tipo'?null:v);render();return}
   if(el=g('data-sp')){const n=S.nodes.get(S.open);if(n)save({...n,perfil:el.dataset.sp,trabajo:el.dataset.sp==='personal'?!!n.trabajo:false});return}
   if(el=g('data-act')){const a=el.dataset.act,n=S.open&&S.nodes.get(S.open);
-    if(a==='close'){if(S.ret&&popRet())return;S.open=null;S.stack=[];renderSheet();render()}
+    if(a==='close'){if(S.mode==='search'&&!S.open&&S.rets&&S.rets.length&&popRet())return;S.open=null;S.stack=[];renderSheet();render()}
     else if(a==='back'){S.open=S.stack.pop();renderSheet()}
     else if(a==='arch'&&n){const prev={...n};save({...n,estado:n.estado==='archivo'?(n.tipo==='proyecto'?'activo':'pendiente'):'archivo'});if(prev.estado!=='archivo'){S.open=null;S.stack=[];renderSheet();toast('Archivado',()=>save(prev))}}
     else if(a==='process')process();
@@ -1728,8 +1729,8 @@ document.addEventListener('click',e=>{
   const g=k=>e.target.closest('['+k+']');let el;
   if(e.target.closest('#prof button')){$('#prof').hidden=true;$('#ptog').setAttribute('aria-expanded','false')}
   if(g('data-v')||g('data-p')||g('data-sv')){S.page='';S.bopen=''}
-  if(el=g('data-bopen')){e.stopPropagation();S.bopen=S.bt=el.dataset.bopen;S.bf='abiertos';render();scrollTo(0,0);return}
-  if(el=g('data-page')){e.stopPropagation();e.preventDefault();if(S.view==='home'){pushRet();S.view='proy';S.prof='';S.sv='panel';S.bopen=''}S.page=el.dataset.page;render();scrollTo(0,0);return}
+  if(el=g('data-bopen')){e.stopPropagation();pushRet();S.bopen=S.bt=el.dataset.bopen;S.bf='abiertos';render();scrollTo(0,0);return}
+  if(el=g('data-page')){e.stopPropagation();e.preventDefault();pushRet();if(S.view==='home'){S.view='proy';S.prof='';S.sv='panel';S.bopen=''}S.page=el.dataset.page;render();scrollTo(0,0);return}
   if(el=g('data-gobt')){e.stopPropagation();pushRet();S.view='proy';S.prof='';S.page='';S.sv='panel';S.bt=el.dataset.gobt;S.bopen=el.dataset.gobt;S.bf='abiertos';render();scrollTo(0,0);return}
   if((el=g('data-act'))&&el.dataset.act==='pmore'){e.stopPropagation();S.pmore=true;render();return}
 },true);
@@ -1772,11 +1773,11 @@ function rvWeek(){
 function renderReview(){const st=rvSteps(),i=Math.min(S.rv,st.length-1),[tt,body]=st[i];
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="rvclose" aria-label="Atrás">${ARW}</button><span class="tag">${S.rk==='mes'?'Mensual':S.rk==='tri'?'Trimestral':'Semanal'} · paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
   <div class="pf"><button class="btn ghost" data-act="rvprev" ${i?'':'disabled'}>Atrás</button><button class="btn" data-act="${i===st.length-1?'rvdone':'rvnext'}">${i===st.length-1?'Terminar':'Siguiente'}</button></div>`;$('#sheet').hidden=false}
-function pushRet(){if(S.ret)return;S.ret={view:S.view,vopen:S.vopen,sv:S.sv,bt:S.bt,bopen:S.bopen,bf:S.bf,page:S.page,prof:S.prof,open:S.open,stack:[...(S.stack||[])],y:scrollY,ps:$('#panel').scrollTop,sh:!$('#sheet').hidden&&!!S.open}}
-function popRet(){const r=S.ret;if(!r)return false;S.ret=null;S.mode=null;Object.assign(S,{view:r.view,vopen:r.vopen,sv:r.sv,bt:r.bt,bopen:r.bopen,bf:r.bf,page:r.page,prof:r.prof});
+function pushRet(){S.rets=S.rets||[];S.rets.push({view:S.view,vopen:S.vopen,sv:S.sv,bt:S.bt,bopen:S.bopen,bf:S.bf,page:S.page,prof:S.prof,open:S.open,stack:[...(S.stack||[])],y:scrollY,ps:$('#panel').scrollTop,sh:!$('#sheet').hidden&&!!S.open,mode:S.mode});if(S.rets.length>40)S.rets.shift()}
+function popRet(){const r=(S.rets||[]).pop();if(!r)return false;S.mode=null;Object.assign(S,{view:r.view,vopen:r.vopen,sv:r.sv,bt:r.bt,bopen:r.bopen,bf:r.bf,page:r.page,prof:r.prof});
   if(r.sh&&r.open&&S.nodes.get(r.open)){S.open=r.open;S.stack=r.stack;$('#sheet').hidden=false;renderSheet();render();requestAnimationFrame(()=>{$('#panel').scrollTop=r.ps;scrollTo(0,r.y)})}
   else{S.open=null;S.stack=[];$('#sheet').hidden=true;render();requestAnimationFrame(()=>scrollTo(0,r.y))}return true}
-document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v]')){S.ret=null;S.vopen=null}},true);
+document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v]')){S.rets=[];S.vopen=null}},true);
 function openSearch(pre){S.open=null;S.mode='search';
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;if(pre){$('#q').value=pre;doSearch(pre)}else setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
@@ -1807,7 +1808,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q')doSearch(e.target.val
 function refreshSheet(){if(S.rv!=null)renderReview();else if(S.plan)renderPlan()}
 function goBack(){
   const sh=$('#sheet');
-  if(S.ret&&(!sh.hidden&&(S.mode==='search'||!S.stack.length)||sh.hidden&&(S.bopen||S.prof||S.page||S.vopen))){popRet();return}
+  const hr=S.rets&&S.rets.length;if(hr&&(!sh.hidden&&S.mode==='search'&&!S.open||sh.hidden)){popRet();return}
   if(!sh.hidden){
     if(S.open&&S.stack.length){S.open=S.stack.pop();renderSheet();return}
     if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;if(S.shop){S.shop=false;S.bedit=false}
@@ -2006,7 +2007,7 @@ function vEstr(){const c=tcfg(),cnt=k=>all().filter(n=>(n.tipo===k||k==='gasto'&
   const av=CTPL.filter(x=>!ct.some(d=>d.tag===x.tag)),ar=getAreas(),nA=a=>all().filter(n=>n.perfil===a.id&&n.estado!=='archivo').length;
   const tot=k=>tipoGroups0().filter(([l])=>l!=='Otro').flatMap(g=>g[1]).length;
   const sec=(id,t,why,sum,body)=>`<details class="esec"${S.esec===id?' open':''} data-esec="${id}"><summary><div><b>${t}</b><span>${sum}</span></div></summary><div class="ebody"><p class="ewhy">${why}</p>${body}</div></details>`;
-  return`<div class="eintro"><b>Los andamios de tu sistema</b><p>Aquí está todo lo que da forma a la app: los tipos de cosas que apuntas, tus áreas, tus etiquetas y tus listas. Lo que cambies aquí se aplica en toda la app.</p><p>Cambiar un nombre u ocultar algo <b>no borra nada</b> de lo que ya guardaste. Lo único que se puede quitar son etiquetas, y siempre se puede deshacer.</p></div>
+  return`<details class="eintro"><summary>Qué puedes cambiar aquí</summary><p>Aquí está todo lo que da forma a la app: los tipos de cosas que apuntas, tus áreas, tus etiquetas y tus listas. Lo que cambies aquí se aplica en toda la app.</p><p>Cambiar un nombre u ocultar algo <b>no borra nada</b> de lo que ya guardaste. Lo único que se puede quitar son etiquetas, y siempre se puede deshacer.</p></details>
   ${sec('tipos','Tipos',`Qué es cada cosa que apuntas: una tarea, una nota, un gasto… Cada tipo tiene sus propios campos y su propia base de datos. Toca el nombre para cambiarlo, el número para ver sus entradas, y "Ocultar" para que no salga al procesar.`,`${tot()} de la app · ${ct.length} ${ct.length===1?'tuyo':'tuyos'}`,
     `${tipoGroups0().filter(([l])=>l!=='Tus tipos'&&l!=='Otro').map(([l,o])=>`<h3 class="sh3">${l}</h3>${o.map(([v,x])=>trow(v,TL0[v]||x)).join('')}`).join('')}
     <h3 class="sh3">Creados por ti</h3>${ct.map(d=>trow(d.tag,d.nombre,d.id)).join('')||'<p class="meta">Todavía ninguno. Crea uno para lo que la app no tenga, por ejemplo #receta o #vino.</p>'}
@@ -2153,7 +2154,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-vnew],[da
   if(d.vsave!==undefined){const v=S.ved;if(!(v.nombre||'').trim()){toast('Ponle un nombre');return}const L=vistas().slice();if(v.id){const i=L.findIndex(x=>x.id===v.id);L[i]=v}else{v.id='v'+uid();L.push(v)}saveCfgApp({vistas:L});S.ved=null;$('#sheet').hidden=true;toast('Vista guardada');if(S.view==='proy'){S.vopen=v.id}render();return}
   if(d.vdel){if(S.vdc!==d.vdel){S.vdc=d.vdel;el.textContent='¿Borrar?';return}S.vdc=null;const old=vistas();saveCfgApp({vistas:old.filter(x=>x.id!==d.vdel)});S.ved=null;if(S.vopen===d.vdel)S.vopen=null;$('#sheet').hidden=true;toast('Vista borrada',()=>{saveCfgApp({vistas:old});render()});render();return}
   if(d.vwidget){saveCfgApp({vistas:vistas().map(x=>x.id===d.vwidget?{...x,widget:!x.widget}:x)});toast('Listo');render();return}
-  if(d.vopen){if(e.target.closest('[data-open]')&&e.target.closest('[data-open]')!==el){return}if(S.view!=='proy'){pushRet();S.view='proy'}S.vopen=d.vopen;$('#sheet').hidden=true;render();scrollTo(0,0)}},true);
+  if(d.vopen){if(e.target.closest('[data-open]')&&e.target.closest('[data-open]')!==el){return}pushRet();if(S.view!=='proy'){S.view='proy'}S.vopen=d.vopen;$('#sheet').hidden=true;render();scrollTo(0,0)}},true);
 /* plantillas */
 function openTpl(t){S.ted=JSON.parse(JSON.stringify(t));S.open=null;drawTpl();$('#sheet').hidden=false}
 function drawTpl(){const t=S.ted,txt=(t.items||[]).map(x=>x.text+(x.off!=null?' +'+x.off:'')).join('\n');
@@ -2227,7 +2228,7 @@ function openArea(id){const a=getAreas().find(x=>x.id===id);if(!a)return;S.open=
   <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="adel" style="color:var(--late)">Eliminar área</button><button class="btn" data-act="close">Listo</button></div>`;$('#sheet').hidden=false}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.aname!==undefined){const as=getAreas().map(x=>({...x}));const a=as.find(x=>x.id===S.aEdit);if(a){a.nombre=t.value.trim()||'Área';saveAreas(as);openArea(S.aEdit)}}});
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
-  if(el=e.target.closest('[data-area]')){stop();if(S.view==='home'){pushRet();S.view='proy'}S.prof=el.dataset.area;S.sv='panel';S.page='';S.bopen='';render();scrollTo(0,0);return}
+  if(el=e.target.closest('[data-area]')){stop();pushRet();if(S.view==='home'){S.view='proy'}S.prof=el.dataset.area;S.sv='panel';S.page='';S.bopen='';render();scrollTo(0,0);return}
   if(el=e.target.closest('[data-acol]')){stop();const as=getAreas().map(x=>({...x}));const a=as.find(x=>x.id===S.aEdit);if(a){a.color=el.dataset.acol;saveAreas(as);openArea(S.aEdit)}return}
   if(el=e.target.closest('[data-sig]')){stop();const n=S.nodes.get(el.dataset.sig);if(!n)return;const on=!n.sig;for(const x of all())if(x.sig&&x.id!==n.id&&x.proyecto&&x.proyecto===n.proyecto)save({...x,sig:false});save({...n,sig:on});renderSheet();toast(on?'Marcada como siguiente acción':'Ya no es la siguiente acción');return}
   if(el=e.target.closest('[data-act]')){const a=el.dataset.act;
