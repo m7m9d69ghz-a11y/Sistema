@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v76"><title>Sistema</title>
+<meta name="sysver" content="v77"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -199,7 +199,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .hfil{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.hfs{font:inherit;font-size:13px;padding:6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);max-width:31%}.hfs.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diar{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);color:var(--ink);resize:vertical}
-.old{color:var(--late);opacity:.8}.ppick{width:100%;margin-top:4px}.ppick .qin{width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}.ppr{margin:6px 0}.ppr button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.ppr button b{font-weight:500}.ppr button span{color:var(--mut);font-size:13px}.dread{font-size:15px;line-height:1.5;padding:2px 0 12px;white-space:normal}.dlog{margin-top:8px}.dlog summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}
+.old{color:var(--late);opacity:.8}.trow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.trow input{flex:1;min-width:0;font:inherit;font-size:16px;background:none;border:0;color:var(--ink);padding:4px 0}.trow.off input{color:var(--mut);text-decoration:line-through}.trow .link{flex:none;font-size:14px}.ppick{width:100%;margin-top:4px}.ppick .qin{width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}.ppr{margin:6px 0}.ppr button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.ppr button b{font-weight:500}.ppr button span{color:var(--mut);font-size:13px}.dread{font-size:15px;line-height:1.5;padding:2px 0 12px;white-space:normal}.dlog{margin-top:8px}.dlog summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}
 .guide{padding-left:20px;line-height:1.5}
 .gd{border-bottom:1px solid var(--line)}.gd summary{font-size:17px;font-weight:600;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.gd summary::after{content:'+';color:var(--mut);font-weight:400}.gd[open] summary::after{content:'–'}.gd summary::-webkit-details-marker{display:none}
 .gdb{padding:0 0 14px;font-size:15px;line-height:1.5}.gdb p{margin:0 0 8px}.gdb ol{margin:0 0 8px;padding-left:20px}
@@ -442,6 +442,7 @@ const DIAS=['D','L','M','X','J','V','S'];
 const PERF={};
 const PL={};
 const FORMATOS=[['','—'],['libro','Libro'],['articulo','Artículo'],['video','Vídeo'],['podcast','Podcast'],['curso','Curso'],['web','Web'],['otro','Otro']],LECT=[['porleer','Por ver'],['leyendo','En curso'],['leido','Visto']];
+const gcats=()=>((S.nodes.get('cfg-app')||{}).gcat||GCAT);
 const GCAT=['Comida','Restaurantes','Transporte','Ocio','Casa','Ropa','Salud','Regalos','Suscripciones','Trabajo','Otros'];
 const TL={gasto:'Gasto',producto:'Producto',metrica:'Métrica',recurso:'Recurso',diario:'Nota del día',tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota',bloque:'Bloque',compra:'Compra',meta:'Objetivo de ahorro',fijo:'Gasto fijo',deuda:'Deuda',objetivo:'Objetivo',persona:'Persona',quizas:'Algún día',habito:'Hábito',turno:'Turno de trabajo',rutina:'Rutina',plato:'Plato'};
 const ARW='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -766,7 +767,8 @@ function vSys(){
   let sv=S.sv||'panel';if(sv==='bases')sv='panel';
   const tb=(k,l)=>`<button data-sv="${k}" class="${sv===k?'on':''}">${l}</button>`;
   if(S.prof&&sv!=='panel'){S.sv=sv='panel'}
-  const tabs=S.prof?'':`<div class="tabs2">${tb('panel','Panel')}${tb('claude','Claude')}${tb('tags','Guía')}${tb('archivo','Archivo')}</div>`;
+  const tabs=S.prof?'':`<div class="tabs2">${tb('panel','Panel')}${tb('estr','Estructura')}${tb('claude','Claude')}${tb('tags','Guía')}${tb('archivo','Archivo')}</div>`;
+  if(sv==='estr')return tabs+vEstr();
   if(sv==='claude')return tabs+vChat();
   if(sv==='archivo')return tabs+vArchivo();
   if(sv==='tags')return tabs+vGuia();
@@ -857,7 +859,7 @@ function sheetHTML(n){
   if(n.tipo==='fijo')f+=fr('Importe €',num('importe',n.importe))+fr('Cada',sel('frec',Object.entries(FREC)))+fr('Próximo pago',`${dp('proximo',n.proximo)}`);
   if(n.tipo==='deuda')f+=fr('Debes €',num('total',n.total))+fr('Te queda €',num('pendiente',n.pendiente))+fr('Cómo pagas',sel('frec',[['unico','De una vez'],...Object.entries(FREC)]))+(n.frec==='unico'?'':fr('Cuota €',num('importe',n.importe)))+fr(n.frec==='unico'?'Fecha de pago':'Próximo pago',dp('proximo',n.proximo));
   if(n.tipo==='meta')f+=fr('Objetivo €',num('objetivo',n.objetivo))+fr('Ahorrado €',num('ahorrado',n.ahorrado))+fr('Fecha límite',`${dp('limite',n.limite)}`);
-  if(n.tipo==='gasto')f+=fr('Es',sel('mov',[['gasto','Gasto'],['ingreso','Ingreso']]))+fr('Importe €',num('importe',n.importe))+fr('Categoría',sel('cat',[['','—'],...GCAT.map(x=>[x,x])]))+fr('Día',`${dp('fecha',n.fecha)}`);
+  if(n.tipo==='gasto')f+=fr('Es',sel('mov',[['gasto','Gasto'],['ingreso','Ingreso']]))+fr('Importe €',num('importe',n.importe))+fr('Categoría',sel('cat',[['','—'],...gcats().map(x=>[x,x])]))+fr('Día',`${dp('fecha',n.fecha)}`);
   if(n.tipo==='plato')f+=fr('Tipo',sel('cat',[['comida','Comida'],['bebida','Bebida']]))+fr('Precio €',num('importe',n.importe))+fr('Descripción',`<input data-f="desc" value="${esc(n.desc||'')}" placeholder="Ingredientes, ración…">`);
   if(n.tipo==='rutina'||n.tipo==='habito')f+=fr('Días',`<div class="dsel">${[1,2,3,4,5,6,0].map(d=>`<button data-dia="${d}" class="${(n.dias||[]).includes(d)?'on':''}">${DIAS[d]}</button>`).join('')}</div>`);
   if(n.tipo==='habito')f+=fr('Racha',`<span>${racha(n)} días seguidos</span>`);
@@ -1799,7 +1801,7 @@ function ctDef(tag){return getCT().find(d=>d.tag===tag)}
 const CT_SEEN=new Set();
 function syncCT(){
   for(const k of CT_SEEN){if(!ctDef(k)){delete PBL['ct:'+k];delete SCH[k];delete TL[k];if(TIPOS[k]===k)delete TIPOS[k]}}
-  CT_SEEN.clear();
+  CT_SEEN.clear();applyTipoCfg();
   for(const d of getCT()){CT_SEEN.add(d.tag);TIPOS[d.tag]=d.tag;TL[d.tag]=d.nombre;if(d.perfil&&d.perfil!=='personal'&&d.perfil!=='negocio')DEFP[d.tag]=d.perfil;SCH[d.tag]={l:d.nombre,cols:d.campos.slice(0,4).map(c=>['cf:'+c.id,c.nombre])};PBL['ct:'+d.tag]=d.nombre}
 }
 function cfVal(n,c){const v=(n.campos||{})[c.id];if(v==null||v==='')return'';
@@ -1817,6 +1819,29 @@ function ctFields(n){const d=ctDef(n.tipo);if(!d)return'';return d.campos.map(c=
 function ctMeta(n){const d=ctDef(n.tipo);if(!d)return'';return d.campos.slice(0,2).map(c=>cfVal(n,c)).filter(Boolean).map(esc).join(' · ')}
 function personaFields(n){const fr=(l,h)=>`<div class="fr"><label>${l}</label><div>${h}</div></div>`;
   return fr('Relación',`<input data-f="rol" value="${esc(n.rol||'')}" placeholder="Familia, amigo, trabajo…">`)+fr('Contacto',`<input data-f="contacto" value="${esc(n.contacto||'')}" placeholder="Teléfono o email">`)+fr('Cumpleaños',dp('cumple',n.cumple))}
+function saveCfgApp(o){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,...o})}
+function vEstr(){const c=tcfg(),cnt=k=>all().filter(n=>n.tipo===k&&n.estado!=='archivo').length,ct=getCT();
+  const trow=(v,x,custom)=>{const h=c[v]&&c[v].oculto;return`<div class="trow${h?' off':''}"><input data-tren="${esc(v)}" value="${esc(c[v]&&c[v].nombre||x)}" aria-label="Nombre del tipo"><span class="meta">#${esc(v)} · ${cnt(v)}</span>${custom?`<button class="link" data-ctedit="${esc(custom)}">Campos</button>`:''}${v==='tarea'||v==='archivo'?'':`<button class="link" data-thide="${esc(v)}">${h?'Mostrar':'Ocultar'}</button>`}</div>`};
+  const tg={};for(const n of all())if(n.estado!=='archivo')for(const x of n.tags||[])tg[x]=(tg[x]||0)+1;const tk=Object.keys(tg).sort();
+  const av=CTPL.filter(x=>!ct.some(d=>d.tag===x.tag));
+  return`<p class="meta" style="margin:2px 0 8px">Todo lo que es tuyo: adáptalo a tu vida. Los cambios se aplican en toda la app.</p>
+  <details class="gd" open><summary>Tipos</summary><div class="gdb"><p class="meta" style="margin-top:0">Cambia el nombre tocándolo. "Ocultar" lo quita de las opciones al procesar; lo que ya tengas no se toca.</p>
+  ${tipoGroups0().filter(([l])=>l!=='Tus tipos'&&l!=='Otro').map(([l,o])=>`<h3 class="sh3">${l}</h3>${o.map(([v,x])=>trow(v,TL0[v]||x)).join('')}`).join('')}
+  <h3 class="sh3">Tus tipos</h3>${ct.map(d=>trow(d.tag,d.nombre,d.id)).join('')||'<p class="meta">Aún no has creado ninguno.</p>'}
+  <div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-act="ctnew">Nuevo tipo</button></div>
+  ${av.length?`<h3 class="sh3">Plantillas</h3>${av.map(x=>`<div class="trow"><span style="flex:1">${x.nombre}<br><span class="meta">${x.campos.map(c=>c[0]).join(' · ')}</span></span><button class="link" data-ctpl="${x.tag}">Activar</button></div>`).join('')}`:''}</div></details>
+  <details class="gd"><summary>Etiquetas</summary><div class="gdb"><p class="meta" style="margin-top:0">Renombra tocando el nombre. Si le pones el nombre de otra, se unen.</p>${tk.map(x=>`<div class="trow"><span class="meta">#</span><input data-tagren="${esc(x)}" value="${esc(x)}"><span class="meta">${tg[x]}</span><button class="link" data-tagdel="${esc(x)}" style="color:var(--late)">Quitar</button></div>`).join('')||'<p class="meta">Aún no usas etiquetas.</p>'}</div></details>
+  <details class="gd"><summary>Áreas</summary><div class="gdb">${getAreas().map(a=>`<div class="row" data-goarea="${esc(a.id)}"><span class="pt" style="flex:none;color:${a.color}">●</span><div class="rb">${esc(a.nombre)}</div><span class="meta" style="align-self:center">Editar ›</span></div>`).join('')||'<p class="meta">Aún no tienes áreas.</p>'}<p class="meta">Dentro de cada área, "Editar área" cambia nombre, color y bloques.</p></div></details>
+  <details class="gd"><summary>Listas</summary><div class="gdb"><div class="f"><label>Contextos de las tareas, separados por comas</label><input data-ctxin value="${esc(getCtx().join(', '))}"></div><div class="f"><label>Categorías de gastos, separadas por comas</label><input data-gcatin value="${esc(gcats().join(', '))}"></div></div></details>
+  <details class="gd"><summary>Bases y conexiones</summary><div class="gdb"><div class="row" data-page="bases"><div class="rb">Todas tus bases de datos</div><span class="meta" style="align-self:center">›</span></div><div class="row" data-set><div class="rb">Cuenta, Claude, copias y apariencia</div><span class="meta" style="align-self:center">›</span></div></div></details>`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-thide],[data-tagdel]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();
+  if(el.dataset.thide){const k=el.dataset.thide,c={...tcfg()};c[k]={...(c[k]||{}),oculto:!(c[k]&&c[k].oculto)};saveCfgApp({tipoCfg:c});render();return}
+  const x=el.dataset.tagdel;for(const n of all().filter(n=>(n.tags||[]).includes(x)))save({...n,tags:n.tags.filter(y=>y!==x)});toast('#'+x+' quitada');render()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.tren!==undefined){e.stopImmediatePropagation();const k=t.dataset.tren,v=t.value.trim();const ct=getCT().find(d=>d.tag===k);if(ct){if(v)saveCT(getCT().map(d=>d.tag===k?{...d,nombre:v}:d))}else{const c={...tcfg()};c[k]={...(c[k]||{}),nombre:v&&v!==TL0[k]?v:null};if(!v||v===(TL0[k]||''))delete c[k].nombre;saveCfgApp({tipoCfg:c})}toast('Tipo renombrado');render();return}
+  if(t.dataset.tagren!==undefined){e.stopImmediatePropagation();const o=t.dataset.tagren,v=slug(t.value.replace(/^#/,'').trim());if(!v||v===o){t.value=o;return}for(const n of all().filter(n=>(n.tags||[]).includes(o)))save({...n,tags:[...new Set(n.tags.map(y=>y===o?v:y))]});toast('#'+o+' → #'+v);render();return}
+  if(t.dataset.ctxin!==undefined){e.stopImmediatePropagation();const v=t.value.split(',').map(x=>x.trim()).filter(Boolean);saveCfgApp({ctx:v.length?v:CTXDEF});toast('Contextos guardados');return}
+  if(t.dataset.gcatin!==undefined){e.stopImmediatePropagation();const v=t.value.split(',').map(x=>x.trim()).filter(Boolean);saveCfgApp({gcat:v.length?v:null});toast('Categorías guardadas');return}},true);
 function vTipos(){const ts=getCT();
   return`<h2>Tus tipos</h2><div class="meta" style="margin-bottom:6px">Crea tus propias etiquetas con sus campos, por ejemplo #receta con ingredientes y coste. Luego escribes #receta al capturar.</div>
   ${ts.map(d=>`<div class="row" data-ctedit="${esc(d.id)}"><span class="tag" style="flex:none;margin-top:2px">#${esc(d.tag)}</span><div class="rb"><div>${esc(d.nombre)}</div><div class="meta">${d.campos.length?d.campos.map(c=>esc(c.nombre)).join(' · '):'Sin campos'}</div></div><span class="meta" style="align-self:center">${all().filter(n=>n.tipo===d.tag&&n.estado!=='archivo').length}</span></div>`).join('')||empty('Aún no has creado ninguno.')}
@@ -1995,7 +2020,7 @@ function vGuia(){const D=(t,h,open)=>`<details class="gd"${open?' open':''}><sum
   +D('Las cuatro pestañas',`<p><b>Inbox</b>: la bandeja de entrada. Escribe, dicta o pega. Luego procesa una a una hasta dejarla vacía.</p><p><b>Hoy</b>: lo que toca hacer. Pestañas Hoy, Próximas, Pendientes y Algún día. Filtra por área, contexto, tiempo o energía.</p><p><b>Calendario</b>: día, semana o mes. Citas, bloques y turnos. En la vista de día tienes la nota del día.</p><p><b>Sistema</b>: tu panel de control. Ves todas tus áreas y entras en cada una. Aquí también están Bases, Claude, esta Guía y el Archivo.</p>`)
   +D('Cómo se conecta todo',`<p><b>Área</b> → una parte de tu vida que mantienes siempre (Salud, Dinero, Trabajo…). No termina nunca.</p><p><b>Objetivo</b> → lo que quieres conseguir en esa área, con fecha.</p><p><b>Proyecto</b> → un resultado que necesita varias tareas. Se enlaza a un objetivo.</p><p><b>Siguiente acción</b> → la tarea concreta que mueve el proyecto. Márcala con ★ en la ficha del proyecto.</p><p><b>Recursos y notas</b> → lo que guardas para consultar, con tema e idea clave.</p><p><b>Personas</b> → escribe @Nombre en cualquier sitio y en su ficha verás todo lo relacionado.</p>`)
   +D('Hoy: contextos, tiempo y energía',`<p>Al procesar una tarea puedes decir dónde se hace (contexto), cuánto tarda y cuánta energía pide.</p><p>Luego en Hoy filtras: «estoy fuera, tengo 15 minutos y poca energía» y ves solo lo que puedes hacer ahora.</p><p>Si una tarea depende de otro, ponla en <b>Esperando</b>, di a quién y cuándo insistir. Ese día aparecerá en Hoy.</p><p class="meta">Los contextos se cambian en Ajustes.</p>`)
-  +D('Etiquetas (#)',`<p>Con # pones etiquetas libres (#paro, #regalos). El tipo y el área se eligen en desplegables al procesar o con el botón +. Toca una etiqueta para ver todo lo que la lleva.</p>${vTags()}`)
+  +D('Etiquetas (#)',`<p>Con # pones etiquetas libres (#paro, #regalos). El tipo y el área se eligen en desplegables al procesar o con el botón +. Toca una etiqueta para ver todo lo que la lleva.</p><p>Los tipos, las etiquetas, las áreas y las listas se personalizan en <b>Sistema → Estructura</b>.</p>${TINFO.map(([k,d,ex])=>`<p><b>${k==='etiquetas'?'Etiquetas libres':'#'+k}</b>: ${d} <span class="meta">Ej.: ${esc(ex)}</span></p>`).join('')}`)
   +D('Tu rutina',`<p><b>Cada día</b>: vacía el Inbox, planifica el día en Hoy y escribe la nota del día si quieres.</p><p><b>Cada semana</b> (domingo): revisión semanal. Inbox vacío, atrasadas, proyectos sin siguiente acción, lo que esperas y la semana que viene.</p><p><b>Cada mes</b>: revisión mensual. Áreas, objetivos, proyectos y Algún día.</p><p><b>Cada trimestre</b>: revisión trimestral. Mira atrás y fija los objetivos de los próximos tres meses.</p><p class="meta">Hoy te avisa cuando toca cada una.</p>`)
   +D('Tus datos',`<p>Todo se guarda en este iPhone. Cada día se hace una copia automática (las últimas 7) y puedes restaurarla en Ajustes.</p><p>Para tener una copia fuera del móvil: Ajustes → Exportar copia → Guardar en Archivos → iCloud Drive.</p><p>Para capturar con Siri, mira «Capturar con Siri» en Ajustes.</p>`)}
 /* ---------- crear y repartir áreas ---------- */
@@ -2246,7 +2271,11 @@ document.addEventListener('focusout',e=>{const t=e.target;if(!t||t.type!=='time'
   else if(t.dataset.pf){if((S.proc[t.dataset.pf]||'')!==t.value){S.proc[t.dataset.pf]=t.value||null;setTimeout(render,0)}}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t&&t.type==='time'&&t.dataset&&(t.dataset.f||t.dataset.pf))e.stopImmediatePropagation()},true);
 /* tipos agrupados */
-function tipoGroups(){const g=[['Acción',[['tarea','Tarea'],['cita','Cita'],['bloque','Bloque de tiempo']]],['Objetivos y proyectos',[['objetivo','Objetivo'],['meta','Objetivo de ahorro'],['proyecto','Proyecto']]],['Información',[['nota','Nota o idea'],['recurso','Recurso'],['persona','Persona']]],['Listas y hábitos',[['compra','Compra'],['habito','Hábito']]],['Dinero',[['gasto','Gasto o ingreso'],['fijo','Gasto fijo'],['deuda','Deuda']]],['Trabajo y negocio',[['turno','Turno de trabajo'],['plato','Plato o bebida']]]];
+const TL0={};
+function tcfg(){return(S.nodes.get('cfg-app')||{}).tipoCfg||{}}
+function applyTipoCfg(){const c=tcfg();for(const k in TL0)if(!(c[k]&&c[k].nombre))TL[k]=TL0[k];for(const k in c)if(c[k].nombre){if(!(k in TL0))TL0[k]=TL[k];TL[k]=c[k].nombre}}
+function tipoGroups(){const g0=tipoGroups0(),c=tcfg();return g0.map(([l,o])=>[l,o.filter(([v])=>!(c[v]&&c[v].oculto)||S.proc&&S.proc.tipo===v).map(([v,x])=>[v,c[v]&&c[v].nombre||x])]).filter(([,o])=>o.length)}
+function tipoGroups0(){const g=[['Acción',[['tarea','Tarea'],['cita','Cita'],['bloque','Bloque de tiempo']]],['Objetivos y proyectos',[['objetivo','Objetivo'],['meta','Objetivo de ahorro'],['proyecto','Proyecto']]],['Información',[['nota','Nota o idea'],['recurso','Recurso'],['persona','Persona']]],['Listas y hábitos',[['compra','Compra'],['habito','Hábito']]],['Dinero',[['gasto','Gasto o ingreso'],['fijo','Gasto fijo'],['deuda','Deuda']]],['Trabajo y negocio',[['turno','Turno de trabajo'],['plato','Plato o bebida']]]];
   const ct=getCT();if(ct.length)g.push(['Tus tipos',ct.map(d=>[d.tag,d.nombre])]);g.push(['Otro',[['archivo','No sirve (archivar)']]]);return g}
 function tipoSelect(cur,attr){return`<select ${attr} class="bigsel"><option value="" ${cur?'':'selected'} disabled>Elige qué es…</option>${tipoGroups().map(([l,o])=>`<optgroup label="${l}">${o.map(([v,t])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select>`}
 function areaSelect(cur,attr){return getAreas().length?`<select ${attr}><option value="none" ${!cur||cur==='none'?'selected':''}>Sin área</option>${getAreas().map(a=>`<option value="${esc(a.id)}" ${cur===a.id?'selected':''}>${esc(a.nombre)}</option>`).join('')}</select>`:''}
@@ -2583,7 +2612,7 @@ function procRows(n){let P=S.proc;const t=today();
   else if(ty==='meta')r+=T('importe','Objetivo €','0',1)+D('fecha','Fecha límite','Sin fecha');
   else if(ty==='fijo'){const fo=Object.entries(FREC);r+=T('importe','Importe €','0',1)+R('Cada',lab(fo,P.frec||'mensual'),S_('frec',fo,P.frec||'mensual'))+D('fecha','Próximo pago')}
   else if(ty==='deuda'){const fo=[['unico','Pago único'],...Object.entries(FREC)];r+=T('importe','Cuota o importe €','0',1)+T('total','Total €','0',1)+R('Pago',lab(fo,P.frec||'mensual'),S_('frec',fo,P.frec||'mensual'))+D('fecha','Próximo pago')}
-  else if(ty==='gasto'){const mo=[['gasto','Gasto'],['ingreso','Ingreso']],go=[['','—'],...GCAT.map(x=>[x,x])];if(!P.fecha)P.fecha=t;r+=R('Es',lab(mo,P.mov||'gasto'),S_('mov',mo,P.mov||'gasto'))+T('importe','Importe €','0',1)+R('Categoría',lab(go,P.gcat||''),S_('gcat',go),!P.gcat)+D('fecha','Día')}
+  else if(ty==='gasto'){const mo=[['gasto','Gasto'],['ingreso','Ingreso']],go=[['','—'],...gcats().map(x=>[x,x])];if(!P.fecha)P.fecha=t;r+=R('Es',lab(mo,P.mov||'gasto'),S_('mov',mo,P.mov||'gasto'))+T('importe','Importe €','0',1)+R('Categoría',lab(go,P.gcat||''),S_('gcat',go),!P.gcat)+D('fecha','Día')}
   else if(ctDef(ty)){P.cf=P.cf||{...(n.campos||{})};for(const c of ctDef(ty).campos){const v=P.cf[c.id];const a=`data-pcf="${esc(c.id)}"`;
       if(c.tipo==='opciones')r+=R(esc(c.nombre),v?esc(v):'—',`<select ${a}><option value="">—</option>${(c.opciones||[]).map(o=>`<option ${v===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`,!v);
       else if(c.tipo==='casilla')r+=R(esc(c.nombre),v?'Sí':'No',`<select ${a}><option value="">No</option><option value="1" ${v?'selected':''}>Sí</option></select>`,!v);
