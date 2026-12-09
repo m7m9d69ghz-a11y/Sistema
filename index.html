@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v70"><title>Sistema</title>
+<meta name="sysver" content="v71"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -704,7 +704,7 @@ function bdays(d){const md=d.slice(5);return all().filter(n=>n.tipo==='persona'&
 const bdRow=(n,d)=>{const y=+d.slice(0,4)-(+n.cumple.slice(0,4));return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">Cumpleaños de ${esc(plain(n.text).replace(/^@/,''))}</div>${y>0&&y<120?`<div class="meta">Cumple ${y} años</div>`:''}</div></div>`};
 function inAge(n){const d=n.dia||today(),k=Math.round((toDate(today())-toDate(d))/864e5);return k>3?`<span class="old">hace ${k} días</span>`:fdate(d)}
 function nextIn(cur){const it=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)&&n.id!==cur).sort((a,b)=>b.creado-a.creado);return it[0]||null}
-function goNextIn(cur,msg){const nx=nextIn(cur);if(nx){S.proc={};openProc(nx.id);const k=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).length;toast(msg+' · quedan '+k)}else{S.procOpen=null;$('#sheet').hidden=true;render();toast(msg+' · Inbox vacío')}}
+function goNextIn(cur,msg,undo){const nx=nextIn(cur);if(nx){S.proc={};openProc(nx.id);const k=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).length;toast(msg+' · quedan '+k,undo)}else{S.procOpen=null;$('#sheet').hidden=true;render();toast(msg+' · Inbox vacío',undo)}}
 function openProc(id){S.open=null;S.procOpen=id;S.tq='';drawProc();setTimeout(()=>{const q=document.querySelector('[data-tq]');if(q&&!S.proc.tipo)q.focus()},80)}
 function tipoPicker(cur){const q=norm(S.tq||'');const gs=tipoGroups().map(([l,o])=>[l,o.filter(([v,t])=>!q||norm(t).includes(q)||norm(v).includes(q))]).filter(([l,o])=>o.length);
   return`<input class="tq" data-tq value="${esc(S.tq||'')}" placeholder="Buscar tipo… (tarea, nota, deuda…)" autocapitalize="off" enterkeyhint="done"><div class="tpk">${tpkInner(cur)}</div>`}
@@ -981,7 +981,7 @@ function addTask(kind,input){
 function process(){
   const P=S.proc,n=S.nodes.get(P.id);if(!n)return;
   const text=resolve(P.text,S.epick).trim()||n.text;
-  if(P.tipo==='archivo'){const prev={...n},wasP=S.procOpen;if(S.procOpen){S.procOpen=null;$('#sheet').hidden=true}save({...n,text,estado:'archivo'});S.proc={};if(wasP)goNextIn(n.id,'Archivado');else toast('Archivado',()=>save(prev));return}
+  if(P.tipo==='archivo'){const prev={...n},wasP=S.procOpen;if(S.procOpen){S.procOpen=null;$('#sheet').hidden=true}save({...n,text,estado:'archivo'});S.proc={};if(wasP)goNextIn(n.id,'Archivado',()=>save(prev));else toast('Archivado',()=>save(prev));return}
   const pa=!P.perfil||P.perfil==='none'?null:P.perfil;const u={...n,text,refs:refsOf(text),tipo:P.tipo,perfil:pa,sinArea:!pa,trabajo:false,tags:P.tags||n.tags||[]};
   if(P.tipo==='proyecto'||P.tipo==='objetivo'){}
   if(P.tipo==='tarea'&&P.someday){u.tipo='quizas';P.fecha=null}
@@ -2284,7 +2284,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 },true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-inproc]')){stop();openProc(el.dataset.inproc);return}
-  if(e.target.closest('[data-act="pdel"]')){stop();const n=S.nodes.get(S.procOpen);S.procOpen=null;S.proc={};if(n){del(n.id);goNextIn(n.id,'Borrado')}else{$('#sheet').hidden=true;render()}return}
+  if(e.target.closest('[data-act="pdel"]')){stop();const n=S.nodes.get(S.procOpen);S.procOpen=null;S.proc={};if(n){const prev={...n};del(n.id);goNextIn(n.id,'Borrado',()=>{save(prev);render()})}else{$('#sheet').hidden=true;render()}return}
   if(el=e.target.closest('[data-act="plater"]')){stop();const n=S.nodes.get(S.procOpen),tx=(S.proc.text||'').trim();if(n){if(!tx&&!n.text)del(n.id);else if(tx&&tx!==resolveBack(n.text)){const r=resolve(tx,S.epick);save({...n,text:r,refs:refsOf(r)})}}S.blankCap=null;S.procOpen=null;S.proc={};$('#sheet').hidden=true;render();return}
 },true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.tq!==undefined){S.tq=t.value;const c=document.querySelector('.tpk');if(c)c.innerHTML=tpkInner(S.proc.tipo)}},true);
