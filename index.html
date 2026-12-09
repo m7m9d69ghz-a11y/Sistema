@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v118"><title>Sistema</title>
+<meta name="sysver" content="v119"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2817,7 +2817,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if
   if(topList().length>=3){toast('Ya tienes 3 importantes hoy. Quita una primero.');return}
   save({...n,top:today(),topO:Date.now(),fecha:n.fecha||today()});toast('Entre las 3 importantes de hoy')},true);
 function spanM(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=h1*60+m1,y=h2*60+m2;if(y<=x)y=1440;return y-x}
-function fmtM(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+' h '+r:h+' h'):r+' min'}
+function fmtM(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+' h y '+r+' min':h+' h'):r+' min'}
 function dayReport(){const t=today(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
   const T=tasks().filter(n=>n.fecha===t&&n.estado!=='hecho');const TL0=T.filter(n=>{const b=blkOf(n);return!(b&&b.hora&&b.fecha===t)}),est=TL0.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0),sin=TL0.filter(n=>!n.tiempo).length;
   const fixed=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const s=n.hora.split(':').map(Number),st=s[0]*60+s[1],en=n.fin?st+spanM(n.hora,n.fin):st+60;return[Math.max(st,nm),en]}).filter(([a,b])=>b>a);
