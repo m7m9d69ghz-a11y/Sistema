@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v67"><title>Sistema</title>
+<meta name="sysver" content="v68"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -116,7 +116,7 @@ h1{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin:0
 .menu button:hover{background:var(--soft)}
 .menu button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);align-self:center}
 </style>
-<header><div class="wrap"><div class="top"><div class="hd"><button class="ib" id="back" hidden aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="filt" hidden aria-label="Filtros"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><i class="fdot" hidden></i></button><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
+<header><div class="wrap"><div class="top"><div class="hd"><button class="ib" id="back" hidden aria-label="Atrás"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button id="ptog" aria-expanded="false" aria-controls="prof" aria-label="Cambiar perfil"><h1 id="vt">Hoy</h1><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><span id="psel">Todo</span></div><span style="display:flex;align-items:center;gap:4px"><span id="sync"></span><button class="ib" id="cart" hidden aria-label="Compra"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg><i class="cnum" hidden></i></button><button class="ib" id="filt" hidden aria-label="Filtros"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><i class="fdot" hidden></i></button><button class="ib" id="srch" aria-label="Buscar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="gear" data-set aria-label="Ajustes"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></span>
 <nav class="menu" id="prof" aria-label="Perfil" hidden><button data-p="">Todo</button><button data-p="personal">Personal</button><button data-p="negocio">Negocio</button></nav></div></div></header>
 
 <style>
@@ -231,7 +231,9 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .nbody{width:100%;min-height:45vh;font:inherit;font-size:17px;line-height:1.55;border:0;background:none;color:var(--ink);resize:none;outline:0;padding:4px 0}
 .nmeta{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
 .padd{margin:8px 0 4px}
-#filt[hidden]{display:none}
+#filt[hidden],#cart[hidden]{display:none}#cart{position:relative}.cnum{position:absolute;top:3px;right:1px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);line-height:1}.cnum[hidden]{display:none}
+.shs h2{margin-top:16px}.shr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.shr .sck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;color:#fff}.shr.on .sck{background:#12B76A;border-color:#12B76A}.shr.on .stx{text-decoration:line-through;color:var(--mut)}.shr .stx{flex:1;font-size:16px}.shr .ssec{position:relative;flex:none;color:var(--mut);font-size:18px;width:30px;text-align:center}.shr .ssec select{position:absolute;inset:0;opacity:0;font-size:16px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bchips button{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;color:var(--ink)}.bchips button.on{background:var(--accs);color:var(--mut)}.bchips button i{font-style:normal;color:var(--mut);margin-left:6px}
 .tmw{display:flex;align-items:center;gap:8px}.tmw input{flex:1;min-width:0}.tmx{font-size:13px;color:var(--mut);padding:6px 8px;border-radius:8px;background:var(--soft)}
 .ohw{position:relative;flex:none;align-self:center}.ohw span{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:13px;color:var(--mut);pointer-events:none;border:1px solid var(--line);border-radius:9px;background:var(--bg)}.ohw:has(input:invalid) span{display:flex}
 .oht{width:96px;flex:none;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);color:var(--ink);align-self:center}.hbtn.ay{margin-right:6px;opacity:.8}
@@ -644,7 +646,7 @@ function vHoy(){
   <h2>Sin bloque</h2>${loose.length?group('suelto',loose):empty(blocks.length?'Todo lo de hoy está en un bloque.':'Nada más para hoy. Usa «Organizar el día» o pasa tareas desde Próximas y Pendientes.')}
   ${orgMenu(isT?late.length:0)}
   ${done.length?`<h2>Hechas hoy<button data-gohist>Ver historial</button></h2>${list(done,{date:false})}`:`<p style="margin-top:14px"><button class="link" data-gohist>Ver historial de lo completado</button></p>`}
-  <p class="note">${S.local?`Tus datos se guardan en este dispositivo. <button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label>`:'Para preparar el día o hacer la revisión semanal, pídeselo a Claude en el chat.'}</p>`;
+`;
 }
 function vHacer(){
   const t=today(),T=tasks(),w=addDays(t,7);
@@ -922,6 +924,7 @@ function render0(){
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
   S.dirty=false;
   syncCT();
+  {const c=$('#cart');if(c){c.hidden=S.view!=='hoy';const k=shopItems().filter(n=>n.estado!=='hecho').length,i=c.querySelector('.cnum');i.hidden=!k;i.textContent=k}}
   {const f=$('#filt');if(f){f.hidden=!['hoy','cal','inbox'].includes(S.view);const d=f.querySelector('.fdot');if(d)d.hidden=!filtActive()}}
   syncAreas();ensureAreas();if(S.ready&&S.planRec!==today())setTimeout(recordPlan,0);if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar();{for(const n of all())if(n.tipo==='rutina')save({...n,tipo:'habito',hechos:n.hechos||[]});const M=['compra','habito','fijo','deuda','meta','turno','rutina','plato'];for(const n of all())if(n.perfil&&!PL[n.perfil]&&M.includes(n.tipo))save({...n,perfil:null,sinArea:true})}}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
@@ -1203,7 +1206,7 @@ function openSettings(){
     <div class="f"><label for="mdl">Modelo</label><select id="mdl"><option value="claude-haiku-5-5">Rápido y económico (Haiku)</option><option value="claude-sonnet-5-5">Más capaz (Sonnet)</option></select></div>
     <div class="meta" style="margin-top:10px">La clave se guarda solo en este iPhone. Se crea en console.anthropic.com. Si te quedas sin saldo, la app sigue funcionando, solo sin IA.</div>
     <div class="cardf"><button class="btn ghost" data-ai="test">Probar</button><button class="btn" data-ai="savekey">Guardar</button></div>`)}
-  ${G('datos','Datos y copias','Exportar, importar y copias automáticas',`<p class="meta" style="margin-top:0">Si borras el icono de la app se borran los datos. Exporta una copia de vez en cuando: elige «Guardar en Archivos» → iCloud Drive.</p>
+  ${G('datos','Datos y copias','Exportar, importar y copias automáticas',`<p class="meta" style="margin-top:0">Tus datos se guardan en este dispositivo. Si borras el icono de la app se borran los datos. Exporta una copia de vez en cuando: elige «Guardar en Archivos» → iCloud Drive.</p>
     <p><button class="link" data-exp>Exportar copia</button> · <label class="link" style="cursor:pointer">Importar copia<input type="file" id="imp" accept=".json,application/json" hidden></label></p>
     <h3 class="sh3">Copias automáticas</h3><p class="meta" style="margin-top:0">Cada día se guarda una copia dentro del móvil (las últimas 7).</p>${snapHTML()}
     ${!sbOn()||ghCfg()?`<h3 class="sh3">Copia en GitHub</h3>${syncHTML()}`:''}`)}
@@ -1254,6 +1257,52 @@ function payRow(f){const r=row(f,{date:false,ctl:f.proximo?`<span class="ctl"><b
 function habRow(h){const st=new Set(h.hechos||[]),t=today(),on=st.has(t);
   const days=[6,5,4,3,2,1,0].map(k=>`<i class="${st.has(addDays(t,-k))?'on':''}"></i>`).join('');const dd=[[t,'Hoy'],[addDays(t,-1),'Ayer'],[addDays(t,-2),'Anteayer']].map(([d,l])=>`<button data-hdone="${esc(h.id)}|${d}"><span>${l}</span><em>${st.has(d)?'Hecho ✓':'Completar'}</em></button>`).join('');
   return`<div class="hab"><div class="rb" data-open="${esc(h.id)}"><div class="rt">${rt(h.text)}</div><div class="meta">Racha: ${racha(h)} días${h.dias&&h.dias.length&&h.dias.length<7?' · '+h.dias.slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>DIAS[d]).join(' '):''}</div></div><div class="days" aria-hidden="true">${days}</div><div class="hgrp">${on?`<button class="hdone" data-hdone="${esc(h.id)}|${t}" aria-label="Desmarcar hoy"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>`:''}<details class="hdd"${on?' hidden':''}><summary aria-label="Completar">▾</summary><div class="hddm">${dd}<label class="hdo"><span>Otro día</span><input type="date" max="${t}" data-hdate="${esc(h.id)}"></label></div></details></div></div>`}
+/* ---------- compra: modo tienda, secciones y básicos ---------- */
+const SECS=[['fruta','Fruta y verdura','manzana platano banana pera naranja mandarina limon lima fresa uva melon sandia kiwi pina mango aguacate tomate lechuga cebolla ajo patata zanahoria pimiento pepino calabacin berenjena espinaca brocoli coliflor champinon seta calabaza puerro apio judia verde fruta verdura ensalada rucula perejil cilantro albahaca jengibre'],
+['carne','Carne y pescado','pollo carne ternera cerdo cordero pavo jamon chorizo salchicha hamburguesa lomo pechuga muslo bacon panceta fiambre embutido salami pescado salmon atun merluza bacalao gamba langostino calamar mejillon sepia sardina boqueron dorada lubina pulpo'],
+['lacteos','Lácteos y huevos','leche yogur queso mantequilla nata huevo kefir requeson mascarpone mozzarella burrata'],
+['pan','Panadería','pan barra baguette bolleria croissant magdalena tostada bizcocho galleta'],
+['despensa','Despensa','arroz pasta espagueti macarron harina azucar sal aceite vinagre legumbre garbanzo lenteja alubia conserva tomate frito atun lata cafe te infusion cacao cereal avena miel mermelada chocolate especia pimienta oregano caldo salsa mayonesa ketchup mostaza levadura frutos secos almendra nuez pipa tortilla'],
+['congelados','Congelados','congelado helado pizza hielo'],
+['bebidas','Bebidas','agua cerveza vino refresco zumo cola tonica gaseosa'],
+['limpieza','Limpieza','lejia detergente suavizante friegasuelos lavavajillas estropajo bayeta bolsa basura papel cocina servilleta limpiador lavadora'],
+['higiene','Higiene','champu gel jabon desodorante pasta dientes cepillo papel higienico compresa tampon crema cuchilla colonia toallita algodon']];
+const SECL=Object.fromEntries([...SECS.map(x=>[x[0],x[1]]),['otros','Otros']]);
+const snorm=x=>norm(plain(x||'')).trim();
+function appC(){return S.nodes.get('cfg-app')||{}}
+function saveC(o){const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,...o})}
+function autoSec(t){const x=snorm(t),m=appC().secMap||{};if(m[x])return m[x];const w=x.split(/[^a-zñ]+/).filter(Boolean);
+  for(const[k,,kw]of SECS){const ks=kw.split(' ');if(ks.some(kk=>w.some(ww=>ww===kk||ww===kk+'s'||ww===kk+'es'||ww.startsWith(kk)&&kk.length>=5)))return k}return'otros'}
+const shopItems=()=>all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo');
+const BASDEF=['Leche','Huevos','Pan','Fruta','Verdura','Pollo','Arroz','Pasta','Yogur','Café','Aceite','Papel higiénico'];
+const basicos=()=>appC().basicos||BASDEF;
+function addShop(t){t=t.trim();if(!t)return;const ex=shopItems().find(n=>snorm(n.text)===snorm(t));if(ex){if(ex.estado==='hecho')save({...ex,estado:'pendiente'});return}save(newNode({text:t,tipo:'compra',estado:'pendiente',perfil:null}))}
+function openShop(){S.open=null;S.shop=true;drawShop();$('#sheet').hidden=false}
+function drawShop(){const it=shopItems(),pend=it.filter(n=>n.estado!=='hecho'),got=it.filter(n=>n.estado==='hecho');
+  const sec=n=>n.sec||autoSec(n.text);const order=[...SECS.map(x=>x[0]),'otros'];
+  const opts=n=>order.map(k=>`<option value="${k}"${sec(n)===k?' selected':''}>${SECL[k]}</option>`).join('')+'<option value="__del">Quitar de la lista</option>';
+  const r=n=>`<div class="shr${n.estado==='hecho'?' on':''}"><button class="sck" data-shop="${esc(n.id)}" aria-label="${n.estado==='hecho'?'Desmarcar':'Comprado'}">${n.estado==='hecho'?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</button><span class="stx" data-shop="${esc(n.id)}">${esc(plain(n.text))}</span><span class="ssec" aria-label="Sección">⋯<select data-ssec="${esc(n.id)}">${opts(n)}</select></span></div>`;
+  const groups=order.map(k=>[k,pend.filter(n=>sec(n)===k)]).filter(([,l])=>l.length);
+  const on=new Set(it.filter(n=>n.estado!=='hecho').map(n=>snorm(n.text)));
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="shclose" aria-label="Atrás">${ARW}</button><span class="tag">${pend.length?pend.length+' por comprar':'Lista vacía'}</span></div><div class="ttl">Compra</div>
+  <input class="addin" data-shopadd placeholder="Añadir…" enterkeyhint="done" style="margin-top:8px">
+  <div class="shs">${groups.map(([k,l])=>`<h2>${SECL[k]}<span>${l.length}</span></h2>${l.map(r).join('')}`).join('')||'<p class="empty">No hay nada apuntado.</p>'}
+  ${got.length?`<h2>En la cesta<span>${got.length}</span></h2>${got.map(r).join('')}`:''}</div>
+  <details class="dlog" style="margin-top:14px"${S.bedit?' open':''}><summary>Básicos</summary><div class="bchips">${basicos().map(b=>`<button data-bas="${esc(b)}" class="${on.has(snorm(b))?'on':''}">${esc(b)}${S.bedit?'<i>×</i>':''}</button>`).join('')}</div>
+  ${S.bedit?`<input class="addin" data-basadd placeholder="Añadir un básico…" enterkeyhint="done"><p><button class="link" data-act="bedit">Listo</button></p>`:`<p class="meta" style="margin:2px 0 0">Toca uno cuando se acabe y pasa a la lista. <button class="link" data-act="bedit">Editar básicos</button></p>`}</details>
+  ${got.length?`<div class="pf"><span></span><button class="btn" data-act="shdone">Compra hecha</button></div>`:''}`}
+document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
+  if(el=e.target.closest('[data-shop]')){stop();const n=S.nodes.get(el.dataset.shop);if(n)save({...n,estado:n.estado==='hecho'?'pendiente':'hecho'});drawShop();return}
+  if(el=e.target.closest('[data-bas]')){stop();const b=el.dataset.bas;if(S.bedit){saveC({basicos:basicos().filter(x=>x!==b)})}else{const ex=shopItems().find(n=>snorm(n.text)===snorm(b)&&n.estado!=='hecho');if(ex)save({...ex,estado:'archivo'});else addShop(b)}drawShop();return}
+  if(e.target.closest('[data-act="bedit"]')){stop();S.bedit=!S.bedit;drawShop();return}
+  if(e.target.closest('[data-act="shdone"]')){stop();const g=shopItems().filter(n=>n.estado==='hecho');for(const n of g)save({...n,estado:'archivo'});toast('Compra hecha');drawShop();return}
+  if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.bedit=false;$('#sheet').hidden=true;render();return}
+},true);
+document.addEventListener('click',e=>{if(e.target.closest('#cart')){e.stopPropagation();e.preventDefault();openShop()}},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('[data-shopadd],[data-basadd]'))return;e.preventDefault();const v=t.value.trim();if(!v)return;
+  if(t.matches('[data-shopadd]'))addShop(v);else{if(!basicos().some(x=>snorm(x)===snorm(v)))saveC({basicos:[...basicos(),v]})}drawShop();const n=$('#panel '+(t.matches('[data-shopadd]')?'[data-shopadd]':'[data-basadd]'));if(n)n.focus()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.ssec)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.ssec);if(!n)return;
+  if(t.value==='__del'){save({...n,estado:'archivo'});toast('Quitado')}else{save({...n,sec:t.value});saveC({secMap:{...(appC().secMap||{}),[snorm(n.text)]:t.value}})}drawShop()},true);
 function secCompras(){const it=all().filter(n=>(n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n))&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Compras','compras',`<span>${it.length||''}</span>`)}${list(it,{date:false})}${qa('compra','Añadir a la compra…')}`}
 function secDinero(full){
@@ -1491,7 +1540,7 @@ function goBack(){
   const sh=$('#sheet');
   if(!sh.hidden){
     if(S.open&&S.stack.length){S.open=S.stack.pop();renderSheet();return}
-    if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;
+    if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;if(S.shop){S.shop=false;S.bedit=false}
     S.open=null;S.stack=[];sh.hidden=true;render();return}
   if(S.view==='proy'&&S.bopen){S.bopen='';render();scrollTo(0,0);return}
   if(S.view==='proy'&&S.page){S.page='';render();scrollTo(0,0);return}
