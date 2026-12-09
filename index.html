@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v102"><title>Sistema</title>
+<meta name="sysver" content="v103"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2016,8 +2016,8 @@ function vOverview(){const as=getAreas(),t=today();
     ${nx?`<div class="ovn"><small>Siguiente acción</small>${esc(plain(nx.text))}</div>`:''}${sin?`<div class="ovw">${sin} ${sin===1?'proyecto':'proyectos'} sin siguiente acción</div>`:''}</button>`};
   const nCl=cleanData().total;const sb=`<div class="row" data-goclean style="margin-top:6px"><span class="dot"></span><div class="rb"><div class="rt">Limpieza${nCl?` <span class="cnt">${nCl}</span>`:''}</div><div class="meta">${nCl?'Cosas mal colocadas o olvidadas para revisar':'Todo en orden'}</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="historial"><span class="dot"></span><div class="rb"><div class="rt">Historial</div><div class="meta">Todo lo que has completado: tareas, proyectos, objetivos y hábitos</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Bases</div><div class="meta">Todas tus colecciones: tareas, proyectos, notas, recursos, personas…</div></div><span class="meta" style="align-self:center">›</span></div>`;
   return`${as.length?'':setupCard()}${as.map(card).join('')}${as.length?setupCard():''}${B(sb)}`}
-const WDEF=[['semana','Tu semana'],['proyectos','Proyectos'],['habitos','Hábitos'],['objetivos','Objetivos'],['dinero','Dinero'],['notas','Notas recientes'],['areas','Tus áreas']];
-function wcfg(){const c=(S.nodes.get('cfg-app')||{}).widgets;const ord=((c&&c.ord)||WDEF.map(x=>x[0])).slice();if(!(c&&c.areasMoved)){const i=ord.indexOf('areas');if(i>-1){ord.splice(i,1);ord.push('areas')}}for(const[k]of WDEF)if(!ord.includes(k))ord.push(k);return{ord,off:(c&&c.off)||[]}}
+const WDEF=[['areas','Tus áreas'],['semana','Tu semana'],['proyectos','Proyectos'],['habitos','Hábitos'],['objetivos','Objetivos'],['dinero','Dinero'],['notas','Notas recientes']];
+function wcfg(){const c=(S.nodes.get('cfg-app')||{}).widgets;const ord=((c&&c.ord)||WDEF.map(x=>x[0])).slice();if(!(c&&c.areasTop)){const i=ord.indexOf('areas');if(i>-1){ord.splice(i,1);ord.unshift('areas')}}for(const[k]of WDEF)if(!ord.includes(k))ord.push(k);return{ord,off:(c&&c.off)||[]}}
 function vWidgets(){const t=today(),W=wcfg(),E=S.pedit;
   const days=[...Array(7)].map((_,i)=>addDays(t,i-6)),sc=days.map(d=>dayScore(d)),P=sc.reduce((a,x)=>a+x.p,0),Dn=sc.reduce((a,x)=>a+x.dn,0);
   const doneW=all().filter(n=>(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.hecho&&ymd(new Date(n.hecho))>=days[0]).length;
@@ -2040,8 +2040,8 @@ function vWidgets(){const t=today(),W=wcfg(),E=S.pedit;
   return`${E?'<p class="meta" style="margin:0 0 10px">Ordena con las flechas y oculta lo que no uses.</p>':''}<div class="wgrid">${W.ord.map(k=>B[k]||'').join('')}</div><p style="margin-top:16px;text-align:center"><button class="link" data-act="pedit" style="color:var(--mut);font-size:14px">${E?'Listo':'Editar panel'}</button></p>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act="pedit"],[data-wmv],[data-woff]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();const W=wcfg();
   if(el.dataset.act==='pedit'){S.pedit=!S.pedit;render();return}
-  if(el.dataset.wmv){const[k,d]=el.dataset.wmv.split('|'),o=W.ord.slice(),i=o.indexOf(k),j=i+(+d);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];saveCfgApp({widgets:{ord:o,off:W.off,areasMoved:true}});render();return}
-  const k=el.dataset.woff,off=W.off.includes(k)?W.off.filter(x=>x!==k):[...W.off,k];saveCfgApp({widgets:{ord:W.ord,off,areasMoved:true}});render()},true);
+  if(el.dataset.wmv){const[k,d]=el.dataset.wmv.split('|'),o=W.ord.slice(),i=o.indexOf(k),j=i+(+d);if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];saveCfgApp({widgets:{ord:o,off:W.off,areasTop:true}});render();return}
+  const k=el.dataset.woff,off=W.off.includes(k)?W.off.filter(x=>x!==k):[...W.off,k];saveCfgApp({widgets:{ord:W.ord,off,areasTop:true}});render()},true);
 function nextAction(aid){const T=all().filter(n=>isTask(n)&&(!aid||n.perfil===aid));const s=T.filter(n=>n.sig).sort(byDate)[0];return s||T.filter(n=>n.fecha).sort(byDate)[0]||null}
 function openArea(id){const a=getAreas().find(x=>x.id===id);if(!a)return;S.open=null;S.aEdit=id;
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">área</span></div><div class="ttl">Editar área</div>
