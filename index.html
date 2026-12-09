@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v125"><title>Sistema</title>
+<meta name="sysver" content="v126"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2643,7 +2643,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 },true);
 /* organizar el día */
 function orgMenu(late){return`<details class="xd org"><summary>Organizar${late?` · <span class="late">${late} atrasadas</span>`:''}<span class="car">▾</span></summary><div class="ddm">
-  <button data-orgdo="org"><b>Organizar el día</b><span>Crea bloques o pon hora a las tareas de hoy</span></button>
+  <button data-orgdo="org"><b>Organizar el día</b><span>Crea bloques o pon hora a las tareas de este día</span></button>
   <button data-orgdo="week"><b>Organizar la semana</b><span>Reparte tus tareas pendientes entre los próximos días</span></button>
   <button data-orgdo="close"><b>Cerrar el día</b><span>Lo que no terminaste, a otro día, y la nota del día</span></button>
   <details class="sub"><summary><b>Revisión</b><span>Semanal, mensual o trimestral</span><i>›</i></summary>
@@ -2713,24 +2713,24 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.n
 function areaAdd(){const it=[['tarea','Tarea'],['proyecto','Proyecto'],['objetivo','Objetivo'],['nota','Nota'],['recurso','Recurso'],['cita','Cita'],['compra','Compra'],['habito','Hábito'],['fijo','Gasto fijo'],['deuda','Deuda'],['meta','Objetivo de ahorro'],['turnos','Turnos de trabajo'],['plato','Plato o bebida'],['persona','Persona'],['metrica','Métrica'],...getCT().map(d=>[d.tag,d.nombre])];
   return`<details class="xd padd"><summary>+ Añadir<span class="car">▾</span></summary><div class="ddm grid2">${it.map(([k,l])=>`<button data-padd="${esc(k)}"><b>${esc(l)}</b></button>`).join('')}</div></details>`}
 /* ---------- organizar las tareas de hoy ---------- */
-function orgLoose(){const t=today(),T=tasks().filter(n=>n.fecha===t&&!n.hora&&n.estado!=='hecho');const inB=new Set();
+function orgLoose(){const t=S.hday||today(),T=tasks().filter(n=>n.fecha===t&&!n.hora&&n.estado!=='hecho');const inB=new Set();
   for(const b of all().filter(b=>b.tipo==='bloque'&&b.estado!=='archivo'&&b.fecha===t&&vis(b)))blockTasks(b).forEach(x=>inB.add(x.id));
   return{loose:T.filter(n=>!inB.has(n.id)),inB}}
-function renderOrg(){S.open=null;S.org=true;S.osel=S.osel||new Set();const t=today(),{loose}=orgLoose();
+function renderOrg(){S.open=null;S.org=true;S.osel=S.osel||new Set();const t=S.hday||today(),{loose}=orgLoose();
   const blocks=all().filter(b=>b.tipo==='bloque'&&b.estado!=='archivo'&&b.fecha===t&&vis(b)).sort(byDate);const k=[...S.osel].filter(id=>loose.some(n=>n.id===id)).length;
   const r=n=>`<div class="row selr"><input type="checkbox" data-osel="${esc(n.id)}" ${S.osel.has(n.id)?'checked':''} aria-label="Seleccionar"><div class="rb"><div class="rt">${esc(plain(n.text))}</div>${n.perfil&&PL[n.perfil]?`<div class="meta">${ptag(n.perfil,n)}</div>`:''}</div><label class="ohw"><span>Poner hora</span><input type="time" class="oht" data-oh="${esc(n.id)}" required aria-label="Poner hora"></label></div>`;
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="oclose" aria-label="Atrás">${ARW}</button><span class="tag">hoy</span></div><div class="ttl">Organizar el día</div>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="oclose" aria-label="Atrás">${ARW}</button><span class="tag">${fdate(t).toLowerCase()}</span></div><div class="ttl">Organizar el día</div>
   <p class="meta" style="margin-top:2px">Pon hora a una tarea con «Poner hora», o selecciona varias y mételas en un bloque.</p>
   <h2>Sin bloque<span>${loose.length}</span></h2>${loose.map(r).join('')||empty('No hay tareas de hoy fuera de un bloque.')}
   ${k?`<h2>Meter ${k===1?'la tarea':'las '+k+' tareas'} en…</h2>${blocks.map(b=>`<div class="row" data-oblk="${esc(b.id)}"><span class="dot"></span><div class="rb"><div class="rt">${esc(plain(b.text))}</div><div class="meta">${b.hora?b.hora+(b.fin?'–'+b.fin:''):'Sin hora'} · ${bLbl(b)}</div></div><span class="meta" style="align-self:center">Meter</span></div>`).join('')}
-  `:''}<div class="card" style="margin-top:14px"><div class="q" style="margin-top:0">Nuevo bloque${k?'':' para hoy'}</div><div class="f"><input id="onb" placeholder="Nombre del bloque (ej. Recados)"></div><div class="two"><div class="f"><label>Empieza</label><input type="time" id="onh"></div><div class="f"><label>Termina</label><input type="time" id="onf"></div></div><div class="cardf"><button class="btn" data-act="onew">${k?'Crear y meter':'Crear bloque'}</button></div></div>
+  `:''}<div class="card" style="margin-top:14px"><div class="q" style="margin-top:0">Nuevo bloque${k?'':' para '+(t===today()?'hoy':fdate(t).toLowerCase())}</div><div class="f"><input id="onb" placeholder="Nombre del bloque (ej. Recados)"></div><div class="two"><div class="f"><label>Empieza</label><input type="time" id="onh"></div><div class="f"><label>Termina</label><input type="time" id="onf"></div></div><div class="cardf"><button class="btn" data-act="onew">${k?'Crear y meter':'Crear bloque'}</button></div></div>
   <div class="pf"><span></span><button class="btn" data-act="oclose">Listo</button></div>`;$('#sheet').hidden=false}
 function orgMove(bid){const ids=[...S.osel];const b=S.nodes.get(bid);if(!b)return;for(const id of ids){const n=S.nodes.get(id);if(n)save({...n,blk:bid})}S.osel=new Set();toast(ids.length===1?'Tarea metida en «'+plain(b.text)+'»':ids.length+' tareas metidas en «'+plain(b.text)+'»');renderOrg()}
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.osel){S.osel=S.osel||new Set();t.checked?S.osel.add(t.dataset.osel):S.osel.delete(t.dataset.osel);renderOrg()}},true);
 document.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset||!t.dataset.oh||!t.value)return;const n=S.nodes.get(t.dataset.oh);if(n){save({...n,hora:t.value});toast('Hora puesta: '+t.value);setTimeout(()=>{render();renderOrg()},0)}},true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-oblk]')){stop();orgMove(el.dataset.oblk);render();return}
-  if(el=e.target.closest('[data-act="onew"]')){stop();const nm=($('#onb').value||'').trim()||'Bloque',h=$('#onh').value||null,f=$('#onf').value||null;const b=newNode({text:nm,tipo:'bloque',fecha:today(),hora:h,fin:h?f:null,perfil:S.hf||null,sinArea:!S.hf,estado:'pendiente'});save(b);if(S.osel&&S.osel.size)orgMove(b.id);else{toast('Bloque «'+nm+'» creado');renderOrg()}render();return}
+  if(el=e.target.closest('[data-act="onew"]')){stop();const nm=($('#onb').value||'').trim()||'Bloque',h=$('#onh').value||null,f=$('#onf').value||null;const b=newNode({text:nm,tipo:'bloque',fecha:S.hday||today(),hora:h,fin:h?f:null,perfil:S.hf||null,sinArea:!S.hf,estado:'pendiente'});save(b);if(S.osel&&S.osel.size)orgMove(b.id);else{toast('Bloque «'+nm+'» creado');renderOrg()}render();return}
   if(el=e.target.closest('[data-act="oclose"]')){stop();S.org=false;S.osel=new Set();$('#sheet').hidden=true;render();return}
   if(el=e.target.closest('[data-hayer]')){stop();const h=S.nodes.get(el.dataset.hayer);if(h){const y=addDays(today(),-1),s2=new Set(h.hechos||[]);s2.has(y)?s2.delete(y):s2.add(y);save({...h,hechos:[...s2].sort().slice(-400)});toast(s2.has(y)?'Marcado como hecho ayer':'Desmarcado de ayer')}return}
 },true);
