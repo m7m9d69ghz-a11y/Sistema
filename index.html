@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v103"><title>Sistema</title>
+<meta name="sysver" content="v104"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -200,6 +200,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diar{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);color:var(--ink);resize:vertical}
 .old{color:var(--late);opacity:.8}
+.ptc{font-size:12px;opacity:.7;margin-left:2px}.hwk{display:grid;grid-template-columns:1fr repeat(7,28px);gap:4px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.hwk>span{font-size:12px;color:var(--mut);text-align:center}.hwk>span:first-child{font-size:15px;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.hwd{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);justify-self:center}.hwd.on{background:#12B76A;border-color:#12B76A}.hwk i{width:6px;height:6px;border-radius:50%;background:var(--line);justify-self:center}
 .fmon{display:flex;align-items:center;justify-content:center;gap:18px;margin:4px 0 10px}.fmon b{font-size:16px;min-width:150px;text-align:center}.fmon button{width:34px;height:34px;border-radius:50%;font-size:20px;color:var(--mut)}
 .ftabs,.fchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.ftabs::-webkit-scrollbar,.fchips::-webkit-scrollbar{display:none}.ftabs button,.fchips button{flex:none;padding:7px 12px;border-radius:999px;font-size:14px;color:var(--mut);border:1px solid var(--line)}.ftabs button.on,.fchips button.on{color:var(--ink);background:var(--soft);border-color:transparent;font-weight:600}
 .fadd{display:flex;gap:8px;margin:0 0 12px}.fadd button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
@@ -798,6 +799,9 @@ function vSys(){
   if(sv==='tags')return tabs+vGuia();
   if(S.bopen==='gasto')return vFin();
   if(S.bopen==='nota')return vNotas();
+  if(S.bopen==='proyecto')return vPPro();
+  if(S.bopen==='habito')return vPHab();
+  if(S.bopen==='objetivo'||S.bopen==='meta')return vPObj();
   if(S.bopen&&SCH[S.bopen])return vProy();
   if(S.page){const pg=PAGES[S.page];if(pg){let h=pg(true);h=h.replace(/<h2><button class="hp" data-page="[^"]*">([^<]*)<span[^>]*> ›<\/span><\/button>/g,(m,tt)=>tt===PT[S.page]?'<h2 class="r0">':'<h2>'+tt);return`<div class="pg"><div class="hero"><h1>${PT[S.page]||''}</h1><p>${pageSum(S.page)}</p></div>${h}</div>`}}
   if(!S.prof)return tabs+(getAreas().length?'':setupCard())+basesHome()+`<div class="row" data-goclean style="margin-top:14px"><div class="rb"><div class="rt">Limpieza${cleanData().total?` <span class="cnt">${cleanData().total}</span>`:''}</div><div class="meta">Cosas mal colocadas u olvidadas para revisar</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="historial"><div class="rb"><div class="rt">Historial</div><div class="meta">Lo que has completado</div></div><span class="meta" style="align-self:center">›</span></div>`;
@@ -873,6 +877,44 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-fm],[data
   if(d.fm!==undefined)S.fm=d.fm;else if(d.ftab)S.ftab=d.ftab;else if(d.ffil)S.ffil=d.ffil;else if(d.fcat!==undefined){S.fcat=d.fcat||null;S.ftab='movs'}
   else if(d.fadd==='fijo'||d.fadd==='fijoin'){const ing=d.fadd==='fijoin',n=newNode({text:ing?'Nuevo ingreso fijo':'Nuevo gasto fijo',tipo:'fijo',mov:ing?'ingreso':'gasto',frec:'mensual',proximo:null,estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);return}
   else if(d.fadd){const ing=d.fadd==='ingreso',n=newNode({text:ing?'Nuevo ingreso':'Nuevo gasto',tipo:'gasto',mov:ing?'ingreso':'gasto',fecha:today(),estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);setTimeout(()=>{const i=document.querySelector('#panel .ttl,#panel [data-f="text"]');if(i&&i.select)i.select()},80);return}render()},true);
+/* ---------- paneles: proyectos, hábitos, objetivos ---------- */
+function pHead(t,sub,tabs,cur,adds){return`<div class="pg fin"><div class="hero"><h1>${t}</h1><p class="meta">${sub}</p></div>${adds?`<div class="fadd">${adds}</div>`:''}<div class="ftabs">${tabs.map(([k,l,c])=>`<button data-ptab="${k}" class="${cur===k?'on':''}">${l}${c!=null?` <span class="ptc">${c}</span>`:''}</button>`).join('')}</div>`}
+const pKp=L=>`<div class="fkp">${L.map(([l,v,c])=>`<div><span>${l}</span><b class="${c||''}">${v}</b></div>`).join('')}</div>`;
+const pPb=pc=>`<div class="pb"><i style="width:${Math.max(0,Math.min(100,pc))}%"></i></div>`;
+function vPPro(){const t=today(),tab=S.ptab||'activos',ar=S.parea||'';
+  const P=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&(!ar||n.perfil===ar));
+  const tasksOf=p=>all().filter(x=>x.proyecto===p.id&&isTask(x)).sort(byDate),sinS=p=>!tasksOf(p).length;
+  const act=P.filter(p=>p.estado==='activo'),pau=P.filter(p=>p.estado==='en pausa'),hec=P.filter(p=>p.estado==='hecho'),sin=act.filter(sinS);
+  const L={activos:act,sin:sin,pausa:pau,hechos:hec}[tab]||act;
+  const r=p=>{const nx=tasksOf(p)[0],pc=pjPc(p);return`<div class="frow" data-open="${esc(p.id)}"><div class="rb"><div class="rt">${esc(plain(p.text))}</div><div class="meta">${[p.perfil&&PL[p.perfil]?esc(PL[p.perfil]):'',p.limite?'hasta '+fdate(p.limite).toLowerCase():'',nx?'Siguiente: '+esc(plain(nx.text)):(p.estado==='activo'?'<span class="late">Sin siguiente acción</span>':'')].filter(Boolean).join(' · ')}</div>${pPb(pc)}</div><b>${pc}%</b></div>`};
+  const as=getAreas();
+  return pHead('Proyectos','Resultados que necesitan varias tareas',[['activos','Activos',act.length],['sin','Sin siguiente acción',sin.length],['pausa','En pausa',pau.length],['hechos','Terminados',hec.length]],tab,'<button data-pnew="proyecto">+ Nuevo proyecto</button>')
+   +pKp([['Activos',act.length],['Sin siguiente',sin.length,sin.length?'neg':''],['Terminados',hec.length,'pos']])
+   +(as.length?`<div class="fchips" style="margin-top:12px"><button data-parea="" class="${ar?'':'on'}">Todas</button>${as.map(a=>`<button data-parea="${esc(a.id)}" class="${ar===a.id?'on':''}">${esc(a.nombre)}</button>`).join('')}</div>`:'')
+   +(tab==='sin'&&sin.length?'<p class="meta">Un proyecto sin siguiente acción está parado. Entra y añade la próxima tarea concreta.</p>':'')
+   +(L.map(r).join('')||empty(tab==='sin'?'Todos tus proyectos tienen siguiente paso.':'Nada aquí.'))+'</div>'}
+function vPHab(){const t=today(),tab=S.ptab||'hoy',H=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo').sort((a,b)=>a.creado-b.creado);
+  const d7=[6,5,4,3,2,1,0].map(k=>addDays(t,-k)),done=(h,d)=>(h.hechos||[]).includes(d),on=(h,d)=>!h.dias||!h.dias.length||h.dias.length===7||h.dias.includes(toDate(d).getDay());
+  let tot=0,ok=0;for(const h of H)for(const d of d7)if(on(h,d)){tot++;if(done(h,d))ok++}
+  const best=H.reduce((a,h)=>Math.max(a,racha(h)),0),hoy=H.filter(h=>on(h,t)),hoyOk=hoy.filter(h=>done(h,t)).length;
+  const CK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  let body='';
+  if(tab==='hoy')body=hoy.map(h=>`<div class="frow"><div class="rb" data-open="${esc(h.id)}"><div class="rt">${esc(plain(h.text))}</div><div class="meta">Racha: ${racha(h)} días</div></div><button class="hck${done(h,t)?' on':''}" data-hdone="${esc(h.id)}|${t}" aria-label="Hecho">${done(h,t)?CK:''}</button></div>`).join('')||empty('Hoy no toca ningún hábito.');
+  if(tab==='semana')body=`<div class="hwk"><span></span>${d7.map(d=>`<span>${DIAS[toDate(d).getDay()].charAt(0)}</span>`).join('')}</div>${H.map(h=>`<div class="hwk"><span data-open="${esc(h.id)}">${esc(plain(h.text))}</span>${d7.map(d=>on(h,d)?`<button class="hwd${done(h,d)?' on':''}" data-hdone="${esc(h.id)}|${d}" aria-label="${fdate(d)}"></button>`:'<i></i>').join('')}</div>`).join('')||empty('Sin hábitos.')}<p class="meta">Toca un círculo para marcar o desmarcar ese día.</p>`;
+  if(tab==='stats')body=H.map(h=>{let a=0,b=0;for(let i=0;i<30;i++){const d=addDays(t,-i);if(on(h,d)){b++;if(done(h,d))a++}}const pc=b?Math.round(a/b*100):0;return`<div class="frow" data-open="${esc(h.id)}"><div class="rb"><div class="rt">${esc(plain(h.text))}</div><div class="meta">${a} de ${b} días · racha ${racha(h)}</div>${pPb(pc)}</div><b>${pc}%</b></div>`}).join('')||empty('Sin hábitos.');
+  return pHead('Hábitos','Lo que haces a menudo y quieres mantener',[['hoy','Hoy',hoyOk+'/'+hoy.length],['semana','Semana'],['stats','Últimos 30 días']],tab,'<button data-pnew="habito">+ Nuevo hábito</button>')
+   +pKp([['Hoy',hoyOk+'/'+hoy.length],['Esta semana',tot?Math.round(ok/tot*100)+'%':'—'],['Mejor racha',best+' d','pos']])+`<div style="margin-top:12px">${body}</div></div>`}
+function vPObj(){const t=today(),tab=S.ptab||'curso';
+  const O=all().filter(n=>n.tipo==='objetivo'&&n.estado!=='archivo'),M=all().filter(n=>n.tipo==='meta'&&n.estado!=='archivo');
+  const opc=o=>{if(o.tipo==='meta')return o.objetivo?Math.min(100,Math.round((o.ahorrado||0)/o.objetivo*100)):0;const ps=all().filter(x=>x.objetivo===o.id&&x.tipo==='proyecto'&&x.estado!=='archivo');return o.estado==='hecho'?100:ps.length?Math.round(ps.reduce((a,x)=>a+pjPc(x),0)/ps.length):0};
+  const cur=O.filter(o=>o.estado!=='hecho'),hec=[...O,...M].filter(o=>o.estado==='hecho'),mAct=M.filter(o=>o.estado!=='hecho');
+  const r=o=>{const ps=all().filter(x=>x.objetivo===o.id&&x.tipo==='proyecto'&&x.estado!=='archivo'),pc=opc(o),late=o.limite&&o.limite<t&&o.estado!=='hecho';return`<div class="frow" data-open="${esc(o.id)}"><div class="rb"><div class="rt">${esc(plain(o.text))}</div><div class="meta">${[o.tipo==='meta'?eur(o.ahorrado||0)+' de '+eur(o.objetivo||0):(ps.length?ps.length+(ps.length===1?' proyecto':' proyectos'):'<span class="late">Sin proyectos: crea uno para avanzar</span>'),o.limite?`<span class="${late?'late':''}">hasta ${fdate(o.limite).toLowerCase()}</span>`:'',o.perfil&&PL[o.perfil]?esc(PL[o.perfil]):''].filter(Boolean).join(' · ')}</div>${pPb(pc)}</div><b>${pc}%</b></div>`};
+  const L={curso:cur,ahorro:mAct,hechos:hec}[tab]||cur,avg=cur.length?Math.round(cur.reduce((a,o)=>a+opc(o),0)/cur.length):0;
+  return pHead('Objetivos','Lo que quieres conseguir, con fecha',[['curso','En curso',cur.length],['ahorro','Ahorro',mAct.length],['hechos','Conseguidos',hec.length]],tab,'<button data-pnew="objetivo">+ Objetivo</button><button data-pnew="meta">+ Ahorro</button>')
+   +pKp([['En curso',cur.length],['Progreso medio',avg+'%'],['Conseguidos',hec.length,'pos']])+`<div style="margin-top:12px">${L.map(r).join('')||empty(tab==='hechos'?'Todavía ninguno. ¡Ya llegará!':'Nada aquí.')}</div></div>`}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-ptab],[data-parea],[data-pnew]');if(!el||!['proyecto','habito','objetivo','meta'].includes(S.bopen))return;e.stopImmediatePropagation();e.preventDefault();const d=el.dataset;
+  if(d.ptab)S.ptab=d.ptab;else if(d.parea!==undefined)S.parea=d.parea;else{const k=d.pnew,txt={proyecto:'Nuevo proyecto',habito:'Nuevo hábito',objetivo:'Nuevo objetivo',meta:'Nuevo objetivo de ahorro'}[k],n=newNode({text:txt,tipo:k,estado:k==='proyecto'||k==='objetivo'?'activo':'pendiente',perfil:S.parea||null,sinArea:!S.parea,...(k==='meta'?{objetivo:0,ahorrado:0}:{}),...(k==='habito'?{hechos:[]}:{})});save(n);openNode(n.id);return}render()},true);
+document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v],[data-gobt]'))S.ptab=null},true);
 /* ---------- notas ---------- */
 function vNotas(){const q=snorm(S.nq||''),vw=S.nview||'lista',tm=S.ntema||'';
   const N=all().filter(n=>n.tipo==='nota'&&n.estado!=='archivo'&&!inInbox(n));const temas=[...new Set(N.map(n=>n.tema).filter(Boolean))].sort();
