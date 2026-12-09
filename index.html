@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v134"><title>Sistema</title>
+<meta name="sysver" content="v135"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2924,7 +2924,7 @@ function renderClose(){S.open=null;S.dclose=true;const t=cday();
   const open=tasks().filter(n=>n.fecha&&n.fecha<=t).sort(byDate),done=all().filter(n=>(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.hecho&&ymd(new Date(n.hecho))===t);
   const hb=all().filter(n=>n.tipo==='habito'&&n.estado!=='archivo'&&habToday(n)),hd=hb.filter(h=>(h.hechos||[]).includes(t)).length;const dg=diario(t);
   const b=(id,k,l)=>`<button data-dc="${esc(id)}|${k}">${l}</button>`;
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="dcclose" aria-label="Atrás">${ARW}</button><span class="tag">${t===today()?'hoy':'ayer · '+fdate(t).toLowerCase()}</span></div><div class="ttl">Cerrar el día</div>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="dcclose" aria-label="Atrás">${ARW}</button><span class="tag">${t===today()?'hoy':fdate(t).toLowerCase()}</span></div><div class="ttl">Cerrar el día</div>
   <div class="drep" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px"><div><b>${done.length}</b><span>${done.length===1?'tarea hecha':'tareas hechas'}</span></div><div><b>${open.length}</b><span>sin terminar</span></div><div><b>${hd}/${hb.length}</b><span>hábitos</span></div></div>
   <h2>Sin terminar<span>${open.length}</span></h2>${open.map(n=>`<div class="row dcr"><div class="rb"><div class="rt">${esc(plain(n.text))}</div>${n.fecha<t?`<div class="meta late">Desde ${fdate(n.fecha).toLowerCase()}</div>`:''}<div class="opts dco">${b(n.id,'hecho','Hecho')}${b(n.id,'man','Mañana')}<label class="dcd">Otro día<input type="date" data-dcdate="${esc(n.id)}" min="${addDays(t,1)}"></label>${b(n.id,'alg','Algún día')}</div></div></div>`).join('')||empty('Todo lo de este día está hecho.')}
   <h2>Nota del día</h2><textarea class="diar" data-diario="${t}" rows="4" placeholder="¿Cómo te ha ido? ¿Qué has aprendido?">${esc(dg?dg.body||'':'')}</textarea>
