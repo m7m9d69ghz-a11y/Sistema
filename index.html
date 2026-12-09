@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v129"><title>Sistema</title>
+<meta name="sysver" content="v130"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1780,7 +1780,7 @@ function rvWeekAhead(sem){const t=today(),days=[1,2,3,4,5,6,7].map(k=>addDays(t,
     return head+(rows||'<p class="meta" style="margin:2px 0 10px">Nada previsto.</p>')};
   const nNoH=sem.filter(n=>isTask(n)&&!n.hora).length;
   return`<div class="rvg"><p><b>Repasa tus próximos 7 días</b> y deja cada uno realista:</p><ol><li><b>¿Falta algo?</b> Una cita, un turno, algo que sabes que va a pasar. Apúntalo abajo.</li><li><b>¿Cabe todo?</b> Las tareas sin hora en días llenos se te pasan: ponles hora en un hueco libre.${nNoH?` <span class="late">Tienes ${nNoH} sin hora.</span>`:''}</li><li><b>¿Hay que preparar algo antes?</b> Si un día necesita algo previo, apúntalo para el día anterior.</li></ol><p class="meta">Toca cualquier cosa para cambiarla; al cerrarla vuelves aquí.</p></div>
-  <input class="qin rvadd" data-rvadd placeholder="Añadir lo que falte, ej.: dentista viernes 10:00" enterkeyhint="done" autocomplete="off">
+  <input class="rvadd" data-rvadd placeholder="Añadir lo que falte, ej.: dentista viernes 10:00" enterkeyhint="done" autocomplete="off">
   ${days.map(bd).join('')}`}
 function rvWeek(){
   const t=today(),w=addDays(t,7);
