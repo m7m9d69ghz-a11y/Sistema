@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v130"><title>Sistema</title>
+<meta name="sysver" content="v131"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -797,7 +797,8 @@ function vCal(){
   const title=cm==='mes'?ML[dt.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+dt.getFullYear():cm==='semana'?`${toDate(mon).getDate()} ${MN[toDate(mon).getMonth()]} – ${toDate(week[6]).getDate()} ${MN[toDate(week[6]).getMonth()]}`:longDate(d);
   const head=`<div class="calh"><strong>${title}</strong><div class="nav"><button data-cw="-${step}" aria-label="${lbl[0]}">‹</button><button data-cd="${t}">Hoy</button><button data-cw="${step}" aria-label="${lbl[1]}">›</button></div></div>`;
   if(cm==='semana'){
-    return head+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="${x===t?'tdh':''}"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><button data-cd="${x}" data-cm="dia">Ver día</button></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('');
+    const prevT=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<addDays(mon,0)).length;
+    return head+(prevT?`<div class="bar" style="margin:-4px 0 6px"><button class="link" data-turep="${mon}">Repetir los turnos de la semana pasada</button></div>`:'')+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="${x===t?'tdh':''}"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><button data-cd="${x}" data-cm="dia">Ver día</button></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('');
   }
   if(cm==='mes'){
     const first=new Date(dt.getFullYear(),dt.getMonth(),1),start=addDays(ymd(first),-((first.getDay()+6)%7));
@@ -813,7 +814,7 @@ function vCal(){
   return`${head}
   <div class="wk">${week.map(x=>{const xd=toDate(x);return`<button data-cd="${x}" class="${x===d?'sel':''} ${x===t?'td':''} ${onDay(x).length?'has':''}">${DN[xd.getDay()]}<b>${xd.getDate()}</b></button>`}).join('')}</div>
   ${untimed.length||bdays(d).length?`<h2>Sin hora</h2>${bdays(d).map(n=>bdRow(n,d)).join('')}${list(untimed,{date:false})}`:''}
-  <h2>Horario<button data-act="newblk">Nuevo bloque</button></h2>
+  <h2>Horario<span style="display:flex;gap:14px"><button data-tunew="${d}">+ Turno</button><button data-act="newblk">Nuevo bloque</button></span></h2>
   <div class="grid" style="height:${(24-from)*H}px">${[...Array(24-from)].map((_,i)=>`<div class="hr" style="top:${i*H}px">${pad(i+from)}:00</div>`).join('')}
   ${d===t&&nm>=from*60?`<div class="now" style="top:${(nm-from*60)/60*H}px"></div>`:''}
   ${pos.map(({n,s,e,l})=>`<div class="ev${n.tipo==='bloque'||n.tipo==='turno'?' b':''} c-x" data-open="${esc(n.id)}" style="--ec:${n.tipo==='turno'?'var(--pt)':aCol(n.perfil)};top:${(s-from*60)/60*H+1}px;height:${(e-s)/60*H-2}px;left:calc(44px + (100% - 44px)*${l}/${L});width:calc((100% - 44px)/${L} - 3px)"><b>${esc(plain(n.text))}</b><span>${n.hora}${n.fin?'–'+n.fin:''}${n.tipo==='bloque'?' · '+bLbl(n):''}</span></div>`).join('')}</div>
@@ -836,7 +837,7 @@ function vSys(){
   if(S.bopen==='objetivo'||S.bopen==='meta')return vPObj();
   if(S.bopen&&SCH[S.bopen])return vProy();
   if(S.page){const pg=PAGES[S.page];if(pg){let h=pg(true);h=h.replace(/<h2><button class="hp" data-page="[^"]*">([^<]*)<span[^>]*> ›<\/span><\/button>/g,(m,tt)=>tt===PT[S.page]?'<h2 class="r0">':'<h2>'+tt);return`<div class="pg"><div class="hero"><h1>${PT[S.page]||''}</h1><p>${pageSum(S.page)}</p></div>${h}</div>`}}
-  if(!S.prof)return tabs+(getAreas().length?'':setupCard())+basesHome()+`<div class="bsc"><div class="row" data-goclean style="border-bottom:1px solid var(--line)"><div class="rb"><div class="rt">Limpieza${cleanData().total?` <span class="cnt">${cleanData().total}</span>`:''}</div><div class="meta">Cosas mal colocadas u olvidadas para revisar</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="historial" style="border-bottom:0"><div class="rb"><div class="rt">Historial</div><div class="meta">Lo que has completado</div></div><span class="meta" style="align-self:center">›</span></div></div>`;
+  if(!S.prof)return tabs+(getAreas().length?'':setupCard())+basesHome()+`<div class="bsc"><div class="row" data-goclean style="border-bottom:1px solid var(--line)"><div class="rb"><div class="rt">Limpieza${cleanData().total?` <span class="cnt">${cleanData().total}</span>`:''}</div><div class="meta">Cosas mal colocadas u olvidadas para revisar</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-pdopen style="border-bottom:1px solid var(--line)"><div class="rb"><div class="rt">Borrar proyectos</div><div class="meta">Elige varios y bórralos con sus tareas</div></div><span class="meta" style="align-self:center">›</span></div><div class="row" data-page="historial" style="border-bottom:0"><div class="rb"><div class="rt">Historial</div><div class="meta">Lo que has completado</div></div><span class="meta" style="align-self:center">›</span></div></div>`;
   const sBases=`${H('Bases','bases')}<div class="row" data-page="bases"><span class="dot"></span><div class="rb"><div class="rt">Todas tus bases de datos</div><div class="meta">Proyectos, tareas, notas, compras, deudas, turnos…</div></div><span class="meta" style="align-self:center">›</span></div>`;
 
   const t=today(),w=addDays(t,7),T=tasks();
@@ -1810,7 +1811,7 @@ function pushRet(){S.rets=S.rets||[];S.rets.push({view:S.view,vopen:S.vopen,sv:S
 function popRet(){const r=(S.rets||[]).pop();if(!r)return false;S.mode=null;Object.assign(S,{view:r.view,vopen:r.vopen,sv:r.sv,bt:r.bt,bopen:r.bopen,bf:r.bf,page:r.page,prof:r.prof});
   if(r.sh&&r.open&&S.nodes.get(r.open)){S.open=r.open;S.stack=r.stack;$('#sheet').hidden=false;renderSheet();render();requestAnimationFrame(()=>{$('#panel').scrollTop=r.ps;scrollTo(0,r.y)})}
   else{S.open=null;S.stack=[];$('#sheet').hidden=true;render();requestAnimationFrame(()=>scrollTo(0,r.y))}return true}
-document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v]')){S.rets=[];S.vopen=null}},true);
+document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v]')){S.rets=[];S.vopen=null;S.prof='';S.page='';S.bopen=''}},true);
 function openSearch(pre){S.open=null;S.mode='search';
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;if(pre){$('#q').value=pre;doSearch(pre)}else setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
@@ -1935,13 +1936,13 @@ function saveTF(){lsSet('sys.semana',JSON.stringify({tipos:S.tf.tipos,days:S.tf.
 function tipoTxt(x){return x.tramos.map(r=>r[0]+'–'+r[1]).join(' y ')}
 function openTipos(){const ts=getTipos();S.open=null;
   const tm=(k,v)=>`<input type="time" data-tt="${k}" value="${v||''}">`;
-  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="turnos" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Tipos de turno</div>
-  <p class="meta" style="margin-top:2px">Define tus horarios. Luego los eliges para cada día en «Mi semana».</p>
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">#turno</span></div><div class="ttl">Tipos de turno</div>
+  <p class="meta" style="margin-top:2px">Define tus horarios. Luego, en el Calendario, toca «+ Turno» en un día y elige uno.</p>
   ${ts.map((x,i)=>`<section class="blk"><div class="f" style="margin-top:12px"><label>Nombre</label><input data-tn="${i}" value="${esc(x.nombre)}"></div>
     <div class="f"><label>${x.tramos.length>1?'Primera parte':'Horario'}</label><div class="two">${tm(i+'-0-0',x.tramos[0][0])}${tm(i+'-0-1',x.tramos[0][1])}</div></div>
     ${x.tramos[1]?`<div class="f"><label>Segunda parte</label><div class="two">${tm(i+'-1-0',x.tramos[1][0])}${tm(i+'-1-1',x.tramos[1][1])}</div></div>`:''}
     <div class="bar" style="margin-top:10px"><button class="link" data-t2="${i}">${x.tramos[1]?'Quitar segunda parte':'Añadir segunda parte (partido)'}</button><button class="link" data-tdel="${i}" style="color:var(--late)">Eliminar</button></div></section>`).join('')}
-  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="tnew">Nuevo tipo</button><button class="btn" data-act="turnos">Listo</button></div>`;
+  <div class="cardf" style="justify-content:space-between"><button class="btn ghost" data-act="tnew">Nuevo tipo</button><button class="btn" data-act="close">Listo</button></div>`;
   $('#sheet').hidden=false}
 function openTurnos(){const f=tfInit(),ts=getTipos();S.open=null;
   const tm=(id,v)=>`<input type="time" id="${id}" value="${v||''}">`;
@@ -1995,7 +1996,8 @@ const PBL={metricas:'Métricas',tareas:'Tareas',pagos:'Próximos pagos',recursos
 const APRE={viaje:['ct:lugar','proyectos','semana','recursos','notas'],gestion:['tareas','seguimiento','pagos','recursos'],papel:['tareas','seguimiento','pagos','recursos'],tramite:['tareas','seguimiento','pagos','recursos'],redes:['proyectos','semana','notas','recursos'],contenido:['proyectos','semana','notas','recursos'],dinero:['pagos','dinero','deudas','objetivos','proyectos','notas'],finanz:['pagos','dinero','deudas','objetivos','proyectos','notas'],salud:['habitos','objetivos','proyectos','seguimiento','notas'],hogar:['compras','habitos','proyectos','seguimiento','notas'],casa:['compras','habitos','proyectos','seguimiento','notas'],trabajo:['horario','proyectos','seguimiento','semana','notas'],relacion:['personas','proyectos','seguimiento','notas'],aprend:['recursos','objetivos','proyectos','notas'],ocio:['ct:lugar','proyectos','semana','recursos','notas'],negocio:['metricas','camino','objetivos','proyectos','seguimiento','carta','personas','notas']};
 const PDEF={area:['cifras','tareas','objetivos','proyectos','seguimiento','semana','notas','recursos','bases'],personal:['cifras','objetivos','compras','habitos','horario','dinero','deudas','rutinas','seguimiento','proyectos','carta','semana','notas','bases'],negocio:['camino','objetivos','habitos','proyectos','seguimiento','semana','notas','bases'],todo:['cifras','objetivos','proyectos','seguimiento','semana','notas','bases']};
 const POFF={negocio:['semana','notas']};
-function panelCfg(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
+function panelCfg(pf){return panelCfg0(pf).filter(x=>x.k!=='camino'&&x.k!=='horario')}
+function panelCfg0(pf){const c=S.nodes.get('cfg-app')||{};const cur=(c.panels||{})[pf];const all_=Object.keys(PBL);
   const an=norm((getAreas().find(a=>a.id===pf)||{}).nombre||'');const pre=Object.keys(APRE).find(k=>an.split(/[^a-z0-9ñ]+/).some(w=>w.startsWith(k)));
   let list=cur?cur.filter(x=>PBL[x.k]):(PDEF[pf]||(pre?[...new Set(['cifras','tareas',...APRE[pre],...PDEF.area])]:PDEF.area)).map(k=>({k,on:!(POFF[pf]||[]).includes(k)}));
   for(const k of all_)if(!list.some(x=>x.k===k))list.push({k,on:k==='recursos'||k==='tareas'});
@@ -2070,6 +2072,7 @@ function vEstr(){const c=tcfg(),cnt=k=>all().filter(n=>(n.tipo===k||k==='gasto'&
     `${vistas().map(v=>`<div class="trow"><span style="flex:1" data-vopen="${esc(v.id)}">${esc(v.nombre)}<br><span class="meta">${esc(vtLbl(v.tipo))}${v.widget?' · en Inicio':''}</span></span><button class="link" data-vedit="${esc(v.id)}">Editar</button></div>`).join('')||'<p class="meta">Aún no tienes vistas. Créalas desde cualquier base con «+ Vista» o aquí.</p>'}<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-vnew="">+ Nueva vista</button></div>`)}
   ${sec('plantillas','Plantillas',`Cosas que repites, guardadas una vez: un proyecto con sus tareas o una nota con su estructura. Úsalas para crear con un toque.`,`${tpls().length} ${tpls().length===1?'plantilla':'plantillas'}`,
     `${tpls().map(t=>`<div class="trow"><span style="flex:1">${esc(t.nombre)}<br><span class="meta">${t.tipo==='nota'?'Nota':'Proyecto · '+(t.items||[]).length+' tareas'}</span></span><button class="link" data-tpluse="${esc(t.id)}">Usar</button><button class="link" data-tpledit="${esc(t.id)}">Editar</button></div>`).join('')||'<p class="meta">Aún no tienes plantillas. Guarda un proyecto o una nota como plantilla, o créala aquí.</p>'}<div class="cardf" style="justify-content:flex-start"><button class="btn ghost" data-tplnew>+ Nueva plantilla</button></div>`)}
+  ${sec('turnos','Turnos',`Los tipos de turno que eliges al añadir un turno desde el Calendario (por ejemplo, Turno de mañana de 8 a 16, o un partido con dos tramos).`,`${getTipos().length} tipos`,`${getTipos().map(x=>`<div class="trow"><span style="flex:1">${esc(x.nombre)}</span><span class="meta">${tipoTxt(x)}</span></div>`).join('')}<p style="margin-top:10px"><button class="btn ghost" data-act="tipos">Editar tipos de turno</button></p>`)}
   ${sec('listas','Listas',`Las opciones que eliges en los desplegables. Cambia un nombre tocándolo, ordénalas con las flechas o añade nuevas. Si cambias un nombre, se actualiza también en todo lo que ya lo usaba.`,`Contextos y categorías`,
     `${lsEd('ctx','Contextos de las tareas','Dónde o con qué haces cada tarea. Sirven para filtrar en Hoy.',getCtx())}${lsEd('gcat','Categorías de gastos','En qué gastas. Salen al apuntar un gasto.',gcats())}${lsEd('icat','Categorías de ingresos','De dónde viene el dinero. Salen al apuntar un ingreso.',icats())}<p class="meta">Las secciones de la compra se cambian en la compra → Productos → Secciones.</p>`)}
   ${sec('bases','Bases y conexiones',`Las bases son tablas con todas las entradas de cada tipo, para verlas, filtrarlas y ordenarlas. Las conexiones son la cuenta, Claude y las copias de seguridad.`,`Tablas y ajustes`,
@@ -3017,6 +3020,33 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rvh||!t.value)return;e.stopImmediatePropagation();t._rr=()=>{const n=S.nodes.get(t.dataset.rvh);if(n&&t.value){save({...n,hora:t.value});toast('Hora puesta: '+t.value)}if(S.rv!=null)renderReview()}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.rvadd===undefined)return;e.preventDefault();const v=t.value.trim();if(!v)return;capture(v);toast('Añadido');renderReview();setTimeout(()=>{const i=document.querySelector('[data-rvadd]');if(i)i.focus()},50)},true);
 document.addEventListener('click',e=>{if(S.rv!=null&&e.target.closest('#panel [data-open]')&&!e.target.closest('input,label'))S.rvRet=true},true);
+function openTuPick(d){const ts=getTipos(),o0=document.querySelector('.ppov');if(o0)o0.remove();const o=document.createElement('div');o.className='ppov';
+  o.innerHTML=`<div class="ppbox"><div class="q" style="margin:2px 2px 8px">Turno · ${fdate(d)}</div><div class="ppick"><div class="ppr">${ts.map((x,i)=>`<button data-tupick="${i}"><b>${esc(x.nombre)}</b><span>${tipoTxt(x)}</span></button>`).join('')}<button data-tupick="otro"><b>Otro horario</b><span>Elige las horas</span></button></div>
+  <div class="tuo" hidden><div class="two" style="margin-top:8px"><input type="time" id="tuo1" value="09:00"><input type="time" id="tuo2" value="17:00"></div><button class="btn" data-tupick="otrook" style="width:100%;margin-top:8px">Crear turno</button></div>
+  <p class="meta" style="margin:10px 2px 0">Tus tipos de turno se editan en Sistema → Personalizar → Turnos.</p></div></div>`;
+  o.addEventListener('click',e=>{if(e.target===o){o.remove();return}const b=e.target.closest('[data-tupick]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.tupick;
+    if(v==='otro'){o.querySelector('.tuo').hidden=false;return}
+    let ints=[];if(v==='otrook'){const a=o.querySelector('#tuo1').value,b2=o.querySelector('#tuo2').value;if(!a||!b2)return;ints=[['Turno',a,b2]]}else{const x=ts[+v];ints=x.tramos.map(r=>[x.nombre,r[0],r[1]])}
+    for(const[nm,a,b2]of ints)save(newNode({text:nm,tipo:'turno',perfil:S.fp||null,fecha:d,hora:a,fin:b2,estado:'pendiente'}));o.remove();render();toast('Turno añadido')});
+  document.body.appendChild(o)}
+document.addEventListener('click',e=>{let el;if(el=e.target.closest('[data-tunew]')){e.preventDefault();e.stopPropagation();openTuPick(el.dataset.tunew);return}
+  if(el=e.target.closest('[data-turep]')){e.preventDefault();e.stopPropagation();const mon=el.dataset.turep,src=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<mon);let k=0;const made=[];
+    for(const n of src){const f=addDays(n.fecha,7);if(all().some(x=>x.tipo==='turno'&&x.estado!=='archivo'&&x.fecha===f&&x.hora===n.hora))continue;const c=newNode({text:n.text,tipo:'turno',perfil:n.perfil||null,fecha:f,hora:n.hora,fin:n.fin,estado:'pendiente'});save(c);made.push(c.id);k++}
+    render();toast(k?k+(k===1?' turno copiado':' turnos copiados'):'Esta semana ya tiene esos turnos',k?()=>{made.forEach(del);render()}:null)}},true);
+/* ---------- borrar varios proyectos ---------- */
+function openPDel(){const ps=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo').sort((a,b)=>(a.perfil||'').localeCompare(b.perfil||'')||(a.fase||0)-(b.fase||0));S.pdsel=S.pdsel||new Set();
+  const tk=p=>all().filter(x=>x.proyecto===p.id&&x.tipo!=='proyecto').length;
+  const r=p=>`<label class="row selr" style="cursor:pointer"><input type="checkbox" data-pdsel="${esc(p.id)}" ${S.pdsel.has(p.id)?'checked':''}><div class="rb"><div class="rt">${esc(plain(p.text))}</div><div class="meta">${[p.perfil&&PL[p.perfil]?PL[p.perfil]:'',tk(p)?tk(p)+(tk(p)===1?' tarea':' tareas'):'sin tareas'].filter(Boolean).join(' · ')}</div></div></label>`;
+  const k=[...S.pdsel].length,nt=[...S.pdsel].reduce((a,id)=>{const p=S.nodes.get(id);return a+(p?tk(p):0)},0);
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button></div><div class="ttl">Borrar proyectos</div><p class="meta" style="margin-top:2px">Marca los que quieras borrar. Se borran con todas sus tareas y notas. Antes se guarda una copia por si te arrepientes.</p>
+  ${ps.map(r).join('')||empty('No tienes proyectos.')}
+  <div class="pf"><button class="btn ghost" data-act="close">Cancelar</button><button class="btn${k?' danger':''}" data-pddo ${k?'':'disabled'}>${S.pdsure?'Toca otra vez para borrar':k?`Borrar ${k} ${k===1?'proyecto':'proyectos'}${nt?' y '+nt+(nt===1?' tarea':' tareas'):''}`:'Borrar'}</button></div>`;
+  $('#sheet').hidden=false}
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.pdsel)return;e.stopImmediatePropagation();S.pdsel=S.pdsel||new Set();t.checked?S.pdsel.add(t.dataset.pdsel):S.pdsel.delete(t.dataset.pdsel);S.pdsure=false;openPDel()},true);
+document.addEventListener('click',e=>{let el;if(el=e.target.closest('[data-pdopen]')){e.preventDefault();e.stopPropagation();S.pdsel=new Set();S.pdsure=false;S.open=null;openPDel();return}
+  if(el=e.target.closest('[data-pddo]')){e.preventDefault();e.stopPropagation();if(!S.pdsure){S.pdsure=true;openPDel();return}
+    exportSilent();const ids=[...S.pdsel],gone=[];for(const id of ids){for(const x of all().filter(x=>x.proyecto===id&&x.tipo!=='proyecto')){gone.push({...x});del(x.id)}const p=S.nodes.get(id);if(p){gone.push({...p});del(id)}}
+    S.pdsel=new Set();S.pdsure=false;$('#sheet').hidden=true;render();toast(ids.length+(ids.length===1?' proyecto borrado':' proyectos borrados'),()=>{gone.forEach(save);render()})}},true);
 /* ---------- arranque ---------- */
 (function urlCap(){let q;try{q=new URLSearchParams(location.search).get('c')}catch(e){}if(!q||!q.trim())return;
   try{history.replaceState(null,'',location.pathname)}catch(e){}
