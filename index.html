@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v74"><title>Sistema</title>
+<meta name="sysver" content="v75"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -199,7 +199,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .hfil{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px}.hfs{font:inherit;font-size:13px;padding:6px 8px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--mut);max-width:31%}.hfs.on{border-color:var(--ink);color:var(--ink);font-weight:600}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .diar{width:100%;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--soft);color:var(--ink);resize:vertical}
-.old{color:var(--late);opacity:.8}.dread{font-size:15px;line-height:1.5;padding:2px 0 12px;white-space:normal}.dlog{margin-top:8px}.dlog summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}
+.old{color:var(--late);opacity:.8}.ppick{width:100%;margin-top:4px}.ppick .qin{width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}.ppr{margin:6px 0}.ppr button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px;color:var(--ink)}.ppr button b{font-weight:500}.ppr button span{color:var(--mut);font-size:13px}.dread{font-size:15px;line-height:1.5;padding:2px 0 12px;white-space:normal}.dlog{margin-top:8px}.dlog summary{font-size:14px;color:var(--mut);padding:6px 0;cursor:pointer}
 .guide{padding-left:20px;line-height:1.5}
 .gd{border-bottom:1px solid var(--line)}.gd summary{font-size:17px;font-weight:600;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between}.gd summary::after{content:'+';color:var(--mut);font-weight:400}.gd[open] summary::after{content:'–'}.gd summary::-webkit-details-marker{display:none}
 .gdb{padding:0 0 14px;font-size:15px;line-height:1.5}.gdb p{margin:0 0 8px}.gdb ol{margin:0 0 8px;padding-left:20px}
@@ -711,10 +711,18 @@ const bdRow=(n,d)=>{const y=+d.slice(0,4)-(+n.cumple.slice(0,4));return`<div cla
 function inAge(n){const d=n.dia||today(),k=Math.round((toDate(today())-toDate(d))/864e5);return k>3?`<span class="old">hace ${k} días</span>`:fdate(d)}
 function mkProj(name,area){const p=newNode({text:name.trim(),tipo:'proyecto',estado:'activo',perfil:area&&area!=='none'?area:null,sinArea:!area||area==='none'});save(p);toast('Proyecto creado');return p.id}
 window.addEventListener('change',e=>{const t=e.target;if(t.tagName!=='SELECT'||t.value!=='__new'||!(t.dataset.f==='proyecto'||t.dataset.pf==='proyecto'))return;e.stopImmediatePropagation();S.newProj=t.dataset.f?'f':'pf';if(S.newProj==='f')renderSheet();else render();setTimeout(()=>{const i=document.querySelector('[data-newproj]');if(i)i.focus()},60)},true);
-function doNewProj(i){const v=i.value.trim(),k=i.dataset.newproj;S.newProj=null;if(!v){k==='f'?renderSheet():render();return}
-  if(k==='f'){const n=S.nodes.get(S.open);if(n){const id=mkProj(v,n.perfil);save({...S.nodes.get(n.id),proyecto:id})}renderSheet()}else{S.proc.proyecto=mkProj(v,S.proc.perfil);render()}}
+function ppick(k){return`<div class="ppick"><input class="qin" data-newproj="${k}" placeholder="Busca o escribe un nombre nuevo" enterkeyhint="done" autocomplete="off"><div class="ppr">${ppres(k,'')}</div><button class="link" data-ppcancel="${k}">Cancelar</button></div>`}
+function ppres(k,q){const x=norm(q.trim()),ps=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&n.estado!=='hecho'&&(!x||norm(plain(n.text)).includes(x))).sort((a,b)=>(b.upd||b.creado)-(a.upd||a.creado)).slice(0,8);
+  const ex=ps.some(n=>norm(plain(n.text))===x);return ps.map(n=>`<button data-pickproj="${esc(n.id)}" data-k="${k}"><b>${esc(plain(n.text))}</b>${n.perfil&&PL[n.perfil]?`<span>${esc(PL[n.perfil])}</span>`:''}</button>`).join('')+(x&&!ex?`<button data-pcreate="${k}"><b>+ Crear «${esc(q.trim())}»</b><span>Proyecto nuevo</span></button>`:'')+(!ps.length&&!x?'<p class="meta">Aún no tienes proyectos. Escribe un nombre para crearlo.</p>':'')}
+function pickProj(k,id){S.newProj=null;if(k==='f'){const n=S.nodes.get(S.open);if(n)save({...n,proyecto:id});renderSheet()}else{S.proc.proyecto=id;render()}}
+function doNewProj(i){const v=i.value.trim(),k=i.dataset.newproj;if(!v)return;const m=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&norm(plain(n.text))===norm(v))[0];
+  if(m)return pickProj(k,m.id);const area=k==='f'?(S.nodes.get(S.open)||{}).perfil:S.proc.perfil;pickProj(k,mkProj(v,area))}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||!t.dataset.newproj)return;e.preventDefault();doNewProj(t)},true);
-document.addEventListener('focusout',e=>{const t=e.target;if(t.dataset&&t.dataset.newproj&&S.newProj)setTimeout(()=>{if(S.newProj&&document.contains(t))doNewProj(t)},150)},true);
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.newproj)return;const r=t.parentElement.querySelector('.ppr');if(r)r.innerHTML=ppres(t.dataset.newproj,t.value)},true);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.ppick button'))e.preventDefault()},true);
+document.addEventListener('click',e=>{let el;if(el=e.target.closest('[data-pickproj]')){e.stopPropagation();e.preventDefault();pickProj(el.dataset.k,el.dataset.pickproj);return}
+  if(el=e.target.closest('[data-pcreate]')){e.stopPropagation();e.preventDefault();const i=el.closest('.ppick').querySelector('[data-newproj]');doNewProj(i);return}
+  if(el=e.target.closest('[data-ppcancel]')){e.stopPropagation();e.preventDefault();const k=el.dataset.ppcancel;S.newProj=null;k==='f'?renderSheet():render()}},true);
 function nextIn(cur){const it=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)&&n.id!==cur).sort((a,b)=>b.creado-a.creado);return it[0]||null}
 function goNextIn(cur,msg,undo){const nx=nextIn(cur);if(nx){S.proc={};openProc(nx.id);const k=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).length;toast(msg+' · quedan '+k,undo)}else{S.procOpen=null;$('#sheet').hidden=true;render();toast(msg+' · Inbox vacío',undo)}}
 function openProc(id){S.open=null;S.procOpen=id;S.tq='';drawProc();setTimeout(()=>{const q=document.querySelector('[data-tq]');if(q&&!S.proc.tipo)q.focus()},80)}
@@ -860,7 +868,7 @@ function sheetHTML(n){
   if(n.tipo==='cita')f+=fr('Lugar',`<input data-f="lugar" value="${esc(n.lugar||'')}" placeholder="Dónde">`)+fr('Con',`<input data-f="con" value="${esc(n.con||'')}" placeholder="Con quién">`);
   if(n.tipo==='compra')f+=fr('Cantidad',`<input data-f="cant" value="${esc(n.cant||'')}" placeholder="Ej. 2, 1 kg">`);
   if(n.tipo==='nota'||n.tipo==='recurso')f+=temaList()+fr('Tema',`<input data-f="tema" list="temas" value="${esc(n.tema||'')}" placeholder="Sin tema">`)+fr('Idea clave',`<textarea data-f="clave" rows="2" placeholder="Lo esencial, en una frase">${esc(n.clave||'')}</textarea>`);
-  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',S.newProj==='f'?`<input class="qin" data-newproj="f" placeholder="Nombre del proyecto nuevo" enterkeyhint="done" style="text-align:left">`:`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}<option value="__new">+ Nuevo proyecto…</option></select>`);
+  if(task||n.tipo==='nota'||n.tipo==='recurso')f+=fr('Proyecto',S.newProj==='f'?ppick('f'):`<select data-f="proyecto" class="rel"><option value="">Ninguno</option>${projs.map(x=>`<option value="${esc(x.id)}" ${n.proyecto===x.id?'selected':''}>${esc(plain(x.text))}</option>`).join('')}<option value="__new">Buscar o crear…</option></select>`);
   const par=n.parent&&S.nodes.get(n.parent);
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
   let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)||(n.tipo==='bloque'&&n.cont==='compra')?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
@@ -2536,7 +2544,7 @@ function procRows(n){let P=S.proc;const t=today();
   const cu=[['','Sin fecha'],['hoy','Hoy'],['man','Mañana'],['fecha','Elegir fecha…'],['alg','Algún día']],cv=P.someday?'alg':!P.fecha?'':P.fecha===t?'hoy':P.fecha===addDays(t,1)?'man':'fecha';
   const cuando=l=>R(l,cv==='fecha'?fdate(P.fecha):lab(cu,cv),`<select data-pcuando>${cu.map(([v,x])=>`<option value="${v}" ${cv===v?'selected':''}>${x}</option>`).join('')}</select>`,!cv)+(cv==='fecha'||S.pcf?D('fecha','Fecha'):'');
   const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(P.perfil==='none'||!P.perfil||x.perfil===P.perfil)),po=[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])];
-  const proj=S.newProj==='pf'?`<label class="qrow"><span>Proyecto</span><input class="qin" data-newproj="pf" placeholder="Nombre del proyecto nuevo" enterkeyhint="done"></label>`:R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',[...po,['__new','+ Nuevo proyecto…']]),!P.proyecto);
+  const proj=S.newProj==='pf'?`<div class="qrow" style="display:block"><span>Proyecto</span>${ppick('pf')}</div>`:R('Proyecto',lab(po,P.proyecto,'Ninguno'),S_('proyecto',[...po,['__new','Buscar o crear…']]),!P.proyecto);
   if(ty==='tarea'){const ro=REP;r+=cuando('Cuándo')+(cv&&cv!=='alg'?H('hora','Hora'):'')+proj+D('limite',P.rep?'Repetir hasta':'Límite',P.rep?'Siempre':'Sin límite')+R('Se repite',lab(ro,P.rep||'','No se repite'),S_('rep',ro),!P.rep);
     const co=[['','—'],...getCtx().map(c=>[c,c])],tio=[['','—'],...TIEMPOS],eo=[['','—'],...ENERG];r+=R('Contexto',lab(co,P.ctx),S_('ctx',co),!P.ctx)+R('Tiempo',lab(tio,P.tiempo),S_('tiempo',tio),!P.tiempo)+R('Energía',lab(eo,P.energia),S_('energia',eo),!P.energia)}
   else if(ty==='proyecto')r+=T('primera','Primera tarea','La siguiente acción')+(P.primera?cuando('Cuándo'):'');
