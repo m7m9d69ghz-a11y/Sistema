@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v132"><title>Sistema</title>
+<meta name="sysver" content="v133"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1418,7 +1418,7 @@ function openSettings(){
   <div class="ttl">Ajustes</div>
   ${G('cuenta','Cuenta','Sesión y sincronización',sbOn()?acctHTML().replace('<h2>Tu cuenta</h2>',''):soon('Iniciar sesión','Guarda tus datos en la nube y úsalos en todos tus dispositivos')+soon('Sincronizar entre dispositivos'))}
   ${G('general','General','Pantalla de inicio, semana e idioma',`<div class="f"><label for="stv">Al abrir la app, mostrar</label><select id="stv">${[['inbox','Inbox'],['hoy','Hoy'],['home','Inicio'],['cal','Calendario'],['proy','Sistema']].map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></div>
-    <div class="f"><label for="dend">El día termina a las</label><select id="dend">${[['22','22:00'],['23','23:00'],['24','00:00'],['26','02:00']].map(([v,l])=>`<option value="${v}" ${de===v?'selected':''}>${l}</option>`).join('')}</select></div>
+    ${(()=>{const[ds,dE]=dayWin(),o=(a,b,cur)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(`<option value="${m}" ${m===cur?'selected':''}>${hmm(m)}</option>`);return r.join('')};return`<div class="f"><label>Tu día (lo que no duermes)</label><div class="two"><select id="dstart">${o(300,720,ds)}</select><select id="dend2">${o(1260,1620,dE)}</select></div><p class="meta" style="margin-top:4px">El resto es sueño: no cuenta como tiempo libre en el resumen de Hoy.</p></div>`})()}
     ${soon('La semana empieza en','Lunes')}${soon('Idioma','Español')}`)}
   ${G('apariencia','Apariencia','Tema, texto y colores',`<div class="f"><label for="theme">Tema</label><select id="theme"><option value="">Automático (como el iPhone)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>${soon('Tamaño del texto')}${soon('Color de acento')}${soon('Icono de la app')}`)}
   ${G('avisos','Notificaciones','Avisos de citas, tareas y revisiones',`${sw('Citas y tareas con hora','Te avisa antes de que empiecen')}${sw('Antelación','15 minutos')}${sw('Límites que vencen')}${sw('Revisión semanal')}${sw('Resumen de la mañana')}<p class="meta">Se activarán cuando conectemos las cuentas en la nube.</p>`)}
@@ -1777,7 +1777,7 @@ function hoyBanners(){
 function rvSteps(){if(S.rk==='mes')return rvMes();if(S.rk==='tri')return rvTri();return rvWeek()}
 function rvGaps(d){const L=all().filter(n=>vis(n)&&n.fecha===d&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&(isAg(n)||n.tipo==='cita'));
   const iv=L.map(n=>{const a=mins(n.hora);let b=n.fin?mins(n.fin):a+(+n.tiempo||60);if(b<=a)b=24*60;return[a,b]}).sort((x,y)=>x[0]-y[0]);
-  const g=[];let cur=8*60;for(const[a,b]of iv){if(a-cur>=30)g.push([cur,a]);cur=Math.max(cur,b)}if(24*60-cur>=30)g.push([cur,24*60]);
+  const[ds,dE]=dayWin(),g=[];let cur=ds;for(const[a,b]of iv){if(a>=dE)break;if(a-cur>=30)g.push([cur,a]);cur=Math.max(cur,b)}if(dE-cur>=30)g.push([cur,dE]);
   const hh=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);return g.map(([a,b])=>hh(a)+'–'+hh(b))}
 function rvWeekAhead(sem){const t=today(),days=[1,2,3,4,5,6,7].map(k=>addDays(t,k));
   const bd=d=>{const L=sem.filter(n=>n.fecha===d),noH=L.filter(n=>isTask(n)&&!n.hora),gp=rvGaps(d);
@@ -2882,20 +2882,22 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if
   save({...n,top:today(),topO:Date.now(),fecha:n.fecha||today()});toast('Entre las 3 importantes de hoy')},true);
 function spanM(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=h1*60+m1,y=h2*60+m2;if(y<=x)y=1440;return y-x}
 function fmtM(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+' h y '+r+' min':h+' h'):r+' min'}
-function dayReport(){const t=today(),now=new Date(),nm=now.getHours()*60+now.getMinutes();
+function dayWin(){let a=null,b=null;try{a=localStorage.getItem('sys.daystartm');b=localStorage.getItem('sys.dayendm')}catch(e){}return[a!=null?+a:480,b!=null?+b:1380]}
+function hmm(m){return pad(Math.floor(m/60)%24)+':'+pad(m%60)}
+function dayReport(){const t=today(),now=new Date(),nm0=now.getHours()*60+now.getMinutes(),[ds,dE]=dayWin(),nm=Math.max(nm0,ds);
   const T=tasks().filter(n=>n.fecha===t&&n.estado!=='hecho');const TL0=T.filter(n=>{const b=blkOf(n);return!(b&&b.hora&&b.fecha===t)}),est=TL0.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0),sin=TL0.filter(n=>!n.tiempo).length;
   const fixed=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const s=n.hora.split(':').map(Number),st=s[0]*60+s[1],en=n.fin?st+spanM(n.hora,n.fin):st+60;return[Math.max(st,nm),en]}).filter(([a,b])=>b>a);
-  let de=24;try{de=+(localStorage.getItem('sys.dayend')||24)}catch(e){}const end=de*60,busy=(()=>{let m=0,c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c);if(y>a){m+=y-a;c=y}}return m})(),free=Math.max(0,end-nm-busy);
+  const end=dE,busy=(()=>{let m=0,c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c);if(y>a){m+=y-a;c=y}}return m})(),free=Math.max(0,end-nm-busy);
   if(!T.length&&!busy)return'';
   const over=est>free,span=Math.max(1,end-nm),pc=m=>Math.max(0,Math.min(100,(m-nm)/span*100));
   const iv=(()=>{const L=[];let c=-1;for(const[x,y]of fixed.map(([x,y])=>[x,Math.min(y,end)]).sort((p,q)=>p[0]-q[0])){const a=Math.max(x,c,nm);if(y>a){if(L.length&&a<=L[L.length-1][1])L[L.length-1][1]=y;else L.push([a,y]);c=y}}return L})();
   const segs=[];for(const[x,y]of iv)segs.push(`<i class="b" style="left:${pc(x)}%;width:${pc(y)-pc(x)}%"></i>`);
   {let left=est,cur=nm;for(const[x,y]of[...iv,[end,end]]){if(left<=0)break;const g=Math.min(x,end)-cur;if(g>0){const u=Math.min(g,left);segs.push(`<i class="t" style="left:${pc(cur)}%;width:${pc(cur+u)-pc(cur)}%"></i>`);left-=u}cur=Math.max(cur,y)}}
-  const hh=de>=24?'00:00':de+':00';
-  const msg=over?`Para tus tareas sin bloque necesitas unos <b>${fmtM(est)}</b>, pero solo te quedan <b>${fmtM(free)}</b> libres.`:est?`Para tus tareas sin bloque necesitas unos <b>${fmtM(est)}</b>. Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`:`Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`;
+  const hh=hmm(end);
+  const asleep=nm0<ds;const msg=asleep&&!over?`Tu día empieza a las ${hmm(ds)}. Tendrás <b>${fmtM(free)}</b> libres hasta las ${hh}${est?`, y tus tareas sin bloque necesitan unos <b>${fmtM(est)}</b>`:''}.`:over?`Para tus tareas sin bloque necesitas unos <b>${fmtM(est)}</b>, pero solo te quedan <b>${fmtM(free)}</b> libres.`:est?`Para tus tareas sin bloque necesitas unos <b>${fmtM(est)}</b>. Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`:`Te quedan <b>${fmtM(free)}</b> libres hasta las ${hh}.`;
   const evs=all().filter(n=>vis(n)&&n.fecha===t&&n.hora&&n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo==='turno'||n.tipo==='cita'||n.tipo==='bloque')).map(n=>{const st=mins(n.hora);return{n,st,en:n.fin?st+spanM(n.hora,n.fin):st+60}}).sort((a,b)=>a.st-b.st);
-  const cur=evs.find(x=>x.st<=nm&&x.en>nm),nx=evs.find(x=>x.st>nm),nm2=x=>esc(plain(x.n.text)),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
-  const nowL=cur?`Ahora: <b>${nm2(cur)}</b> hasta las ${hm(cur.en)} (quedan ${fmtM(cur.en-nm)}).`:nx?`Lo próximo: <b>${nm2(nx)}</b> en ${fmtM(nx.st-nm)} (a las ${nx.n.hora}).`:'';
+  const cur=evs.find(x=>x.st<=nm0&&x.en>nm0),nx=evs.find(x=>x.st>nm0),nm2=x=>esc(plain(x.n.text)),hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
+  const nowL=cur?`Ahora: <b>${nm2(cur)}</b> hasta las ${hm(cur.en)} (quedan ${fmtM(cur.en-nm0)}).`:nx?`Lo próximo: <b>${nm2(nx)}</b> en ${fmtM(nx.st-nm0)} (a las ${nx.n.hora}).`:'';
   const noT=TL0.filter(n=>!n.tiempo),mov=TL0.filter(n=>!isTop(n));
   const xs=[];if(sin)xs.push(`<button class="link" data-drx="sin">${sin===1?'1 tarea no tiene':sin+' tareas no tienen'} tiempo estimado</button>`);if(over&&mov.length)xs.push(`<button class="link" data-drx="mov">Te faltan ${fmtM(est-free)}: mueve alguna a mañana</button>`);
   const tso=TIEMPOS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
@@ -2947,7 +2949,7 @@ function dayScore(d){const ids=planLog()[d]||[];const ns=ids.map(i=>S.nodes.get(
 function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(today(),i-6));const sc=days.map(d=>({d,...dayScore(d)}));const P=sc.reduce((a,x)=>a+x.p,0),D=sc.reduce((a,x)=>a+x.dn,0);
   return`<div class="wsc"><div class="wsch"><b>${P?Math.round(D/P*100)+' %':'—'}</b><span>Últimos 7 días: ${D} de ${P} planificadas</span></div><div class="wbars">${sc.map(x=>{const pc=x.p?Math.round(x.dn/x.p*100):0;return`<div><i style="height:${x.p?Math.max(4,pc):0}%"></i><small>${DIAS[toDate(x.d).getDay()].charAt(0)}</small></div>`}).join('')}</div></div>`}
 function chronic(){return tasks().filter(n=>(n.aplaz||0)>=3).sort((a,b)=>b.aplaz-a.aplaz)}
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='stv'){try{localStorage.setItem('sys.start',t.value)}catch(_){}toast('La app se abrirá en '+t.options[t.selectedIndex].text);return}if(t.id==='dend'){try{localStorage.setItem('sys.dayend',t.value)}catch(_){}toast('Guardado');render();return}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='stv'){try{localStorage.setItem('sys.start',t.value)}catch(_){}toast('La app se abrirá en '+t.options[t.selectedIndex].text);return}if(t.id==='dstart'||t.id==='dend2'){try{localStorage.setItem(t.id==='dstart'?'sys.daystartm':'sys.dayendm',t.value)}catch(_){}toast('Guardado');render();return}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sg')&&d.open){S.sgOpen=d.dataset.sg;document.querySelectorAll('details.sg[open]').forEach(x=>{if(x!==d)x.open=false})}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-hd]');if(!el)return;e.stopPropagation();e.preventDefault();const k=+el.dataset.hd;S.qt='hoy';S.hday=k===0?'':addDays(S.hday||today(),k);if(S.hday===today())S.hday='';render();scrollTo(0,0)},true);
 /* ---------- limpieza guiada ---------- */
