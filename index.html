@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v71"><title>Sistema</title>
+<meta name="sysver" content="v72"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -233,7 +233,9 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .padd{margin:8px 0 4px}
 #filt[hidden],#cart[hidden]{display:none}#cart{position:relative}.cnum{position:absolute;top:3px;right:1px;font-style:normal;font-size:10.5px;font-weight:600;color:var(--mut);line-height:1}.cnum[hidden]{display:none}
 .shs h2{margin-top:16px}.shr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.shr .sck{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;color:#fff}.shr.on .sck{background:#12B76A;border-color:#12B76A}.shr.on .stx{text-decoration:line-through;color:var(--mut)}.shr .stx{flex:1;font-size:16px}.shr .ssec{position:relative;flex:none;color:var(--mut);font-size:18px;width:30px;text-align:center}.shr .ssec select{position:absolute;inset:0;opacity:0;font-size:16px}
-.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bchips button{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;color:var(--ink)}.bchips button.on{background:var(--accs);color:var(--mut)}.bchips button i{font-style:normal;color:var(--mut);margin-left:6px}
+.bchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bchips button{border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:14px;color:var(--ink)}.bchips button.on{background:var(--accs);color:var(--mut)}.bchips button i{font-style:normal;color:var(--mut);margin-left:4px}.bchips button.sel{border-color:var(--ink)}
+.shr .stx small{display:block;font-size:12.5px;margin-top:1px}.she{display:flex;flex-direction:column;gap:6px;width:100%;padding:4px 0}.she input,.she select{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);min-width:0}.she2{display:flex;gap:6px}.she2>*{flex:1}.she2 .btn{flex:none}
+.secr{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--line)}.secr input{flex:1;font:inherit;font-size:16px;border:0;background:none;color:var(--ink);padding:6px 0;min-width:0}.secr button{width:30px;height:30px;border-radius:50%;color:var(--mut);font-size:16px}.secr button:disabled{opacity:.25}
 .tmw{display:flex;align-items:center;gap:8px}.tmw input{flex:1;min-width:0}.tmx{font-size:13px;color:var(--mut);padding:6px 8px;border-radius:8px;background:var(--soft)}
 .ohw{position:relative;flex:none;align-self:center}.ohw span{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:13px;color:var(--mut);pointer-events:none;border:1px solid var(--line);border-radius:9px;background:var(--bg)}.ohw:has(input:invalid) span{display:flex}
 .oht{width:96px;flex:none;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:9px;padding:5px 6px;background:var(--bg);color:var(--ink);align-self:center}.hbtn.ay{margin-right:6px;opacity:.8}
@@ -1043,7 +1045,7 @@ document.addEventListener('click',e=>{
   if(el=g('data-pk')){const k=el.dataset.pk,v=el.dataset.pv;S.proc[k]=k==='fecha'?(v||null):(S.proc[k]===v&&k!=='tipo'?null:v);render();return}
   if(el=g('data-sp')){const n=S.nodes.get(S.open);if(n)save({...n,perfil:el.dataset.sp,trabajo:el.dataset.sp==='personal'?!!n.trabajo:false});return}
   if(el=g('data-act')){const a=el.dataset.act,n=S.open&&S.nodes.get(S.open);
-    if(a==='close'){S.open=null;S.stack=[];renderSheet();render()}
+    if(a==='close'){if(S.ret&&popRet())return;S.open=null;S.stack=[];renderSheet();render()}
     else if(a==='back'){S.open=S.stack.pop();renderSheet()}
     else if(a==='arch'&&n){const prev={...n};save({...n,estado:n.estado==='archivo'?(n.tipo==='proyecto'?'activo':'pendiente'):'archivo'});if(prev.estado!=='archivo'){S.open=null;S.stack=[];renderSheet();toast('Archivado',()=>save(prev))}}
     else if(a==='process')process();
@@ -1289,34 +1291,51 @@ function autoSec(t){const x=snorm(t),m=appC().secMap||{};if(m[x])return m[x];con
   for(const[k,,kw]of SECS){const ks=kw.split(' ');if(ks.some(kk=>w.some(ww=>ww===kk||ww===kk+'s'||ww===kk+'es'||ww.startsWith(kk)&&kk.length>=5)))return k}return'otros'}
 const shopItems=()=>all().filter(n=>n.tipo==='compra'&&n.estado!=='archivo');
 const BASDEF=['Leche','Huevos','Pan','Fruta','Verdura','Pollo','Arroz','Pasta','Yogur','Café','Aceite','Papel higiénico'];
-const basicos=()=>appC().basicos||BASDEF;
-function addShop(t){t=t.trim();if(!t)return;const ex=shopItems().find(n=>snorm(n.text)===snorm(t));if(ex){if(ex.estado==='hecho')save({...ex,estado:'pendiente'});return}save(newNode({text:t,tipo:'compra',estado:'pendiente',perfil:null}))}
-function openShop(){S.open=null;S.shop=true;drawShop();$('#sheet').hidden=false}
-function drawShop(){const it=shopItems(),pend=it.filter(n=>n.estado!=='hecho'),got=it.filter(n=>n.estado==='hecho');
-  const sec=n=>n.sec||autoSec(n.text);const order=[...SECS.map(x=>x[0]),'otros'];
-  const opts=n=>order.map(k=>`<option value="${k}"${sec(n)===k?' selected':''}>${SECL[k]}</option>`).join('')+'<option value="__del">Quitar de la lista</option>';
-  const r=n=>`<div class="shr${n.estado==='hecho'?' on':''}"><button class="sck" data-shop="${esc(n.id)}" aria-label="${n.estado==='hecho'?'Desmarcar':'Comprado'}">${n.estado==='hecho'?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</button><span class="stx" data-shop="${esc(n.id)}">${esc(plain(n.text))}${n.cant?` <span class="meta">· ${esc(n.cant)}</span>`:''}</span><span class="ssec" aria-label="Sección">⋯<select data-ssec="${esc(n.id)}">${opts(n)}</select></span></div>`;
-  const groups=order.map(k=>[k,pend.filter(n=>sec(n)===k)]).filter(([,l])=>l.length);
-  const on=new Set(it.filter(n=>n.estado!=='hecho').map(n=>snorm(n.text)));
+const basicos=()=>(appC().basicos||BASDEF).map(b=>typeof b==='string'?{t:b}:b);
+const secList=()=>appC().secciones||[...SECS.map(x=>({k:x[0],l:x[1]})),{k:'otros',l:'Otros'}];
+const secLbl=k=>(secList().find(x=>x.k===k)||{l:'Otros'}).l;
+const secOf=n=>{const k=n.sec||autoSec(n.text);return secList().some(x=>x.k===k)?k:'otros'};
+function addShop(t,o={}){t=t.trim();if(!t)return;const ex=shopItems().find(n=>snorm(n.text)===snorm(t));if(ex){if(ex.estado==='hecho')save({...ex,estado:'pendiente'});return}save(newNode({text:t,tipo:'compra',estado:'pendiente',perfil:null,cant:o.cant||null,sec:o.sec||null,nota:o.nota||null}))}
+function openShop(){S.open=null;S.shop=true;S.shedit=null;S.bsel=null;drawShop();$('#sheet').hidden=false}
+function drawShop(){const it=shopItems(),pend=it.filter(n=>n.estado!=='hecho'),got=it.filter(n=>n.estado==='hecho'),sl=secList(),last=appC().lastShop||[];
+  const opts=n=>`<option value="">…</option><option value="__edit">Editar</option><optgroup label="Mover a">${sl.map(x=>`<option value="${esc(x.k)}">${esc(x.l)}</option>`).join('')}</optgroup><option value="__del">Quitar de la lista</option>`;
+  const chk=on=>on?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'';
+  const r=n=>S.shedit===n.id?`<div class="shr shed"><div class="she"><input data-she="text" value="${esc(plain(n.text))}" placeholder="Nombre"><div class="she2"><input data-she="cant" value="${esc(n.cant||'')}" placeholder="Cantidad"><input data-she="nota" value="${esc(n.nota||'')}" placeholder="Nota (marca, tamaño…)"></div><div class="she2"><select data-she="sec">${sl.map(x=>`<option value="${esc(x.k)}"${secOf(n)===x.k?' selected':''}>${esc(x.l)}</option>`).join('')}</select><button class="btn" data-shsave="${esc(n.id)}">Guardar</button></div></div></div>`
+    :`<div class="shr${n.estado==='hecho'?' on':''}"><button class="sck" data-shop="${esc(n.id)}" aria-label="${n.estado==='hecho'?'Desmarcar':'Comprado'}">${chk(n.estado==='hecho')}</button><span class="stx" data-shop="${esc(n.id)}">${esc(plain(n.text))}${n.cant?` <span class="meta">· ${esc(n.cant)}</span>`:''}${n.nota?`<small class="meta">${esc(n.nota)}</small>`:''}</span><span class="ssec" aria-label="Opciones">⋯<select data-ssec="${esc(n.id)}">${opts(n)}</select></span></div>`;
+  const groups=sl.map(x=>[x,pend.filter(n=>secOf(n)===x.k)]).filter(([,l])=>l.length);
+  const on=new Set(pend.map(n=>snorm(n.text)));const B=basicos();
+  const bform=S.bsel!=null&&B[S.bsel]?(b=>`<div class="she" style="margin:6px 0"><input data-bse="t" value="${esc(b.t)}" placeholder="Nombre"><div class="she2"><input data-bse="cant" value="${esc(b.cant||'')}" placeholder="Cantidad habitual"><select data-bse="sec">${sl.map(x=>`<option value="${esc(x.k)}"${(b.sec||autoSec(b.t))===x.k?' selected':''}>${esc(x.l)}</option>`).join('')}</select></div><div class="she2"><button class="btn ghost" data-bdel="${S.bsel}" style="color:var(--late)">Quitar básico</button><button class="btn" data-bsave="${S.bsel}">Guardar</button></div></div>`)(B[S.bsel]):'';
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="shclose" aria-label="Atrás">${ARW}</button><span class="tag">${pend.length?pend.length+' por comprar':'Lista vacía'}</span></div><div class="ttl">Compra</div>
   <input class="addin" data-shopadd placeholder="Añadir…" enterkeyhint="done" style="margin-top:8px">
-  <div class="shs">${groups.map(([k,l])=>`<h2>${SECL[k]}<span>${l.length}</span></h2>${l.map(r).join('')}`).join('')||'<p class="empty">No hay nada apuntado.</p>'}
+  <div class="shs">${groups.map(([x,l])=>`<h2>${esc(x.l)}<span>${l.length}</span></h2>${l.map(r).join('')}`).join('')||`<p class="empty">No hay nada apuntado.</p>${last.length?`<p><button class="btn ghost" data-act="shrep">Repetir la última compra · ${last.length}</button></p>`:''}`}
   ${got.length?`<h2>En la cesta<span>${got.length}</span></h2>${got.map(r).join('')}`:''}</div>
-  <details class="dlog" style="margin-top:14px"${S.bedit?' open':''}><summary>Básicos</summary><div class="bchips">${basicos().map(b=>`<button data-bas="${esc(b)}" class="${on.has(snorm(b))?'on':''}">${esc(b)}${S.bedit?'<i>×</i>':''}</button>`).join('')}</div>
+  ${got.length?`<div class="pf"><span></span><button class="btn" data-act="shdone">Compra hecha</button></div>`:''}
+  <details class="dlog" style="margin-top:14px"${S.bedit?' open':''}><summary>Básicos</summary><div class="bchips">${B.map((b,i)=>`<button data-bas="${i}" class="${on.has(snorm(b.t))?'on':''}${S.bedit&&S.bsel===i?' sel':''}">${esc(b.t)}${b.cant?` <i>${esc(b.cant)}</i>`:''}</button>`).join('')}</div>${bform}
   ${S.bedit?`<input class="addin" data-basadd placeholder="Añadir un básico…" enterkeyhint="done"><p><button class="link" data-act="bedit">Listo</button></p>`:`<p class="meta" style="margin:2px 0 0">Toca uno cuando se acabe y pasa a la lista. <button class="link" data-act="bedit">Editar básicos</button></p>`}</details>
-  ${got.length?`<div class="pf"><span></span><button class="btn" data-act="shdone">Compra hecha</button></div>`:''}`}
+  <details class="dlog"${S.secedit?' open':''}><summary>Secciones</summary>${sl.map((x,i)=>`<div class="secr"><input data-secren="${esc(x.k)}" value="${esc(x.l)}"><button data-secmv="${i}|-1" ${i?'':'disabled'} aria-label="Subir">↑</button><button data-secmv="${i}|1" ${i<sl.length-1?'':'disabled'} aria-label="Bajar">↓</button>${x.k==='otros'?'<span style="width:30px"></span>':`<button data-secdel="${esc(x.k)}" aria-label="Borrar sección">×</button>`}</div>`).join('')}
+  <input class="addin" data-secadd placeholder="Nueva sección…" enterkeyhint="done" style="margin-top:6px"><p class="meta">Ordénalas como los pasillos de tu súper. Lo de una sección borrada pasa a Otros.</p></details>`}
+const saveSecs=l=>{S.secedit=true;saveC({secciones:l})};
 document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-shop]')){stop();const n=S.nodes.get(el.dataset.shop);if(n)save({...n,estado:n.estado==='hecho'?'pendiente':'hecho'});drawShop();return}
-  if(el=e.target.closest('[data-bas]')){stop();const b=el.dataset.bas;if(S.bedit){saveC({basicos:basicos().filter(x=>x!==b)})}else{const ex=shopItems().find(n=>snorm(n.text)===snorm(b)&&n.estado!=='hecho');if(ex)save({...ex,estado:'archivo'});else addShop(b)}drawShop();return}
-  if(e.target.closest('[data-act="bedit"]')){stop();S.bedit=!S.bedit;drawShop();return}
-  if(e.target.closest('[data-act="shdone"]')){stop();const g=shopItems().filter(n=>n.estado==='hecho');for(const n of g)save({...n,estado:'archivo'});toast('Compra hecha');drawShop();return}
-  if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.bedit=false;$('#sheet').hidden=true;render();return}
+  if(el=e.target.closest('[data-shsave]')){stop();const n=S.nodes.get(el.dataset.shsave),v=k=>($('#panel [data-she="'+k+'"]')||{}).value||'';if(n){const tx=v('text').trim()||n.text,sec=v('sec');save({...n,text:tx,cant:v('cant').trim()||null,nota:v('nota').trim()||null,sec});saveC({secMap:{...(appC().secMap||{}),[snorm(tx)]:sec}})}S.shedit=null;drawShop();return}
+  if(el=e.target.closest('[data-bas]')){stop();const i=+el.dataset.bas,b=basicos()[i];if(!b)return;if(S.bedit){S.bsel=S.bsel===i?null:i}else{const ex=shopItems().find(n=>snorm(n.text)===snorm(b.t)&&n.estado!=='hecho');if(ex)save({...ex,estado:'archivo'});else addShop(b.t,{cant:b.cant,sec:b.sec})}drawShop();return}
+  if(el=e.target.closest('[data-bsave]')){stop();const i=+el.dataset.bsave,B=basicos(),v=k=>($('#panel [data-bse="'+k+'"]')||{}).value||'';if(B[i]){B[i]={t:v('t').trim()||B[i].t,cant:v('cant').trim()||null,sec:v('sec')||null};saveC({basicos:B})}S.bsel=null;drawShop();return}
+  if(el=e.target.closest('[data-bdel]')){stop();const i=+el.dataset.bdel,B=basicos();B.splice(i,1);saveC({basicos:B});S.bsel=null;drawShop();return}
+  if(e.target.closest('[data-act="bedit"]')){stop();S.bedit=!S.bedit;S.bsel=null;drawShop();return}
+  if(el=e.target.closest('[data-secmv]')){stop();const[i,d]=el.dataset.secmv.split('|').map(Number),l=secList().slice(),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];saveSecs(l);drawShop();return}
+  if(el=e.target.closest('[data-secdel]')){stop();const k=el.dataset.secdel;for(const n of shopItems().filter(n=>secOf(n)===k))save({...n,sec:'otros'});saveSecs(secList().filter(x=>x.k!==k));drawShop();return}
+  if(e.target.closest('[data-act="shdone"]')){stop();const g=shopItems().filter(n=>n.estado==='hecho');saveC({lastShop:g.map(n=>({t:plain(n.text),cant:n.cant||null,sec:n.sec||null,nota:n.nota||null}))});for(const n of g)save({...n,estado:'archivo'});toast('Compra hecha');drawShop();return}
+  if(e.target.closest('[data-act="shrep"]')){stop();for(const x of appC().lastShop||[])addShop(x.t,{cant:x.cant,sec:x.sec,nota:x.nota});toast('Lista repetida');drawShop();return}
+  if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.bedit=false;S.shedit=null;S.bsel=null;S.secedit=false;$('#sheet').hidden=true;render();return}
 },true);
 document.addEventListener('click',e=>{if(e.target.closest('#cart')){e.stopPropagation();e.preventDefault();openShop()}},true);
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('[data-shopadd],[data-basadd]'))return;e.preventDefault();const v=t.value.trim();if(!v)return;
-  if(t.matches('[data-shopadd]'))addShop(v);else{if(!basicos().some(x=>snorm(x)===snorm(v)))saveC({basicos:[...basicos(),v]})}drawShop();const n=$('#panel '+(t.matches('[data-shopadd]')?'[data-shopadd]':'[data-basadd]'));if(n)n.focus()},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.ssec)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.ssec);if(!n)return;
-  if(t.value==='__del'){save({...n,estado:'archivo'});toast('Quitado')}else{save({...n,sec:t.value});saveC({secMap:{...(appC().secMap||{}),[snorm(n.text)]:t.value}})}drawShop()},true);
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.matches||!t.matches('[data-shopadd],[data-basadd],[data-secadd]'))return;e.preventDefault();const v=t.value.trim();if(!v)return;let sel='[data-shopadd]';
+  if(t.matches('[data-shopadd]'))addShop(v);else if(t.matches('[data-basadd]')){sel='[data-basadd]';if(!basicos().some(x=>snorm(x.t)===snorm(v)))saveC({basicos:[...basicos(),{t:v}]})}else{sel='[data-secadd]';saveSecs([...secList(),{k:'c'+Date.now().toString(36),l:v}])}
+  drawShop();const n=$('#panel '+sel);if(n)n.focus()},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset)return;
+  if(t.dataset.secren!==undefined){e.stopImmediatePropagation();const v=t.value.trim();if(!v)return;saveSecs(secList().map(x=>x.k===t.dataset.secren?{...x,l:v}:x));return}
+  if(!t.dataset.ssec)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.ssec);if(!n)return;const v=t.value;
+  if(v==='__edit'){S.shedit=n.id}else if(v==='__del'){save({...n,estado:'archivo'});toast('Quitado')}else if(v){save({...n,sec:v});saveC({secMap:{...(appC().secMap||{}),[snorm(n.text)]:v}})}drawShop()},true);
 function secCompras(){const it=all().filter(n=>(n.tipo==='compra'||(n.tags||[]).includes('compra')&&isTask(n))&&n.estado!=='archivo'&&vis(n)).sort((a,b)=>a.creado-b.creado);
   return`${H('Compras','compras',`<span>${it.length||''}</span>`)}${list(it,{date:false})}${qa('compra','Añadir a la compra…')}`}
 function secDinero(full){
@@ -1480,7 +1499,7 @@ document.addEventListener('click',e=>{
   if(g('data-v')||g('data-p')||g('data-sv')){S.page='';S.bopen=''}
   if(el=g('data-bopen')){e.stopPropagation();S.bopen=S.bt=el.dataset.bopen;S.bf='abiertos';render();scrollTo(0,0);return}
   if(el=g('data-page')){e.stopPropagation();e.preventDefault();S.page=el.dataset.page;render();scrollTo(0,0);return}
-  if(el=g('data-gobt')){e.stopPropagation();S.sv='panel';S.bt=el.dataset.gobt;S.bopen=el.dataset.gobt;S.bf='abiertos';render();scrollTo(0,0);return}
+  if(el=g('data-gobt')){e.stopPropagation();pushRet();S.sv='panel';S.bt=el.dataset.gobt;S.bopen=el.dataset.gobt;S.bf='abiertos';render();scrollTo(0,0);return}
   if((el=g('data-act'))&&el.dataset.act==='pmore'){e.stopPropagation();S.pmore=true;render();return}
 },true);
 /* ---------- revisión semanal, plan del día, buscador, algún día, copias ---------- */
@@ -1522,6 +1541,11 @@ function rvWeek(){
 function renderReview(){const st=rvSteps(),i=Math.min(S.rv,st.length-1),[tt,body]=st[i];
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="rvclose" aria-label="Atrás">${ARW}</button><span class="tag">${S.rk==='mes'?'Mensual':S.rk==='tri'?'Trimestral':'Semanal'} · paso ${i+1} de ${st.length}</span></div><div class="ttl">${tt}</div><div class="pb" style="margin:6px 0 14px"><i style="width:${Math.round((i+1)/st.length*100)}%"></i></div>${body}
   <div class="pf"><button class="btn ghost" data-act="rvprev" ${i?'':'disabled'}>Atrás</button><button class="btn" data-act="${i===st.length-1?'rvdone':'rvnext'}">${i===st.length-1?'Terminar':'Siguiente'}</button></div>`;$('#sheet').hidden=false}
+function pushRet(){if(S.ret)return;S.ret={view:S.view,sv:S.sv,bt:S.bt,bopen:S.bopen,bf:S.bf,page:S.page,prof:S.prof,open:S.open,stack:[...(S.stack||[])],y:scrollY,ps:$('#panel').scrollTop,sh:!$('#sheet').hidden&&!!S.open}}
+function popRet(){const r=S.ret;if(!r)return false;S.ret=null;S.mode=null;Object.assign(S,{view:r.view,sv:r.sv,bt:r.bt,bopen:r.bopen,bf:r.bf,page:r.page,prof:r.prof});
+  if(r.sh&&r.open&&S.nodes.get(r.open)){S.open=r.open;S.stack=r.stack;$('#sheet').hidden=false;renderSheet();render();requestAnimationFrame(()=>{$('#panel').scrollTop=r.ps;scrollTo(0,r.y)})}
+  else{S.open=null;S.stack=[];$('#sheet').hidden=true;render();requestAnimationFrame(()=>scrollTo(0,r.y))}return true}
+document.addEventListener('click',e=>{if(e.target.closest('.tb [data-v]'))S.ret=null},true);
 function openSearch(pre){S.open=null;S.mode='search';
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">buscar</span></div><input id="q" class="ttl" placeholder="Buscar en todo…" autocomplete="off" enterkeyhint="search"><div id="qres"></div>`;$('#sheet').hidden=false;if(pre){$('#q').value=pre;doSearch(pre)}else setTimeout(()=>{const q=$('#q');if(q)q.focus()},50)}
 function doSearch(v){const q=norm(v.trim());const r=$('#qres');if(!r)return;if(q.length<2){r.innerHTML='';return}
@@ -1552,6 +1576,7 @@ document.addEventListener('input',e=>{if(e.target.id==='q')doSearch(e.target.val
 function refreshSheet(){if(S.rv!=null)renderReview();else if(S.plan)renderPlan()}
 function goBack(){
   const sh=$('#sheet');
+  if(S.ret&&(!sh.hidden&&(S.mode==='search'||!S.stack.length)||sh.hidden&&(S.bopen||S.prof||S.page))){popRet();return}
   if(!sh.hidden){
     if(S.open&&S.stack.length){S.open=S.stack.pop();renderSheet();return}
     if(S.rv!=null){S.rv=null}if(S.plan)S.plan=false;if(S.shop){S.shop=false;S.bedit=false}
@@ -1680,7 +1705,7 @@ document.addEventListener('click',e=>{let el;
   if(el=e.target.closest('[data-purgeall]')){e.stopPropagation();e.preventDefault();if(el.dataset.sure){purge(all().filter(n=>n.estado==='archivo'&&n.tipo!=='config').map(n=>n.id))}else{el.dataset.sure='1';el.textContent='Toca otra vez para vaciar';setTimeout(()=>{if(el.isConnected){delete el.dataset.sure;el.textContent='Vaciar archivo'}},3000)}}},true);
 document.addEventListener('click',e=>{let el;
   if(el=e.target.closest('[data-rmtag]')){e.stopPropagation();e.preventDefault();const n=S.nodes.get(S.open);if(n){save({...n,tags:(n.tags||[]).filter(x=>x!==el.dataset.rmtag)});renderSheet()}return}
-  if(el=e.target.closest('[data-tagsearch]')){e.stopPropagation();e.preventDefault();openSearch('#'+el.dataset.tagsearch);return}},true);
+  if(el=e.target.closest('[data-tagsearch]')){e.stopPropagation();e.preventDefault();pushRet();openSearch('#'+el.dataset.tagsearch);return}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.addtag!==undefined&&(e.key==='Enter'||e.key===' '||e.key===',')){e.preventDefault();const v=norm(t.value.replace(/[#,\s]/g,''));if(!v)return;const n=S.nodes.get(S.open);if(!n)return;
   save({...n,tags:[...new Set([...(n.tags||[]),v])]});
   t.value='';t.blur();renderSheet();setTimeout(()=>{const i=document.querySelector('[data-addtag]');if(i)i.focus()},30)}});
@@ -2279,8 +2304,8 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-hdone]');
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.hdate&&t.value){e.stopImmediatePropagation();habToggle(t.dataset.hdate,t.value)}},true);
 function habToggle(id,d){const h=S.nodes.get(id);if(!h)return;const s2=new Set(h.hechos||[]),was=s2.has(d);was?s2.delete(d):s2.add(d);save({...h,hechos:[...s2].sort().slice(-400)});const l=d===today()?'hoy':d===addDays(today(),-1)?'ayer':fdate(d).toLowerCase();toast(was?'Desmarcado '+l:'Hecho '+l);document.querySelectorAll('.hdd[open]').forEach(x=>x.open=false);if(!$('#sheet').hidden&&S.open===id)renderSheet()}
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
-  if(el=e.target.closest('[data-goarea]')){if(!PL[el.dataset.goarea])return;stop();$('#sheet').hidden=true;S.open=null;S.view='proy';S.prof=el.dataset.goarea;S.sv='panel';S.page='';S.bopen='';render();scrollTo(0,0);return}
-  if(el=e.target.closest('[data-gotag]')){stop();$('#sheet').hidden=true;S.open=null;openSearch('#'+el.dataset.gotag);return}
+  if(el=e.target.closest('[data-goarea]')){if(!PL[el.dataset.goarea])return;stop();pushRet();$('#sheet').hidden=true;S.open=null;S.view='proy';S.prof=el.dataset.goarea;S.sv='panel';S.page='';S.bopen='';render();scrollTo(0,0);return}
+  if(el=e.target.closest('[data-gotag]')){stop();pushRet();$('#sheet').hidden=true;S.open=null;openSearch('#'+el.dataset.gotag);return}
 },true);
 document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation();e.preventDefault()};
   if(el=e.target.closest('[data-inproc]')){stop();openProc(el.dataset.inproc);return}
