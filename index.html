@@ -254,6 +254,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .qtext{flex:1;min-height:30vh;width:100%;border:0;background:none;font:inherit;font-size:20px;line-height:1.45;color:var(--ink);resize:none;outline:0;padding:16px 0}
 .qbar{position:sticky;bottom:0;display:flex;align-items:center;gap:6px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.qbar>button{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink)}.qbar>button.on{background:var(--ink);color:var(--bg)}
 .qsend{width:56px!important;border-radius:999px!important;background:var(--ink);color:var(--bg)!important}.qsend:disabled{opacity:.25}
+.asel{display:flex;align-items:center;gap:8px}.asel i{width:10px;height:10px;border-radius:50%;flex:none}.asel select{flex:1;font:inherit;font-size:17px;border:0;background:none;color:var(--ink);padding:6px 0}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -789,7 +790,7 @@ function sheetHTML(n){
   const projs=all().filter(x=>x.tipo==='proyecto'&&x.id!==n.id&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.proyecto));
   let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['recurso','#recurso'],['bloque','#bloque'],['turno','#turno'],['rutina','#rutina'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['persona','#persona'],['quizas','#algundia'],['meta','#meta'],['deuda','#deuda'],['habito','#habito'],['plato','#plato'],...getCT().map(d=>[d.tag,'#'+d.tag])]))
     +fr('Etiquetas',`<div class="tgs">${(n.tags||[]).map(x=>`<button class="chip" data-rmtag="${esc(x)}" aria-label="Quitar ${esc(x)}">#${esc(x)} <span aria-hidden="true">×</span></button>`).join('')}<input data-addtag placeholder="+ etiqueta" enterkeyhint="done" autocomplete="off" autocapitalize="off"></div>`)
-    +(!getAreas().length?'':fr('Área',`<div class="opts">${getAreas().map(a=>`<button data-sp="${esc(a.id)}" class="${n.perfil===a.id?'on':''}" style="${n.perfil===a.id?'background:'+a.color+';border-color:'+a.color+';color:#fff':''}">${esc(a.nombre)}</button>`).join('')}<button data-sp="" class="${!n.perfil?'on':''}">Sin área</button></div>`));
+    +(!getAreas().length?'':fr('Área',`<div class="asel"><i style="background:${n.perfil&&PL[n.perfil]?aCol(n.perfil):'transparent'}"></i>${areaSelect(n.perfil,'data-sparea')}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['hecho','Hecho']]))+taskFields(n,fr);
   if(n.tipo==='proyecto'||n.tipo==='objetivo')f+=fr('Estado',sel('estado',[['activo','Activo'],['en pausa','En pausa'],['hecho','Terminado']]));
   if(n.tipo==='persona')f+=personaFields(n);
@@ -2220,6 +2221,7 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
   if(e.target.closest('[data-qpaste]')){stop();if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(x=>{x=(x||'').trim();if(!x){toast('No hay nada copiado');return}S.q.text=(S.q.text?S.q.text+' ':'')+x;drawQuick()}).catch(()=>toast('Permite pegar para usar este botón'));return}
   if(e.target.closest('[data-qmic]')){stop();const t=$('.qtext');if(t)t.focus();toast('Toca el micrófono del teclado y habla');return}
 },true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.sparea===undefined)return;e.stopImmediatePropagation();const n=S.nodes.get(S.open);if(!n)return;const v=t.value==='none'?null:t.value;save({...n,perfil:v,sinArea:!v,trabajo:false});renderSheet()},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
