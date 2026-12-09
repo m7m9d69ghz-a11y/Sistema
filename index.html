@@ -243,6 +243,7 @@ details.more{margin-top:12px;border-top:1px solid var(--line);padding-top:4px}de
 .tpg{margin-top:8px}.tpg small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-bottom:4px}
 .ptext{width:100%;font:inherit;font-size:20px;font-weight:600;border:0;background:none;color:var(--ink);resize:none;padding:4px 0;outline:0}
 .inr .rt{font-weight:500}
+.bfold{order:3;flex:none;align-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mut);font-size:15px;transition:transform .15s;margin-left:auto}.bfold.fo{transform:rotate(-90deg)}.row.blk{display:flex}
 .hd{display:grid;grid-template-columns:auto 1fr;align-items:center}#back{grid-row:1/3;margin-left:-10px;color:var(--ink)}#back[hidden]{display:none}#ptog,#psel{grid-column:2}.ph .bk{display:flex;align-items:center;margin-left:-8px;color:var(--ink);min-width:44px;min-height:44px}#ptog.np{pointer-events:none}.hf button.p-personal i{background:var(--pp)}.hf button.p-trabajo i{background:var(--pt)}.hf button.p-negocio i{background:var(--pn)}#ptog.np svg{display:none}
 .ev.c-personal{border-left-color:var(--pp);background:color-mix(in srgb,var(--pp) 12%,var(--bg))}
 .ev.c-trabajo{border-left-color:var(--pt);background:color-mix(in srgb,var(--pt) 14%,var(--bg))}
@@ -596,7 +597,7 @@ function vHoy(){
   const agenda=[...blocks,...turnos,...citas].sort(byDate).map(n=>{
     if(n.tipo!=='bloque')return agendaRow(n);
     const bt=blockTasks(n).filter(x=>!inBlock.has(x.id));bt.forEach(x=>inBlock.add(x.id));
-    return agendaRow(n)+`<div style="padding-left:64px">${bt.length?group('b'+n.id,bt):'<div class="empty" style="font-size:14px">Sin tareas asignadas.</div>'}</div>`;
+    const fo=bFold().has(n.id);return agendaRow(n).replace('<div class="rb">',`<button class="bfold${fo?' fo':''}" data-bfold="${esc(n.id)}" aria-label="${fo?'Expandir':'Recoger'} tareas" aria-expanded="${!fo}">▾</button><div class="rb">`)+(fo?'':`<div style="padding-left:64px">${bt.length?group('b'+n.id,bt):'<div class="empty" style="font-size:14px">Sin tareas asignadas.</div>'}</div>`);
   }).join('');
   const loose=tasks().filter(n=>n.fecha===t&&!n.hora&&!inBlock.has(n.id));
   const done=all().filter(n=>vis(n)&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado==='hecho'&&n.fecha===t);
@@ -2160,6 +2161,8 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 },true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.tq!==undefined){S.tq=t.value;const c=document.querySelector('.tpk');if(c)c.innerHTML=tpkInner(S.proc.tipo)}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.tq!==undefined){e.preventDefault();const b=document.querySelector('.tpk [data-pk]');if(b)b.click()}},true);
+function bFold(){try{return new Set(JSON.parse(localStorage.getItem('sys.bfold')||'[]'))}catch(e){return new Set()}}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-bfold]');if(!el)return;e.stopPropagation();e.preventDefault();const f=bFold(),id=el.dataset.bfold;f.has(id)?f.delete(id):f.add(id);try{localStorage.setItem('sys.bfold',JSON.stringify([...f].slice(-200)))}catch(_){}render()},true);
 /* ---------- arranque ---------- */
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
