@@ -656,7 +656,7 @@ function vCal(){
   const onDay=x=>all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha===x&&isAg(n)&&calOk(n));
   const week=[...Array(7)].map((_,i)=>addDays(mon,i));
   const modes=`<div class="tabs2">${[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,l])=>`<button data-cm="${k}" class="${k===cm?'on':''}">${l}</button>`).join('')}</div>`;
-  const step=cm==='mes'?'m':'7',lbl=cm==='mes'?['Mes anterior','Mes siguiente']:['Semana anterior','Semana siguiente'];
+  const step=cm==='mes'?'m':cm==='semana'?'7':'1',lbl=cm==='mes'?['Mes anterior','Mes siguiente']:cm==='semana'?['Semana anterior','Semana siguiente']:['Día anterior','Día siguiente'];
   const title=cm==='mes'?ML[dt.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+dt.getFullYear():cm==='semana'?`${toDate(mon).getDate()} ${MN[toDate(mon).getMonth()]} – ${toDate(week[6]).getDate()} ${MN[toDate(week[6]).getMonth()]}`:longDate(d);
   const head=`<div class="calh"><strong>${title}</strong><div class="nav"><button data-cw="-${step}" aria-label="${lbl[0]}">‹</button><button data-cd="${t}">Hoy</button><button data-cw="${step}" aria-label="${lbl[1]}">›</button></div></div>`;
   if(cm==='semana'){
@@ -884,7 +884,7 @@ function render(){
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
-  if(S.view==='cal'&&(S.cm||'dia')==='dia'&&S.calTop!==S.cal){S.calTop=S.cal;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
+  if(S.view==='cal'&&(S.cm||'dia')==='dia'&&!S.calInit){S.calInit=true;setTimeout(()=>{const g=document.querySelector('#view .grid');if(!g)return;const now=g.querySelector('.now'),ev=g.querySelector('.ev');const y=now?now.offsetTop-120:ev?ev.offsetTop-60:7*52;window.scrollTo({top:Math.max(0,g.getBoundingClientRect().top+window.scrollY+y-140)})},30)}
   if(S.rv!=null&&!S.open){if(!(p.contains(document.activeElement)))renderReview()}else if(S.plan&&!S.open){if(!(p.contains(document.activeElement)))renderPlan()}
   if(S.open){if(!S.pdown&&!(p.contains(document.activeElement)&&document.activeElement.matches('input,textarea,select')))renderSheet();else S.sdirty=true}
 }
@@ -956,7 +956,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#ptog')){const m=$('#prof'),o=m.hidden;m.hidden=!o;$('#ptog').setAttribute('aria-expanded',String(o));return}
   if(el=g('data-p')){S.prof=el.dataset.p;S.pi=0;S.proc={};$('#prof').hidden=true;$('#ptog').setAttribute('aria-expanded','false');render();return}
   if(!e.target.closest('#prof')&&!$('#prof').hidden){$('#prof').hidden=true;$('#ptog').setAttribute('aria-expanded','false')}
-  if(el=g('data-v')){S.view=el.dataset.v;render();scrollTo(0,0);return}
+  if(el=g('data-v')){S.view=el.dataset.v;if(S.view==='cal')S.calInit=false;render();scrollTo(0,0);return}
   if(el=g('data-mv')){const ids=S.groups[el.dataset.gk]||[],i=ids.indexOf(el.dataset.id),j=el.dataset.mv==='up'?i-1:i+1;if(i<0||j<0||j>=ids.length)return;const a=[...ids];[a[i],a[j]]=[a[j],a[i]];a.forEach((id,k)=>{const n=S.nodes.get(id);if(n&&n.ordenHoy!==k)save({...n,ordenHoy:k})});return}
   if(el=g('data-qd')){const n=S.nodes.get(el.dataset.qd);if(n){const prev={...n};save({...n,fecha:el.dataset.dv});toast('Movida a '+fdate(el.dataset.dv).toLowerCase(),()=>save(prev))}return}
   if(el=g('data-sv')){S.sv=el.dataset.sv;render();return}
