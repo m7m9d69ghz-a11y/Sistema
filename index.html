@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v90"><title>Sistema</title>
+<meta name="sysver" content="v91"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1528,6 +1528,7 @@ function headMenu(){
   if(v==='proy'){items=[['p','','Vista general'],...as.map(([i,nm])=>['p',i,nm])];cur=S.prof||''}
   else if(v==='cal'){items=[['cm','dia','Día'],['cm','semana','Semana'],['cm','mes','Mes']];cur=S.cm||'dia'}
   tg.classList.toggle('np',!items);ps.hidden=!items;
+  if(v==='inbox'){const k=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).length;ps.hidden=false;ps.textContent=k?k+' por procesar':'Todo procesado'}
   if(!items){m.hidden=true;return}
   const it=items.find(x=>x[1]===cur)||items[0];ps.textContent=it[2];
   m.innerHTML=items.map(([k,val,l])=>`<button data-${k}="${val}" class="${val===cur?'on':''}">${l}</button>`).join('');
