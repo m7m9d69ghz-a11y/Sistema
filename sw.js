@@ -1,6 +1,11 @@
-const C="sistema-v150";const F=["./","index.html","manifest.json","icon-180.png","icon-512.png"];
+const C="sistema-v151";const F=["./","index.html","manifest.json","icon-180.png","icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(u=>new Request(u,{cache:"reload"})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const q=e.request;if(q.method!=="GET")return;const same=new URL(q.url).origin===location.origin;
-  const net=same?fetch(q.url,{cache:"no-cache",credentials:"same-origin"}):fetch(q);
-  e.respondWith(net.then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(q,cp))}return r}).catch(()=>caches.match(q,{ignoreSearch:true}).then(m=>m||caches.match("index.html"))))});
+  const cached=()=>caches.match(q,{ignoreSearch:true}).then(m=>m||(q.mode==="navigate"||same?caches.match("index.html"):undefined));
+  const net=(same?fetch(q.url,{cache:"no-cache",credentials:"same-origin"}):fetch(q)).then(r=>{if(r&&r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(q,cp))}return r});
+  if(!same){e.respondWith(net.catch(()=>cached()));return}
+  e.respondWith(new Promise(res=>{let done=false;const go=r=>{if(!done&&r){done=true;res(r)}};
+    const t=setTimeout(()=>cached().then(m=>m?go(m):null),2500);
+    net.then(r=>{clearTimeout(t);go(r)}).catch(()=>{clearTimeout(t);cached().then(m=>go(m||Response.error()))});
+    net.then(r=>{if(done)return;go(r)},()=>{})}))});
