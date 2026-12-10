@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v142"><title>Sistema</title>
+<meta name="sysver" content="v143"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -256,7 +256,7 @@ header{transition:transform .25s ease}header.hid{transform:translateY(-100%)}
 .ogd{padding:10px 0;border-bottom:1px solid var(--line)}.ogd>span{display:block;font-size:15px;margin-bottom:8px}.ogd div{display:flex;gap:6px;flex-wrap:wrap}.ogd button{font:inherit;font-size:13.5px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px}.ogd button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.ogd input{width:70px;font:inherit;font-size:14px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px}
 .ogh{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.ogh>span{flex:1;font-size:15px;min-width:0}.ogh small{display:block;font-size:12.5px;color:var(--mut)}.ogh input{font:inherit;font-size:16px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;padding:6px 8px;width:96px}.ogh em{font-style:normal;font-size:12px}
 .qrw{position:relative}.qrw .qx{position:absolute;right:0;top:50%;transform:translateY(-50%);font:inherit;font-size:13px;color:var(--mut);background:var(--soft);border:0;border-radius:8px;padding:5px 9px;z-index:2}.qrw .qrow b{margin-right:74px}
-.wkd{cursor:pointer;margin-top:22px!important}.wkd>span{font-size:15px;font-weight:600;color:var(--ink)}.wkd i{font-style:normal;color:var(--mut);font-size:17px}.wkd:active{opacity:.6}.wkd.tdh>span{color:#12B76A}
+.wkd{cursor:pointer;margin-top:22px!important;position:sticky;top:var(--hdr,0px);z-index:3;background:var(--bg);padding:10px 0 8px!important;transition:top .25s ease}.wkd>span{font-size:15px;font-weight:600;color:var(--ink)}.wkd i{font-style:normal;color:var(--mut);font-size:17px}.wkd:active{opacity:.6}.wkd.tdh>span{color:#12B76A}
 @keyframes vin{from{opacity:0;transform:translateY(6px)}}#view.vin{animation:vin .22s ease-out}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.chk.pop{animation:pop .3s ease-out;background:#12B76A!important;border-color:#12B76A!important}
 .gone{transition:opacity .3s ease,transform .3s ease;opacity:.35;transform:translateX(6px)}
@@ -825,7 +825,7 @@ function vCal(){
   const head=`<div class="calh"><strong>${title}</strong><div class="nav"><button data-cw="-${step}" aria-label="${lbl[0]}">‹</button><button data-cd="${t}">Hoy</button><button data-cw="${step}" aria-label="${lbl[1]}">›</button></div></div>`;
   if(cm==='semana'){
     const prevT=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<addDays(mon,0)).length;
-    return head+`<div class="bar" style="margin:-4px 0 6px;gap:16px"><button class="link" data-cuadopen="${mon}">Pegar cuadrante</button>${prevT?`<button class="link" data-turep="${mon}">Repetir la semana pasada</button>`:''}</div>`+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="wkd${x===t?' tdh':''}" data-cd="${x}" data-cm="dia"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><i>›</i></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('');
+    return head+`<div class="bar" style="margin:-4px 0 6px;gap:16px"><button class="link" data-cuadopen="${mon}">Pegar cuadrante</button>${prevT?`<button class="link" data-turep="${mon}">Repetir la semana pasada</button>`:''}</div>`+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="wkd${x===t?' tdh':''}" data-cd="${x}" data-cm="dia"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><i>›</i></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('')+(week.includes(t)?'<div style="height:55vh"></div>':'');
   }
   if(cm==='mes'){
     const first=new Date(dt.getFullYear(),dt.getMonth(),1),start=addDays(ymd(first),-((first.getDay()+6)%7));
@@ -1162,7 +1162,7 @@ function render0(){
   const nIn=all().filter(n=>inInbox(n)&&visIn(n)).length;
   document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.view);if(b.dataset.v==='inbox')b.innerHTML='Inbox'+(nIn?`<sup>${nIn}</sup>`:'')});
   if(S._lv!==S.view){const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');S._lv=S.view}$('#view').dataset.vw=S.view;const _cen=S.view==='cal'&&(S.cm||'semana')==='semana'&&S._calc!==S.cal+'|'+(S.cm||'semana');$('#view').innerHTML=!S.ready?empty('Cargando tu sistema…'):({home:vWidgets,hoy:vHoyTabs,inbox:vInbox,cal:vCal,proy:vSys}[S.view]||vHoyTabs)();
-  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{const h=document.querySelector('#view .wkd.tdh');if(h){const r=h.getBoundingClientRect();window.scrollTo({top:Math.max(0,scrollY+r.top-innerHeight/2+40)})}},30)}
+  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',(hd0.classList.contains('hid')?0:hd0.offsetHeight)+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
@@ -3192,7 +3192,7 @@ document.addEventListener('change',e=>{const t=e.target;if(S.bopen!=='negocio'||
   if(t.dataset.nvd!==undefined){e.stopImmediatePropagation();t._rr=()=>{S.nvd=t.value||today();render()};return}
   if(t.dataset.ngcfg){e.stopImmediatePropagation();const k=t.dataset.ngcfg,v=t.value;const f=()=>{saveNegCfg({[k]:k==='objU'?(+v||null):(v||null)});render()};if(t.type==='date')t._rr=f;else f();return}
   if(t.dataset.ngli){e.stopImmediatePropagation();const[k,i,f]=t.dataset.ngli.split('|'),c=negCfg(),L=[...(c[k]||[])];L[+i]={...L[+i],[f]:f==='importe'?(t.value===''?null:parseFloat(String(t.value).replace(',','.'))):t.value};saveNegCfg({[k]:L});render()}},true);
-(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid')}ly=y;tk=false})},{passive:true})})();
+(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(h.classList.contains('hid')?0:h.offsetHeight)+'px')}ly=y;tk=false})},{passive:true})})();
 
 /* ---------- organizar el día: recorrido ---------- */
 function ogFixed(t){return all().filter(n=>vis(n)&&n.fecha===t&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&['cita','bloque','turno','tarea'].includes(n.tipo)).sort((a,b)=>a.hora.localeCompare(b.hora))}
