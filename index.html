@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v157"><title>Kairós</title>
+<meta name="sysver" content="v158"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -102,6 +102,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="88" height="88"><path d="M256 130 A126 126 0 1 1 145 196" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round" pathLength="1"/><circle cx="256" cy="256" r="30" fill="#12B76A"/></svg><b>Kairós</b></div>
+<style>#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0c0c0f;color:#f4f4f5;transition:opacity .3s ease}html[data-theme=light] #splash{background:#fafafa;color:#111}#splash b{font:600 19px -apple-system,system-ui,sans-serif;letter-spacing:.02em;opacity:0;animation:spT .4s .45s ease forwards}#splash path{stroke-dasharray:1;stroke-dashoffset:1;animation:spR .6s .05s cubic-bezier(.4,0,.2,1) forwards}#splash circle{transform-origin:256px 256px;transform:scale(0);animation:spD .35s .5s cubic-bezier(.3,1.6,.5,1) forwards}#splash.out{opacity:0;pointer-events:none}@keyframes spR{to{stroke-dashoffset:0}}@keyframes spD{to{transform:scale(1)}}@keyframes spT{to{opacity:.85}}@media (prefers-reduced-motion:reduce){#splash *{animation:none!important;stroke-dashoffset:0!important;transform:none!important;opacity:1!important}}</style>
 <style>
 header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:14px}
@@ -236,6 +238,7 @@ h2 .hp{color:var(--mut);font-weight:600;font-size:13px;padding:0}
 .wpv{font-size:11.5px;color:var(--mut);margin-top:-2px}
 .ppov{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start;padding:10vh 16px 0}.ppbox{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 10px 40px rgba(0,0,0,.35)}.ppbox .ppick{margin:0}.ppbox .ppr{max-height:42vh;overflow-y:auto}.ppnone{display:block;margin:10px 2px 2px;color:var(--late)}
 .ppbtn{font:inherit;font-size:16px;color:var(--ink);background:none;border:0;padding:6px 0;text-align:left;width:100%}.ppbtn.none{color:var(--mut)}
+.elogo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 0}.elogo .logo{color:var(--mut);opacity:.45}.abt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0 18px}.abt .logo{color:var(--ink)}.abt b{font-size:16px;letter-spacing:.02em}
 .shday{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:13px;color:var(--mut)}.shday span{flex:none}.shday select{flex:1;min-width:0;background:none!important;border:0!important;color:var(--ink);font-size:13.5px;text-align:right;padding:4px 0!important;box-shadow:none!important}.shday input{flex:none;width:auto;font-size:13px;background:none!important;border:1px solid var(--line)!important;border-radius:8px;padding:3px 6px!important;color:var(--ink)}
 .hpayl{font-size:13.5px;color:var(--mut);margin:6px 0 10px;line-height:1.5}.hpayl span{cursor:pointer;white-space:nowrap}.hpayl b{font-weight:600;color:var(--ink)}.hpayl b.pos{color:#12B76A}
 details.eintro{padding:0!important}details.eintro summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-size:14.5px;color:var(--mut);font-weight:500}details.eintro summary::-webkit-details-marker{display:none}details.eintro summary::after{content:'›';font-size:18px;transform:rotate(90deg);transition:transform .2s}details.eintro[open] summary::after{transform:rotate(-90deg)}details.eintro p{padding:0 14px;margin:0 0 10px}
@@ -701,6 +704,7 @@ function agendaRow(n){
 }
 const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
+const LOGO=(w=40)=>`<svg class="logo" viewBox="0 0 512 512" width="${w}" height="${w}" aria-hidden="true"><path d="M256 130 A126 126 0 1 1 145 196" fill="none" stroke="currentColor" stroke-width="46" stroke-linecap="round" pathLength="1"/><circle cx="256" cy="256" r="30" fill="#12B76A"/></svg>`;
 const nT=k=>k+(k===1?' tarea':' tareas');
 const blkOf=n=>{const b=(n.blk&&S.nodes.get(n.blk))||(n.parent&&S.nodes.get(n.parent));return b&&b.tipo==='bloque'&&b.estado!=='archivo'?b:null};
 const bLbl=b=>{const L=blockTasks(b),k=L.length;if(b.cont==='compra')return k+' por comprar';let x=nT(k);const est=L.filter(n=>n.tiempo).reduce((a,n)=>a+(+n.tiempo),0);if(est){x+=' · '+fmtM(est)+' estimado';if(b.hora&&b.fin){const d=est-spanM(b.hora,b.fin);if(d>0)x+=` · <span class="late">te pasas ${fmtM(d)}</span>`}}return x};
@@ -799,7 +803,7 @@ function vInbox(){
   const items=all().filter(n=>inInbox(n)&&visIn(n)&&inOk(n)).sort((a,b)=>b.creado-a.creado);
   const ifa=[S.iage?(AGES.find(x=>x[0]===S.iage)||['',''])[1]:'',S.itag?'#'+S.itag:''].filter(Boolean);
   const fl=ifa.length?`<div class="fact"><span>Filtrado: ${esc(ifa.join(' · '))}</span><button class="link" data-if-clear>Quitar</button></div>`:'';
-  if(!items.length)return captureBox()+fl+(ifa.length?empty('Nada con este filtro.'):empty('Inbox vacío. Todo procesado.'));
+  if(!items.length)return captureBox()+fl+(ifa.length?empty('Nada con este filtro.'):`<div class="empty elogo">${LOGO(34)}<span>Inbox vacío. Todo procesado.</span></div>`);
   const r=n=>`<div class="row inr" data-inproc="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${[inAge(n),n.tipo?'#'+esc(n.tipo)+' · sin área':'',...(n.tags||[]).map(x=>`<a class="ref tg" data-tagsearch="${esc(x)}">#${esc(x)}</a>`)].filter(Boolean).join(' · ')}</div></div><span class="meta" style="align-self:center">Procesar ›</span></div>`;
   return captureBox()+fl+`<h2 class="inh">Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
 function drawProc(){const n=S.nodes.get(S.procOpen);if(!n||!inInbox(n)){S.procOpen=null;$('#sheet').hidden=true;return}
@@ -1487,7 +1491,7 @@ function openSettings(){
     <h3 class="sh3">Copias automáticas</h3><p class="meta" style="margin-top:0">Cada día se guarda una copia dentro del móvil (las últimas 7).</p>${snapHTML()}
     ${!sbOn()||ghCfg()?`<h3 class="sh3">Copia en GitHub</h3>${syncHTML()}`:''}`)}
   ${G('privacidad','Privacidad y seguridad','Bloqueo y borrado',`${soon('Bloquear con Face ID')}${soon('Ocultar contenido en la vista previa')}${soon('Borrar todos los datos')}`)}
-  ${G('acerca','Acerca de','Versión y ayuda',`<div class="sr"><span>Versión</span><span class="meta">${esc(ver||'—')}</span></div><div class="sr" data-act="close" style="cursor:pointer" onclick="setTimeout(()=>{S.view='proy';S.prof='';S.sv='tags';S.page='';render()},0)"><span>Guía de uso</span><span class="meta">›</span></div>`)}`;
+  ${G('acerca','Acerca de','Versión y ayuda',`<div class="abt">${LOGO(44)}<b>Kairós</b><span class="meta">Versión ${esc(ver||'—')}</span></div><div class="sr" data-act="close" style="cursor:pointer" onclick="setTimeout(()=>{S.view='proy';S.prof='';S.sv='tags';S.page='';render()},0)"><span>Guía de uso</span><span class="meta">›</span></div>`)}`;
   $('#mdl').value=getModel();try{$('#theme').value=(localStorage.getItem('sys.theme')??'dark')}catch(e){}$('#sheet').hidden=false;
 }
 document.addEventListener('click',e=>{
@@ -3502,6 +3506,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-atname]')
   const go=()=>{if(!S.ready){setTimeout(go,200);return}capture(q.trim());S.view='inbox';render();toast('Añadido al Inbox')};setTimeout(go,300)})();
 function goLocal(msg){if(S.ready)return;S.local=true;loadLocal();S.ready=true;setSync(msg);render()}
 render();
+{const sp=document.getElementById('splash');if(sp){const go=()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),320)};if(new URLSearchParams(location.search).has('c'))go();else setTimeout(go,Math.max(150,850-performance.now()))}}
 const timer=setTimeout(()=>goLocal(''),10000);
 (async()=>{
   if(!window.claude||!window.claude.use){clearTimeout(timer);goLocal('');return}
