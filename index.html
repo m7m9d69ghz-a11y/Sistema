@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v159"><title>Kairós</title>
+<meta name="sysver" content="v160"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1219,7 +1219,7 @@ function setField(n,f,v){
   if(f==='text'){const raw=resolve(v,S.epick).trim();u.text=raw||n.text;u.refs=refsOf(u.text)}
   else if(f==='tipo'){const vj=v==='viaje';if(vj)v='proyecto';u.tipo=v||null;if(vj)u.viaje=true;else delete u.viaje;if(v==='proyecto'){if(n.tipo!=='proyecto')u.estado='activo'}else if(n.tipo==='proyecto')u.estado='pendiente';if((v==='bloque'||v==='cita')&&!u.fecha)u.fecha=today();if(v==='bloque'&&!u.hora){u.hora='09:00';u.fin='10:00'}}
   else if(f==='diaPago'){u.diaPago=v?+v:null;if(u.diaPago){const t=today(),d=toDate(t),M=t.slice(0,7),done=all().some(x=>x.tipo==='gasto'&&x.fijo===n.id&&(x.fecha||'').startsWith(M)&&x.estado!=='archivo');u.proximo=dayIn(d.getFullYear(),d.getMonth()+(done?1:0),u.diaPago);u.autoDesde=u.autoDesde||t.slice(0,8)+'01'}else u.proximo=null;setTimeout(autoFijos,0)}
-  else if(['importe','objetivo','ahorrado','total','pendiente','coste','tickets','cuota','presu'].includes(f)){u[f]=v===''?null:parseFloat(String(v).replace(',','.'));if(f==='cuota'&&u.cuota&&!n.cuotaMes)u.cuotaMes=today().slice(0,7)}
+  else if(['importe','objetivo','ahorrado','total','pendiente','coste','tickets','cuota','presu'].includes(f)&&!(f==='objetivo'&&n.tipo!=='meta')){u[f]=v===''?null:parseFloat(String(v).replace(',','.'));if(f==='cuota'&&u.cuota&&!n.cuotaMes)u.cuotaMes=today().slice(0,7)}
   else u[f]=v||(f==='body'||f==='desc'?'':null);
   if(f==='tipo')extraInit(u,{});
   if(u.tipo==='deuda'&&(f==='frec'||f==='importe')&&u.frec==='unico'&&u.importe!=null){if(u.total==null)u.total=u.importe;if(u.pendiente==null)u.pendiente=u.importe}
