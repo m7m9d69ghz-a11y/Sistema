@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v155"><title>Sistema</title>
+<meta name="sysver" content="v156"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -570,8 +570,9 @@ const inInbox=n=>!n.parent&&n.estado!=='archivo'&&n.tipo!=='config'&&n.tipo!=='d
 const ord=n=>n.orden??n.creado;
 const kids=id=>all().filter(n=>n.parent===id&&n.estado!=='archivo').sort((a,b)=>ord(a)-ord(b));
 function anc(n,pred){let p=n&&n.parent&&S.nodes.get(n.parent),g=0;while(p&&g++<50){if(pred(p))return p;p=p.parent&&S.nodes.get(p.parent)}return null}
-const GLOB=['gasto','habito','compra','fijo','deuda','turno'];
-const vis=n=>!S.fp||GLOB.includes(n.tipo)||n.perfil===S.fp||(['compra','habito','fijo','deuda','meta','turno','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
+const GLOB=['gasto','habito','compra','fijo','deuda'];
+const trabArea=()=>{const a=getAreas().find(a=>/trabaj/.test(norm(a.nombre||'')));return a&&a.id};
+const vis=n=>!S.fp||GLOB.includes(n.tipo)||n.perfil===S.fp||(n.tipo==='turno'?(!n.perfil||!PL[n.perfil])&&S.fp===trabArea():['compra','habito','fijo','deuda','meta','rutina','plato'].includes(n.tipo)&&(!n.perfil||!PL[n.perfil]));
 const visIn=n=>!S.fp||!n.perfil||n.perfil===S.fp;
 const isTask=n=>(n.tipo==='tarea'||n.tipo==='cita')&&['pendiente','en curso','esperando'].includes(n.estado)&&!inInbox(n);
 const tasks=()=>all().filter(n=>isTask(n)&&vis(n)&&(S.view!=='hoy'||fOk(n)));
