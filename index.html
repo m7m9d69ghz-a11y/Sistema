@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v152"><title>Sistema</title>
+<meta name="sysver" content="v153"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2885,7 +2885,7 @@ function drawQuick(){const Q=S.q,t=today(),pnl=$('#panel'),st=pnl.scrollTop;
   if(ty==='bloque'||ty==='turno')rows+=qRow('Termina',Q.fin||'—',`<input type="time" data-q="fin" value="${Q.fin||''}">`,!Q.fin);
   if(QIMP.includes(ty))rows+=`<label class="qrow"><span>${ty==='meta'?'Objetivo €':ty==='deuda'?'Cuota o importe €':'Importe €'}</span><input class="qin" inputmode="decimal" data-q="importe" value="${Q.importe??''}" placeholder="0"></label>`;
   if(ty==='fijo'||ty==='deuda')rows+=qRow('Se paga',esc(((ty==='deuda'?[['unico','Pago único']]:[]).concat(Object.entries(FREC)).find(x=>x[0]===(Q.frec||'mensual'))||['','Cada mes'])[1]),qSel('frec',(ty==='deuda'?[['unico','Pago único']]:[]).concat(Object.entries(FREC))));
-  if(ty==='tarea'){rows+=qRow('Se repite',esc((REP.find(x=>x[0]===(Q.rep||''))||REP[0])[1]),qSel('rep',REP),!Q.rep)+(Q.rep==='ndias'?`<label class="qrow"><span>Cada cuántos días</span><input class="qin" type="number" inputmode="numeric" min="1" data-q="repN" value="${esc(Q.repN||2)}"></label>`:'')+qRow(Q.rep?'Repetir hasta':'Límite',Q.limite?fdate(Q.limite):(Q.rep?'Siempre':'Sin límite'),`<input type="date" data-q="limite" value="${Q.limite||''}">`,!Q.limite);rows+=qRow('Contexto',esc(Q.ctx||'—'),qSel('ctx',[['','—'],...getCtx().map(c=>[c,c])]),!Q.ctx)+qRow('Tiempo',esc((TIEMPOS.find(x=>x[0]===Q.tiempo)||['','—'])[1]),qSel('tiempo',[['','—'],...TIEMPOS]),!Q.tiempo)+qRow('Energía',esc((ENERG.find(x=>x[0]===Q.energia)||['','—'])[1]),qSel('energia',[['','—'],...ENERG]),!Q.energia)}
+  if(ty==='tarea'){rows+=qRow('Se repite',esc((REP.find(x=>x[0]===(Q.rep||''))||REP[0])[1]),qSel('rep',REP),!Q.rep)+(Q.rep==='ndias'?`<label class="qrow"><span>Cada cuántos días</span><input class="qin" type="number" inputmode="numeric" min="1" data-q="repN" value="${esc(Q.repN||2)}"></label>`:'')+`<div class="qrw">${qRow(Q.rep?'Repetir hasta':'Límite',Q.limite?fdate(Q.limite):(Q.rep?'Siempre':'Sin límite'),`<input type="date" data-q="limite" value="${Q.limite||''}">`,!Q.limite)}${Q.limite?`<button class="qx" data-qclr="limite" aria-label="Quitar">Quitar</button>`:''}</div>`;rows+=qRow('Contexto',esc(Q.ctx||'—'),qSel('ctx',[['','—'],...getCtx().map(c=>[c,c])]),!Q.ctx)+qRow('Tiempo',esc((TIEMPOS.find(x=>x[0]===Q.tiempo)||['','—'])[1]),qSel('tiempo',[['','—'],...TIEMPOS]),!Q.tiempo)+qRow('Energía',esc((ENERG.find(x=>x[0]===Q.energia)||['','—'])[1]),qSel('energia',[['','—'],...ENERG]),!Q.energia)}
   if(QPROJ.includes(ty)){const ps=all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo'&&(Q.perfil==='none'||!Q.perfil||x.perfil===Q.perfil));if(ps.length)rows+=qRow('Proyecto',esc(Q.proyecto?plain((S.nodes.get(Q.proyecto)||{}).text||''):'Ninguno'),qSel('proyecto',[['','Ninguno'],...ps.map(x=>[x.id,plain(x.text)])]),!Q.proyecto)}
   rows+=`<div class="qrow qtags"><span>Etiquetas</span>${tagChips(Q.tags,'data-qtag','data-qtagrm')}</div>`;
   pnl.innerHTML=`<div class="qwrap"><div class="qtop"><button class="qx" data-act="qclose" aria-label="Cerrar">✕</button></div><div class="qrows">${rows}</div>
@@ -3387,6 +3387,7 @@ document.addEventListener('change',e=>{if(!S.og||!S.org)return;const t=e.target,
   if(d.ogsel){e.stopImmediatePropagation();t.checked?o.sel.add(d.ogsel):(o.sel.delete(d.ogsel),o.top.delete(d.ogsel));return}
   if(d.ogdurx){e.stopImmediatePropagation();const v=+t.value;if(v>0){o.est[d.ogdurx]=v;t._rr=renderOrg}return}
   if(d.oghr){e.stopImmediatePropagation();const id=d.oghr;t._rr=()=>{if(t.value){o.hr[id]=t.value;o.man.add(id)}else{o.hr[id]='';o.man.delete(id)}ogPlan();renderOrg()}}},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-qclr]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();if(S.q){S.q[el.dataset.qclr]=null;drawQuick()}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-pfclr]');if(!el)return;e.preventDefault();e.stopImmediatePropagation();if(S.proc){S.proc[el.dataset.pfclr]=null;render()}},true);
 
 /* ---------- sugerencia de tipo al procesar ---------- */
