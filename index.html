@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v153"><title>Sistema</title>
+<meta name="sysver" content="v154"><title>Sistema</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1058,9 +1058,9 @@ function sheetHTML(n){
   S.epick={};const txt=resolveBack(n.text);
   const task=n.tipo==='tarea'||n.tipo==='cita';
   const fr=(l,h)=>`<div class="fr"><label>${l}</label><div>${h}</div></div>`;
-  const sel=(f,opts)=>`<select data-f="${f}">${opts.map(([v,l])=>`<option value="${v}" ${(n[f]||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
+  const sel=(f,opts)=>`<select data-f="${f}">${opts.map(([v,l])=>`<option value="${v}" ${(f==='tipo'&&n.viaje&&n.tipo==='proyecto'?'viaje':(n[f]||''))===v?'selected':''}>${l}</option>`).join('')}</select>`;
   const projs=all().filter(x=>x.tipo==='proyecto'&&x.id!==n.id&&x.estado!=='archivo'&&(x.perfil===n.perfil||x.id===n.proyecto));
-  let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['nota','#nota'],['recurso','#recurso'],['bloque','#bloque'],['turno','#turno'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['persona','#persona'],...(n.tipo==='quizas'?[['quizas','#algundia']]:[]),['meta','#objetivo de ahorro'],['deuda','#deuda'],['gasto',n.mov==='ingreso'?'#ingreso':'#gasto'],['metrica','#metrica'],['diario','#nota del día'],['producto','#producto'],['habito','#habito'],['plato','#plato'],...getCT().map(d=>[d.tag,'#'+d.tag])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)))
+  let f=fr('Supertag',sel('tipo',[['','Ninguno'],['tarea','#tarea'],['cita','#cita'],['proyecto','#proyecto'],['viaje','#viaje'],['nota','#nota'],['recurso','#recurso'],['bloque','#bloque'],['turno','#turno'],['compra','#compra'],['fijo','#fijo'],['objetivo','#objetivo'],['persona','#persona'],...(n.tipo==='quizas'?[['quizas','#algundia']]:[]),['meta','#objetivo de ahorro'],['deuda','#deuda'],['gasto',n.mov==='ingreso'?'#ingreso':'#gasto'],['metrica','#metrica'],['diario','#nota del día'],['producto','#producto'],['habito','#habito'],['plato','#plato'],...getCT().filter(d=>d.tag!=='viaje').map(d=>[d.tag,'#'+d.tag])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i)))
     +fr('Etiquetas',`<div class="tgs">${(n.tags||[]).map(x=>`<button class="chip" data-rmtag="${esc(x)}" aria-label="Quitar ${esc(x)}">#${esc(x)} <span aria-hidden="true">×</span></button>`).join('')}<input data-addtag placeholder="+ etiqueta" enterkeyhint="done" autocomplete="off" autocapitalize="off"></div>`)
     +(!getAreas().length?'':fr('Área',`<div class="asel"><i style="background:${n.perfil&&PL[n.perfil]?aCol(n.perfil):'transparent'}"></i>${areaSelect(n.perfil,'data-sparea')}</div>`));
   if(task)f+=fr('Estado',sel('estado',[['pendiente','Pendiente'],['en curso','En curso'],['esperando','Esperando'],['quizas','Algún día'],['hecho','Hecho']]))+taskFields(n,fr);
@@ -1107,7 +1107,7 @@ function sheetHTML(n){
   }
   const back=all().filter(x=>x.id!==n.id&&x.estado!=='archivo'&&(x.refs||[]).includes(n.id)&&!(n.tipo==='persona'&&isTask(x)));
   if(back.length)sec+=`<h2>${n.tipo==='persona'?'Todo lo relacionado':'Mencionado en'}</h2>${list(back,{tag:true})}`;
-  return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo?'#'+(n.mov==='ingreso'?(n.tipo==='fijo'?'ingreso fijo':'ingreso'):n.tipo):'sin supertag'}</span></div>
+  return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo==='proyecto'&&n.viaje?'#viaje':n.tipo?'#'+(n.mov==='ingreso'?(n.tipo==='fijo'?'ingreso fijo':'ingreso'):n.tipo):'sin supertag'}</span></div>
   <input class="ttl" data-f="text" value="${esc(txt)}" aria-label="Título">${refsOf(n.text).length?`<div class="prv">${rt(n.text)}</div>`:''}
   <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}
   <div class="pf"><button class="btn ghost" data-act="${n.tipo==='turno'?'delnode':'arch'}">${n.tipo==='turno'?'Eliminar turno':(n.estado==='archivo'?'Restaurar':'Archivar')}</button><button hidden data-act="arch">${n.estado==='archivo'?'Restaurar':'Archivar'}</button><button class="btn" data-act="close">Listo</button></div>`;
@@ -1180,7 +1180,7 @@ function render0(){
   {const f=$('#filt');if(f){f.hidden=!['hoy','cal'].includes(S.view);const d=f.querySelector('.fdot');if(d)d.hidden=!filtActive()}}
   syncAreas();ensureAreas();if(S.ready&&S.planRec!==today())setTimeout(recordPlan,0);if(!S.lugOk&&S.ready){S.lugOk=true;ensureLugar();{for(const n of all())if(n.tipo==='rutina')save({...n,tipo:'habito',hechos:n.hechos||[]});const M=['compra','habito','fijo','deuda','meta','turno','rutina','plato'];for(const n of all())if(n.perfil&&!PL[n.perfil]&&M.includes(n.tipo))save({...n,perfil:null,sinArea:true})}}autoSnap();if(!S.syncOk&&S.ready){S.syncOk=true;setTimeout(()=>{cloudSync(true);sbSync(true)},800)}if(S.prof&&!PL[S.prof])S.prof='';if(S.hf&&!PL[S.hf])S.hf='';
   S.fp=S.view==='proy'?S.prof:(S.view==='hoy'?S.hf:'');
-  if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();genRutinas();autoFijos();autoAhorro();fixCierre()},0)}
+  if(S.ready&&S.genDay!==today()){S.genDay=today();setTimeout(()=>{migrar();migViaje();genRutinas();autoFijos();autoAhorro();fixCierre()},0)}
   if(S.ready)setTimeout(syncDeudas,0);
   const capF=a&&a.id==='cap',selS=capF?a.selectionStart:0,selE=capF?a.selectionEnd:0;
   try{localStorage.setItem('sys.ui',JSON.stringify({view:S.view,prof:S.prof}))}catch(e){}
@@ -1203,7 +1203,7 @@ function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</spa
 function setField(n,f,v){
   const u={...n};
   if(f==='text'){const raw=resolve(v,S.epick).trim();u.text=raw||n.text;u.refs=refsOf(u.text)}
-  else if(f==='tipo'){u.tipo=v||null;if(v==='proyecto')u.estado='activo';else if(n.tipo==='proyecto')u.estado='pendiente';if((v==='bloque'||v==='cita')&&!u.fecha)u.fecha=today();if(v==='bloque'&&!u.hora){u.hora='09:00';u.fin='10:00'}}
+  else if(f==='tipo'){const vj=v==='viaje';if(vj)v='proyecto';u.tipo=v||null;if(vj)u.viaje=true;else delete u.viaje;if(v==='proyecto'){if(n.tipo!=='proyecto')u.estado='activo'}else if(n.tipo==='proyecto')u.estado='pendiente';if((v==='bloque'||v==='cita')&&!u.fecha)u.fecha=today();if(v==='bloque'&&!u.hora){u.hora='09:00';u.fin='10:00'}}
   else if(f==='diaPago'){u.diaPago=v?+v:null;if(u.diaPago){const t=today(),d=toDate(t),M=t.slice(0,7),done=all().some(x=>x.tipo==='gasto'&&x.fijo===n.id&&(x.fecha||'').startsWith(M)&&x.estado!=='archivo');u.proximo=dayIn(d.getFullYear(),d.getMonth()+(done?1:0),u.diaPago);u.autoDesde=u.autoDesde||t.slice(0,8)+'01'}else u.proximo=null;setTimeout(autoFijos,0)}
   else if(['importe','objetivo','ahorrado','total','pendiente','coste','tickets','cuota','presu'].includes(f)){u[f]=v===''?null:parseFloat(String(v).replace(',','.'));if(f==='cuota'&&u.cuota&&!n.cuotaMes)u.cuotaMes=today().slice(0,7)}
   else u[f]=v||(f==='body'||f==='desc'?'':null);
@@ -2177,8 +2177,7 @@ function vTipos(){const ts=getCT();
 const CTPL=[{tag:'lugar',nombre:'Lugar',campos:[['Categoría','opciones',['Restaurante','Bar','Ciudad','Playa','Montaña','Museo','Alojamiento','Plan','Otro']],['Zona','texto'],['Visitado','casilla'],['Enlace','texto']]},
 {tag:'peli',nombre:'Película o serie',campos:[['Formato','opciones',['Película','Serie','Documental']],['Plataforma','texto'],['Vista','casilla'],['Nota','texto']]},
 {tag:'receta',nombre:'Receta',campos:[['Ingredientes','texto'],['Tiempo','texto'],['Enlace','texto']]},
-{tag:'deseo',nombre:'Deseo o regalo',campos:[['Precio','numero'],['Enlace','texto'],['Para','persona'],['Comprado','casilla']]},
-{tag:'viaje',nombre:'Viaje',campos:[['Destino','texto'],['Desde','fecha'],['Hasta','fecha']]}];
+{tag:'deseo',nombre:'Deseo o regalo',campos:[['Precio','numero'],['Enlace','texto'],['Para','persona'],['Comprado','casilla']]}];
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ctpl]');if(!el)return;e.stopPropagation();e.preventDefault();const x=CTPL.find(y=>y.tag===el.dataset.ctpl);if(!x||getCT().some(d=>d.tag===x.tag))return;
   saveCT([...getCT(),{id:'ct'+uid(),nombre:x.nombre,tag:x.tag,perfil:null,campos:x.campos.map(([nombre,tipo,opciones])=>({id:'c'+uid(),nombre,tipo,...(opciones?{opciones}:{})}))}]);toast(x.nombre+' activado');render()},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pcf===undefined)return;e.stopImmediatePropagation();S.proc.cf=S.proc.cf||{};S.proc.cf[t.dataset.pcf]=t.value;if(t.type==='date'){t._rr=render;return}if(t.tagName==='SELECT'){t.blur();render()}},true);
@@ -3208,6 +3207,11 @@ function vViaje(){const p=S.nodes.get(S.vj);if(!p)return`<div class="pg fin">${e
   <button class="link" data-wvj="nota|${esc(p.id)}" style="margin-top:6px">+ Nota</button></div>`}
 addEventListener('click',e=>{const b=e.target.closest('[data-vjopen]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const id=b.dataset.vjopen;if(S.open){S.open=null;S.stack=[];renderSheet()}pushRet();S.view='proy';S.prof='';S.page='';S.sv='panel';S.bt='viaje';S.bopen='viaje';S.vj=id;render();scrollTo(0,0)},true);
 addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.vjday===undefined)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.vjday);if(!n||!t.value)return;save({...n,fecha:t.value==='__x'?null:t.value,sitio:n.sitio||n.tipo==='tarea'});t.blur();render()},true);
+function migViaje(){const d=getCT().find(x=>x.tag==='viaje');const L=all().filter(n=>n.tipo==='viaje');if(!d&&!L.length)return;
+  const cid=nm=>{const c=d&&(d.campos||[]).find(c=>norm(c.nombre)===nm);return c&&c.id},iD=cid('desde'),iH=cid('hasta'),iT=cid('destino');
+  for(const n of L){const cf=n.cf||{},u={...n,tipo:'proyecto',viaje:true,estado:n.estado==='hecho'?'hecho':n.estado==='archivo'?'archivo':'activo'};const ok=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x);
+    if(iD&&ok(cf[iD])&&!u.ida)u.ida=cf[iD];if(iH&&ok(cf[iH])&&!u.vuelta)u.vuelta=cf[iH];if(iT&&cf[iT]&&!plain(u.text||''))u.text=String(cf[iT]);save(u)}
+  if(d)saveCT(getCT().filter(x=>x.tag!=='viaje'))}
 function wViaje(t){const V=all().filter(n=>n.tipo==='proyecto'&&n.viaje&&n.estado!=='archivo'&&n.ida),fin=p=>p.vuelta||p.ida,dd=(a,b)=>Math.round((toDate(b)-toDate(a))/864e5);
   const cur=V.find(p=>p.ida<=t&&fin(p)>=t),nxt=V.filter(p=>p.ida>t).sort((a,b)=>a.ida.localeCompare(b.ida))[0],past=V.filter(p=>fin(p)<t&&fin(p)>=addDays(t,-7)).sort((a,b)=>fin(b).localeCompare(fin(a)))[0];
   const sp=p=>all().filter(g=>g.tipo==='gasto'&&g.viaje===p.id&&g.estado!=='archivo'&&g.mov!=='ingreso').reduce((a,g)=>a+(g.importe||0),0),nm=p=>esc(plain(p.text)||'Viaje');
