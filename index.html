@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v163"><title>Kairós</title>
+<meta name="sysver" content="v164"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -512,6 +512,24 @@ h2.tdh span{color:var(--ink)}
 .vt{margin-left:auto;display:flex;flex:none;background:var(--soft);border-radius:9px;padding:3px}
 .vt button{width:36px;height:34px;display:grid;place-items:center;border-radius:7px;color:var(--mut)}
 .vt button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+/* ---------- profundidad: fondo gris y tarjetas ---------- */
+:root{--cd:#ffffff;--cdb:transparent}
+:root:not([data-theme=dark]){--bg:light-dark(#f2f2f0,#0c0c0f)}
+:root[data-theme=light]{--bg:#f2f2f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--cd:#17171c;--cdb:rgba(255,255,255,.05)}}
+:root[data-theme=dark]{--cd:#17171c;--cdb:rgba(255,255,255,.05)}
+.panel{background:var(--cd)!important}
+:root:not([data-theme=dark]) .panel{background:#fff!important}
+.wg,.wgrid .wg,.bsc,.vjc,.vjd,.vjtop,.vjah,.fkp>div,.hkp>div,.hfk>div,.kp>div,.sysq,.shrowh,.sr.pers,.wrev,.next,.ngbig,.ngacc,.fxsum,.nfold button,.ngrid .ncard,.blk,.card{background:var(--cd)!important;border:1px solid var(--cdb)!important;box-shadow:0 1px 2px rgba(0,0,0,.04)!important}
+.pg .blk{background:none!important;border:0!important;box-shadow:none!important}
+.wday{background:var(--cd)!important;border:1px solid var(--cdb)!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.07)!important}
+:root:not([data-theme=light]) .wday{box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35)!important}
+.panel .fkp>div,.panel .hfk>div,.panel .kp>div,.panel .vjah{background:var(--bg)!important}
+#view[data-vw=hoy] .row,#view[data-vw=inbox] .row{background:var(--cd);padding-left:14px;padding-right:14px;border-bottom:1px solid var(--line);margin:0}
+#view[data-vw=hoy] :not(.row)+.row,#view[data-vw=inbox] :not(.row)+.row,#view[data-vw=hoy] .row:first-child,#view[data-vw=inbox] .row:first-child{border-top-left-radius:14px;border-top-right-radius:14px}
+#view[data-vw=hoy] .row:not(:has(+ .row)),#view[data-vw=inbox] .row:not(:has(+ .row)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+.tb{background:color-mix(in srgb,var(--bg) 82%,transparent)!important}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
