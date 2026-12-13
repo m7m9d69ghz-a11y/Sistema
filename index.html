@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v165"><title>Kairós</title>
+<meta name="sysver" content="v166"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -539,6 +539,7 @@ h2.tdh span{color:var(--ink)}
 .tb button.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .tb .tbi sup{top:7px}
 main{padding-bottom:140px!important}
+.pdelb{background:none!important;border:0!important;color:var(--mut);opacity:.7;padding:8px!important;min-height:0!important;display:grid;place-items:center}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -842,7 +843,7 @@ function vInbox(){
   return captureBox()+fl+`<h2 class="inh">Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
 function drawProc(){const n=S.nodes.get(S.procOpen);if(!n||!inInbox(n)){S.procOpen=null;$('#sheet').hidden=true;return}
   if(S.proc.id!==n.id){S.proc={};S.pcf=false}procRows(n);const pnl=$('#panel'),st=pnl.scrollTop;
-  pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plater" aria-label="Cerrar">${ARW}</button><span class="meta">${n.text?'Capturado '+fdate(n.dia||today()).toLowerCase():'Nueva captura'}</span><span class="phl"><button class="link" data-ppaste>Pegar</button>${getKey()?`<label class="link" style="cursor:pointer">Foto<input type="file" id="imgin" accept="image/*" hidden></label>`:''}</span></div><textarea data-pf="text" rows="2" class="ptext" aria-label="Texto">${esc((S.proc.id===n.id?S.proc.text:resolveBack(n.text))||'')}</textarea>${sugHTML(n)}<div class="qrows">${procRows(n)}</div>${!S.proc.tipo||S.proc.tipo==='tarea'?'<p class="pdone"><button class="link" data-act="pdone">¿Ya la has hecho? Marcar como hecha</button></p>':''}<div class="pf"><span style="display:flex;gap:8px"><button class="btn ghost" data-act="plater">Más tarde</button><button class="btn ghost" data-act="pdel" aria-label="Borrar" style="color:var(--late)">Borrar</button></span><button class="btn" data-act="process" ${S.proc.tipo?'':'disabled'}>${S.proc.tipo==='archivo'?'Archivar':'Procesar'}</button></div>`;$('#sheet').hidden=false;pnl.scrollTop=st}
+  pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plater" aria-label="Cerrar">${ARW}</button><span class="meta">${n.text?'Capturado '+fdate(n.dia||today()).toLowerCase():'Nueva captura'}</span><span class="phl"><button class="link" data-ppaste>Pegar</button>${getKey()?`<label class="link" style="cursor:pointer">Foto<input type="file" id="imgin" accept="image/*" hidden></label>`:''}</span></div><textarea data-pf="text" rows="2" class="ptext" aria-label="Texto">${esc((S.proc.id===n.id?S.proc.text:resolveBack(n.text))||'')}</textarea>${sugPHTML(n)}<div class="qrows">${procRows(n)}</div>${!S.proc.tipo||S.proc.tipo==='tarea'?'<p class="pdone"><button class="link" data-act="pdone">¿Ya la has hecho? Marcar como hecha</button></p>':''}<div class="pf"><span style="display:flex;gap:8px"><button class="btn ghost" data-act="plater">Más tarde</button><button class="btn ghost" data-act="pdel" aria-label="Borrar" style="color:var(--late)">Borrar</button></span><button class="btn" data-act="process" ${S.proc.tipo?'':'disabled'}>${S.proc.tipo==='archivo'?'Archivar':'Procesar'}</button></div>`;$('#sheet').hidden=false;pnl.scrollTop=st}
 function bdays(d){const md=d.slice(5);return all().filter(n=>n.tipo==='persona'&&n.estado!=='archivo'&&n.cumple&&n.cumple.slice(5)===md)}
 const bdRow=(n,d)=>{const y=+d.slice(0,4)-(+n.cumple.slice(0,4));return`<div class="row" data-open="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">Cumpleaños de ${esc(plain(n.text).replace(/^@/,''))}</div>${y>0&&y<120?`<div class="meta">Cumple ${y} años</div>`:''}</div></div>`};
 function inAge(n){const d=typeof n.dia==='string'?n.dia:today(),k=Math.round((toDate(today())-toDate(d))/864e5);return k>3?`<span class="old">hace ${k} días</span>`:fdate(d)}
@@ -1686,7 +1687,7 @@ function drawProd(){const p=S.nodes.get(S.sprod);if(!p){S.sprod=null;return draw
   ${F('Sección',`<select data-pf2="sec">${sl.map(x=>`<option value="${esc(x.k)}" ${(p.sec||'otros')===x.k?'selected':''}>${esc(x.l)}</option>`).join('')}<option value="__new">+ Nueva sección…</option></select>`)}
   ${F('Marca',I('marca','La que prefieres'))}${F('Cantidad habitual',I('cant','Ej. 2, 1 kg'))}${F('Dónde',I('tienda','Tienda o súper'))}${F('Precio aprox.',I('precio','€'))}${F('Nota',I('nota','Lo que quieras recordar'))}
   ${F('Comprado',`<span>${p.veces||0} ${p.veces===1?'vez':'veces'}${p.last?' · última '+fdate(ymd(new Date(p.last))).toLowerCase():''}</span>`)}
-  <div class="cardf" style="justify-content:space-between;margin-top:14px"><button class="btn ghost" data-pdel="${esc(p.id)}" style="color:var(--late)">Borrar producto</button>${inB?`<button class="btn ghost" data-pout="${esc(inB.id)}">Quitar de la cesta</button>`:`<button class="btn" data-spadd="${esc(p.id)}">Añadir a la cesta</button>`}</div>`}
+  <div class="cardf" style="justify-content:space-between;margin-top:14px"><button class="pdelb" data-pdel="${esc(p.id)}" aria-label="Borrar producto"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg></button>${inB?`<button class="btn ghost" data-pout="${esc(inB.id)}">Quitar de la cesta</button>`:`<button class="btn" data-spadd="${esc(p.id)}">Añadir a la cesta</button>`}</div>`}
 const saveSecs=l=>saveC({secciones:l});
 document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e.stopImmediatePropagation();e.preventDefault()};
   if(el=e.target.closest('[data-shop]')){stop();const n=S.nodes.get(el.dataset.shop);if(n)save({...n,estado:n.estado==='hecho'?'pendiente':'hecho'});drawShop();return}
@@ -3554,7 +3555,7 @@ function sugTipo(raw){const x=' '+String(raw||'').replace(/@\{[\w-]+\}/g,'')+' '
   if(o.tipo!=='nota'&&o.tipo!=='compra'){if(p.fecha)o.fecha=p.fecha;if(p.hora)o.hora=p.hora;if(p.fin)o.fin=p.fin;if(p.fecha||p.hora||p.importe!=null)o.text=p.text.replace(/\s*\ba\s+las?\s+\d{1,2}(?![:.\d])/i,'').trim()}
   const cuando=[o.fecha?(o.fecha===today()?'para hoy':o.fecha===addDays(today(),1)?'para mañana':'para el '+fdate(o.fecha).toLowerCase()):'',o.hora?'a las '+o.hora:''].filter(Boolean).join(' ');
   return{o,label:`Parece ${what}${cuando?' '+cuando:''}.`}}
-function sugHTML(n){const P=S.proc||{};if((S.sugNo||{})[n.id])return'';const sg=sugTipo(P.text!=null?P.text:n.text);if(!sg)return'';const o=sg.o;
+function sugPHTML(n){const P=S.proc||{};if((S.sugNo||{})[n.id])return'';const sg=sugTipo(P.text!=null?P.text:n.text);if(!sg)return'';const o=sg.o;
   const same=P.tipo===o.tipo&&(!o.fecha||P.fecha===o.fecha)&&(!o.hora||P.hora===o.hora)&&(o.importe==null||P.importe==o.importe);if(same)return'';
   return`<div class="psug"><span>${sg.label}</span><button class="link" data-sugok>Usar</button><button class="link" data-sugno style="color:var(--mut)">No</button></div>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-sugok],[data-sugno]');if(!el||!S.procOpen)return;e.preventDefault();e.stopImmediatePropagation();const n=S.nodes.get(S.procOpen);if(!n)return;
