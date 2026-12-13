@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v167"><title>Kairós</title>
+<meta name="sysver" content="v168"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3672,6 +3672,7 @@ const timer=setTimeout(()=>goLocal(''),10000);
 </script>
 <script>["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lt=n},{passive:false});</script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&navigator.serviceWorker.controller){let rl=false;const go=()=>{if(rl)return;const ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)||!document.getElementById("sheet").hidden){document.addEventListener("visibilitychange",()=>{if(document.hidden){rl=true;location.reload()}},{once:true});return}rl=true;location.reload()};navigator.serviceWorker.addEventListener("controllerchange",go)}
 (function(){const cur=(document.querySelector('meta[name=sysver]')||{}).content||'';let last=0;
 function chk(){if(location.protocol==='file:'||Date.now()-last<120000)return;last=Date.now();fetch('./?u='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/name="sysver" content="([^"]+)"/);const b=document.getElementById('upd');if(m&&b&&m[1]!==cur){b.hidden=false;b.title='Versión '+m[1]}}).catch(()=>{})}
 document.addEventListener('click',e=>{if(!e.target.closest('#upd'))return;e.preventDefault();e.stopPropagation();const b=document.getElementById('upd');b.classList.add('spin');
