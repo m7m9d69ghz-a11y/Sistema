@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v174"><title>Kairós</title>
+<meta name="sysver" content="v175"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3116,14 +3116,14 @@ function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.lim
 
 
 /* ---------- barra que se encoge al bajar ---------- */
-(function(){const tb=document.querySelector('.tb');if(!tb)return;let ly=scrollY,acc=0;
-  addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(tbDrag)return;if(y<30){if(tb.classList.contains('mini'))tb.classList.remove('mini');acc=0;return}
+(function(){const tb=document.querySelector('.tb');if(!tb)return;let ly=scrollY,acc=0,ut=0;const mark=()=>{ut=Date.now()};addEventListener('touchmove',mark,{passive:true});addEventListener('wheel',mark,{passive:true});
+  addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(tbDrag)return;if((Date.now()-ut>1500||Date.now()-(window._tbNav||0)<900)&&y>=30){acc=0;return}if(y<30){if(tb.classList.contains('mini'))tb.classList.remove('mini');acc=0;return}
     acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;if(acc>24&&!tb.classList.contains('mini'))tb.classList.add('mini');else if(acc<-18&&tb.classList.contains('mini'))tb.classList.remove('mini')},{passive:true});
   tb.addEventListener('transitionend',e=>{if(e.target===tb)tbPill(null,false)});
   document.addEventListener('click',e=>{if(e.target.closest('.tb'))return;},true)})();
 /* ---------- cada pestaña recuerda dónde estabas ---------- */
 const TABK=['prof','page','bopen','vopen','sv','vj','bt','bf','htab','hday','qt','ntip','ntema'];S.tabMem=S.tabMem||{};
-addEventListener('click',e=>{const b=e.target.closest('.tb [data-v]');if(!b)return;const to=b.dataset.v,cur=S.view;document.querySelector('.tb').classList.remove('mini');
+addEventListener('click',e=>{const b=e.target.closest('.tb [data-v]');if(!b)return;const to=b.dataset.v,cur=S.view;window._tbNav=Date.now();document.querySelector('.tb').classList.remove('mini');
   if(to===cur){S.tabMem[to]=null;S.rets=[];S.prof='';S.page='';S.bopen='';S.vopen=null;S.sv='panel';S.htab=null;if(to==='hoy'){S.hday=null;S.qt='hoy'}return}
   e.stopImmediatePropagation();e.preventDefault();S.ptab=null;
   const snap={scroll:scrollY,rets:(S.rets||[]).slice()};for(const k of TABK)snap[k]=S[k];S.tabMem[cur]=snap;
