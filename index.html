@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v171"><title>Kairós</title>
+<meta name="sysver" content="v172"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3111,6 +3111,16 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-chk]');if
 document.addEventListener('click',e=>{const el=e.target.closest('[data-blkarea]');if(!el)return;e.stopPropagation();e.preventDefault();const b=S.nodes.get(el.dataset.blkarea);if(!b||!b.perfil)return;let k=0;for(const n of all().filter(n=>isTask(n)&&n.perfil===b.perfil&&n.fecha===b.fecha&&!n.hora&&!n.blk)){save({...n,blk:b.id});k++}toast(k?k+(k===1?' tarea traída':' tareas traídas'):'No hay tareas de esta área para ese día');renderSheet()},true);
 function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.limite&&n.limite<=w&&(!n.fecha||n.fecha!==t)).sort((a,b)=>a.limite.localeCompare(b.limite))}
 
+
+/* ---------- cada pestaña recuerda dónde estabas ---------- */
+const TABK=['prof','page','bopen','vopen','sv','vj','bt','bf','htab','hday','qt','ntip','ntema'];S.tabMem=S.tabMem||{};
+addEventListener('click',e=>{const b=e.target.closest('.tb [data-v]');if(!b)return;const to=b.dataset.v,cur=S.view;
+  if(to===cur){S.tabMem[to]=null;S.rets=[];S.prof='';S.page='';S.bopen='';S.vopen=null;S.sv='panel';S.htab=null;if(to==='hoy'){S.hday=null;S.qt='hoy'}return}
+  e.stopImmediatePropagation();e.preventDefault();S.ptab=null;
+  const snap={scroll:scrollY,rets:(S.rets||[]).slice()};for(const k of TABK)snap[k]=S[k];S.tabMem[cur]=snap;
+  const m=S.tabMem[to];S.view=to;
+  if(m){for(const k of TABK)S[k]=m[k];S.rets=m.rets||[]}else{S.rets=[];S.prof='';S.page='';S.bopen='';S.vopen=null;S.sv='panel';S.htab=null;if(to==='cal')S.calInit=false}
+  render();const y=m?m.scroll:0;scrollTo(0,y);requestAnimationFrame(()=>scrollTo(0,y))},true);
 /* ---------- píldora deslizante de la barra ---------- */
 let tbDrag=null;
 function tbBtns(){return[...document.querySelectorAll('.tb .wrap > button')]}
