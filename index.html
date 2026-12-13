@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v160"><title>Kairós</title>
+<meta name="sysver" content="v161"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1105,7 +1105,7 @@ function sheetHTML(n){
   if(par)f+=fr('Dentro de',`<a class="ref" data-open="${esc(par.id)}">${esc(plain(par.text))||'Sin título'}</a>`);
   let sec=['compra','fijo','deuda','meta','turno','habito'].includes(n.tipo)||(n.tipo==='bloque'&&n.cont==='compra')?'':`<h2>Contenido</h2>${olHTML(n.id,0)}<div class="olnew"><input class="addin" style="border:0;padding-left:28px" data-add="child" placeholder="Escribe y pulsa Intro…" enterkeyhint="enter"></div>`;
   if(n.body)sec+=`<div class="meta" style="white-space:pre-wrap;margin-top:8px">${esc(n.body)}</div>`;
-  if(n.tipo==='proyecto'){sec+=`<p style="margin-top:14px"><button class="link" data-tplfrom="${esc(n.id)}" style="color:var(--mut);font-size:14px">Guardar como plantilla</button>${n.viaje?` · <button class="link" data-vjopen="${esc(n.id)}" style="font-size:14px">Abrir plan del viaje</button>`:` · <button class="link" data-wvj="mk|${esc(n.id)}" style="color:var(--mut);font-size:14px">Es un viaje</button>`}</p>`;
+  if(n.tipo==='proyecto'){if(n.viaje)sec+=`<p style="margin-top:14px"><button class="link" data-vjopen="${esc(n.id)}" style="font-size:14px">Abrir plan del viaje</button></p>`;
     const op=all().filter(x=>x.proyecto===n.id&&isTask(x)&&x.parent!==n.id).sort(byDate),dn=all().filter(x=>x.proyecto===n.id&&(x.tipo==='tarea'||x.tipo==='cita')&&x.estado==='hecho'),nt=all().filter(x=>x.proyecto===n.id&&x.tipo==='nota'&&x.estado!=='archivo'&&x.parent!==n.id);
     sec+=`<h2>Tareas enlazadas</h2><p class="meta" style="margin:0 0 4px">Marca con ★ la siguiente acción.</p>${op.map(x=>row(x,{noProj:true,ctl:`<span class="ctl"><button data-sig="${esc(x.id)}" aria-label="Siguiente acción" style="font-size:17px">${x.sig?'★':'☆'}</button></span>`})).join('')||empty('Escribe en Contenido con #tarea, o enlaza tareas desde su campo Proyecto.')}<input class="addin" data-add="proj" placeholder="Añadir tarea… (admite mañana, lunes, 12/01)" enterkeyhint="done">${nt.length?`<h2>Notas enlazadas</h2>${list(nt,{noProj:true})}`:''}${dn.length?`<h2>Hechas</h2>${list(dn,{noProj:true})}`:''}`;
   }
@@ -1305,7 +1305,7 @@ document.addEventListener('click',e=>{
   if(el=g('data-act')){const a=el.dataset.act,n=S.open&&S.nodes.get(S.open);
     if(a==='close'){if(S.mode==='search'&&!S.open&&S.rets&&S.rets.length&&popRet())return;if(S.rvRet&&S.open){S.rvRet=false;S.open=null;render();renderReview();return}S.open=null;S.stack=[];renderSheet();render()}
     else if(a==='back'){S.open=S.stack.pop();renderSheet()}
-    else if(a==='arch'&&n){const prev={...n};save({...n,estado:n.estado==='archivo'?(n.tipo==='proyecto'?'activo':'pendiente'):'archivo'});if(prev.estado!=='archivo'){S.open=null;S.stack=[];renderSheet();toast('Archivado',()=>save(prev))}}
+    else if(a==='arch'&&n){const prev={...n},unarch=n.estado==='archivo';save({...n,estado:unarch?(n.tipo==='proyecto'?'activo':'pendiente'):'archivo'});let sub=[];if(n.tipo==='proyecto'){if(!unarch){sub=all().filter(x=>x.proyecto===n.id&&(x.tipo==='tarea'||x.tipo==='cita')&&x.estado!=='hecho'&&x.estado!=='archivo').map(x=>({...x}));for(const x of sub)save({...x,estado:'archivo',archP:n.id})}else for(const x of all().filter(x=>x.archP===n.id&&x.estado==='archivo')){const y={...x,estado:'pendiente'};delete y.archP;save(y)}}if(!unarch){S.open=null;S.stack=[];renderSheet();toast(sub.length?`Archivado con ${sub.length} ${sub.length===1?'tarea':'tareas'}`:'Archivado',()=>{save(prev);for(const x of sub)save(x)})}}
     else if(a==='process')process();
     else if(a==='skip'){S.pi++;S.proc={};render()}
     else if(a==='prev'){S.pi=Math.max(0,S.pi-1);S.proc={};render()}
@@ -1371,14 +1371,14 @@ function exportICS(){const t=today(),esc2=x=>String(x||'').replace(/[\\,;]/g,m=>
 document.addEventListener('click',e=>{const el=e.target.closest('[data-ics]');if(!el)return;e.preventDefault();e.stopPropagation();const d=el.closest('details.xd');if(d)d.open=false;exportICS()},true);
 function exportData(){
   lsSet('sys.lastBackup',today());
-  const data=JSON.stringify({app:'Sistema',version:2,exportado:new Date().toISOString(),nodos:all()},null,1);
+  const PK=['sys.daystartm','sys.dayendm','sys.start','sys.theme','sys.lastReview','sys.semana','sys.dayend'],prefs={};for(const k of PK){const v=lsGet(k);if(v!=null)prefs[k]=v}const data=JSON.stringify({app:'Sistema',version:2,exportado:new Date().toISOString(),prefs,nodos:all()},null,1);
   const fn='kairos-copia-'+today()+'.json';try{const f=new File([data],fn,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Copia de Kairós'}).then(()=>toast('Copia lista')).catch(()=>{});return}}catch(e){}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.ol){commit(t);return}
-  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;let k=0;let sk=0;for(const n of arr||[])if(n&&n.id){if(n.tipo==='producto'&&!S.nodes.has(n.id)&&prods().some(p=>snorm(p.text)===snorm(n.text))){sk++;continue}S.nodes.set(n.id,{...n,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();render();toast(k+' elementos importados'+(sk?' · '+sk+' ya los tenías':''))}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
+  if(t.id==='imp'&&t.files&&t.files[0]){t.files[0].text().then(txt=>{try{const d=JSON.parse(txt);const arr=Array.isArray(d)?d:d.nodos;if(d&&d.prefs&&typeof d.prefs==='object')for(const[pk,pv]of Object.entries(d.prefs))if(/^sys\.[a-z]+$/i.test(pk)&&typeof pv==='string')lsSet(pk,pv);let k=0;let sk=0;for(const n of arr||[])if(n&&n.id){if(n.tipo==='producto'&&!S.nodes.has(n.id)&&prods().some(p=>snorm(p.text)===snorm(n.text))){sk++;continue}S.nodes.set(n.id,{...n,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();render();toast(k+' elementos importados'+(sk?' · '+sk+' ya los tenías':''))}catch(err){toast('Ese archivo no es una copia válida')}});t.value=''}
 });
 
 /* ---------- IA (clave propia) ---------- */
@@ -1771,7 +1771,7 @@ document.addEventListener('click',e=>{
   if(el=g('data-hab')){stop();const h=S.nodes.get(el.dataset.hab);if(h){const t=today(),s2=new Set(h.hechos||[]);s2.has(t)?s2.delete(t):s2.add(t);save({...h,hechos:[...s2].sort().slice(-400)})}return}
   if(el=g('data-dia')){stop();const n=S.nodes.get(S.open);if(n){const d=+el.dataset.dia,s2=new Set(n.dias||[]);s2.has(d)?s2.delete(d):s2.add(d);save({...n,dias:[...s2]});renderSheet()}return}
   if(el=g('data-tw')){stop();const n=S.nodes.get(S.open);if(n){save({...n,trabajo:!n.trabajo,perfil:n.trabajo?n.perfil:'personal'});renderSheet()}return}
-  if(el=g('data-rest')){stop();const n=S.nodes.get(el.dataset.rest);if(n){save({...n,estado:n.tipo==='proyecto'?'activo':'pendiente'});toast('Recuperado')}return}
+  if(el=g('data-rest')){stop();const n=S.nodes.get(el.dataset.rest);if(n){save({...n,estado:n.tipo==='proyecto'?'activo':'pendiente'});let k=0;if(n.tipo==='proyecto')for(const x of all().filter(x=>x.archP===n.id&&x.estado==='archivo')){const y={...x,estado:'pendiente'};delete y.archP;save(y);k++}toast(k?`Recuperado con ${k} ${k===1?'tarea':'tareas'}`:'Recuperado')}return}
   if(el=g('data-act')){const a=el.dataset.act;
     if(a==='fases'){stop();createFases(!!el.dataset.tpl);return}
     if(a==='turnos'){stop();openTurnos();return}
@@ -3243,7 +3243,7 @@ addEventListener('click',e=>{const b=e.target.closest('[data-vjclose]');if(!b)re
   const sp=all().filter(g=>g.tipo==='gasto'&&g.viaje===p.id&&g.estado!=='archivo'&&g.mov!=='ingreso').reduce((a,g)=>a+(g.importe||0),0),pm={...m},pp={...p},ah=Math.max(0,Math.round(((m.ahorrado||0)-sp)*100)/100);
   save({...m,ahorrado:ah,cuota:ah>0?m.cuota:null});save({...p,ahCerr:true});toast(ah>0?`Quedan ${eur(Math.round(ah))} en el ahorro`:'Ahorro del viaje cerrado',()=>{save(pm);save(pp)});render()},true);
 const VJPDEF=['Vuelos','Alojamiento','Transporte','Comida','Actividades','Otros'];
-const vjParts=p=>p.partidas||VJPDEF.map(t=>({t,imp:null,pag:false,gid:null}));
+const vjParts=p=>(p.partidas||VJPDEF.map(t=>({t,imp:null,pag:false,gid:null}))).map(x=>x.pag&&x.gid&&!(S.nodes.get(x.gid)&&S.nodes.get(x.gid).estado!=='archivo')?{...x,pag:false,gid:null}:x);
 function vjSetParts(p,L){const tot=Math.round(L.reduce((a,x)=>a+(+x.imp||0),0)*100)/100,u={...S.nodes.get(p.id),partidas:L};if(L.some(x=>x.imp))u.presu=tot;save(u);
   const m=u.meta&&S.nodes.get(u.meta);if(m&&u.presu&&m.objetivo!==u.presu)save({...m,objetivo:u.presu});return u}
 addEventListener('change',e=>{const t=e.target;if(!t.dataset||(t.dataset.vjpt===undefined&&t.dataset.vjpi===undefined))return;e.stopImmediatePropagation();const p=S.nodes.get(S.vj);if(!p)return;const L=vjParts(p).map(x=>({...x}));
