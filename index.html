@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v164"><title>Kairós</title>
+<meta name="sysver" content="v165"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -530,6 +530,15 @@ h2.tdh span{color:var(--ink)}
 #view[data-vw=hoy] :not(.row)+.row,#view[data-vw=inbox] :not(.row)+.row,#view[data-vw=hoy] .row:first-child,#view[data-vw=inbox] .row:first-child{border-top-left-radius:14px;border-top-right-radius:14px}
 #view[data-vw=hoy] .row:not(:has(+ .row)),#view[data-vw=inbox] .row:not(:has(+ .row)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
 .tb{background:color-mix(in srgb,var(--bg) 82%,transparent)!important}
+
+/* ---------- barra flotante tipo cápsula ---------- */
+.tb{left:14px!important;right:14px!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;max-width:520px;margin:0 auto;border-radius:34px;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important;background:color-mix(in srgb,var(--cd) 72%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;box-shadow:0 10px 30px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08)!important;padding:5px!important}
+:root:not([data-theme=light]) .tb{box-shadow:0 10px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4)!important}
+.tb .wrap{padding:0!important;max-width:none}
+.tb button{min-height:50px!important;border-radius:28px;transition:background-color .2s}
+.tb button.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.tb .tbi sup{top:7px}
+main{padding-bottom:140px!important}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
