@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v175"><title>Kairós</title>
+<meta name="sysver" content="v176"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -564,6 +564,8 @@ main{padding-bottom:140px!important}
 .toast{bottom:calc(86px + env(safe-area-inset-bottom))!important;padding:7px 14px!important;font-size:13.5px!important;border-radius:20px!important;white-space:nowrap;max-width:calc(100% - 48px)!important}.toast span{overflow:hidden;text-overflow:ellipsis}
 
 .tb{transition:left .28s ease,right .28s ease,padding .28s ease,bottom .28s ease}.tb button{transition:min-height .28s ease,background-color .2s}.tb svg{transition:transform .28s ease}.tb.mini{left:10%!important;right:10%!important;padding:4px!important;bottom:calc(7px + env(safe-area-inset-bottom))!important}.tb.mini button{min-height:44px!important}.tb.mini svg{transform:scale(.92)}.tb.mini .tbi sup{top:4px}@media (prefers-reduced-motion:reduce){.tb,.tb button,.tb svg{transition:none}}
+
+.tuwn{display:flex;align-items:center;justify-content:space-between;margin:2px 0 6px}.tuwn b{font-size:15px}.tuwn button{font-size:24px;color:var(--mut);background:none;border:0;padding:0 12px}.tuwd{border:1px solid var(--line);border-radius:14px;padding:9px 12px;margin-bottom:7px}.tuwl{flex:1;font-style:normal;color:var(--mut);font-size:13.5px;margin-left:10px}.tuwd.td{border-color:#12B76A}.tuwh{display:flex;justify-content:space-between;align-items:center}.tuwh b{font-size:14.5px}.tuwh .link{font-size:14px}.tuwc{display:flex;align-items:center;gap:10px;padding:7px 0 0}.tuwc span{font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}.tuwc em{flex:1;font-style:normal;color:var(--mut);font-size:13.5px}.tuwc button{background:none;border:0;color:var(--mut);font-size:20px;padding:0 4px;line-height:1}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -907,7 +909,7 @@ function vCal(){
   const head=`<div class="calh"><strong>${title}</strong><div class="nav"><button data-cw="-${step}" aria-label="${lbl[0]}">‹</button><button data-cd="${t}">Hoy</button><button data-cw="${step}" aria-label="${lbl[1]}">›</button></div></div>`;
   if(cm==='semana'){
     const prevT=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<addDays(mon,0)).length;
-    return head+`<div class="bar" style="margin:-4px 0 6px;gap:16px"><button class="link" data-cuadopen="${mon}">Pegar cuadrante</button>${prevT?`<button class="link" data-turep="${mon}">Repetir la semana pasada</button>`:''}</div>`+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="wkd${x===t?' tdh':''}" data-cd="${x}" data-cm="dia"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><i>›</i></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('')+(week.includes(t)?'<div style="height:55vh"></div>':'');
+    return head+`<div class="bar" style="margin:-4px 0 6px;gap:16px;flex-wrap:wrap"><button class="link" data-tuweek="${mon}"><b>Turnos de la semana</b></button><button class="link" data-cuadopen="${mon}">Pegar cuadrante</button>${prevT?`<button class="link" data-turep="${mon}">Repetir la semana pasada</button>`:''}</div>`+week.map(x=>{const its=onDay(x).sort(byDate),xd=toDate(x);return`<h2 class="wkd${x===t?' tdh':''}" data-cd="${x}" data-cm="dia"><span>${DL[xd.getDay()]} ${xd.getDate()}${x===t?' · Hoy':''}</span><i>›</i></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):'<div class="empty" style="padding:4px 0 6px">Libre</div>'}`}).join('')+(week.includes(t)?'<div style="height:55vh"></div>':'');
   }
   if(cm==='mes'){
     const first=new Date(dt.getFullYear(),dt.getMonth(),1),start=addDays(ymd(first),-((first.getDay()+6)%7));
@@ -3326,14 +3328,28 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.rvh||!t.value)return;e.stopImmediatePropagation();t._rr=()=>{const n=S.nodes.get(t.dataset.rvh);if(n&&t.value){save({...n,hora:t.value});toast('Hora puesta: '+t.value)}if(S.rv!=null)renderReview()}},true);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||!t.dataset||t.dataset.rvadd===undefined)return;e.preventDefault();const v=t.value.trim();if(!v)return;capture(v);toast('Añadido');renderReview();setTimeout(()=>{const i=document.querySelector('[data-rvadd]');if(i)i.focus()},50)},true);
 document.addEventListener('click',e=>{if(S.rv!=null&&e.target.closest('#panel [data-open]')&&!e.target.closest('input,label'))S.rvRet=true},true);
+function openTuWeek(mon){S.tuw=mon;drawTuWeek()}
+function drawTuWeek(){const mon=S.tuw,W=[...Array(7)].map((_,i)=>addDays(mon,i)),t=today(),T=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=mon&&n.fecha<=W[6]);
+  const mins=(a,b)=>{const[x,y]=a.split(':').map(Number),[z,w]=b.split(':').map(Number);let m=(z*60+w)-(x*60+y);if(m<0)m+=1440;return m},tot=T.reduce((a,n)=>a+(n.hora&&n.fin?mins(n.hora,n.fin):0),0),dias=new Set(T.map(n=>n.fecha)).size;
+  const fd=d=>{const x=toDate(d).toLocaleDateString('es-ES',{weekday:'long',day:'numeric'});return x.charAt(0).toUpperCase()+x.slice(1)};
+  const e6=toDate(W[6]);
+  $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="close" aria-label="Atrás">${ARW}</button><span class="tag">Turnos</span></div><div class="ttl">Turnos de la semana</div>
+  <div class="tuwn"><button data-tuwk="-7" aria-label="Semana anterior">‹</button><b>${toDate(mon).getDate()} ${MN[toDate(mon).getMonth()]} – ${e6.getDate()} ${MN[e6.getMonth()]}${mon<=t&&t<=W[6]?' · esta semana':''}</b><button data-tuwk="7" aria-label="Semana siguiente">›</button></div>
+  <p class="meta" style="margin:0 0 10px">${T.length?`${dias} ${dias===1?'día':'días'} de trabajo · ${Math.floor(tot/60)} h${tot%60?' '+(tot%60)+' min':''} en total`:'Añade los turnos de cada día. Puedes poner varios el mismo día (turno partido).'}</p>
+  <div class="tuwk">${W.map(d=>{const L=T.filter(n=>n.fecha===d).sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));return`<div class="tuwd${d===t?' td':''}"><div class="tuwh"><b>${fd(d)}</b>${L.length?'':'<em class="tuwl">Libre</em>'}<button class="link" data-tunew="${d}">+ Turno</button></div>${L.map(n=>`<div class="tuwc"><span>${esc(n.hora||'')}–${esc(n.fin||'')}</span><em>${esc(plain(n.text)||'Turno')}</em><button data-tudel="${esc(n.id)}" aria-label="Quitar turno">×</button></div>`).join('')}</div>`}).join('')}</div>
+  <div class="pf"><button class="btn" data-act="close" style="margin-left:auto">Listo</button></div>`;$('#sheet').hidden=false}
+addEventListener('click',e=>{const b=e.target.closest('[data-tuweek],[data-tuwk],[data-tudel]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
+  if(b.dataset.tuweek!==undefined){openTuWeek(b.dataset.tuweek);return}
+  if(b.dataset.tuwk){S.tuw=addDays(S.tuw,+b.dataset.tuwk);drawTuWeek();return}
+  const n=S.nodes.get(b.dataset.tudel);if(n){const pv={...n};save({...n,estado:'archivo'});toast('Turno quitado',()=>{save(pv);if(!$('#sheet').hidden&&$('#panel .tuwk'))drawTuWeek();render()});drawTuWeek();render()}},true);
 function openTuPick(d){const ts=getTipos(),o0=document.querySelector('.ppov');if(o0)o0.remove();const o=document.createElement('div');o.className='ppov';
   o.innerHTML=`<div class="ppbox"><div class="q" style="margin:2px 2px 8px">Turno · ${fdate(d)}</div><div class="ppick"><div class="ppr">${ts.map((x,i)=>`<button data-tupick="${i}"><b>${esc(x.nombre)}</b><span>${tipoTxt(x)}</span></button>`).join('')}<button data-tupick="otro"><b>Otro horario</b><span>Elige las horas</span></button></div>
   <div class="tuo" hidden><div class="two" style="margin-top:8px"><input type="time" id="tuo1" value="09:00"><input type="time" id="tuo2" value="17:00"></div><button class="btn" data-tupick="otrook" style="width:100%;margin-top:8px">Crear turno</button></div>
-  <p class="meta" style="margin:10px 2px 0">Tus tipos de turno se editan en Sistema → Personalizar → Turnos.</p></div></div>`;
+  <p class="meta" style="margin:10px 2px 0">Tus tipos de turno se editan en Ajustes → Personalizar → Turnos.</p></div></div>`;
   o.addEventListener('click',e=>{if(e.target===o){o.remove();return}const b=e.target.closest('[data-tupick]');if(!b)return;e.preventDefault();e.stopPropagation();const v=b.dataset.tupick;
     if(v==='otro'){o.querySelector('.tuo').hidden=false;return}
     let ints=[];if(v==='otrook'){const a=o.querySelector('#tuo1').value,b2=o.querySelector('#tuo2').value;if(!a||!b2)return;ints=[['Turno',a,b2]]}else{const x=ts[+v];ints=x.tramos.map(r=>[x.nombre,r[0],r[1]])}
-    for(const[nm,a,b2]of ints)save(newNode({text:nm,tipo:'turno',perfil:S.fp||null,fecha:d,hora:a,fin:b2,estado:'pendiente'}));o.remove();render();toast('Turno añadido')});
+    for(const[nm,a,b2]of ints)save(newNode({text:nm,tipo:'turno',perfil:S.fp||null,fecha:d,hora:a,fin:b2,estado:'pendiente'}));o.remove();render();if(!$('#sheet').hidden&&$('#panel .tuwk'))drawTuWeek();toast('Turno añadido')});
   document.body.appendChild(o)}
 document.addEventListener('click',e=>{let el;if(el=e.target.closest('[data-tunew]')){e.preventDefault();e.stopPropagation();openTuPick(el.dataset.tunew);return}
   if(el=e.target.closest('[data-turep]')){e.preventDefault();e.stopPropagation();const mon=el.dataset.turep,src=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<mon);let k=0;const made=[];
