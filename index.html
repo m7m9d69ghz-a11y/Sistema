@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v169"><title>Kairós</title>
+<meta name="sysver" content="v170"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -453,7 +453,7 @@ h2.tdh span{color:var(--ink)}
 .tb button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;background:var(--ink);border-radius:2px}
 .tb sup{font-size:10.5px;color:var(--acc);font-weight:600;margin-left:2px}
 </style>
-<nav class="tb" aria-label="Secciones"><div class="wrap">
+<nav class="tb" aria-label="Secciones"><div class="wrap"><i class="tbp" aria-hidden="true"></i>
 <button data-v="proy" class="tbi" aria-label="Áreas"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/></svg></button><button data-v="inbox" class="tbi" aria-label="Inbox"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 13.5 6 5.5A1.5 1.5 0 0 1 7.4 4.5h9.2A1.5 1.5 0 0 1 18 5.5l2.5 8"/><path d="M3.5 13.5V18a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-4.5h-5l-1.2 2.2h-4.6L8.5 13.5z"/></svg><sup hidden></sup></button><button data-v="home" class="tbh" aria-label="Inicio"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></button><button data-v="hoy" class="tbi" aria-label="Hoy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2M5.5 5.5l1.4 1.4M17.1 17.1l1.4 1.4M5.5 18.5l1.4-1.4M17.1 6.9l1.4-1.4"/></svg></button><button data-v="cal" class="tbi" aria-label="Calendario"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button>
 </div></nav>
 
@@ -558,6 +558,8 @@ main{padding-bottom:140px!important}
 #view .nlist{background:var(--cd);border-radius:14px;padding:0 14px}#view .nlist .ncard:last-child{border-bottom:0!important}
 #view .mo,#view .wk{background:var(--cd);border-radius:14px;padding:6px}#view .grid{background:var(--cd);border-radius:14px;border-top:0;overflow:hidden}
 #view .row.done,#view .row.gone{background:var(--cd)}
+
+.tb .wrap{position:relative}.tb .tbp{position:absolute;left:0;top:0;bottom:0;border-radius:28px;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .2s;pointer-events:none;opacity:0;will-change:transform}.tb.drag .tbp{background:color-mix(in srgb,var(--ink) 13%,transparent);transform-origin:center}.tb button.on{background:none!important}.tb button{position:relative;z-index:1}.tb button.hov{color:var(--ink)}@media (prefers-reduced-motion:reduce){.tb .tbp{transition:none}}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -1251,7 +1253,7 @@ function render0(){
   try{localStorage.setItem('sys.ui',JSON.stringify({view:S.view,prof:S.prof}))}catch(e){}
   const inB=S.view==='proy'&&S.bopen&&['panel','bases'].includes(S.sv||'panel'),inP=S.view==='proy'&&(S.page||inB||(S.prof&&(S.sv||'panel')==='panel')||(!S.prof&&(S.sv||'panel')!=='panel'));$('#vt').textContent=inP?'':VT[S.view];headMenu();if(S.view==='hoy'&&!inP){const d=S.hday||today(),td=today();$('#vt').innerHTML=`<span class="hnv" data-hd="-1" role="button" aria-label="Día anterior">‹</span>${d===td?'Hoy':d===addDays(td,1)?'Mañana':d===addDays(td,-1)?'Ayer':DL[toDate(d).getDay()]}<span class="hnv" data-hd="1" role="button" aria-label="Día siguiente">›</span>`;const ps=$('#psel');ps.hidden=false;ps.innerHTML=longDate(d)+(d!==td?' · <span class="hback" data-hd="0" role="button">Volver a hoy</span>':'')}$('#back').hidden=!inP;if(inP){$('#ptog').classList.add('np');$('#psel').hidden=true}
   const nIn=all().filter(n=>inInbox(n)&&visIn(n)).length;
-  document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.view);if(b.dataset.v==='inbox'){const sp=b.querySelector('sup');if(sp){sp.hidden=!nIn;sp.textContent=nIn>99?'99+':nIn}b.setAttribute('aria-label',nIn?`Inbox, ${nIn} por procesar`:'Inbox')}});
+  tbPill();document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.view);if(b.dataset.v==='inbox'){const sp=b.querySelector('sup');if(sp){sp.hidden=!nIn;sp.textContent=nIn>99?'99+':nIn}b.setAttribute('aria-label',nIn?`Inbox, ${nIn} por procesar`:'Inbox')}});
   if(S._lv!==S.view){const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');S._lv=S.view}$('#view').dataset.vw=S.view;const _cen=S.view==='cal'&&(S.cm||'semana')==='semana'&&S._calc!==S.cal+'|'+(S.cm||'semana');$('#view').innerHTML=!S.ready?empty('Cargando tu sistema…'):({home:vWidgets,hoy:vHoyTabs,inbox:vInbox,cal:vCal,proy:vSys}[S.view]||vHoyTabs)();
   if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',(hd0.classList.contains('hid')?0:hd0.offsetHeight)+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
   const c=$('#cap');
@@ -3106,6 +3108,22 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-chk]');if
   setTimeout(()=>{const nx=repNext(n);if(!nx)return;if(n.limite&&nx>n.limite){toast('Última repetición hecha');return}const c={...n};delete c.id;delete c.hecho;const k=newNode({...c,estado:'pendiente',fecha:nx,limite:n.limite||null,aplaz:0,sig:false});save(k);toast('Siguiente: '+fdate(nx).toLowerCase())},50)},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-blkarea]');if(!el)return;e.stopPropagation();e.preventDefault();const b=S.nodes.get(el.dataset.blkarea);if(!b||!b.perfil)return;let k=0;for(const n of all().filter(n=>isTask(n)&&n.perfil===b.perfil&&n.fecha===b.fecha&&!n.hora&&!n.blk)){save({...n,blk:b.id});k++}toast(k?k+(k===1?' tarea traída':' tareas traídas'):'No hay tareas de esta área para ese día');renderSheet()},true);
 function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.limite&&n.limite<=w&&(!n.fecha||n.fecha!==t)).sort((a,b)=>a.limite.localeCompare(b.limite))}
+
+/* ---------- píldora deslizante de la barra ---------- */
+let tbDrag=null;
+function tbBtns(){return[...document.querySelectorAll('.tb .wrap > button')]}
+function tbPill(x,anim){const p=document.querySelector('.tb .tbp'),B=tbBtns();if(!p||!B.length)return;const w=document.querySelector('.tb .wrap'),r0=w.getBoundingClientRect();
+  let i=B.findIndex(b=>b.dataset.v===S.view);if(i<0)i=0;const bw=B[0].getBoundingClientRect().width;
+  let left;if(x==null){const r=B[i].getBoundingClientRect();left=r.left-r0.left}else left=Math.max(0,Math.min(r0.width-bw,x-r0.left-bw/2));
+  p.style.width=bw+'px';p.style.transition=anim===false?'none':'';p.style.transform=`translateX(${left}px)`;p.style.opacity=1}
+function tbIdxAt(x){const B=tbBtns();let k=0,best=1e9;B.forEach((b,i)=>{const r=b.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(x-c);if(d<best){best=d;k=i}});return k}
+(function(){const tb=document.querySelector('.tb');if(!tb)return;
+  tb.addEventListener('touchstart',e=>{e.stopPropagation();const t=e.touches[0];tbDrag={x0:t.clientX,y0:t.clientY,on:false,k:-1}},{passive:true});
+  tb.addEventListener('touchmove',e=>{e.stopPropagation();if(!tbDrag)return;const t=e.touches[0];if(!tbDrag.on&&Math.abs(t.clientX-tbDrag.x0)>8)tbDrag.on=true;if(!tbDrag.on)return;e.preventDefault();
+    tb.classList.add('drag');tbPill(t.clientX,false);const k=tbIdxAt(t.clientX);if(k!==tbDrag.k){tbDrag.k=k;tbBtns().forEach((b,i)=>b.classList.toggle('hov',i===k))}},{passive:false});
+  tb.addEventListener('touchend',e=>{e.stopPropagation();const d=tbDrag;tbDrag=null;tb.classList.remove('drag');tbBtns().forEach(b=>b.classList.remove('hov'));if(!d||!d.on)return;e.preventDefault();
+    const b=tbBtns()[tbIdxAt(e.changedTouches[0].clientX)];if(b&&b.dataset.v!==S.view)b.click();else tbPill()},{passive:false});
+  addEventListener('resize',()=>tbPill(null,false))})();
 /* ---------- top 3 y resumen del día ---------- */
 const isTop=n=>n.top===today()&&n.estado!=='hecho';
 function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&isTask(n)&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
