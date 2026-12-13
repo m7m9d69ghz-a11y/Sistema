@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v172"><title>Kairós</title>
+<meta name="sysver" content="v173"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -562,6 +562,8 @@ main{padding-bottom:140px!important}
 .tb .wrap{position:relative}.tb .tbp{position:absolute;left:0;top:0;bottom:0;border-radius:28px;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .2s;pointer-events:none;opacity:0;will-change:transform}.tb.drag .tbp{background:color-mix(in srgb,var(--ink) 13%,transparent);transform-origin:center}.tb button.on{background:none!important}.tb button{position:relative;z-index:1}.tb button.hov{color:var(--ink)}@media (prefers-reduced-motion:reduce){.tb .tbp{transition:none}}
 
 .toast{bottom:calc(86px + env(safe-area-inset-bottom))!important;padding:7px 14px!important;font-size:13.5px!important;border-radius:20px!important;white-space:nowrap;max-width:calc(100% - 48px)!important}.toast span{overflow:hidden;text-overflow:ellipsis}
+
+.tb{transition:left .28s ease,right .28s ease,padding .28s ease,bottom .28s ease}.tb button{transition:min-height .28s ease,background-color .2s}.tb svg{transition:transform .28s ease}.tb.mini{left:20%!important;right:20%!important;padding:3px!important;bottom:calc(6px + env(safe-area-inset-bottom))!important}.tb.mini button{min-height:38px!important}.tb.mini svg{transform:scale(.82)}.tb.mini .tbi sup{top:2px;transform:scale(.85)}@media (prefers-reduced-motion:reduce){.tb,.tb button,.tb svg{transition:none}}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -3112,9 +3114,16 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-blkarea]'
 function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.limite&&n.limite<=w&&(!n.fecha||n.fecha!==t)).sort((a,b)=>a.limite.localeCompare(b.limite))}
 
 
+
+/* ---------- barra que se encoge al bajar ---------- */
+(function(){const tb=document.querySelector('.tb');if(!tb)return;let ly=scrollY,acc=0;
+  addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(tbDrag)return;if(y<30){if(tb.classList.contains('mini'))tb.classList.remove('mini');acc=0;return}
+    acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;if(acc>24&&!tb.classList.contains('mini'))tb.classList.add('mini');else if(acc<-18&&tb.classList.contains('mini'))tb.classList.remove('mini')},{passive:true});
+  tb.addEventListener('transitionend',e=>{if(e.target===tb)tbPill(null,false)});
+  document.addEventListener('click',e=>{if(e.target.closest('.tb'))return;},true)})();
 /* ---------- cada pestaña recuerda dónde estabas ---------- */
 const TABK=['prof','page','bopen','vopen','sv','vj','bt','bf','htab','hday','qt','ntip','ntema'];S.tabMem=S.tabMem||{};
-addEventListener('click',e=>{const b=e.target.closest('.tb [data-v]');if(!b)return;const to=b.dataset.v,cur=S.view;
+addEventListener('click',e=>{const b=e.target.closest('.tb [data-v]');if(!b)return;const to=b.dataset.v,cur=S.view;document.querySelector('.tb').classList.remove('mini');
   if(to===cur){S.tabMem[to]=null;S.rets=[];S.prof='';S.page='';S.bopen='';S.vopen=null;S.sv='panel';S.htab=null;if(to==='hoy'){S.hday=null;S.qt='hoy'}return}
   e.stopImmediatePropagation();e.preventDefault();S.ptab=null;
   const snap={scroll:scrollY,rets:(S.rets||[]).slice()};for(const k of TABK)snap[k]=S[k];S.tabMem[cur]=snap;
