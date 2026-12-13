@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v166"><title>Kairós</title>
+<meta name="sysver" content="v167"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -526,9 +526,7 @@ h2.tdh span{color:var(--ink)}
 .wday{background:var(--cd)!important;border:1px solid var(--cdb)!important;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 18px rgba(0,0,0,.07)!important}
 :root:not([data-theme=light]) .wday{box-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35)!important}
 .panel .fkp>div,.panel .hfk>div,.panel .kp>div,.panel .vjah{background:var(--bg)!important}
-#view[data-vw=hoy] .row,#view[data-vw=inbox] .row{background:var(--cd);padding-left:14px;padding-right:14px;border-bottom:1px solid var(--line);margin:0}
-#view[data-vw=hoy] :not(.row)+.row,#view[data-vw=inbox] :not(.row)+.row,#view[data-vw=hoy] .row:first-child,#view[data-vw=inbox] .row:first-child{border-top-left-radius:14px;border-top-right-radius:14px}
-#view[data-vw=hoy] .row:not(:has(+ .row)),#view[data-vw=inbox] .row:not(:has(+ .row)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+/*listas-en-bloque*/
 .tb{background:color-mix(in srgb,var(--bg) 82%,transparent)!important}
 
 /* ---------- barra flotante tipo cápsula ---------- */
@@ -540,6 +538,26 @@ h2.tdh span{color:var(--ink)}
 .tb .tbi sup{top:7px}
 main{padding-bottom:140px!important}
 .pdelb{background:none!important;border:0!important;color:var(--mut);opacity:.7;padding:8px!important;min-height:0!important;display:grid;place-items:center}
+
+/* ---------- listas en bloque en toda la app ---------- */
+#view .row:not(.wg .row):not(.bsc .row):not(.vjd .row):not(.vjc .row):not(.blk .row):not(.next .row):not(.card .row):not(.vjah .row):not(.panel .row):not(.ncard .row){background:var(--cd);padding-left:14px!important;padding-right:14px!important;border-bottom:1px solid var(--line);margin-left:0;margin-right:0}
+#view :not(.row)+.row:not(.wg .row):not(.bsc .row):not(.vjd .row):not(.vjc .row):not(.blk .row):not(.next .row):not(.card .row):not(.vjah .row):not(.panel .row):not(.ncard .row),#view .row:first-child:not(.wg .row):not(.bsc .row):not(.vjd .row):not(.vjc .row):not(.blk .row):not(.next .row):not(.card .row):not(.vjah .row):not(.panel .row):not(.ncard .row){border-top-left-radius:14px;border-top-right-radius:14px}
+#view .row:not(.wg .row):not(.bsc .row):not(.vjd .row):not(.vjc .row):not(.blk .row):not(.next .row):not(.card .row):not(.vjah .row):not(.panel .row):not(.ncard .row):not(:has(+ .row)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#view .hab:not(.wg .hab):not(.bsc .hab):not(.vjd .hab):not(.vjc .hab):not(.blk .hab):not(.next .hab):not(.card .hab):not(.vjah .hab):not(.panel .hab):not(.ncard .hab){background:var(--cd);padding-left:14px!important;padding-right:14px!important;border-bottom:1px solid var(--line);margin-left:0;margin-right:0}
+#view :not(.hab)+.hab:not(.wg .hab):not(.bsc .hab):not(.vjd .hab):not(.vjc .hab):not(.blk .hab):not(.next .hab):not(.card .hab):not(.vjah .hab):not(.panel .hab):not(.ncard .hab),#view .hab:first-child:not(.wg .hab):not(.bsc .hab):not(.vjd .hab):not(.vjc .hab):not(.blk .hab):not(.next .hab):not(.card .hab):not(.vjah .hab):not(.panel .hab):not(.ncard .hab){border-top-left-radius:14px;border-top-right-radius:14px}
+#view .hab:not(.wg .hab):not(.bsc .hab):not(.vjd .hab):not(.vjc .hab):not(.blk .hab):not(.next .hab):not(.card .hab):not(.vjah .hab):not(.panel .hab):not(.ncard .hab):not(:has(+ .hab)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#view .frow:not(.wg .frow):not(.bsc .frow):not(.vjd .frow):not(.vjc .frow):not(.blk .frow):not(.next .frow):not(.card .frow):not(.vjah .frow):not(.panel .frow):not(.ncard .frow){background:var(--cd);padding-left:14px!important;padding-right:14px!important;border-bottom:1px solid var(--line);margin-left:0;margin-right:0}
+#view :not(.frow)+.frow:not(.wg .frow):not(.bsc .frow):not(.vjd .frow):not(.vjc .frow):not(.blk .frow):not(.next .frow):not(.card .frow):not(.vjah .frow):not(.panel .frow):not(.ncard .frow),#view .frow:first-child:not(.wg .frow):not(.bsc .frow):not(.vjd .frow):not(.vjc .frow):not(.blk .frow):not(.next .frow):not(.card .frow):not(.vjah .frow):not(.panel .frow):not(.ncard .frow){border-top-left-radius:14px;border-top-right-radius:14px}
+#view .frow:not(.wg .frow):not(.bsc .frow):not(.vjd .frow):not(.vjc .frow):not(.blk .frow):not(.next .frow):not(.card .frow):not(.vjah .frow):not(.panel .frow):not(.ncard .frow):not(:has(+ .frow)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#view .fxr:not(.wg .fxr):not(.bsc .fxr):not(.vjd .fxr):not(.vjc .fxr):not(.blk .fxr):not(.next .fxr):not(.card .fxr):not(.vjah .fxr):not(.panel .fxr):not(.ncard .fxr){background:var(--cd);padding-left:14px!important;padding-right:14px!important;border-bottom:1px solid var(--line);margin-left:0;margin-right:0}
+#view :not(.fxr)+.fxr:not(.wg .fxr):not(.bsc .fxr):not(.vjd .fxr):not(.vjc .fxr):not(.blk .fxr):not(.next .fxr):not(.card .fxr):not(.vjah .fxr):not(.panel .fxr):not(.ncard .fxr),#view .fxr:first-child:not(.wg .fxr):not(.bsc .fxr):not(.vjd .fxr):not(.vjc .fxr):not(.blk .fxr):not(.next .fxr):not(.card .fxr):not(.vjah .fxr):not(.panel .fxr):not(.ncard .fxr){border-top-left-radius:14px;border-top-right-radius:14px}
+#view .fxr:not(.wg .fxr):not(.bsc .fxr):not(.vjd .fxr):not(.vjc .fxr):not(.blk .fxr):not(.next .fxr):not(.card .fxr):not(.vjah .fxr):not(.panel .fxr):not(.ncard .fxr):not(:has(+ .fxr)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#view .prow:not(.wg .prow):not(.bsc .prow):not(.vjd .prow):not(.vjc .prow):not(.blk .prow):not(.next .prow):not(.card .prow):not(.vjah .prow):not(.panel .prow):not(.ncard .prow){background:var(--cd);padding-left:14px!important;padding-right:14px!important;border-bottom:1px solid var(--line);margin-left:0;margin-right:0}
+#view :not(.prow)+.prow:not(.wg .prow):not(.bsc .prow):not(.vjd .prow):not(.vjc .prow):not(.blk .prow):not(.next .prow):not(.card .prow):not(.vjah .prow):not(.panel .prow):not(.ncard .prow),#view .prow:first-child:not(.wg .prow):not(.bsc .prow):not(.vjd .prow):not(.vjc .prow):not(.blk .prow):not(.next .prow):not(.card .prow):not(.vjah .prow):not(.panel .prow):not(.ncard .prow){border-top-left-radius:14px;border-top-right-radius:14px}
+#view .prow:not(.wg .prow):not(.bsc .prow):not(.vjd .prow):not(.vjc .prow):not(.blk .prow):not(.next .prow):not(.card .prow):not(.vjah .prow):not(.panel .prow):not(.ncard .prow):not(:has(+ .prow)){border-bottom-left-radius:14px;border-bottom-right-radius:14px;border-bottom:0}
+#view .nlist{background:var(--cd);border-radius:14px;padding:0 14px}#view .nlist .ncard:last-child{border-bottom:0!important}
+#view .mo,#view .wk{background:var(--cd);border-radius:14px;padding:6px}#view .grid{background:var(--cd);border-radius:14px;border-top:0;overflow:hidden}
+#view .row.done,#view .row.gone{background:var(--cd)}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
