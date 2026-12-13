@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v170"><title>Kairós</title>
+<meta name="sysver" content="v171"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -560,6 +560,8 @@ main{padding-bottom:140px!important}
 #view .row.done,#view .row.gone{background:var(--cd)}
 
 .tb .wrap{position:relative}.tb .tbp{position:absolute;left:0;top:0;bottom:0;border-radius:28px;background:color-mix(in srgb,var(--ink) 9%,transparent);transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .2s;pointer-events:none;opacity:0;will-change:transform}.tb.drag .tbp{background:color-mix(in srgb,var(--ink) 13%,transparent);transform-origin:center}.tb button.on{background:none!important}.tb button{position:relative;z-index:1}.tb button.hov{color:var(--ink)}@media (prefers-reduced-motion:reduce){.tb .tbp{transition:none}}
+
+.toast{bottom:calc(86px + env(safe-area-inset-bottom))!important;padding:7px 14px!important;font-size:13.5px!important;border-radius:20px!important;white-space:nowrap;max-width:calc(100% - 48px)!important}.toast span{overflow:hidden;text-overflow:ellipsis}
 </style>
 <div id="olbar" hidden><button data-ob="out">Quitar sangría</button><button data-ob="in">Sangrar</button><button data-ob="task">Tarea</button><button data-ob="up">Subir</button><button data-ob="down">Bajar</button><button data-ob="open">Abrir</button></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
@@ -751,7 +753,7 @@ function row(n,o={}){
   if(n.perfil&&(!S.fp||n.trabajo&&S.fp!=='trabajo'||S.fp==='trabajo'&&!n.trabajo))meta.push(ptag(n.perfil,n));
   if(o.tag&&n.tipo)meta.unshift(`<span class="tag">#${n.tipo}</span>`);
   if(o.tag&&!n.tipo)meta.unshift('Sin procesar');
-  return`<div class="row${done?' done':''}" data-open="${esc(n.id)}">${task?`<button class="chk" data-chk="${esc(n.id)}" aria-label="Completar"></button>`:'<span class="dot"></span>'}<div class="rb"><div class="rt">${rt(n.text)}</div>${meta.length?`<div class="meta">${meta.join(' · ')}</div>`:''}</div>${S.view==='hoy'&&isTask(n)&&!done?(()=>{const on=n.top===(S.hday||today());return`<button class="topb${on?' on':''}" data-top="${esc(n.id)}" aria-label="${on?'Quitar de importantes':'Marcar como importante'}">${on?'★':'☆'}</button>`})():''}${o.ctl||''}</div>`;
+  return`<div class="row${done?' done':''}" data-open="${esc(n.id)}">${task?`<button class="chk" data-chk="${esc(n.id)}" aria-label="Completar"></button>`:'<span class="dot"></span>'}<div class="rb"><div class="rt">${rt(n.text)}</div>${meta.length?`<div class="meta">${meta.join(' · ')}</div>`:''}</div>${S.view==='hoy'&&isTask(n)&&!done?(()=>{const on=n.top===(S.hday||(n.fecha&&n.fecha>today()?n.fecha:today()));return`<button class="topb${on?' on':''}" data-top="${esc(n.id)}" aria-label="${on?'Quitar de importantes':'Marcar como importante'}">${on?'★':'☆'}</button>`})():''}${o.ctl||''}</div>`;
 }
 function agendaRow(n){
   if(n.tipo==='bloque'&&n.hab)return`<div class="row hblk${n.estado==='hecho'?' done':''}" data-open="${esc(n.hab)}"><div class="time">${n.hora||''}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">Hábito</div></div><button class="hck${n.estado==='hecho'?' on':''}" data-blkhab="${esc(n.id)}" aria-label="Hecho">${n.estado==='hecho'?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</button></div>`;
@@ -3128,7 +3130,7 @@ function tbIdxAt(x){const B=tbBtns();let k=0,best=1e9;B.forEach((b,i)=>{const r=
 const isTop=n=>n.top===today()&&n.estado!=='hecho';
 function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&isTask(n)&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if(!el)return;e.stopPropagation();e.preventDefault();const n=S.nodes.get(el.dataset.top);if(!n)return;
-  const dy=S.view==='hoy'&&S.hday?S.hday:today(),hoyD=dy===today();
+  const dy=S.view==='hoy'&&S.hday?S.hday:(n.fecha&&n.fecha>today()?n.fecha:today()),hoyD=dy===today();
   if(n.top===dy){save({...n,top:null});toast('Quitada de las 3 importantes');return}
   if(all().filter(x=>vis(x)&&x.estado!=='archivo'&&isTask(x)&&x.top===dy).length>=3){toast(`Ya tienes 3 importantes ${hoyD?'hoy':'ese día'}. Quita una primero.`);return}
   save({...n,top:dy,topO:Date.now(),fecha:n.fecha||dy});toast(hoyD?'Entre las 3 importantes de hoy':'Entre las 3 importantes de '+fdate(dy).toLowerCase())},true);
