@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v201"><title>Kairós</title>
+<meta name="sysver" content="v202"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>try{const t=localStorage.getItem('sys.theme'),b=localStorage.getItem('sys.bgk'),dk=b?!['niebla','papel'].includes(b):(t===null||t==='dark'||(t===''&&matchMedia('(prefers-color-scheme: dark)').matches));if(dk){document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content='black-translucent';document.documentElement.classList.add('sbt')}}catch(e){}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark" id="mcs">
@@ -4209,6 +4210,13 @@ header .wrap{padding:0 14px!important}
 header .top{padding-top:10px!important;padding-bottom:10px!important}
 header.hid{transform:translateY(calc(-100% - 24px))!important;opacity:.0}
 main{padding-top:14px!important}
+
+/* --- barra de estado transparente (modo oscuro) y cabecera más fina --- */
+html.sbt body::after{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 6px);z-index:25;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 82%,transparent),transparent)}
+header .top{padding-top:7px!important;padding-bottom:7px!important}
+header h1{font-size:24px!important}
+header .date,header .sub,header #psel{font-size:12.5px!important}
+header{border-radius:20px!important}
 </style>
 </body>
 </html>
