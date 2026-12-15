@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v203"><title>Kairós</title>
+<meta name="sysver" content="v204"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4222,6 +4222,11 @@ header{border-radius:20px!important}
 .cg.wk7 .ev2 b{white-space:nowrap!important;overflow:hidden;text-overflow:clip;word-break:normal!important;font-size:10px;letter-spacing:-.02em}
 .cg.wk7 .ev2{padding:2px 2px 2px 3px!important}
 html.sbl body::after{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 10px);z-index:25;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent)}
+
+/* --- cabecera anexa arriba, esquinas redondeadas abajo, cristal --- */
+header{top:0!important;margin:0!important;padding-top:env(safe-area-inset-top)!important;border-radius:0 0 24px 24px!important;border:1px solid var(--cdb)!important;border-top:0!important;background:color-mix(in srgb,var(--cd) 52%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.8)!important;backdrop-filter:blur(18px) saturate(1.8)!important;box-shadow:0 10px 28px rgba(0,0,0,.18)!important}
+header.hid{transform:translateY(-100%)!important;opacity:1!important}
+html.sbt body::after{height:calc(env(safe-area-inset-top) + 4px)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent)!important}
 </style>
 </body>
 </html>
