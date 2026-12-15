@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v193"><title>Kairós</title>
+<meta name="sysver" content="v194"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark" id="mcs">
-<script>function applyTheme(th){const r=document.documentElement;if(th)r.dataset.theme=th;else delete r.dataset.theme;const m=document.getElementById('mcs');if(m)m.content=th||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(x=>{if(th)x.content=th==='dark'?'#0c0c0f':'#ffffff';else x.content=x.media.includes('dark')?'#0c0c0f':'#ffffff'})}try{const _t=localStorage.getItem('sys.theme');applyTheme(_t===null?'dark':_t)}catch(e){}try{const _f=localStorage.getItem('sys.fs');if(_f)document.documentElement.dataset.fs=_f}catch(e){}</script>
+<script>function applyTheme(th){const r=document.documentElement;if(th)r.dataset.theme=th;else delete r.dataset.theme;const m=document.getElementById('mcs');if(m)m.content=th||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(x=>{if(th)x.content=th==='dark'?'#0c0c0f':'#ffffff';else x.content=x.media.includes('dark')?'#0c0c0f':'#ffffff'})}try{const _t=localStorage.getItem('sys.theme');applyTheme(_t===null?'dark':_t)}catch(e){}try{const _f=localStorage.getItem('sys.fs');if(_f)document.documentElement.dataset.fs=_f;const _b=localStorage.getItem('sys.bgk');if(_b){document.documentElement.dataset.bgk=_b;applyTheme(['niebla','papel'].includes(_b)?'light':'dark')}document.documentElement.dataset.acc=localStorage.getItem('sys.acc')||'verde'}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=4">
 <link rel="icon" href="icon-512.png?v=4">
 <link rel="manifest" href="manifest.json">
@@ -1075,6 +1075,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-fm],[data
   if(d.fxf!==undefined)S.fxf=d.fxf;else if(d.fm!==undefined)S.fm=d.fm;else if(d.ftab)S.ftab=d.ftab;else if(d.ffil)S.ffil=d.ffil;else if(d.fcat!==undefined){S.fcat=d.fcat||null;S.ftab='movs'}
   else if(d.fadd==='fijo'||d.fadd==='fijoin'){const ing=d.fadd==='fijoin',n=newNode({text:ing?'Nuevo ingreso fijo':'Nuevo gasto fijo',tipo:'fijo',mov:ing?'ingreso':'gasto',frec:'mensual',proximo:null,estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);return}
   else if(d.fadd){const ing=d.fadd==='ingreso',n=newNode({text:ing?'Nuevo ingreso':'Nuevo gasto',tipo:'gasto',mov:ing?'ingreso':'gasto',fecha:today(),estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);setTimeout(()=>{const i=document.querySelector('#panel .ttl,#panel [data-f="text"]');if(i&&i.select)i.select()},80);return}render()},true);
+document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-bgk],.apa [data-acc]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const r=document.documentElement;
+  if(b.dataset.acc!==undefined){lsSet('sys.acc',b.dataset.acc);r.dataset.acc=b.dataset.acc}else{const k=b.dataset.bgk;if(k){lsSet('sys.bgk',k);r.dataset.bgk=k;const th=['niebla','papel'].includes(k)?'light':'dark';lsSet('sys.theme',th);applyTheme(th)}else{try{localStorage.removeItem('sys.bgk');localStorage.setItem('sys.theme','')}catch(err){}delete r.dataset.bgk;applyTheme('')}}
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdn'))S.hdnO=d.open},true);
 {let sw=null;const rowOf=t=>{const r=t.closest&&t.closest('main .row[data-open]');if(!r||!r.querySelector(':scope>[data-chk]')||r.classList.contains('done'))return null;return r};
 document.addEventListener('touchstart',e=>{sw=null;if(S.view==='cal'||!$('#sheet').hidden)return;const t=e.touches[0];if(t.clientX<28)return;const r=rowOf(e.target);if(!r||e.target.closest('input,textarea,select,.ctl,[data-top]'))return;sw={r,x0:t.clientX,y0:t.clientY,dx:0,on:false}},{passive:true});
@@ -1306,7 +1309,7 @@ function renderSheet(){
 function openNode(id,push){if(S.open!==id)S.hcm=0;try{const r=JSON.parse(lsGet('sys.recent')||'[]').filter(x=>x!==id);r.unshift(id);lsSet('sys.recent',JSON.stringify(r.slice(0,12)))}catch(e){}if(push&&S.open&&S.open!==id)S.stack.push(S.open);else if(!push)S.stack=[];S.open=id;renderSheet();$('#panel').scrollTop=0}
 
 /* ---------- render ---------- */
-function render(){render0();if(S.procOpen&&!$('#sheet').hidden)drawProc()}
+function render(){render0();{const vk=S.view+'|'+(S.qt||'')+'|'+(S.bopen||'')+'|'+(S.page||'')+'|'+(S.sv||'')+'|'+(S.ftab||'');if(vk!==S._vk){S._vk=vk;const m=document.querySelector('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin');clearTimeout(S._vinT);S._vinT=setTimeout(()=>m.classList.remove('vin'),900)}}}if(S.procOpen&&!$('#sheet').hidden)drawProc()}
 function render0(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
@@ -1609,7 +1612,7 @@ function openSettings(){
   ${G('general','General','Pantalla de inicio, semana e idioma',`<div class="f"><label for="stv">Al abrir la app, mostrar</label><select id="stv">${[['inbox','Inbox'],['hoy','Hoy'],['home','Inicio'],['cal','Calendario'],['proy','Áreas']].map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="fsz">Tamaño de letra</label><select id="fsz">${[['','Normal'],['s','Pequeño'],['l','Grande'],['xl','Muy grande']].map(([v,l])=>`<option value="${v}" ${(lsGet('sys.fs')||'')===v?'selected':''}>${l}</option>`).join('')}</select></div>
     ${(()=>{const[ds,dE]=dayWin(),o=(a,b,cur)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(`<option value="${m}" ${m===cur?'selected':''}>${hmm(m)}</option>`);return r.join('')};return`<div class="f"><label>Tu día (lo que no duermes)</label><div class="two"><select id="dstart">${o(300,720,ds)}</select><select id="dend2">${o(1260,1620,dE)}</select></div><p class="meta" style="margin-top:4px">El resto es sueño: no cuenta como tiempo libre en el resumen de Hoy.</p></div>`})()}
     ${soon('La semana empieza en','Lunes')}${soon('Idioma','Español')}`)}
-  ${G('apariencia','Apariencia','Tema, texto y colores',`<div class="f"><label for="theme">Tema</label><select id="theme"><option value="">Automático (como el iPhone)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>${soon('Tamaño del texto')}${soon('Color de acento')}${soon('Icono de la app')}`)}
+  ${G('apariencia','Apariencia','Tema, texto y colores',`<div class="f"><label for="theme">Tema</label><select id="theme"><option value="">Automático (como el iPhone)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>${(()=>{const bk=lsGet('sys.bgk')||'',ac=lsGet('sys.acc')||'verde',B=[['','Automático','linear-gradient(135deg,#fff 50%,#0c0c0f 50%)'],['grafito','Grafito','#0c0c0f'],['medianoche','Medianoche','#070b14'],['carbon','Carbón','#110f0d'],['niebla','Niebla','#eceef2'],['papel','Papel','#f4f1ea']],A=[['verde','#12B76A'],['azul','#3B82F6'],['violeta','#8B5CF6'],['ambar','#F59E0B']];return`<div class="f"><label>Fondo</label><div class="apg">${B.map(([k,l,c])=>`<button data-bgk="${k}" class="${bk===k?'on':''}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div><div class="f"><label>Color de acento</label><div class="apa">${A.map(([k,c])=>`<button data-acc="${k}" class="${ac===k?'on':''}" style="background:${c};color:${c}" aria-label="${k}"></button>`).join('')}</div></div>`})()}${soon('Icono de la app')}`)}
   ${G('avisos','Notificaciones','Avisos de citas, tareas y revisiones',`${sw('Citas y tareas con hora','Te avisa antes de que empiecen')}${sw('Antelación','15 minutos')}${sw('Límites que vencen')}${sw('Revisión semanal')}${sw('Resumen de la mañana')}<p class="meta">Se activarán cuando conectemos las cuentas en la nube.</p>`)}
   ${G('tareas','Tareas y Hoy','Contextos y planificación',`<div class="f"><label for="ctxin">Contextos: dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>${soon('Duración por defecto de un bloque','1 hora')}${soon('Mover lo atrasado a hoy automáticamente')}${soon('Hábitos en Hoy','Mostrar u ocultar')}`)}
   ${G('captura','Captura','Siri y atajos: apunta sin abrir la app',`<h3 class="sh3">Capturar con Siri (directo al Inbox)</h3><ol class="meta guide"><li>Abre la app <b>Atajos</b> y toca + para crear uno nuevo.</li><li>Añade la acción <b>Dictar texto</b>.</li><li>Añade la acción <b>URL</b> y escribe: <b>${esc(location.origin+location.pathname)}?c=</b> y, justo detrás, toca «Variables» y elige «Texto dictado».</li><li>Añade <b>Abrir URL</b>.</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar» y dicta: se abre Kairós y queda guardado en el Inbox.</li></ol><p class="meta">Funciona igual con «Pedir entrada» en vez de «Dictar texto», para escribir. Puedes ponerlo en la pantalla de inicio o en el botón de acción del iPhone. Si lo que dictas lleva #etiquetas, se respetan.</p>`)}
@@ -1993,7 +1996,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{const t=e.target;if(t.dataset&&t.dataset.qa&&e.key==='Enter'){e.preventDefault();quickAdd(t)}});
 document.addEventListener('change',e=>{const t=e.target;
   if(t.dataset&&t.dataset.cfg){const c=S.nodes.get('cfg-negocio')||newNode({id:'cfg-negocio',tipo:'config',estado:'archivo',text:''});t.blur();save({...c,[t.dataset.cfg]:t.value||null});return}
-  if(t.id==='theme'){try{localStorage.setItem('sys.theme',t.value)}catch(err){}applyTheme(t.value);return}
+  if(t.id==='theme'){try{localStorage.setItem('sys.theme',t.value);localStorage.removeItem('sys.bgk')}catch(err){}delete document.documentElement.dataset.bgk;applyTheme(t.value);return}
   if(t.id==='imgin'&&t.files&&t.files[0]){const f=t.files[0];t.value='';aiImage(f)}
 });
 
@@ -3999,5 +4002,74 @@ function chk(){if(location.protocol==='file:'||Date.now()-last<120000)return;las
 document.addEventListener('click',e=>{if(!e.target.closest('#upd'))return;e.preventDefault();e.stopPropagation();const b=document.getElementById('upd');b.classList.add('spin');
   Promise.all([fetch('./',{cache:'reload'}),fetch('./index.html',{cache:'reload'}),fetch('./sw.js',{cache:'reload'})].map(p=>p.catch(()=>{}))).then(()=>window.caches?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).then(()=>navigator.serviceWorker&&navigator.serviceWorker.getRegistration()).then(r=>r&&r.update()).catch(()=>{}).finally(()=>location.reload())},true);
 setTimeout(chk,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(chk,1500)})})();</script>
+<style id="kx">
+/* ===== Kairós · capa de diseño ===== */
+:root{--k:#12B76A}
+:root[data-acc=azul]{--k:#3B82F6}:root[data-acc=violeta]{--k:#8B5CF6}:root[data-acc=ambar]{--k:#F59E0B}:root[data-acc=verde]{--k:#12B76A}
+:root{--kg:color-mix(in srgb,var(--k) 22%,transparent);--kl:color-mix(in srgb,var(--k) 12%,transparent)}
+/* fondos */
+:root[data-bgk=grafito]{--bg:#0c0c0f!important;--cd:#16161b!important;--soft:#17171c!important;--line:rgba(255,255,255,.07)!important}
+:root[data-bgk=medianoche]{--bg:#070b14!important;--cd:#0f1524!important;--soft:#121a2c!important;--accs:#18213a!important;--line:rgba(148,170,255,.09)!important;--ink:#e6e9f2!important;--mut:#8b93a7!important}
+:root[data-bgk=carbon]{--bg:#110f0d!important;--cd:#1b1815!important;--soft:#1e1a16!important;--accs:#2a241e!important;--line:rgba(255,235,210,.08)!important;--ink:#ece7e0!important;--mut:#9b938a!important}
+:root[data-bgk=niebla]{--bg:#eceef2!important;--cd:#ffffff!important;--soft:#f3f4f7!important;--line:#e1e4ea!important}
+:root[data-bgk=papel]{--bg:#f4f1ea!important;--cd:#fffdf8!important;--soft:#f8f5ee!important;--line:#e7e1d5!important;--ink:#1d1b17!important;--mut:#7c766b!important}
+html,body{background:var(--bg)!important}
+/* halo sutil */
+body::before{content:'';position:fixed;left:-20%;right:-20%;top:-180px;height:420px;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 30%,var(--kl),transparent 65%);opacity:.9}
+:root[data-theme=light] body::before{opacity:.55}
+main,header,.tb{position:relative;z-index:1}
+header{position:sticky!important}.tb{position:fixed!important}
+/* cristal */
+header{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border-bottom:1px solid var(--line)!important}
+.tb{background:color-mix(in srgb,var(--cd,var(--bg)) 68%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)!important}
+.tbp{background:var(--kl)!important;box-shadow:0 0 18px var(--kg),inset 0 0 0 1px color-mix(in srgb,var(--k) 30%,transparent)!important}
+.tb button.on{background:none!important;color:var(--ink)!important}
+.tb button.on svg{filter:drop-shadow(0 0 6px var(--kg))}
+/* cabecera más compacta */
+header h1{font-size:26px!important;letter-spacing:-.025em!important}
+header .top{padding-top:10px!important;padding-bottom:8px!important}
+/* títulos de sección */
+main h2,#panel h2{font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)!important;margin-top:22px!important}
+main h2 span,#panel h2 span{font-size:12px!important;letter-spacing:.02em;text-transform:none}
+main h2 button,#panel h2 button{font-size:13px!important;text-transform:none;letter-spacing:0;color:var(--ink)!important;font-weight:500}
+.xd.org>summary,.xd.hdn>summary{font-size:12px!important;font-weight:600!important;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)!important}
+/* tarjetas: borde fino iluminado en oscuro */
+:root:not([data-theme=light]) .card,:root:not([data-theme=light]) .wday,:root:not([data-theme=light]) .fsm,:root:not([data-theme=light]) .fsr>div,:root:not([data-theme=light]) .fspark,:root:not([data-theme=light]) .fkp>div,:root:not([data-theme=light]) .ddm{border:1px solid rgba(255,255,255,.07)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)!important}
+/* números tipo panel */
+.time,.fkp b,.fsm b,.fsr b,.fsph b,.focusp small,.hkp b,.tgap,.dbar+div,.fcat b,.wn b,time{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.fsm b{font-weight:600!important;letter-spacing:-.04em!important}
+.fkp b{font-weight:600!important;letter-spacing:-.03em}
+/* botones: principal, secundario, texto */
+.btn{border-radius:12px!important;font-weight:600}
+.btn:not(.ghost){background:var(--ink)!important;color:var(--bg)!important;border:1px solid var(--ink)!important}
+.btn.ghost,.fadd button,.fsug button.ghost{background:color-mix(in srgb,var(--ink) 4%,transparent)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:12px!important}
+.fadd button{font-weight:500}
+/* fichas: filas limpias */
+.fr select,.fr input:not([type=checkbox]),.fr textarea{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding-left:0!important}
+.fr select{-webkit-appearance:none;appearance:none;background-image:none!important}
+.fr>div{position:relative}
+.fr label{color:var(--mut)}
+/* brillo en lo activo */
+.dbar i.n{background:var(--k)!important;box-shadow:0 0 8px var(--k)}
+.focusp>i{background:var(--k)!important;box-shadow:0 0 10px var(--k)}
+.focusp{border-color:color-mix(in srgb,var(--k) 35%,var(--line))!important;box-shadow:0 0 0 1px var(--kl),0 10px 30px rgba(0,0,0,.25)!important}
+.topb.on{color:var(--k)!important;text-shadow:0 0 10px var(--kg)}
+.dbar i.t{background:var(--k)!important}.dbk i.k2{background:var(--k)!important}
+.fbar i{background:var(--k)!important}
+.tgap i{background:color-mix(in srgb,var(--k) 45%,transparent)!important}
+/* micro-animaciones al cambiar de pantalla */
+main.vin .row,main.vin .card,main.vin .wday,main.vin .fsm,main.vin .fsr>div,main.vin .fkp>div,main.vin .fspark{animation:kin .38s cubic-bezier(.2,.8,.2,1) both}
+main.vin .row:nth-child(2n){animation-delay:.03s}main.vin .row:nth-child(3n){animation-delay:.06s}
+@keyframes kin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+main.vin .fbar i,main.vin .dbar i{animation:kbar .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+@keyframes kbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.chk:active{transform:scale(.86)}.chk{transition:transform .15s,background .15s,border-color .15s}
+.row.done .chk,.chk.on{animation:kpop .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kpop{50%{transform:scale(1.18)}}
+.sheet>.panel,#panel{transition:none}
+@media (prefers-reduced-motion:reduce){main.vin *{animation:none!important}}
+.apg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.apg button{border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.apg button i{width:100%;height:34px;border-radius:9px;border:1px solid rgba(127,127,127,.25)}.apg button.on{border-color:var(--k);color:var(--ink);box-shadow:0 0 0 1px var(--k),0 0 14px var(--kg)}
+.apa{display:flex;gap:12px;margin:6px 0 12px}.apa button{width:34px;height:34px;border-radius:50%;border:2px solid transparent}.apa button.on{border-color:var(--ink);box-shadow:0 0 12px currentColor}
+</style>
 </body>
 </html>
