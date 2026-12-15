@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v195"><title>Kairós</title>
+<meta name="sysver" content="v196"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3341,7 +3341,7 @@ function dueSoon(){const t=today(),w=addDays(t,3);return tasks().filter(n=>n.lim
 (function(){const tb=document.querySelector('.tb');if(!tb)return;let ly=scrollY,acc=0,ut=0;const mark=()=>{ut=Date.now()};addEventListener('touchmove',mark,{passive:true});addEventListener('wheel',mark,{passive:true});
   addEventListener('scroll',()=>{const y=scrollY,d=y-ly;ly=y;if(tbDrag)return;if((Date.now()-ut>1500||Date.now()-(window._tbNav||0)<900)&&y>=30){acc=0;return}if(y<30){if(tb.classList.contains('mini'))tb.classList.remove('mini');acc=0;return}
     acc=(Math.sign(d)===Math.sign(acc)?acc:0)+d;if(acc>24&&!tb.classList.contains('mini'))tb.classList.add('mini');else if(acc<-18&&tb.classList.contains('mini'))tb.classList.remove('mini')},{passive:true});
-  tb.addEventListener('transitionend',e=>{if(e.target===tb)tbPill(null,false)});
+
   document.addEventListener('click',e=>{if(e.target.closest('.tb'))return;},true)})();
 /* ---------- cada pestaña recuerda dónde estabas ---------- */
 const TABK=['prof','page','bopen','vopen','sv','vj','bt','bf','htab','hday','qt','ntip','ntema'];S.tabMem=S.tabMem||{};
@@ -3357,8 +3357,8 @@ let tbDrag=null;
 function tbBtns(){return[...document.querySelectorAll('.tb .wrap > button')]}
 function tbPill(x,anim){const p=document.querySelector('.tb .tbp'),B=tbBtns();if(!p||!B.length)return;const w=document.querySelector('.tb .wrap'),r0=w.getBoundingClientRect();
   let i=B.findIndex(b=>b.dataset.v===S.view);if(i<0)i=0;const bw=B[0].getBoundingClientRect().width;
-  let left;if(x==null){const r=B[i].getBoundingClientRect();left=r.left-r0.left}else left=Math.max(0,Math.min(r0.width-bw,x-r0.left-bw/2));
-  p.style.width=bw+'px';p.style.transition=anim===false?'none':'';p.style.transform=`translateX(${left}px)`;p.style.opacity=1}
+  if(x==null){p.style.transition=anim===false?'none':'';p.style.width=(100/B.length)+'%';p.style.transform=`translateX(${i*100}%)`;p.style.opacity=1;if(anim===false)requestAnimationFrame(()=>{p.style.transition=''});return}
+  const left=Math.max(0,Math.min(r0.width-bw,x-r0.left-bw/2));p.style.transition='none';p.style.width=(100/B.length)+'%';p.style.transform=`translateX(${left/bw*100}%)`;p.style.opacity=1}
 function tbIdxAt(x){const B=tbBtns();let k=0,best=1e9;B.forEach((b,i)=>{const r=b.getBoundingClientRect(),c=r.left+r.width/2,d=Math.abs(x-c);if(d<best){best=d;k=i}});return k}
 (function(){const tb=document.querySelector('.tb');if(!tb)return;
   tb.addEventListener('touchstart',e=>{e.stopPropagation();const t=e.touches[0];tbDrag={x0:t.clientX,y0:t.clientY,on:false,k:-1}},{passive:true});
@@ -3418,7 +3418,14 @@ function dayReport(){const t=today(),now=new Date(),nm0=now.getHours()*60+now.ge
   const xs=[];if(sin)xs.push(`<button class="link" data-drx="sin">${sin===1?'1 tarea no tiene':sin+' tareas no tienen'} tiempo estimado</button>`);
   const tso=TIEMPOS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
   const box=S.drx==='sin'&&noT.length?`<div class="drbox">${noT.map(n=>`<div class="drr"><span>${esc(plain(n.text))}</span><label class="drsel">Poner tiempo<select data-drtime="${esc(n.id)}"><option value="">—</option>${tso}</select></label></div>`).join('')}</div>`:S.drx==='mov'?`<div class="drbox">${mov.map(n=>`<div class="drr"><span>${esc(plain(n.text))}${n.tiempo?` <span class="meta">· ${fmtM(+n.tiempo)}</span>`:''}</span><button class="btn ghost" data-qd="${esc(n.id)}" data-dv="${addDays(t,1)}">Mañana</button></div>`).join('')}</div>`:'';
-  const DL=dayLine();return`<div class="drep2${over?' w':''}"><p>${DL.l}${DL.over&&mov.length?` <button class="link" data-drx="mov">Pasa algo a mañana</button>`:''}</p><div class="dbar" aria-hidden="true">${segs.join('')}<i class="n" style="left:${pc(nm)}%"></i></div><div class="dbl" aria-hidden="true"><span>${hmm(ds)}</span><span class="dbk"><i class="k1"></i>ocupado<i class="k2"></i>tus tareas</span><span>${hmm(end>=1440?end-1440:end)}</span></div>${xs.length?`<p class="drx">${xs.join(' · ')}</p>`:''}${box}</div>`}
+  const nxT=(()=>{const tp=topList().filter(n=>n.fecha===t&&!n.hora);return tp[0]||TL0.find(n=>!n.hora)||null})(),fm=m=>{const h=Math.floor(m/60),r=m%60;return h?`${h}<small>h</small>${r?` ${r}<small>min</small>`:''}`:`${r}<small>min</small>`};
+  const ticks=[];{let h0=Math.ceil(ds/60/4)*4*60;if(h0-ds<45)h0+=240;ticks.push([ds,hmm(ds)]);for(let m=h0;m<end-60;m+=240)ticks.push([m,hmm(m)]);ticks.push([end,hmm(end>=1440?end-1440:end)])}
+  const head=cur?`<small>Ahora · hasta las ${hm(cur.en)}</small><b>${nm2(cur)}</b>`:nx?`<small>Lo próximo · a las ${nx.n.hora}</small><b>${nm2(nx)}</b>`:`<small>Ahora</small><b>Tiempo libre</b>`;
+  return`<div class="nowc${over?' w':''}"><div class="nowt"><div class="nowl">${head}</div><div class="nowr"><span>${fm(free)}</span><small>libres</small></div></div>
+  <div class="dbar" aria-hidden="true">${segs.join('')}<i class="n" style="left:${pc(nm)}%"></i></div><div class="nowk" aria-hidden="true">${ticks.map(([m,l],i)=>`<span style="left:${pc(m)}%"${i===0?' class="f"':i===ticks.length-1?' class="l"':''}>${l}</span>`).join('')}</div>
+  ${over?`<p class="nowo">Tus tareas piden ${fmtM(est)} y solo tienes ${fmtM(free)}.${mov.length?` <button class="link" data-drx="mov">Pasa algo a mañana</button>`:''}</p>`:''}
+  ${nxT?`<div class="nown" data-open="${esc(nxT.id)}"><small>Siguiente</small><span>${esc(plain(nxT.text))}</span><i>›</i></div>`:''}
+  ${xs.length?`<p class="drx">${xs.join(' · ')}</p>`:''}${box}</div>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-drx]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();S.drx=S.drx===el.dataset.drx?null:el.dataset.drx;render()},true);
 document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.drtime)return;e.stopImmediatePropagation();const n=S.nodes.get(t.dataset.drtime);if(n&&t.value){save({...n,tiempo:t.value});toast('Tiempo puesto')}},true);
 /* ---------- semana, cierre del día y cumplimiento ---------- */
@@ -4017,12 +4024,12 @@ html,body{background:var(--bg)!important}
 /* halo sutil */
 body::before{content:'';position:fixed;left:-20%;right:-20%;top:-180px;height:420px;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 30%,var(--kl),transparent 65%);opacity:.9}
 :root[data-theme=light] body::before{opacity:.55}
-main,header,.tb{position:relative;z-index:1}
-header{position:sticky!important}.tb{position:fixed!important}
+main{position:relative;z-index:1}
+header{position:sticky!important;z-index:20!important}.tb{position:fixed!important;z-index:30!important}
 /* cristal */
 header{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border-bottom:1px solid var(--line)!important}
 .tb{background:color-mix(in srgb,var(--cd,var(--bg)) 68%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)!important}
-.tbp{background:var(--kl)!important;box-shadow:0 0 18px var(--kg),inset 0 0 0 1px color-mix(in srgb,var(--k) 30%,transparent)!important}
+.tbp{transition:transform .38s cubic-bezier(.22,1,.36,1)!important;background:var(--kl)!important;box-shadow:0 0 18px var(--kg),inset 0 0 0 1px color-mix(in srgb,var(--k) 30%,transparent)!important}
 .tb button.on{background:none!important;color:var(--ink)!important}
 .tb button.on svg{filter:drop-shadow(0 0 6px var(--kg))}
 /* cabecera más compacta */
@@ -4070,6 +4077,15 @@ main.vin .fbar i,main.vin .dbar i{animation:kbar .7s cubic-bezier(.2,.8,.2,1) bo
 @media (prefers-reduced-motion:reduce){main.vin *{animation:none!important}}
 .apg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 12px}.apg button{border:1px solid var(--line);border-radius:14px;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}.apg button i{width:100%;height:34px;border-radius:9px;border:1px solid rgba(127,127,127,.25)}.apg button.on{border-color:var(--k);color:var(--ink);box-shadow:0 0 0 1px var(--k),0 0 14px var(--kg)}
 .apa{display:flex;gap:12px;margin:6px 0 12px}.apa button{width:34px;height:34px;border-radius:50%;border:2px solid transparent}.apa button.on{border-color:var(--ink);box-shadow:0 0 12px currentColor}
+.nowc{background:var(--cd);border:1px solid var(--cdb,var(--line));border-radius:20px;padding:14px 16px 12px;margin:8px 0 6px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+:root:not([data-theme=light]) .nowc{border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.nowt{display:flex;align-items:flex-start;gap:12px}.nowl{flex:1;min-width:0}.nowl small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600}.nowl b{display:block;font-size:19px;font-weight:600;line-height:1.25;margin-top:3px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nowr{text-align:right;flex:none}.nowr span{display:block;font-size:26px;font-weight:600;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums;color:var(--ink)}.nowr span small{font-size:14px;font-weight:500;color:var(--mut);margin-left:1px;letter-spacing:0}.nowr>small{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+.nowc .dbar{margin-top:14px!important;height:8px!important}.nowk{position:relative;height:16px;margin-top:5px;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}.nowk span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;margin:0!important;display:inline!important}.nowk span.f{transform:none}.nowk span.l{transform:translateX(-100%)}
+.nowo{font-size:13px;color:var(--late);margin:8px 0 0}
+.nown{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);cursor:pointer}.nown small{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--k);font-weight:700;flex:none}.nown span{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nown i{font-style:normal;color:var(--mut);font-size:18px}
+.nowc.w{border-color:color-mix(in srgb,var(--late) 40%,transparent)!important}
+.nowc .drx{margin:8px 0 0;font-size:12.5px}.nowc .drx .link{color:var(--mut)!important}
 </style>
 </body>
 </html>
