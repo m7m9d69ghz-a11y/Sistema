@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v197"><title>Kairós</title>
+<meta name="sysver" content="v198"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4022,6 +4022,8 @@ setTimeout(chk,3000);document.addEventListener('visibilitychange',()=>{if(!docum
 :root[data-bgk=papel]{--bg:#f4f1ea!important;--cd:#fffdf8!important;--soft:#f8f5ee!important;--line:#e7e1d5!important;--ink:#1d1b17!important;--mut:#7c766b!important}
 html,body{background:var(--bg)!important}
 :root:not(#_){--e1:var(--cd)!important;--e2:var(--soft)!important}
+.sheet{z-index:50!important}.focusp{z-index:45!important}
+#panel textarea,#panel input[type=text]:not(.fr input),#panel .tin,#panel [contenteditable]{background:var(--soft)!important;border-color:var(--line)!important}
 main input[type=text],main input[type=search],main input:not([type]){background:var(--soft)!important;border-color:var(--line)!important}
 main input+.fchips,main input+div[class*=chip],main input+.hchips{margin-top:10px}
 /* halo sutil */
@@ -4089,6 +4091,9 @@ main.vin .fbar i,main.vin .dbar i{animation:kbar .7s cubic-bezier(.2,.8,.2,1) bo
 .nown{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);cursor:pointer}.nown small{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--k);font-weight:700;flex:none}.nown span{flex:1;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nown i{font-style:normal;color:var(--mut);font-size:18px}
 .nowc.w{border-color:color-mix(in srgb,var(--late) 40%,transparent)!important}
 .nowc .drx{margin:8px 0 0;font-size:12.5px}.nowc .drx .link{color:var(--mut)!important}
+#sheet .fr input[type=time],#sheet .fr input[type=date]{background:var(--soft)!important;border-radius:9px!important;padding:5px 10px!important;min-height:34px;min-width:110px;width:auto!important}
+#sheet .ol input,#sheet .ol textarea,#sheet .olin,#sheet [data-ol]{background:var(--soft)!important}
+.addin{background:var(--soft)!important;border-color:var(--line)!important}
 </style>
 </body>
 </html>
