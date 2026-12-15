@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v196"><title>Kairós</title>
+<meta name="sysver" content="v197"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3313,7 +3313,7 @@ function secHistorial(){const q=norm(S.hq||''),t=today(),lim=addDays(t,-90),F=S.
   ${days.length>2?`<p class="meta" style="margin:4px 0 0"><button class="link" data-hdall="1">Desplegar todo</button> · <button class="link" data-hdall="0">Plegar todo</button></p>`:''}
   ${(()=>{const rec=days.filter(d=>d>=mon),old=days.filter(d=>d<mon),W={};for(const d of old)(W[wkMon(d)]=W[wkMon(d)]||[]).push(d);
     return rec.map(dayB).join('')+Object.keys(W).sort().reverse().map(w=>{const L=W[w],o=isOpen('w:'+w),n=L.reduce((a,d)=>a+g[d].filter(e=>e.k!=='Hábito').length,0),h=L.reduce((a,d)=>a+g[d].filter(e=>e.k==='Hábito').length,0);
-      return`<h2 class="hdh hwk" data-hdt="w:${w}">Semana del ${fdate(w).toLowerCase().replace(/^[a-záéíóú]+ /,'')}<span>${[n?n+(n===1?' hecha':' hechas'):'',h?h+(h===1?' hábito':' hábitos'):''].filter(Boolean).join(' · ')} <i>${o?'▾':'▸'}</i></span></h2>${o?L.map(d=>{const S2=g[d],hb=S2.filter(e=>e.k==='Hábito'),ot=S2.filter(e=>e.k!=='Hábito');return`<div class="hsub">${fdate(d)}</div>${ot.map(r).join('')}${hb.length?`<div class="row"><span class="dot hdot"></span><div class="rb"><div class="rt">Hábitos</div><div class="meta">${hb.map(e=>esc(plain(e.n.text))).join(' · ')}</div></div></div>`:''}`}).join(''):''}`}).join('')||(rec.length?'':empty('Aún no hay nada completado.'))})()}`}
+      return`<h2 class="hdh hwkg" data-hdt="w:${w}">Semana del ${fdate(w).toLowerCase().replace(/^[a-záéíóú]+ /,'')}<span>${[n?n+(n===1?' hecha':' hechas'):'',h?h+(h===1?' hábito':' hábitos'):''].filter(Boolean).join(' · ')} <i>${o?'▾':'▸'}</i></span></h2>${o?L.map(d=>{const S2=g[d],hb=S2.filter(e=>e.k==='Hábito'),ot=S2.filter(e=>e.k!=='Hábito');return`<div class="hsub">${fdate(d)}</div>${ot.map(r).join('')}${hb.length?`<div class="row"><span class="dot hdot"></span><div class="rb"><div class="rt">Hábitos</div><div class="meta">${hb.map(e=>esc(plain(e.n.text))).join(' · ')}</div></div></div>`:''}`}).join(''):''}`}).join('')||(rec.length?'':empty('Aún no hay nada completado.'))})()}`}
 addEventListener('click',e=>{const b=e.target.closest('[data-hdt],[data-hfk],[data-hdall]');if(!b||S.page!=='historial')return;e.stopImmediatePropagation();e.preventDefault();S.hdo=S.hdo||{};
   if(b.dataset.hfk)S.hfk=b.dataset.hfk;else if(b.dataset.hdall!=null){const v=b.dataset.hdall==='1';S.hdo={};for(const h of document.querySelectorAll('[data-hdt]'))S.hdo[h.dataset.hdt]=v}else{const d=b.dataset.hdt,o=S.hdo[d]!=null?S.hdo[d]:(!d.startsWith('w:')&&d>=addDays(today(),-1));S.hdo[d]=!o}const y=scrollY;render();scrollTo(0,y)},true);
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.hq!==undefined){S.hq=t.value;const pos=t.selectionStart;render();const i=document.querySelector('[data-hq]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}},true);
@@ -3505,7 +3505,7 @@ function recordPlan(){if(S.planRec===today()||!S.ready)return;S.planRec=today();
   if(!ch)return;const keys=Object.keys(L).sort().slice(-60),nl={};for(const k of keys)nl[k]=L[k];nl[t]=[...ids];const c=S.nodes.get('cfg-app')||newNode({id:'cfg-app',tipo:'config',estado:'archivo',text:''});save({...c,plan:nl})}
 function dayScore(d){const ids=planLog()[d]||[];const ns=ids.map(i=>S.nodes.get(i)).filter(Boolean);const dn=ns.filter(n=>n.estado==='hecho'&&n.hecho&&ymd(new Date(n.hecho))<=d).length;return{p:ns.length,dn}}
 function weekScore(){const days=[...Array(7)].map((_,i)=>addDays(today(),i-6));const sc=days.map(d=>({d,...dayScore(d)}));const P=sc.reduce((a,x)=>a+x.p,0),D=sc.reduce((a,x)=>a+x.dn,0);
-  return`<div class="wsc"><div class="wsch"><b>${P?Math.round(D/P*100)+' %':'—'}</b><span>Últimos 7 días: ${D} de ${P} planificadas</span></div><div class="wbars">${sc.map(x=>{const pc=x.p?Math.round(x.dn/x.p*100):0;return`<div><i style="height:${x.p?Math.max(4,pc):0}%"></i><small>${DIAS[toDate(x.d).getDay()].charAt(0)}</small></div>`}).join('')}</div></div>`}
+  return`<div class="wsc"><div class="wsch">${P?`<b>${Math.round(D/P*100)} %</b>`:''}<span>${P?`Últimos 7 días: ${D} de ${P} planificadas`:'Últimos 7 días: sin tareas planificadas'}</span></div><div class="wbars">${sc.map(x=>{const pc=x.p?Math.round(x.dn/x.p*100):0;return`<div><i style="height:${x.p?Math.max(4,pc):0}%"></i><small>${DIAS[toDate(x.d).getDay()].charAt(0)}</small></div>`}).join('')}</div></div>`}
 function chronic(){return tasks().filter(n=>(n.aplaz||0)>=3).sort((a,b)=>b.aplaz-a.aplaz)}
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='fsz'){lsSet('sys.fs',t.value);if(t.value)document.documentElement.dataset.fs=t.value;else delete document.documentElement.dataset.fs;toast('Tamaño de letra: '+t.options[t.selectedIndex].text);return}if(t.id==='stv'){try{localStorage.setItem('sys.start',t.value)}catch(_){}toast('La app se abrirá en '+t.options[t.selectedIndex].text);return}if(t.id==='dstart'||t.id==='dend2'){try{localStorage.setItem(t.id==='dstart'?'sys.daystartm':'sys.dayendm',t.value)}catch(_){}toast('Guardado');render();return}},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.sg')&&d.open){S.sgOpen=d.dataset.sg;document.querySelectorAll('details.sg[open]').forEach(x=>{if(x!==d)x.open=false})}},true);
@@ -4021,14 +4021,17 @@ setTimeout(chk,3000);document.addEventListener('visibilitychange',()=>{if(!docum
 :root[data-bgk=niebla]{--bg:#eceef2!important;--cd:#ffffff!important;--soft:#f3f4f7!important;--line:#e1e4ea!important}
 :root[data-bgk=papel]{--bg:#f4f1ea!important;--cd:#fffdf8!important;--soft:#f8f5ee!important;--line:#e7e1d5!important;--ink:#1d1b17!important;--mut:#7c766b!important}
 html,body{background:var(--bg)!important}
+:root:not(#_){--e1:var(--cd)!important;--e2:var(--soft)!important}
+main input[type=text],main input[type=search],main input:not([type]){background:var(--soft)!important;border-color:var(--line)!important}
+main input+.fchips,main input+div[class*=chip],main input+.hchips{margin-top:10px}
 /* halo sutil */
 body::before{content:'';position:fixed;left:-20%;right:-20%;top:-180px;height:420px;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 30%,var(--kl),transparent 65%);opacity:.9}
 :root[data-theme=light] body::before{opacity:.55}
 main{position:relative;z-index:1}
 header{position:sticky!important;z-index:20!important}.tb{position:fixed!important;z-index:30!important}
 /* cristal */
-header{background:color-mix(in srgb,var(--bg) 70%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border-bottom:1px solid var(--line)!important}
-.tb{background:color-mix(in srgb,var(--cd,var(--bg)) 68%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)!important}
+header{background:color-mix(in srgb,var(--bg) 90%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;border-bottom:1px solid var(--line)!important}
+.tb{background:color-mix(in srgb,var(--cd,var(--bg)) 86%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;backdrop-filter:blur(24px) saturate(1.8)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.28)!important}
 .tbp{transition:transform .38s cubic-bezier(.22,1,.36,1)!important;background:var(--kl)!important;box-shadow:0 0 18px var(--kg),inset 0 0 0 1px color-mix(in srgb,var(--k) 30%,transparent)!important}
 .tb button.on{background:none!important;color:var(--ink)!important}
 .tb button.on svg{filter:drop-shadow(0 0 6px var(--kg))}
