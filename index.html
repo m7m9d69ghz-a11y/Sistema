@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v182"><title>Kairós</title>
+<meta name="sysver" content="v183"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -766,7 +766,7 @@ function row(n,o={}){
 }
 function agendaRow(n){
   if(n.tipo==='bloque'&&n.hab)return`<div class="row hblk${n.estado==='hecho'?' done':''}" data-open="${esc(n.hab)}"><div class="time">${n.hora||''}${n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">Hábito</div></div><button class="hck${n.estado==='hecho'?' on':''}" data-blkhab="${esc(n.id)}" aria-label="Hecho">${n.estado==='hecho'?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':''}</button></div>`;
-  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora||'<span class="meta">Sin hora</span>'}${n.hora&&n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+bLbl(n):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div></div>`;
+  return`<div class="row${n.tipo==='bloque'?' blk':''}${n.estado==='hecho'?' done':''}" data-open="${esc(n.id)}"><div class="time">${n.hora||'<span class="meta">Sin hora</span>'}${n.hora&&n.fin?`<small>${n.fin}</small>`:''}</div><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${n.tipo==='bloque'?'Bloque · '+bLbl(n):n.tipo==='turno'?'Turno de trabajo · '+hrs(n)+' h':TL[n.tipo]}${n.perfil?' · '+ptag(n.perfil,n):''}</div></div>${S.view==='hoy'&&canTop(n)&&n.estado!=='hecho'?(()=>{const on=n.top===(S.hday||(n.fecha&&n.fecha>today()?n.fecha:today()));return`<button class="topb${on?' on':''}" data-top="${esc(n.id)}" aria-label="${on?'Quitar de importantes':'Marcar como importante'}">${on?'★':'☆'}</button>`})():''}</div>`;
 }
 const list=(arr,o)=>arr.length?arr.map(n=>row(n,o)).join(''):'';
 const empty=t=>`<div class="empty">${t}</div>`;
@@ -788,7 +788,7 @@ function vHoyTabs(){
   if(!tabs.some(x=>x[0]===S.qt))S.qt='hoy';
   const cq=S.htab==='hechas'?'hechas':S.qt;const bar=hoyActive()+`<div class="tabs2">${tabs.map(x=>`<button data-qt="${x[0]}" class="${x[0]===cq?'on':''}">${x[1]}<i>${x[2]}</i></button>`).join('')}</div>`;
   if(S.htab==='hechas')return bar+secHistorial().replace(H('Historial','historial'),'');
-  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>row(n,{blkh:1})).join('')}`:'')+hoyBanners()+(()=>{const sf=ds.filter(n=>!n.fecha),av=ds.filter(n=>n.fecha&&n.fecha>today());return (sf.length?`<h2>Vence pronto</h2>${sf.map(n=>row(n)).join('')}`:'')+(av.length?`<div class="dsav">${av.map(n=>`<button data-dsav="${esc(n.id)}"><span>Vence ${fdate(n.limite).toLowerCase()}</span> ${esc(plain(n.text))}</button>`).join('')}</div>`:'')})()+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
+  if(S.qt==='hoy'){if(S.hday&&S.hday!==today())return bar+vHoy();const wd=waitDue(),ds=dueSoon(),tp=topList();return bar+dayReport()+(tp.length?`<h2>Lo más importante<span>${tp.length}/3</span></h2>${tp.map(n=>n.tipo==='bloque'?agendaRow(n):row(n,{blkh:1})).join('')}`:'')+hoyBanners()+(()=>{const sf=ds.filter(n=>!n.fecha),av=ds.filter(n=>n.fecha&&n.fecha>today());return (sf.length?`<h2>Vence pronto</h2>${sf.map(n=>row(n)).join('')}`:'')+(av.length?`<div class="dsav">${av.map(n=>`<button data-dsav="${esc(n.id)}"><span>Vence ${fdate(n.limite).toLowerCase()}</span> ${esc(plain(n.text))}</button>`).join('')}</div>`:'')})()+(wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:'')+vHoy()}
   if(S.qt==='prox'){
     const g=(tt,f)=>{const a=T.filter(f).sort(byDate);return a.length?`<h2>${tt}<span>${a.length}</span></h2>`+a.map(n=>row(n)).join(''):''};
     const h=g('Esta semana',n=>n.fecha>t&&n.fecha<=sun)+g('Próxima semana',n=>n.fecha>sun&&n.fecha<=sun2)+g('Más adelante',n=>n.fecha>sun2);
@@ -3169,11 +3169,12 @@ function tbIdxAt(x){const B=tbBtns();let k=0,best=1e9;B.forEach((b,i)=>{const r=
   addEventListener('resize',()=>tbPill(null,false))})();
 /* ---------- top 3 y resumen del día ---------- */
 const isTop=n=>n.top===today()&&n.estado!=='hecho';
-function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&isTask(n)&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
+const canTop=n=>isTask(n)||(n.tipo==='bloque'&&!n.hab);
+function topList(){return all().filter(n=>vis(n)&&n.estado!=='archivo'&&canTop(n)&&isTop(n)).sort((a,b)=>(a.topO||0)-(b.topO||0))}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-top]');if(!el)return;e.stopPropagation();e.preventDefault();const n=S.nodes.get(el.dataset.top);if(!n)return;
   const dy=S.view==='hoy'&&S.hday?S.hday:(n.fecha&&n.fecha>today()?n.fecha:today()),hoyD=dy===today();
   if(n.top===dy){save({...n,top:null});toast('Quitada de las 3 importantes');return}
-  if(all().filter(x=>vis(x)&&x.estado!=='archivo'&&isTask(x)&&x.top===dy).length>=3){toast(`Ya tienes 3 importantes ${hoyD?'hoy':'ese día'}. Quita una primero.`);return}
+  if(all().filter(x=>vis(x)&&x.estado!=='archivo'&&x.estado!=='hecho'&&canTop(x)&&x.top===dy).length>=3){toast(`Ya tienes 3 importantes ${hoyD?'hoy':'ese día'}. Quita una primero.`);return}
   save({...n,top:dy,topO:Date.now(),fecha:n.fecha||dy});toast(hoyD?'Entre las 3 importantes de hoy':'Entre las 3 importantes de '+fdate(dy).toLowerCase())},true);
 function spanM(a,b){const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=h1*60+m1,y=h2*60+m2;if(y<=x)y=1440;return y-x}
 function fmtM(m){m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+' h y '+r+' min':h+' h'):r+' min'}
