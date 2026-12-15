@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v202"><title>Kairós</title>
+<meta name="sysver" content="v203"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>try{const t=localStorage.getItem('sys.theme'),b=localStorage.getItem('sys.bgk'),dk=b?!['niebla','papel'].includes(b):(t===null||t==='dark'||(t===''&&matchMedia('(prefers-color-scheme: dark)').matches));if(dk){document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content='black-translucent';document.documentElement.classList.add('sbt')}}catch(e){}</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>try{const t=localStorage.getItem('sys.theme'),b=localStorage.getItem('sys.bgk'),dk=b?!['niebla','papel'].includes(b):(t===null||t==='dark'||(t===''&&matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.add(dk?'sbt':'sbl')}catch(e){}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark" id="mcs">
@@ -1318,7 +1318,7 @@ function renderSheet(){
 function openNode(id,push){if(S.open!==id)S.hcm=0;try{const r=JSON.parse(lsGet('sys.recent')||'[]').filter(x=>x!==id);r.unshift(id);lsSet('sys.recent',JSON.stringify(r.slice(0,12)))}catch(e){}if(push&&S.open&&S.open!==id)S.stack.push(S.open);else if(!push)S.stack=[];S.open=id;renderSheet();$('#panel').scrollTop=0}
 
 /* ---------- render ---------- */
-function render(){render0();if(S.view==='cal'&&['dia','semana',undefined].includes(S.cm)){const k=S.cm+'|'+S.cal;if(k!==S._cgk){S._cgk=k;requestAnimationFrame(()=>{const cg=document.querySelector('.cg');if(!cg)return;const H=parseFloat(getComputedStyle(cg).getPropertyValue('--H'))||46,d=new Date(),h=(S.cal===today()?Math.max(0,d.getHours()-1):7);const y=cg.getBoundingClientRect().top+scrollY+h*H-140;scrollTo(0,Math.max(0,y))})}}{const vk=S.view+'|'+(S.qt||'')+'|'+(S.bopen||'')+'|'+(S.page||'')+'|'+(S.sv||'')+'|'+(S.ftab||'');if(vk!==S._vk){S._vk=vk;const m=document.querySelector('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin');clearTimeout(S._vinT);S._vinT=setTimeout(()=>m.classList.remove('vin'),900)}}}if(S.procOpen&&!$('#sheet').hidden)drawProc()}
+function render(){render0();if(S.view==='cal'&&['dia','semana',undefined].includes(S.cm)){const k=S.cm+'|'+S.cal;if(k!==S._cgk){S._cgk=k;setTimeout(()=>{const cg=document.querySelector('.cg');if(!cg)return;const H=parseFloat(getComputedStyle(cg).getPropertyValue('--H'))||46,d=new Date(),h=(S.cal===today()?Math.max(0,d.getHours()-1):7);const y=cg.getBoundingClientRect().top+scrollY+h*H-140;window._psc=Date.now();scrollTo(0,Math.max(0,y))},160)}}{const vk=S.view+'|'+(S.qt||'')+'|'+(S.bopen||'')+'|'+(S.page||'')+'|'+(S.sv||'')+'|'+(S.ftab||'');if(vk!==S._vk){S._vk=vk;const m=document.querySelector('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin');clearTimeout(S._vinT);S._vinT=setTimeout(()=>m.classList.remove('vin'),900)}}}if(S.procOpen&&!$('#sheet').hidden)drawProc()}
 function render0(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
@@ -1337,7 +1337,7 @@ function render0(){
   const nIn=all().filter(n=>inInbox(n)&&visIn(n)).length;
   tbPill();document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===S.view);if(b.dataset.v==='inbox'){const sp=b.querySelector('sup');if(sp){sp.hidden=!nIn;sp.textContent=nIn>99?'99+':nIn}b.setAttribute('aria-label',nIn?`Inbox, ${nIn} por procesar`:'Inbox')}});
   if(S._lv!==S.view){const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');S._lv=S.view}$('#view').dataset.vw=S.view;const _cen=S.view==='cal'&&(S.cm||'semana')==='semana'&&S._calc!==S.cal+'|'+(S.cm||'semana');$('#view').innerHTML=!S.ready?empty('Cargando tu sistema…'):({home:vWidgets,hoy:vHoyTabs,inbox:vInbox,cal:vCal,proy:vSys}[S.view]||vHoyTabs)();
-  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',(hd0.classList.contains('hid')?0:hd0.offsetHeight)+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
+  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',(hd0.classList.contains('hid')?0:Math.round(hd0.getBoundingClientRect().bottom+6))+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
@@ -3848,7 +3848,7 @@ document.addEventListener('change',e=>{const t=e.target;if(S.bopen!=='negocio'||
   if(t.dataset.nvd!==undefined){e.stopImmediatePropagation();t._rr=()=>{S.nvd=t.value||today();render()};return}
   if(t.dataset.ngcfg){e.stopImmediatePropagation();const k=t.dataset.ngcfg,v=t.value;const f=()=>{saveNegCfg({[k]:k==='objU'?(+v||null):(v||null)});render()};if(t.type==='date')t._rr=f;else f();return}
   if(t.dataset.ngli){e.stopImmediatePropagation();const[k,i,f]=t.dataset.ngli.split('|'),c=negCfg(),L=[...(c[k]||[])];L[+i]={...L[+i],[f]:f==='importe'?(t.value===''?null:parseFloat(String(t.value).replace(',','.'))):t.value};saveNegCfg({[k]:L});render()}},true);
-(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(h.classList.contains('hid')?0:h.offsetHeight)+'px')}ly=y;tk=false})},{passive:true})})();
+(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(h.classList.contains('hid')?0:Math.round(h.offsetHeight+h.offsetTop-y>0?h.getBoundingClientRect().bottom+6:0))+'px')}ly=y;tk=false})},{passive:true})})();
 
 /* ---------- organizar el día: recorrido ---------- */
 function ogFixed(t){return all().filter(n=>vis(n)&&n.fecha===t&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&['cita','bloque','turno','tarea'].includes(n.tipo)).sort((a,b)=>a.hora.localeCompare(b.hora))}
@@ -4217,6 +4217,11 @@ header .top{padding-top:7px!important;padding-bottom:7px!important}
 header h1{font-size:24px!important}
 header .date,header .sub,header #psel{font-size:12.5px!important}
 header{border-radius:20px!important}
+
+.cgh{top:calc(max(var(--hdr,0px),env(safe-area-inset-top) + 4px))!important;transition:top .35s var(--ease);border-radius:16px;margin:0 0 6px!important;padding:6px 0 8px!important;background:color-mix(in srgb,var(--cd) 82%,transparent)!important;border:1px solid var(--cdb);-webkit-backdrop-filter:blur(22px) saturate(1.7)!important;backdrop-filter:blur(22px) saturate(1.7)!important;box-shadow:var(--hl),0 6px 18px rgba(0,0,0,.18)}
+.cg.wk7 .ev2 b{white-space:nowrap!important;overflow:hidden;text-overflow:clip;word-break:normal!important;font-size:10px;letter-spacing:-.02em}
+.cg.wk7 .ev2{padding:2px 2px 2px 3px!important}
+html.sbl body::after{content:'';position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top) + 10px);z-index:25;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.42),transparent)}
 </style>
 </body>
 </html>
