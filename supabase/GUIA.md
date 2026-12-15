@@ -43,13 +43,14 @@ Las tablas se crean con permisos de forma que **cada usuario solo puede ver lo s
 
 ## 5. Funciones del servidor (avisos, calendario, Siri)
 
-Se crean igual las tres. En Supabase: **Edge Functions** → **Deploy a new function** → **Via Editor**.
+Se crean igual las cuatro. En Supabase: **Edge Functions** → **Deploy a new function** → **Via Editor**.
 
 | Nombre de la función | Archivo a pegar |
 |---|---|
 | `push` | [`functions/push/index.ts`](functions/push/index.ts) |
 | `ics` | [`functions/ics/index.ts`](functions/ics/index.ts) |
 | `capture` | [`functions/capture/index.ts`](functions/capture/index.ts) |
+| `daily` | [`functions/daily/index.ts`](functions/daily/index.ts) |
 
 Para cada una:
 1. Escribe el nombre exacto.
@@ -65,6 +66,10 @@ Para cada una:
    - **Schedule:** `*/5 * * * *`
    - **Type:** *Supabase Edge Function* → `push` → método **POST**.
 3. Guardar.
+4. Crea otro igual para los fijos y el ahorro con la app cerrada:
+   - **Name:** `kairos-diario`
+   - **Schedule:** `0 * * * *` (cada hora)
+   - Función `daily`, método **POST**.
 
 ## 7. Activarlo en el iPhone
 
@@ -79,6 +84,14 @@ En **Ajustes → Nube y cuenta**:
   3. Nómbralo **«Apunta en Kairós»**.
 
   Después: *"Oye Siri, apunta en Kairós"*.
+
+## 8. Compartir con otra persona (opcional)
+
+1. La otra persona instala Kairós, conecta **la misma nube** (misma URL y Publishable key) y crea **su propia cuenta**.
+2. Tú: **Ajustes → Nube y cuenta → Compartir con otra persona → Crear**. Te sale un código.
+3. La otra persona escribe ese código y pulsa **Unirme**.
+
+Compartís la **lista de la compra** y los **gastos que marquéis como "Compartido"** en su ficha. Todo lo demás sigue siendo privado de cada uno.
 
 ---
 
