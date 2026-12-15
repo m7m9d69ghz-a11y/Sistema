@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v204"><title>Kairós</title>
+<meta name="sysver" content="v205"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1047,9 +1047,10 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-fm],[data
   if(d.fxf!==undefined)S.fxf=d.fxf;else if(d.fm!==undefined)S.fm=d.fm;else if(d.ftab)S.ftab=d.ftab;else if(d.ffil)S.ffil=d.ffil;else if(d.fcat!==undefined){S.fcat=d.fcat||null;S.ftab='movs'}
   else if(d.fadd==='fijo'||d.fadd==='fijoin'){const ing=d.fadd==='fijoin',n=newNode({text:ing?'Nuevo ingreso fijo':'Nuevo gasto fijo',tipo:'fijo',mov:ing?'ingreso':'gasto',frec:'mensual',proximo:null,estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);return}
   else if(d.fadd){const ing=d.fadd==='ingreso',n=newNode({text:ing?'Nuevo ingreso':'Nuevo gasto',tipo:'gasto',mov:ing?'ingreso':'gasto',fecha:today(),estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);setTimeout(()=>{const i=document.querySelector('#panel .ttl,#panel [data-f="text"]');if(i&&i.select)i.select()},80);return}render()},true);
+function syncThemeColor(){try{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(!c)return;document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=c;m.removeAttribute('media')})}catch(e){}}setTimeout(syncThemeColor,300);
 document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-bgk],.apa [data-acc]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const r=document.documentElement;
   if(b.dataset.acc!==undefined){lsSet('sys.acc',b.dataset.acc);r.dataset.acc=b.dataset.acc}else{const k=b.dataset.bgk;if(k){lsSet('sys.bgk',k);r.dataset.bgk=k;const th=['niebla','papel'].includes(k)?'light':'dark';lsSet('sys.theme',th);applyTheme(th)}else{try{localStorage.removeItem('sys.bgk');localStorage.setItem('sys.theme','')}catch(err){}delete r.dataset.bgk;applyTheme('')}}
-  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))},true);
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setTimeout(syncThemeColor,50)},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdn'))S.hdnO=d.open},true);
 /* --- calendario: mover, estirar y crear --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csel]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();S.calSel=b.dataset.csel;render()},true);
@@ -4227,6 +4228,14 @@ html.sbl body::after{content:'';position:fixed;left:0;right:0;top:0;height:calc(
 header{top:0!important;margin:0!important;padding-top:env(safe-area-inset-top)!important;border-radius:0 0 24px 24px!important;border:1px solid var(--cdb)!important;border-top:0!important;background:color-mix(in srgb,var(--cd) 52%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.8)!important;backdrop-filter:blur(18px) saturate(1.8)!important;box-shadow:0 10px 28px rgba(0,0,0,.18)!important}
 header.hid{transform:translateY(-100%)!important;opacity:1!important}
 html.sbt body::after{height:calc(env(safe-area-inset-top) + 4px)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 55%,transparent),transparent)!important}
+
+/* --- cabecera integrada con la barra del iPhone, más fina --- */
+header{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 35%,color-mix(in srgb,var(--bg) 72%,transparent) 100%)!important;border:0!important;border-bottom:1px solid var(--cdb)!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 22px rgba(0,0,0,.14)!important}
+header .top{padding-top:2px!important;padding-bottom:6px!important;min-height:0!important}
+header h1{font-size:22px!important;line-height:1.15!important}
+header #psel{font-size:12px!important;margin-top:0!important}
+header .ib{width:36px!important;height:36px!important}
+header #psel{padding:0 0 9px!important;margin:-4px 0 0!important;min-height:0!important}
 </style>
 </body>
 </html>
