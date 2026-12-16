@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v226"><title>Kairós</title>
+<meta name="sysver" content="v227"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -667,12 +667,11 @@ function capture(raw){
   if((tipo==='cita'||tipo==='bloque')&&!fecha)fecha=today();
   const n=newNode({tags:p.tags,text:p.text,tipo,perfil:p.perfil||S.fp||defA(tipo)||(pj&&pj.perfil)||null,fecha,hora:p.hora,fin:p.fin||(tipo==='bloque'&&p.hora?plusH(p.hora):null),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:pj&&tipo!=='proyecto'?pj.id:null,refs});
   if(tipo==='bloque'&&!n.hora){n.hora='09:00';n.fin='10:00'}
-  if(qt&&!n.perfil)n.sinArea=true;
   if(p.trabajo)n.trabajo=true;
   if(p.tiempo&&(!tipo||tipo==='tarea'))n.tiempo=p.tiempo;
   extraInit(n,p);
   S.draft='';save(n);S.lastCap=n;if(S.capOpen&&inInbox(n))setTimeout(()=>openProc(n.id),60);S.capOpen=false;
-  toast(inInbox(n)?'Al Inbox para procesar':'Guardado: '+TL[tipo]);
+  toast(inInbox(n)?(tipo?TL[tipo]+' en el Inbox · falta el área':'Al Inbox para procesar'):'Guardado: '+TL[tipo]);
 }
 function hintHTML(v){
   {const mc=v.trim()&&moneyCap(v);if(mc)return`<b>${mc.mov==='ingreso'?'Ingreso':'Gasto'} · ${eur(mc.importe)}${mc.cat?' · '+esc(mc.cat):''}</b> · se apunta en Dinero`}
@@ -3429,7 +3428,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classL
 document.addEventListener('click',e=>{if(!e.target.closest('details.hdd'))document.querySelectorAll('details.hdd[open]').forEach(x=>x.open=false)},true);
 document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input,textarea'))setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea'))window.scrollTo(window.scrollX,window.scrollY)},80)},true);
 document.addEventListener('mousedown',e=>{if(e.target.closest('[data-qty]'))e.preventDefault()},true);
-function qtyAct(k){const c=document.querySelector('#cap');S.qtipo=S.qtipo===k?null:k;if(c&&c.value.trim()&&S.qtipo){const tl=({tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota'})[S.qtipo];capture(c.value);toast(tl+' guardada');return}document.querySelectorAll('[data-qty]').forEach(x=>x.classList.toggle('on',x.dataset.qty===S.qtipo));if(c){c.placeholder=S.qtipo?({tarea:'Escribe la tarea y pulsa Intro',cita:'Escribe la cita y pulsa Intro',proyecto:'Escribe el proyecto y pulsa Intro',nota:'Escribe la nota y pulsa Intro'})[S.qtipo]:'Captura algo…';c.focus()}}
+function qtyAct(k){const c=document.querySelector('#cap');S.qtipo=S.qtipo===k?null:k;if(c&&c.value.trim()&&S.qtipo){capture(c.value);return}document.querySelectorAll('[data-qty]').forEach(x=>x.classList.toggle('on',x.dataset.qty===S.qtipo));if(c){c.placeholder=S.qtipo?({tarea:'Escribe la tarea y pulsa Intro',cita:'Escribe la cita y pulsa Intro',proyecto:'Escribe el proyecto y pulsa Intro',nota:'Escribe la nota y pulsa Intro'})[S.qtipo]:'Captura algo…';c.focus()}}
 let _qtyT=0;document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('[data-qty]');if(!b)return;e.preventDefault();_qtyT=Date.now();qtyAct(b.dataset.qty)},{capture:true,passive:false});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();if(Date.now()-_qtyT<700)return;qtyAct(b.dataset.qty)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-atab]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();S.atab=b.dataset.atab;render()},true);
