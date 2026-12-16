@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v236"><title>Kairós</title>
+<meta name="sysver" content="v237"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4025,7 +4025,7 @@ document.addEventListener('change',e=>{const t=e.target;if(S.bopen!=='negocio'||
   if(t.dataset.nvd!==undefined){e.stopImmediatePropagation();t._rr=()=>{S.nvd=t.value||today();render()};return}
   if(t.dataset.ngcfg){e.stopImmediatePropagation();const k=t.dataset.ngcfg,v=t.value;const f=()=>{saveNegCfg({[k]:k==='objU'?(+v||null):(v||null)});render()};if(t.type==='date')t._rr=f;else f();return}
   if(t.dataset.ngli){e.stopImmediatePropagation();const[k,i,f]=t.dataset.ngli.split('|'),c=negCfg(),L=[...(c[k]||[])];L[+i]={...L[+i],[f]:f==='importe'?(t.value===''?null:parseFloat(String(t.value).replace(',','.'))):t.value};saveNegCfg({[k]:L});render()}},true);
-(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(Math.round(h.getBoundingClientRect().bottom+6))+'px')}ly=y;tk=false})},{passive:true})})();
+(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>72)h.classList.add('hid');else if(y<20)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(Math.round(h.getBoundingClientRect().bottom+6))+'px')}ly=y;tk=false})},{passive:true})})();
 
 /* ---------- organizar el día: recorrido ---------- */
 function ogFixed(t){return all().filter(n=>vis(n)&&n.fecha===t&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&['cita','bloque','turno','tarea'].includes(n.tipo)).sort((a,b)=>a.hora.localeCompare(b.hora))}
@@ -4515,6 +4515,8 @@ header.hid .top{min-height:40px!important}
 .tbfade{display:none!important}
 .tb{background:color-mix(in srgb,var(--cd) 86%,transparent)!important;-webkit-backdrop-filter:blur(28px) saturate(1.6)!important;backdrop-filter:blur(28px) saturate(1.6)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:0 0 22px 14px color-mix(in srgb,var(--bg) 88%,transparent)!important}
 :root:not([data-theme=light]) .tb{box-shadow:0 0 22px 14px color-mix(in srgb,var(--bg) 88%,transparent)!important}
+
+html,body{overflow-anchor:none}
 </style>
 </body>
 </html>
