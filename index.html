@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v240"><title>Kairós</title>
+<meta name="sysver" content="v241"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -908,14 +908,14 @@ function calGrid(days,t,H,onDay){const now=new Date(),nm=now.getHours()*60+now.g
   return`${wk?`<div class="cgh"><span></span>${days.map(x=>{const xd=toDate(x);return`<button data-cd="${x}" data-cm="dia" class="${x===t?'td':''}"><small>${DN[xd.getDay()]}</small><b>${xd.getDate()}</b></button>`}).join('')}</div>`:''}
   ${hasAD?`<div class="cad${wk?' wk7':''}"><span>todo el día</span>${allday.map(a=>`<div>${[...a.b.map(n=>`<i class="cadi bd">${esc(plain(n.text||n.nombre||'Cumpleaños'))}</i>`),...a.u.slice(0,wk?2:6).map(n=>`<i class="cadi${n.estado==='hecho'?' dn':''}" data-open="${esc(n.id)}" style="--ec:${calCol(n)}">${esc(plain(n.text))}</i>`)].join('')}${a.u.length>(wk?2:6)?`<em>+${a.u.length-(wk?2:6)}</em>`:''}</div>`).join('')}</div>`:''}
   <div class="cg${wk?' wk7':''}" style="height:${24*H}px;--H:${H}px" data-cgdays="${days.join(',')}">
-  ${[...Array(24)].map((_,i)=>`<div class="hr" style="top:${i*H}px"><span>${i?pad(i)+':00':''}</span></div>`).join('')}
+  ${[...Array(24)].map((_,i)=>`<div class="hr" style="top:${i*H}px"><span>${i&&Math.abs(i*60-nm)>(days.includes(t)?18*60/H:0)?pad(i)+':00':''}</span></div>`).join('')}${days.includes(t)?`<div class="nowl" style="top:${nm/60*H}px">${pad(Math.floor(nm/60))}:${pad(nm%60)}</div>`:''}
   <div class="cgc">${days.map((x,di)=>`<div class="cgd${x===t?' td':''}" data-cgd="${x}">${x===t?`<div class="now" style="top:${nm/60*H}px"><i></i></div>`:''}${calPos(calEvs(x,onDay)).map(({n,s,e,l,L})=>{const h=(e-s)/60*H,mv=['tarea','cita','bloque','turno'].includes(n.tipo)&&!n.hab;return`<div class="ev2${n.tipo==='bloque'||n.tipo==='turno'?' b':''}${n.plan?' pl':''}${n.estado==='hecho'?' dn':''}${h<34?' sm':''}" data-open="${esc(n.hab||n.id)}" data-evid="${mv?esc(n.id):''}" style="--ec:${calCol(n)};top:${s/60*H+1}px;height:${Math.max(16,h-2)}px;left:calc(${l}*100%/${L} + 1px);width:calc(100%/${L} - 3px)"><b>${esc(plain(n.text))}</b>${h>=34?`<span>${n.hora}${n.fin?'–'+n.fin:''}</span>`:''}${mv?'<u class="rz" aria-hidden="true"></u>':''}</div>`}).join('')}</div>`).join('')}</div></div>`}
 function vCal(){
   const d=S.cal,dt=toDate(d),mon=addDays(d,-((dt.getDay()+6)%7)),t=today(),cm=S.cm||'semana';
   const onDay=x=>all().filter(n=>vis(n)&&!inInbox(n)&&n.fecha===x&&isAg(n)&&calOk(n)&&n.estado!=='archivo');
   const week=[...Array(7)].map((_,i)=>addDays(mon,i));
   const step=cm==='mes'?'m':cm==='semana'||cm==='agenda'?'7':'1',lbl=cm==='mes'?['Mes anterior','Mes siguiente']:cm==='dia'?['Día anterior','Día siguiente']:['Semana anterior','Semana siguiente'];
-  const title=cm==='mes'?ML[dt.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+dt.getFullYear():cm==='dia'?longDate(d):`${toDate(mon).getDate()} ${MN[toDate(mon).getMonth()]} – ${toDate(week[6]).getDate()} ${MN[toDate(week[6]).getMonth()]}`;
+  const title=cm==='mes'?ML[dt.getMonth()].replace(/^./,c=>c.toUpperCase())+' '+dt.getFullYear():cm==='dia'?longDate(d):`${ML[toDate(mon).getMonth()]}${toDate(week[6]).getMonth()!==toDate(mon).getMonth()?'–'+ML[toDate(week[6]).getMonth()]:''} <small class="wkn">Semana ${(()=>{const x=toDate(addDays(mon,3)),j=new Date(x.getFullYear(),0,4);return 1+Math.round((x-j)/864e5/7+((j.getDay()+6)%7)/7-3/7)})()}</small>`;
   const seg=`<div class="cseg">${[['dia','Día'],['semana','Semana'],['mes','Mes'],['agenda','Lista']].map(([k,l])=>`<button data-cm="${k}" class="${k===cm?'on':''}">${l}</button>`).join('')}</div>`;
   const head=`${seg}<div class="calh"><strong>${title}</strong><div class="nav"><button data-cw="-${step}" aria-label="${lbl[0]}">‹</button><button data-cd="${t}">Hoy</button><button data-cw="${step}" aria-label="${lbl[1]}">›</button></div></div>`;
   const prevT=all().filter(n=>n.tipo==='turno'&&n.estado!=='archivo'&&n.fecha>=addDays(mon,-7)&&n.fecha<mon).length;
@@ -926,7 +926,7 @@ function vCal(){
     const its=onDay(sel).sort(byDate);
     return head+`<div class="mh2">${['L','M','X','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')}</div><div class="mo2">${days.slice(0,rows*7).map(x=>{const xd=toDate(x),L=onDay(x),dots=[...new Set(L.map(calCol))].slice(0,4);return`<button data-csel="${x}" class="${x.slice(0,7)!==d.slice(0,7)?'out':''}${x===t?' td':''}${x===sel?' sel':''}"><b>${xd.getDate()}</b><span>${dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span></button>`}).join('')}</div>
     <h2 style="display:flex;justify-content:space-between">${longDate(sel)}<button data-cd="${sel}" data-cm="dia">Ver día ›</button></h2>${its.length?its.map(n=>n.hora?agendaRow(n):row(n,{date:false})).join(''):empty('Nada este día. Mantén pulsado en la vista Día para crear algo.')}`}
-  const days=cm==='dia'?[d]:week,H=cm==='dia'?60:46;
+  const days=cm==='dia'?[d]:week,H=Math.round(+lsGet(cm==='dia'?'sys.calHd':'sys.calHw')||(cm==='dia'?60:52));
   return head+(cm==='semana'?tuBar:`<div class="wk">${week.map(x=>{const xd=toDate(x);return`<button data-cd="${x}" class="${x===d?'sel':''} ${x===t?'td':''} ${onDay(x).length?'has':''}">${DN[xd.getDay()]}<b>${xd.getDate()}</b></button>`}).join('')}</div>`)+calGrid(days,t,H,onDay)+`<p class="meta cghint">Mantén pulsado un evento para moverlo · estira su borde de abajo para cambiar la duración · mantén pulsado un hueco para crear.</p>`+(cm==='dia'?dayLog(d):'');
 }
 function vCalOld(){
@@ -1100,6 +1100,13 @@ function calNew(fecha,hora){document.querySelectorAll('.amask').forEach(x=>x.rem
    if(g.mode==='mv'){const col=g.ev.parentNode,fecha=col&&col.dataset.cgd||n.fecha,m=g.m??g.s0;if(fecha===n.fecha&&m===g.s0){render();return}const u={...n,fecha,hora:hmm(m)};if(n.fin||g.dur!==30)u.fin=hmm(Math.min(1439,m+g.dur));save(u);toast(`Movido a ${fdate(fecha).toLowerCase()} · ${hmm(m)}`,()=>save(pv))}
    else{if(!g.e1||g.e1===g.s0+g.dur){render();return}const u={...n,fin:hmm(g.e1>=1440?1439:g.e1)};if(n.tipo==='tarea'){const d=g.e1-g.s0;u.tiempo=d<=5?'5':d<=15?'15':d<=30?'30':d<=60?'60':'120'}save(u);toast(`Ahora hasta las ${u.fin}`,()=>save(pv))}};
  document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',()=>{if(G){clearTimeout(G.tm);if(G.gh)G.gh.remove();G=null;render()}},{passive:true});}
+/* Calendario: pellizca con dos dedos para agrandar o achicar las horas (como Notion Calendar) */
+{let P=null,raf=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ document.addEventListener('touchstart',e=>{const cg=e.target.closest('.cg');if(!cg||e.touches.length!==2){return}const H0=parseFloat(getComputedStyle(cg).getPropertyValue('--H'))||52,cy=(e.touches[0].clientY+e.touches[1].clientY)/2,r=cg.getBoundingClientRect();P={d0:dist(e.touches),H0,H:H0,m:(cy-r.top)/H0*60,cy,k:cg.classList.contains('wk7')?'sys.calHw':'sys.calHd'}},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(!P||e.touches.length!==2)return;e.preventDefault();const H=Math.max(26,Math.min(130,P.H0*dist(e.touches)/P.d0));if(Math.abs(H-P.H)<1.5)return;P.H=H;if(raf)return;raf=requestAnimationFrame(()=>{raf=0;if(!P)return;lsSet(P.k,Math.round(P.H));render();const cg=document.querySelector('.cg');if(cg){const r=cg.getBoundingClientRect();scrollBy(0,r.top+P.m/60*P.H-P.cy)}})},{passive:false,capture:true});
+ const pe=()=>{if(P){window._calDragT=Date.now();P=null}};document.addEventListener('touchend',e=>{if(P&&e.touches.length<2)pe()},{capture:true});document.addEventListener('touchcancel',pe,{capture:true});}
+/* Semana: tocar en cualquier parte de un día (fuera de un evento) abre ese día */
+document.addEventListener('click',e=>{const c=e.target.closest('.cg.wk7 .cgd');if(!c||e.target.closest('.ev2'))return;if(window._calDragT&&Date.now()-window._calDragT<700)return;e.preventDefault();e.stopImmediatePropagation();S.cal=c.dataset.cgd;S.cm='dia';render();scrollTo(0,0)});
 /* --- ficha: animación al cerrar y deslizar hacia abajo para cerrar --- */
 (function(){const sh=document.getElementById('sheet');if(!sh||sh._ani)return;sh._ani=1;let want=sh.hasAttribute('hidden'),t=null;const set=v=>{v?sh.setAttribute('hidden',''):sh.removeAttribute('hidden')};
   Object.defineProperty(sh,'hidden',{configurable:true,get(){return want},set(v){v=!!v;if(v===want)return;want=v;clearTimeout(t);if(v){const p0=document.getElementById('panel');if(navigator.webdriver||matchMedia('(prefers-reduced-motion:reduce)').matches||(p0&&p0.style.transform)){set(true);if(p0){p0.style.transform='';p0.classList.remove('drag')}return}sh.classList.add('closing');t=setTimeout(()=>{if(want){set(true)}sh.classList.remove('closing');const p=document.getElementById('panel');if(p){p.style.transform='';p.classList.remove('drag')}},230)}else{sh.classList.remove('closing');set(false)}}});
@@ -4577,6 +4584,28 @@ header h1,header #psel{transition:font-size .25s var(--ease),max-height .25s var
 .cg{border-color:var(--line)!important}
 .cad,.cgh,.wk7.cad{box-shadow:none!important}
 input,select,textarea{border-color:var(--line)!important}
+
+/* barra inferior con su propio tono en todos los temas */
+.tb{background:color-mix(in srgb,color-mix(in srgb,var(--k) 7%,var(--accs)) 92%,transparent)!important}
+.cg.wk7 .cgd{cursor:pointer}
+
+/* Calendario estilo Notion Calendar: plano, líneas finas, hoy destacado, fin de semana sombreado */
+.calh strong{font-size:22px;font-weight:650;letter-spacing:-.015em;text-transform:capitalize}.calh .wkn{font-size:14px;font-weight:500;color:var(--mut);margin-left:6px;text-transform:none}
+.cg{background:transparent!important;border:0!important;border-radius:0!important;overflow:visible!important}
+.cg .hr{border-top-color:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.cg .hr span{background:var(--bg)!important;font-size:10.5px;color:var(--mut)}
+.cgd{border-left:1px solid color-mix(in srgb,var(--ink) 7%,transparent)!important}
+.cg.wk7 .cgd:nth-child(6),.cg.wk7 .cgd:nth-child(7){background:color-mix(in srgb,var(--ink) 2.5%,transparent)}
+.cgd.td{background:transparent!important}
+.cgh{background:var(--bg)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:0!important;box-shadow:none!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important;margin:0!important;padding:4px 0 8px!important}
+.cgh button small{font-size:11px;letter-spacing:.06em;color:var(--mut);text-transform:uppercase}
+.cgh button b{font-size:18px;font-weight:500;width:34px;height:30px;line-height:30px;border-radius:9px;text-align:center}
+.cgh button.td small{color:var(--k)}.cgh button.td b{background:var(--k);color:#fff;font-weight:600}
+.cad{background:transparent!important;border:0!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)!important;border-radius:0!important}
+.nowl{position:absolute;left:0;width:38px;transform:translateY(-50%);z-index:6;background:#e5534b;color:#fff;font-size:10px;font-weight:600;border-radius:6px;text-align:center;padding:2px 0;pointer-events:none;font-variant-numeric:tabular-nums}
+.cgd .now{border-top-color:#e5534b!important}.cgd .now i{background:#e5534b!important}
+.ev2{border-radius:7px!important}
+.cghint{display:none}
 </style>
 </body>
 </html>
