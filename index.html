@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v223"><title>Kairós</title>
+<meta name="sysver" content="v224"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3521,7 +3521,7 @@ function apGaps(d,used){const TM=+(appC().planTurno??30),WK=+(appC().planWake??4
   const iv=apFixed(d).map(n=>{const a=mins(n.hora);let b=n.fin?mins(n.fin):a+(+n.tiempo||(n.tipo==='tarea'?30:60));if(b<=a)b=1440;return[a-(n.tipo==='turno'?TM:0),b+(n.tipo==='turno'?TM:0)]}).concat(used||[]).sort((x,y)=>x[0]-y[0]);
   const g=[];let cur=from;for(const[a,b]of iv){if(a>=dE)break;if(a-cur>=15)g.push([cur,Math.min(a,dE)]);cur=Math.max(cur,b)}if(dE-cur>=15)g.push([cur,dE]);return g}
 function apLimit(n){let L=n.limite||null;if(n.proyecto){const p=S.nodes.get(n.proyecto);if(p&&p.limite&&(!L||p.limite<L))L=p.limite}return L}
-function apCands(){const t=today();return all().filter(n=>isTask(n)&&n.tipo==='tarea'&&n.estado!=='esperando'&&(!n.hora||n.plan)&&!n.fija&&((n.fecha&&n.fecha<=addDays(t,6))||apLimit(n)||n.sig||(n.plan&&n.fecha)))}
+function apCands(){const t=today();return all().filter(n=>isTask(n)&&(n.tipo==='tarea'||(n.tipo==='cita'&&!n.hora))&&n.estado!=='esperando'&&(!n.hora||n.plan)&&!n.fija&&((n.fecha&&n.fecha<=addDays(t,6))||apLimit(n)||n.sig||(n.plan&&n.fecha)))}
 function apScore(n){const t=today(),L=apLimit(n);let s=0;if(n.top&&n.top>=t)s+=100;if(L){const d=Math.round((toDate(L)-toDate(t))/864e5);s+=d<0?90:Math.max(0,60-d*6)}if(n.fecha&&n.fecha<t)s+=40;if(n.fecha===t)s+=30;if(n.sig)s+=10;s+=Math.min(15,(n.aplaz||0)*5);return s}
 const AP_STOP=new Set('comprar buscar llamar mirar hacer para preparar terminar revisar empezar escribir enviar pagar pedir llevar recoger organizar actualizar cambiar contactar estudiar leer limpiar sobre entre donde cuando desde hasta tienda nuevo nueva nuevos nuevas grande grandes algunas algunos otras otros todas todos'.split(' '));
 const AP_ERR=/^(comprar|recoger|llevar|devolver|ir a|pasar por|encargar)\b/i;
@@ -3991,6 +3991,7 @@ function sugTipo(raw){const x=' '+String(raw||'').replace(/@\{[\w-]+\}/g,'')+' '
   const ah=x.match(/\ba\s+las?\s+(\d{1,2})(?![:.\d])/i);if(!p.hora&&ah&&+ah[1]<24)p.hora=pad(ah[1])+':00';
   if(p.importe!=null){o.importe=p.importe;if(/cobr|ingres|nomina|\bparo\b|me pag|sueldo|salario/.test(n)){o.tipo='ingreso';what=`un ingreso de ${eur(p.importe)}`}else{o.tipo='gasto';what=`un gasto de ${eur(p.importe)}`}}
   else if(/^\s*(comprar|compra|falta|faltan|necesito comprar)\s+/.test(n)){o.tipo='compra';const r=x.trim().replace(/^(necesito comprar|comprar|compra|faltan|falta)\s+/i,'');o.text=r.charAt(0).toUpperCase()+r.slice(1);what=`algo para la compra: «${esc(o.text)}»`}
+  else if(/^\s*(pedir|solicitar|reservar|coger|sacar|cambiar|anular|cancelar|confirmar|llamar|mirar|buscar)\b/.test(n)&&/\bcita\b/.test(n)){o.tipo='tarea';what='una tarea'}
   else if(/\b(cita|medico|dentista|reunion|entrevista|peluquer|fisio|veterinari|consulta)\b/.test(n)){o.tipo='cita';what='una cita'}
   else if(/^\s*(idea|nota)\s*[:\-]/.test(n)){o.tipo='nota';what='una nota'}
   else if(/^\s*(llamar|escribir|enviar|mandar|pagar|pedir|hacer|reservar|mirar|buscar|preparar|recoger|llevar|limpiar|arreglar|revisar|contestar|responder|aprender|tender|lavar|poner|quitar|hablar|preguntar|cambiar|renovar|devolver|comprobar|terminar|empezar|organizar|ordenar|imprimir|firmar|entregar|sacar|planchar|cocinar|regar|tirar)\b/.test(n)){o.tipo='tarea';what='una tarea'}
