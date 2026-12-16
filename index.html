@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v243"><title>Kairós</title>
+<meta name="sysver" content="v244"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4197,12 +4197,14 @@ const timer=setTimeout(()=>goLocal(''),10000);
 })();
 
 /* Claude a pantalla completa por encima de la pestaña actual; con ✕ vuelves donde estabas */
-function drawAiOv(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';o.innerHTML='<div class="aiovh"><b>Claude</b><button data-aiovx aria-label="Cerrar">✕</button></div><div id="aiovb"></div>';document.body.appendChild(o)}
+function drawAiOv(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';o.innerHTML='<div class="aiovg"><i></i></div><div class="aiovh"><b>Claude</b><span><button data-aiovfull aria-label="Ampliar">⤢</button><button data-aiovx aria-label="Cerrar">✕</button></span></div><div id="aiovb"></div>';document.body.appendChild(o);
+    let y0=null;o.addEventListener('touchstart',e=>{if(e.target.closest('.aiovg,.aiovh'))y0=e.touches[0].clientY},{passive:true});
+    o.addEventListener('touchend',e=>{if(y0==null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40)o.classList.add('full');else if(dy>60){if(o.classList.contains('full'))o.classList.remove('full');else closeAiOv()}},{passive:true})}
   const ci=document.getElementById('chatin'),keep=ci?ci.value:'',foc=ci&&document.activeElement===ci;document.getElementById('aiovb').innerHTML=vChat();const c2=document.getElementById('chatin');if(c2){c2.value=keep;if(foc)c2.focus()}
   const l=document.getElementById('chatlog');if(l)l.scrollTop=l.scrollHeight}
-function openAiOv(){S.aiov=true;drawAiOv();const o=document.getElementById('aiov');o.classList.remove('out');o.hidden=false;document.documentElement.classList.add('aiov-on');setTimeout(()=>{const c=document.getElementById('chatin');if(c)c.focus()},250)}
+function openAiOv(){S.aiov=true;drawAiOv();const o=document.getElementById('aiov');o.classList.remove('out','full');o.hidden=false;document.documentElement.classList.add('aiov-on');setTimeout(()=>{const c=document.getElementById('chatin');if(c)c.focus()},250)}
 function closeAiOv(){const o=document.getElementById('aiov');S.aiov=false;document.documentElement.classList.remove('aiov-on');if(!o)return;o.classList.add('out');setTimeout(()=>{if(!S.aiov)o.hidden=true},220)}
-document.addEventListener('click',e=>{if(e.target.closest('[data-aiovx]')){e.preventDefault();e.stopImmediatePropagation();closeAiOv()}if(e.target.closest('#aiov [data-set],#aiov [data-open]'))closeAiOv()},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-aiovx]')){e.preventDefault();e.stopImmediatePropagation();closeAiOv();return}if(e.target.closest('[data-aiovfull]')){e.preventDefault();e.stopImmediatePropagation();document.getElementById('aiov').classList.toggle('full');return}if(e.target.closest('#aiov [data-set],#aiov [data-open]'))closeAiOv()},true);
 /* Mantener pulsado el anillo de Inicio abre Claude desde cualquier pestaña */
 (()=>{let tm=null,fired=false;const go=()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}openAiOv()};
   document.addEventListener('touchstart',e=>{const b=e.target.closest('.tb [data-v="home"]');if(!b)return;fired=false;clearTimeout(tm);tm=setTimeout(go,480)},{passive:true,capture:true});
@@ -4633,7 +4635,7 @@ input,select,textarea{border-color:var(--line)!important}
 .tb{background:color-mix(in srgb,var(--tbg,var(--accs)) 94%,transparent)!important;border-color:color-mix(in srgb,var(--ink) 7%,transparent)!important}
 .capin,.sysq{background:var(--cd)!important}
 
-#aiov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:aiovin .32s var(--ease)}
+#aiov{position:fixed;inset:0;z-index:80;background:var(--cd);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:aiovin .32s var(--ease)}
 #aiov.out{animation:aiovout .22s ease-in forwards}
 @keyframes aiovin{from{transform:translateY(100%)}to{transform:none}}@keyframes aiovout{to{transform:translateY(100%)}}
 .aiovh{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px}.aiovh b{font-size:20px;font-weight:650}
@@ -4641,6 +4643,14 @@ input,select,textarea{border-color:var(--line)!important}
 #aiovb{flex:1;overflow:auto;padding:0 18px 18px;display:flex;flex-direction:column}
 #aiovb #chatlog{flex:1}
 html.aiov-on body{overflow:hidden}
+
+/* Claude: se abre en media pantalla; desliza hacia arriba (o ⤢) para pantalla completa, hacia abajo para cerrar */
+#aiov{top:auto!important;height:52vh;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.18);padding-top:0!important;transition:height .3s var(--ease),border-radius .3s}
+#aiov.full{height:100%;border-radius:0;padding-top:env(safe-area-inset-top)!important}
+.aiovg{display:flex;justify-content:center;padding:8px 0 2px}.aiovg i{width:38px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+#aiov.full .aiovg{display:none}
+.aiovh span{display:flex;gap:8px}
+html.aiov-on body{overflow:auto}
 </style>
 </body>
 </html>
