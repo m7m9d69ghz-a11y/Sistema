@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v244"><title>Kairós</title>
+<meta name="sysver" content="v245"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1062,7 +1062,7 @@ function vFin(){const t=today(),M=S.fm||t.slice(0,7),tab=S.ftab||'resumen';
   ${(()=>{const sn=saldoNow(),c=appC().saldo,ah=metas.reduce((a,m)=>a+(+m.ahorrado||0),0),dd=c?Math.round((toDate(t)-toDate(c.f))/864e5):0;return`<div class="fsal"><div class="fsm" data-salset>${sn==null?`<span>Tienes</span><b class="fset">Pon tu saldo</b><small>Lo que hay en tu cuenta</small>`:(()=>{const pp=porPagar(),lib=Math.round((sn-pp.tot)*100)/100;return`<span>Tienes</span><b class="${sn<0?'neg':''}">${sn<0?'−':''}${eur(Math.abs(sn))}</b>${pp.tot?`<div class="flib"><span>Libre</span><b class="${lib<0?'neg':''}">${lib<0?'−':''}${eur(Math.abs(lib))}</b></div><small>Quedan ${eur(pp.tot)} por pagar este mes</small>`:''}<small class="${dd>14?'fstale':''}">${dd>14?'Hace '+dd+' días que no lo ajustas · Actualizar':dd?'Ajustado hace '+dd+(dd===1?' día':' días')+' · Actualizar':'Ajustado hoy · Actualizar'}</small>`})()}</div><div class="fsr"><div data-ftab="ahorro"><span>Ahorrado</span><b>${eur(ah)}</b></div><div data-ftab="deudas"><span>Debes</span><b>${eur(dPend)}</b></div></div></div>${saldoSpark()}`})()}
   <div class="fmon"><button data-fm="${mAdd(M,-1)}" aria-label="Mes anterior">‹</button><b>${mLbl(M)}</b><button data-fm="${mAdd(M,1)}" aria-label="Mes siguiente">›</button></div>${all().some(n=>(n.tipo==='gasto'||n.tipo==='fijo')&&n.perfil===negArea()&&n.estado!=='archivo')?`<p class="meta" style="text-align:center;margin:-4px 0 10px">${S.finAll?'Personal y negocio':'Solo personal'} · <button class="link" data-finall>${S.finAll?'Ver solo lo personal':'Incluir negocio'}</button></p>`:''}
   <div class="ftabs">${tabs.map(([k,l])=>`<button data-ftab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
-  ${tab==='resumen'||tab==='movs'?`<div class="fadd"><button data-fadd="gasto">+ Gasto</button><button data-fadd="ingreso">+ Ingreso</button></div>`:''}${body}</div>`}
+  ${tab==='resumen'||tab==='movs'?`<div class="fadd"><button data-fadd="gasto">+ Gasto</button><button data-fadd="ingreso">+ Ingreso</button></div>`:''}${tab==='resumen'&&aiOn()?`<button class="aiaskb" data-aiask="fin|${M}">✦ Que Claude analice este mes</button>`:''}${body}</div>`}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-fm],[data-ftab],[data-ffil],[data-fcat],[data-fadd],[data-fxf]');if(!el||S.bopen!=='gasto')return;e.stopImmediatePropagation();e.preventDefault();const d=el.dataset;
   if(d.fxf!==undefined)S.fxf=d.fxf;else if(d.fm!==undefined)S.fm=d.fm;else if(d.ftab)S.ftab=d.ftab;else if(d.ffil)S.ffil=d.ffil;else if(d.fcat!==undefined){S.fcat=d.fcat||null;S.ftab='movs'}
   else if(d.fadd==='fijo'||d.fadd==='fijoin'){const ing=d.fadd==='fijoin',n=newNode({text:ing?'Nuevo ingreso fijo':'Nuevo gasto fijo',tipo:'fijo',mov:ing?'ingreso':'gasto',frec:'mensual',proximo:null,estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);return}
@@ -1287,7 +1287,7 @@ function sheetHTML(n){
   if(back.length)sec+=`<h2>${n.tipo==='persona'?'Todo lo relacionado':'Mencionado en'}</h2>${list(back,{tag:true})}`;
   return`<div class="ph"><button class="bk" data-act="${S.stack.length?'back':'close'}" aria-label="Atrás">${ARW}</button><span class="tag">${n.tipo==='proyecto'&&n.viaje?'#viaje':n.tipo?'#'+(n.mov==='ingreso'?(n.tipo==='fijo'?'ingreso fijo':'ingreso'):n.tipo):'sin supertag'}</span></div>
   <input class="ttl" data-f="text" value="${esc(txt)}" aria-label="Título">${refsOf(n.text).length?`<div class="prv">${rt(n.text)}</div>`:''}
-  <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}${adjHTML(n)}
+  <div style="margin-top:8px;border-top:1px solid var(--line)">${f}</div>${sec}${adjHTML(n)}${aiNodeBtn(n)}
   <div class="pf"><button class="arcb" data-act="${n.tipo==='turno'?'delnode':'arch'}">${n.tipo==='turno'?'Eliminar turno':(n.estado==='archivo'?'Restaurar':'Archivar')}</button><button hidden data-act="arch">${n.estado==='archivo'?'Restaurar':'Archivar'}</button><button class="btn" data-act="close">Listo</button></div>`;
 }
 /* ---------- esquema ---------- */
@@ -1594,7 +1594,7 @@ function applyActions(acts){
       const tipo=okTipo(a.tipo);if(!tipo||!a.texto)continue;
       const pid=a.proyectoId&&S.nodes.get(a.proyectoId)?a.proyectoId:null;
       const n=newNode({text:String(a.texto).slice(0,300),tipo,perfil:okPerf(a.perfil)||S.fp||A0(),fecha:okDate(a.fecha),hora:okTime(a.hora),fin:okTime(a.fin),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:tipo==='proyecto'?null:pid});
-      if((tipo==='tarea'||tipo==='cita'||tipo==='bloque')&&!n.fecha)n.fecha=today();
+      if((tipo==='cita'||tipo==='bloque'||(tipo==='tarea'&&!pid))&&!n.fecha)n.fecha=today();
       if(tipo==='bloque'){if(!n.hora)n.hora='09:00';if(!n.fin||mins(n.fin)<=mins(n.hora))n.fin=plusH(n.hora)}
       save(n);out.push('Creado: '+TL[tipo]+' «'+plain(n.text)+'»'+(n.fecha?' · '+fdate(n.fecha):'')+(n.hora?' '+n.hora:''));
     }else if(a.op==='actualizar'){
@@ -2114,7 +2114,7 @@ function B(h){return`<section class="blk">${h}</section>`}
 function H(t,pg,right){return`<h2><button class="hp" data-page="${pg}">${t}<span aria-hidden="true"> ›</span></button>${right||''}</h2>`}
 function pjPc(p){const ts=all().filter(n=>n.proyecto===p.id&&(n.tipo==='tarea'||n.tipo==='cita')&&(n.estado!=='archivo'||n.wasDone));if(p.estado==='hecho')return 100;return ts.length?Math.round(ts.filter(n=>(n.estado==='hecho'||n.wasDone)).length/ts.length*100):0}
 function projRow(p){const ts=all().filter(n=>n.proyecto===p.id&&(n.tipo==='tarea'||n.tipo==='cita')&&n.estado!=='archivo');const dn=ts.filter(n=>n.estado==='hecho').length;const op=ts.filter(isTask).sort((a,b)=>(b.sig?1:0)-(a.sig?1:0)||byDate(a,b));const pc=ts.length?Math.round(dn/ts.length*100):0;
-  return`<div class="row" data-open="${esc(p.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(p.text)}</div><div class="meta">${op[0]?(op[0].sig?'★ ':'Siguiente: ')+esc(plain(op[0].text))+(op[0].fecha?' · '+fdate(op[0].fecha):''):(p.estado==='hecho'?'Terminado':'<span class="late">Sin siguiente acción: añade una tarea</span>')}${p.estado==='en pausa'?' · En pausa':''}${p.objetivo&&S.nodes.get(p.objetivo)?' · <span class="meta">◎ '+esc(plain(S.nodes.get(p.objetivo).text))+'</span>':''}</div><div class="pb"><i style="width:${pc}%"></i></div></div><span class="meta" style="align-self:center">${dn}/${ts.length}</span></div>`}
+  return`<div class="row" data-open="${esc(p.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(p.text)}</div><div class="meta">${op[0]?(op[0].sig?'★ ':'Siguiente: ')+esc(plain(op[0].text))+(op[0].fecha?' · '+fdate(op[0].fecha):''):(p.estado==='hecho'?'Terminado':'<span class="late">Sin siguiente acción: añade una tarea</span>'+(aiOn()?` <button class="link" data-aiask="node|${esc(p.id)}">✦ Que Claude proponga pasos</button>`:''))}${p.estado==='en pausa'?' · En pausa':''}${p.objetivo&&S.nodes.get(p.objetivo)?' · <span class="meta">◎ '+esc(plain(S.nodes.get(p.objetivo).text))+'</span>':''}</div><div class="pb"><i style="width:${pc}%"></i></div></div><span class="meta" style="align-self:center">${dn}/${ts.length}</span></div>`}
 function secProyectos(){const ps=all().filter(n=>n.tipo==='proyecto'&&!n.fase&&vis(n)&&(n.estado==='activo'||n.estado==='en pausa')).sort((a,b)=>a.creado-b.creado);
   return`${H('Proyectos activos','proyectos','<button data-act="new" data-ty="proyecto">Nuevo</button>')}${ps.map(projRow).join('')||empty('Sin proyectos activos.')}`}
 function secSeguimiento(){const sg=tasks().filter(n=>n.estado==='en curso'||n.estado==='esperando').sort(byDate);return`${H('Seguimiento','seguimiento')}${list(sg)||empty('Nada en curso ni esperando respuesta.')}`}
@@ -3244,6 +3244,7 @@ function orgMenu(late){const h=new Date().getHours(),eve=h>=19,cl=!!((appC().cie
   <button data-orgdo="auto"><b>Planificar</b><span>Coloco tus tareas en tus huecos libres. Antes de aplicar, lo ves.</span></button>
   <button data-orgdo="org"><b>Paso a paso</b><span>Tú decides qué haces, qué es lo importante y a qué hora</span></button>
   <button data-orgdo="close"><b>Cerrar el día</b><span>Lo que no terminaste, a otro día, y la nota del día</span></button>
+  ${aiOn()?`<button data-aiask="dia|1"><b>✦ Revisar mi día con Claude</b><span>Qué priorizar, qué mover y por qué, en dos frases</span></button>`:''}
   <details class="sub"><summary><b>Revisión</b><span>Semanal, mensual o trimestral</span><i>›</i></summary>
   <button data-orgdo="rv:sem"><b>Semanal</b><span>Inbox, proyectos y la semana que viene</span></button>
   <button data-orgdo="rv:mes"><b>Mensual</b><span>Áreas, objetivos y proyectos</span></button>
@@ -4196,6 +4197,21 @@ const timer=setTimeout(()=>goLocal(''),10000);
   }catch(e){}
 })();
 
+/* Claude en toda la app: cada ficha y varias pantallas tienen un botón que le pregunta lo adecuado; siempre propone y tú decides */
+function aiNodeBtn(n){if(!aiOn()||!n||!['proyecto','nota','tarea','cita','objetivo','evento'].includes(n.tipo))return'';const L={proyecto:'Proponer los siguientes pasos',nota:'Sacar tareas de esta nota',tarea:'Partir en pasos pequeños',cita:'Preparar esta cita',objetivo:'Proponer cómo conseguirlo',evento:'Preparar este evento'}[n.tipo];return`<button class="aiaskb" data-aiask="node|${esc(n.id)}">✦ ${L}</button>`}
+function aiAskNode(n){const t='«'+plain(n.text)+'» (id '+n.id+')',body=n.body||n.nota||n.desc?' Contenido: '+String(plain(n.body||n.nota||n.desc)).slice(0,1500):'',kids=all().filter(x=>(x.proyecto===n.id||x.parent===n.id)&&x.estado!=='archivo').slice(0,25).map(x=>plain(x.text)+(x.estado==='hecho'?' (hecha)':'')).join('; ');
+  return({proyecto:`Propón los 3 a 5 siguientes pasos concretos para el proyecto ${t}. Créalos como tareas con proyectoId "${n.id}", sin fecha salvo que sea urgente.${kids?' Ya tiene: '+kids+'.':''}`,
+    nota:`Lee la nota ${t} y propón las tareas que salen de ella (como mucho 5).${body}`,
+    tarea:`La tarea ${t} se me hace grande. Pártela en 3 a 5 pasos pequeños y concretos${n.proyecto?' dentro del mismo proyecto (proyectoId "'+n.proyecto+'")':''}.`,
+    cita:`Tengo la cita ${t}${n.fecha?' el '+n.fecha:''}${n.hora?' a las '+n.hora:''}. ¿Qué debería preparar o llevar? Propón como mucho 3 tareas previas.`,
+    objetivo:`Mi objetivo es ${t}. Propón un primer proyecto o 3 tareas concretas para avanzar.`,
+    evento:`Ayúdame a preparar ${t}. Propón como mucho 3 tareas.`})[n.tipo]||`Ayúdame con ${t}.`}
+function aiAskFin(M){const G=all().filter(n=>n.tipo==='gasto'&&(n.fecha||'').startsWith(M)),by={};let inn=0,out=0;for(const n of G){const v=+n.importe||0;if(n.mov==='ingreso')inn+=v;else{out+=v;const k=n.cat||'Sin categoría';by[k]=(by[k]||0)+v}}
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+': '+v.toFixed(0)+' €').join(', ');
+  return`Analiza mi mes ${M}. Ingresos ${inn.toFixed(0)} €, gastos ${out.toFixed(0)} €. Por categoría: ${top||'sin datos'}. Dime en 3 o 4 frases dónde se me va el dinero y una sola idea concreta para ahorrar. No crees nada salvo que te lo pida.`}
+function askClaude(q){if(!aiOn()){toast('Añade tu clave de Claude en Ajustes');return}if(!$('#sheet').hidden){$('#sheet').hidden=true;S.open=null}openAiOv();setTimeout(()=>sendChat(q),120)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-aiask]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const[k,v]=b.dataset.aiask.split('|');
+  if(k==='node'){const n=S.nodes.get(v);if(n)askClaude(aiAskNode(n))}else if(k==='fin')askClaude(aiAskFin(v));else if(k==='dia'){const d=b.closest('details');if(d)d.open=false;askClaude('Mira mi día de hoy y lo atrasado. En dos o tres frases dime qué priorizar y qué mover a otro día, respetando mis turnos y márgenes. Si conviene mover algo, propónlo como acciones.')}},true);
 /* Claude a pantalla completa por encima de la pestaña actual; con ✕ vuelves donde estabas */
 function drawAiOv(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';o.innerHTML='<div class="aiovg"><i></i></div><div class="aiovh"><b>Claude</b><span><button data-aiovfull aria-label="Ampliar">⤢</button><button data-aiovx aria-label="Cerrar">✕</button></span></div><div id="aiovb"></div>';document.body.appendChild(o);
     let y0=null;o.addEventListener('touchstart',e=>{if(e.target.closest('.aiovg,.aiovh'))y0=e.touches[0].clientY},{passive:true});
@@ -4651,6 +4667,8 @@ html.aiov-on body{overflow:hidden}
 #aiov.full .aiovg{display:none}
 .aiovh span{display:flex;gap:8px}
 html.aiov-on body{overflow:auto}
+
+.aiaskb{display:block;width:100%;text-align:left;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,var(--soft));color:var(--ink);font-size:14.5px;font-weight:500}
 </style>
 </body>
 </html>
