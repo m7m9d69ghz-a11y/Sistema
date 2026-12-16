@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v234"><title>Kairós</title>
+<meta name="sysver" content="v235"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1359,7 +1359,7 @@ function render0(){
   if(S.view==='home')S.homeSub=false;else if(S.view==='proy'&&S._pdHome&&!S.homeSub&&(S.page||S.bopen||S.prof||S.vopen||(S.sv&&S.sv!=='panel')))S.homeSub=true;else if(S.view!=='proy')S.homeSub=false;S._pdHome=false;
   tbPill();document.querySelectorAll('.tb button').forEach(b=>{b.classList.toggle('on',b.dataset.v===(S.homeSub&&S.view==='proy'?'home':S.view));if(b.dataset.v==='inbox'){const sp=b.querySelector('sup');if(sp){sp.hidden=!nIn;sp.textContent=nIn>99?'99+':nIn}b.setAttribute('aria-label',nIn?`Inbox, ${nIn} por procesar`:'Inbox')}});
   if(S._lv!==S.view){const v=$('#view');v.classList.remove('vin');void v.offsetWidth;v.classList.add('vin');S._lv=S.view}$('#view').dataset.vw=S.view;const _cen=S.view==='cal'&&(S.cm||'semana')==='semana'&&S._calc!==S.cal+'|'+(S.cm||'semana');$('#view').innerHTML=!S.ready?empty('Cargando tu sistema…'):({home:vWidgets,hoy:vHoyTabs,inbox:vInbox,cal:vCal,proy:vSys}[S.view]||vHoyTabs)();
-  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',(hd0.classList.contains('hid')?0:Math.round(hd0.getBoundingClientRect().bottom+6))+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
+  if(_cen){S._calc=S.cal+'|'+(S.cm||'semana');setTimeout(()=>{{const hd0=document.querySelector('header');if(hd0)document.documentElement.style.setProperty('--hdr',Math.round(hd0.getBoundingClientRect().bottom+6)+'px')}const h=document.querySelector('#view .wkd.tdh');if(h){const hd=document.querySelector('header');if(hd)hd.classList.remove('hid');window._psc=Date.now();const r=h.getBoundingClientRect(),hh=hd?hd.offsetHeight:0;document.documentElement.style.setProperty('--hdr',hh+'px');window.scrollTo({top:Math.max(0,scrollY+r.top-hh)})}},30)}
   const c=$('#cap');
   if(c){c.value=S.draft;autosize(c);$('#hint').innerHTML=hintHTML(S.draft);if(capF){c.focus();c.setSelectionRange(selS,selE)}}
   const p=$('#panel');
@@ -4025,7 +4025,7 @@ document.addEventListener('change',e=>{const t=e.target;if(S.bopen!=='negocio'||
   if(t.dataset.nvd!==undefined){e.stopImmediatePropagation();t._rr=()=>{S.nvd=t.value||today();render()};return}
   if(t.dataset.ngcfg){e.stopImmediatePropagation();const k=t.dataset.ngcfg,v=t.value;const f=()=>{saveNegCfg({[k]:k==='objU'?(+v||null):(v||null)});render()};if(t.type==='date')t._rr=f;else f();return}
   if(t.dataset.ngli){e.stopImmediatePropagation();const[k,i,f]=t.dataset.ngli.split('|'),c=negCfg(),L=[...(c[k]||[])];L[+i]={...L[+i],[f]:f==='importe'?(t.value===''?null:parseFloat(String(t.value).replace(',','.'))):t.value};saveNegCfg({[k]:L});render()}},true);
-(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(h.classList.contains('hid')?0:Math.round(h.offsetHeight+h.offsetTop-y>0?h.getBoundingClientRect().bottom+6:0))+'px')}ly=y;tk=false})},{passive:true})})();
+(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>ly+6&&y>80)h.classList.add('hid');else if(y<ly-6||y<40)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(Math.round(h.getBoundingClientRect().bottom+6))+'px')}ly=y;tk=false})},{passive:true})})();
 
 /* ---------- organizar el día: recorrido ---------- */
 function ogFixed(t){return all().filter(n=>vis(n)&&n.fecha===t&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&['cita','bloque','turno','tarea'].includes(n.tipo)).sort((a,b)=>a.hora.localeCompare(b.hora))}
@@ -4475,9 +4475,9 @@ main{min-height:calc(100lvh + 1px)}
 .aicl{display:grid;gap:4px;padding:14px;border-radius:16px;background:var(--cd);border:1px solid var(--cdb);margin-bottom:10px}.aicl span{color:var(--mut);font-size:13.5px}.aicl .btn{justify-self:start;margin-top:6px}
 
 /* ===== Modo suave (v234): un solo plano, sin sombras ni cristales, contraste cómodo ===== */
-:root:not([data-bgk]){--bg:#f1efea;--cd:#f8f6f2;--soft:#ebe8e2;--accs:#e4e1da;--line:#e3dfd7;--cdb:transparent;--ink:#2b2a27;--mut:#7f7c74;--acc:#3b3a36;--sh:none;--shs:none;--hl:0 0 0 transparent}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-bgk]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}}
-:root[data-theme=dark]:not([data-bgk]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}
+:root:not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#f1efea;--cd:#f8f6f2;--soft:#ebe8e2;--accs:#e4e1da;--line:#e3dfd7;--cdb:transparent;--ink:#2b2a27;--mut:#7f7c74;--acc:#3b3a36;--sh:none;--shs:none;--hl:0 0 0 transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}}
+:root[data-theme=dark]:not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}
 /* todo en un plano: fuera sombras y cristales */
 .card,.wg,.wday,.nowc,.row,.list,.grp,.sgb,details.sg,.acd,.lbt,.ddm,.capin,.qcap,.cardf,.aip,.pqsum{box-shadow:none!important}
 :root:not([data-theme=light]) .wday,:root:not([data-theme=light]) .nowc{box-shadow:none!important;border-color:transparent!important}
@@ -4498,6 +4498,22 @@ html.sbt body::after{background:var(--bg)!important}
 .tb{background:var(--cd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:0 6px 18px rgba(0,0,0,.06)!important}
 :root:not([data-theme=light]) .tb{box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
 .tbfade{background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--bg) 92%,transparent) 36px,var(--bg) 56px)!important}
+
+/* ===== Cabecera v235: una pieza con la barra del iPhone, baja, difuminada abajo; al deslizar se recoge (no se va) ===== */
+html.sbt body::after{display:none!important}
+header{position:sticky!important;top:0!important;margin:0!important;padding-top:env(safe-area-inset-top)!important;background:var(--bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transform:none!important;opacity:1!important;transition:none!important}
+header::after{content:'';position:absolute;left:0;right:0;top:100%;height:22px;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));pointer-events:none}
+header .top{padding-top:2px!important;padding-bottom:0!important;min-height:44px!important;align-items:center}
+header h1{font-size:22px!important;transition:font-size .25s var(--ease)}
+header #psel{display:block;max-height:22px;overflow:hidden;transition:max-height .25s var(--ease),opacity .2s,padding .25s;padding:0 0 4px!important}
+header.hid{transform:none!important}
+header.hid h1{font-size:17px!important}
+header.hid #psel{max-height:0;opacity:0;padding:0!important}
+header.hid .top{min-height:40px!important}
+
+/* barra de abajo v235: solo se difumina lo que hay detrás de los botones; el resto se ve */
+.tbfade{display:none!important}
+.tb{background:color-mix(in srgb,var(--cd) 72%,transparent)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important;backdrop-filter:blur(22px) saturate(1.6)!important;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:0 4px 16px rgba(0,0,0,.08)!important}
 </style>
 </body>
 </html>
