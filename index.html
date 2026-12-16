@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v219"><title>Kairós</title>
+<meta name="sysver" content="v220"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2773,7 +2773,7 @@ function demoLoad(){const t=today(),A=[['casa','Casa'],['trabajo','Trabajo'],['s
   m({text:'Ideas para el salón',tipo:'nota',perfil:'dcasa',body:'Tonos cálidos, una planta grande junto a la ventana, luz indirecta.'});m({text:'Llamar a la abuela'});
   saveLocal();schedSync();sbSched();S.view='home';render()}
 function demoClear(){const ids=all().filter(n=>n.demo).map(n=>n.id);ids.forEach(id=>del(id));saveAreas(getAreas().filter(a=>!/^d(casa|trabajo|salud|dinero)$/.test(a.id)));render();toast('Ejemplo quitado')}
-document.addEventListener('click',e=>{if(e.target.closest('[data-democlr]')){e.stopImmediatePropagation();e.preventDefault();demoClear()}if(e.target.closest('[data-wlshow]')){e.stopImmediatePropagation();e.preventDefault();lsSet('sys.welcome','');welcome(true)}if(e.target.closest('[data-kshare]')){e.stopImmediatePropagation();e.preventDefault();const u=location.href.replace(/[^/]*$/,'')+'presentacion.html';if(navigator.share)navigator.share({title:'Kairós',text:'Kairós · Siempre sabes qué toca ahora. Tareas, proyectos, hábitos y dinero en una sola app.',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast('Enlace copiado')}catch(_){toast(u)}}}},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-democlr]')){e.stopImmediatePropagation();e.preventDefault();demoClear()}if(e.target.closest('[data-wlshow]')){e.stopImmediatePropagation();e.preventDefault();lsSet('sys.welcome','');welcome(true)}if(e.target.closest('[data-kshare]')){e.stopImmediatePropagation();e.preventDefault();const u=location.href.replace(/[^/]*$/,'')+'presentacion.html';if(navigator.share)navigator.share({title:'Kairós',text:'Te paso Kairós, la app con la que me organizo. Es gratis, pruébala 👇',url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u);toast('Enlace copiado')}catch(_){toast(u)}}}},true);
 setTimeout(()=>{try{welcome()}catch(e){}},1500);
 setTimeout(()=>{try{novShow()}catch(e){}},2200);document.addEventListener('click',e=>{if(e.target.closest('[data-novshow]')){e.stopImmediatePropagation();e.preventDefault();novShow(true)}},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)focusUI()});
 function taskFields(n,fr){const rs=`<select data-f="rep">${REP.map(([v,l])=>`<option value="${v}" ${(n.rep||'')===v?'selected':''}>${l}</option>`).join('')}</select>`;
