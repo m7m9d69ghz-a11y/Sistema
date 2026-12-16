@@ -116,3 +116,7 @@ begin
 end $$;
 grant execute on function public.create_space() to authenticated;
 grant execute on function public.join_space(text) to authenticated;
+
+-- Permisos para la app (las reglas RLS de arriba siguen limitando a cada usuario a lo suyo)
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on public.nodes, public.tokens, public.push_subs, public.spaces, public.space_members, public.shared_nodes to authenticated;
