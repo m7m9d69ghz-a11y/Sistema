@@ -41,7 +41,12 @@ Las tablas se crean con permisos de forma que **cada usuario solo puede ver lo s
 
 ---
 
-## 5. Funciones del servidor (avisos, calendario, Siri)
+## 4b. Copias e historial y adjuntos
+
+1. **SQL Editor** → *New query* → pega el archivo [`extra.sql`](extra.sql) → **Run**.
+2. Esto crea el historial de copias (diaria 30 días + mensual para siempre) y la carpeta privada de adjuntos.
+
+## 5. Funciones del servidor (avisos, calendario, Siri, Claude)
 
 Se crean igual las cuatro. En Supabase: **Edge Functions** → **Deploy a new function** → **Via Editor**.
 
@@ -51,12 +56,20 @@ Se crean igual las cuatro. En Supabase: **Edge Functions** → **Deploy a new fu
 | `ics` | [`functions/ics/index.ts`](functions/ics/index.ts) |
 | `capture` | [`functions/capture/index.ts`](functions/capture/index.ts) |
 | `daily` | [`functions/daily/index.ts`](functions/daily/index.ts) |
+| `claude` | [`functions/claude/index.ts`](functions/claude/index.ts) |
 
 Para cada una:
 1. Escribe el nombre exacto.
 2. Borra el código de ejemplo y pega el del archivo.
 3. **Deploy**.
-4. En los ajustes de la función (*Details*), **desactiva "Verify JWT"**. El acceso va con tu enlace personal.
+4. En los ajustes de la función (*Details*), **desactiva "Verify JWT"** en `push`, `ics`, `capture` y `daily`. En **`claude` déjalo activado**.
+
+### Clave de Claude
+**Edge Functions** → **Secrets** → *Add new secret*:
+- `ANTHROPIC_API_KEY` = tu clave de la API de Claude (empieza por `sk-ant-`).
+- `ALLOWED_EMAILS` = tu email (así solo tu cuenta puede usarla).
+
+Después, en Kairós: **Ajustes → Claude → Activar**.
 
 ## 6. Avisos automáticos cada 5 minutos
 
