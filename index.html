@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v242"><title>Kairós</title>
+<meta name="sysver" content="v243"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1347,7 +1347,7 @@ function renderSheet(){
 function openNode(id,push){if(S.open!==id)S.hcm=0;try{const r=JSON.parse(lsGet('sys.recent')||'[]').filter(x=>x!==id);r.unshift(id);lsSet('sys.recent',JSON.stringify(r.slice(0,12)))}catch(e){}if(push&&S.open&&S.open!==id)S.stack.push(S.open);else if(!push)S.stack=[];S.open=id;renderSheet();$('#panel').scrollTop=0}
 
 /* ---------- render ---------- */
-function render(){render0();if(S.view==='cal'&&['dia','semana',undefined].includes(S.cm)){const k=S.cm+'|'+S.cal;if(k!==S._cgk){S._cgk=k;setTimeout(()=>{const cg=document.querySelector('.cg');if(!cg)return;const H=parseFloat(getComputedStyle(cg).getPropertyValue('--H'))||46,d=new Date(),h=(S.cal===today()?Math.max(0,d.getHours()-1):7);const y=cg.getBoundingClientRect().top+scrollY+h*H-140;window._psc=Date.now();scrollTo(0,Math.max(0,y))},160)}}{const vk=S.view+'|'+(S.qt||'')+'|'+(S.bopen||'')+'|'+(S.page||'')+'|'+(S.sv||'')+'|'+(S.ftab||'');if(vk!==S._vk){S._vk=vk;const m=document.querySelector('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin');clearTimeout(S._vinT);S._vinT=setTimeout(()=>m.classList.remove('vin'),900)}}}if(S.procOpen&&!$('#sheet').hidden)drawProc()}
+function render(){render0();if(S.view==='cal'&&['dia','semana',undefined].includes(S.cm)){const k=S.cm+'|'+S.cal;if(k!==S._cgk){S._cgk=k;setTimeout(()=>{const cg=document.querySelector('.cg');if(!cg)return;const H=parseFloat(getComputedStyle(cg).getPropertyValue('--H'))||46,d=new Date(),h=(S.cal===today()?Math.max(0,d.getHours()-1):7);const y=cg.getBoundingClientRect().top+scrollY+h*H-140;window._psc=Date.now();scrollTo(0,Math.max(0,y))},160)}}{const vk=S.view+'|'+(S.qt||'')+'|'+(S.bopen||'')+'|'+(S.page||'')+'|'+(S.sv||'')+'|'+(S.ftab||'');if(vk!==S._vk){S._vk=vk;const m=document.querySelector('main');if(m){m.classList.remove('vin');void m.offsetWidth;m.classList.add('vin');clearTimeout(S._vinT);S._vinT=setTimeout(()=>m.classList.remove('vin'),900)}}}if(S.procOpen&&!$('#sheet').hidden)drawProc();if(S.aiov)drawAiOv()}
 function render0(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest('#view')&&a.id!=='cap'&&a.matches('input,textarea,select')){S.dirty=true;return}
@@ -4196,8 +4196,15 @@ const timer=setTimeout(()=>goLocal(''),10000);
   }catch(e){}
 })();
 
+/* Claude a pantalla completa por encima de la pestaña actual; con ✕ vuelves donde estabas */
+function drawAiOv(){let o=document.getElementById('aiov');if(!o){o=document.createElement('div');o.id='aiov';o.innerHTML='<div class="aiovh"><b>Claude</b><button data-aiovx aria-label="Cerrar">✕</button></div><div id="aiovb"></div>';document.body.appendChild(o)}
+  const ci=document.getElementById('chatin'),keep=ci?ci.value:'',foc=ci&&document.activeElement===ci;document.getElementById('aiovb').innerHTML=vChat();const c2=document.getElementById('chatin');if(c2){c2.value=keep;if(foc)c2.focus()}
+  const l=document.getElementById('chatlog');if(l)l.scrollTop=l.scrollHeight}
+function openAiOv(){S.aiov=true;drawAiOv();const o=document.getElementById('aiov');o.classList.remove('out');o.hidden=false;document.documentElement.classList.add('aiov-on');setTimeout(()=>{const c=document.getElementById('chatin');if(c)c.focus()},250)}
+function closeAiOv(){const o=document.getElementById('aiov');S.aiov=false;document.documentElement.classList.remove('aiov-on');if(!o)return;o.classList.add('out');setTimeout(()=>{if(!S.aiov)o.hidden=true},220)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-aiovx]')){e.preventDefault();e.stopImmediatePropagation();closeAiOv()}if(e.target.closest('#aiov [data-set],#aiov [data-open]'))closeAiOv()},true);
 /* Mantener pulsado el anillo de Inicio abre Claude desde cualquier pestaña */
-(()=>{let tm=null,fired=false;const go=()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}S.view='proy';S.homeSub=false;S._pdHome=false;S.sv='claude';S.page='';S.bopen=null;S.prof=null;render();setTimeout(()=>{const c=document.querySelector('#chatin');if(c)c.focus()},150)};
+(()=>{let tm=null,fired=false;const go=()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}openAiOv()};
   document.addEventListener('touchstart',e=>{const b=e.target.closest('.tb [data-v="home"]');if(!b)return;fired=false;clearTimeout(tm);tm=setTimeout(go,480)},{passive:true,capture:true});
   ['touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(tm),{passive:true,capture:true}));
   window.addEventListener('touchend',e=>{clearTimeout(tm);if(fired&&e.target.closest&&e.target.closest('.tb [data-v="home"]')){e.preventDefault();e.stopImmediatePropagation();setTimeout(()=>{fired=false},400)}},{passive:false,capture:true});
@@ -4625,6 +4632,15 @@ input,select,textarea{border-color:var(--line)!important}
 :root{--cdb:transparent}
 .tb{background:color-mix(in srgb,var(--tbg,var(--accs)) 94%,transparent)!important;border-color:color-mix(in srgb,var(--ink) 7%,transparent)!important}
 .capin,.sysq{background:var(--cd)!important}
+
+#aiov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:aiovin .32s var(--ease)}
+#aiov.out{animation:aiovout .22s ease-in forwards}
+@keyframes aiovin{from{transform:translateY(100%)}to{transform:none}}@keyframes aiovout{to{transform:translateY(100%)}}
+.aiovh{display:flex;align-items:center;justify-content:space-between;padding:10px 18px 6px}.aiovh b{font-size:20px;font-weight:650}
+.aiovh button{width:36px;height:36px;border-radius:50%;background:var(--accs);color:var(--ink);font-size:16px}
+#aiovb{flex:1;overflow:auto;padding:0 18px 18px;display:flex;flex-direction:column}
+#aiovb #chatlog{flex:1}
+html.aiov-on body{overflow:hidden}
 </style>
 </body>
 </html>
