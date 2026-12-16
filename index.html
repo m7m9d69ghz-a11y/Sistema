@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v211"><title>Kairós</title>
+<meta name="sysver" content="v212"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1536,6 +1536,7 @@ const pj=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new E
 const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:null,okTime=v=>/^\d{2}:\d{2}$/.test(v||'')?v:null;
 const okPerf=v=>PL[v]?v:(PERF[norm(String(v||''))]||null),okTipo=v=>TL[v]?v:null;
 function snapshot(){return all().filter(n=>n.estado!=='archivo'&&(n.tipo||!n.parent)).sort((a,b)=>b.creado-a.creado).slice(0,400).map(n=>({id:n.id,texto:plain(n.text),tipo:n.tipo||'sin procesar',perfil:n.perfil,fecha:n.fecha,hora:n.hora,fin:n.fin,estado:n.estado,proyectoId:n.proyecto||null}))}
+const AI_ROLE='Tu papel: ayudar, no hacer el trabajo por el usuario ni llenarle de cosas. La app es suya y él decide. Principios: 1) Propón poco: como mucho 5 acciones por respuesta, mejor 1 a 3, y solo si las pide o ayudan claramente. 2) Nada se aplica solo: el usuario revisa y acepta cada propuesta, así que propón, no impongas. 3) Respeta su manera de organizarse: usa sus áreas, sus proyectos y su forma de escribir; no reorganices ni cambies lo que no te pide. 4) Sé concreto: si tiene que comprar utensilios, di cuáles; si tiene un proyecto, propón el siguiente paso claro, no una lista enorme. 5) Si algo es ambiguo, haz una sola pregunta corta en vez de suponer. 6) Sin sermones, sin frases motivadoras y sin repetir lo que ya ve en la app. 7) Responde corto: de 2 a 5 frases o una lista breve.';
 const RULES='Su sistema: Inbox (capturar y procesar) → Hoy (ordenar el día; con pestañas 7 días, Más adelante, En curso y Sin fecha para clasificar) → Calendario (ver). Áreas del usuario (campo perfil = id del área): '+JSON.stringify(getAreas().map(a=>({id:a.id,nombre:a.nombre})))+'. Los turnos de trabajo son el tipo turno. Tipos: tarea, cita, proyecto, nota, bloque. Reglas: 1) Un bloque del calendario son las tareas con fecha de su perfil ese día: si creas un bloque, crea también sus tareas con esa fecha y perfil; nunca dejes un bloque enlazado solo a un proyecto. 2) Toda tarea que crees lleva fecha, para que salga en Qué hacer. 3) Archivar, no borrar.';
 function applyActions(acts){
   const out=[];
@@ -1556,11 +1557,15 @@ function applyActions(acts){
   }
   return out;
 }
+function aiDesc(a){if(a.op==='crear')return(TL[okTipo(a.tipo)]||'Tarea')+' · '+String(a.texto||'').slice(0,120)+(a.fecha?' · '+fdate(okDate(a.fecha)||''):'')+(a.hora?' '+a.hora:'');const n=S.nodes.get(a.id),c=a.cambios||{};return'Cambiar «'+(n?plain(n.text).slice(0,60):'?')+'»'+(c.estado?' → '+(EST[c.estado]||c.estado):'')+(c.fecha?' → '+fdate(okDate(c.fecha)||''):'')+(c.hora?' '+c.hora:'')+(c.texto?' → «'+String(c.texto).slice(0,60)+'»':'')}
+function aiProp(m,i){return`<div class="aip"><small>Te propongo · tú decides</small>${m.p.map((a,k)=>`<label><input type="checkbox" data-aisel="${i}" data-aik="${k}" ${m.sel[k]?'checked':''}><span>${esc(aiDesc(a))}</span></label>`).join('')}<div class="aipb"><button class="btn" data-aiok="${i}">Añadir</button><button class="btn ghost" data-aino="${i}">No, gracias</button></div></div>`}
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.aisel!==undefined){const m=S.chat[+t.dataset.aisel];if(m&&m.sel)m.sel[+t.dataset.aik]=t.checked?1:0}},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-aiok],[data-aino]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();const ok=el.dataset.aiok!==undefined,m=S.chat[+(ok?el.dataset.aiok:el.dataset.aino)];if(!m||!m.p)return;if(ok){const L=m.p.filter((a,k)=>m.sel[k]);m.c=applyActions(L);if(!L.length)m.c=['No has añadido nada.']}else m.c=['Descartado.'];m.p=null;saveChat();render()},true);
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function vChat(){
   if(!getKey())return`<div class="empty">Para hablar con Claude, añade tu clave de API en Ajustes.</div><button class="btn" data-set>Abrir ajustes</button>`;
   const sc=['¿Qué tengo hoy?','¿Qué está atrasado?','Resume mis proyectos activos','Ayúdame a planificar la semana'];
-  return`<div id="chatlog">${S.chat.map(m=>`<div class="msg ${m.r}">${fmt(m.t)}${m.c&&m.c.length?`<div class="meta">${m.c.map(esc).join('<br>')}</div>`:''}</div>`).join('')}${S.busy?'<div class="msg a meta">Pensando…</div>':''}</div>
+  return`<div id="chatlog">${S.chat.map(m=>`<div class="msg ${m.r}">${fmt(m.t)}${m.c&&m.c.length?`<div class="meta">${m.c.map(esc).join('<br>')}</div>`:''}${m.p?aiProp(m,S.chat.indexOf(m)):''}</div>`).join('')}${S.busy?'<div class="msg a meta">Pensando…</div>':''}</div>
   <div class="sc">${sc.map(x=>`<button data-sc="${esc(x)}">${x}</button>`).join('')}</div>
   <div class="capin"><textarea id="chatin" rows="1" placeholder="Escribe a Claude…" aria-label="Mensaje"></textarea><button class="ib go" data-ai="send" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
   ${S.chat.length?'<p><button class="link" data-ai="clear">Nueva conversación</button></p>':''}`;
@@ -1570,11 +1575,11 @@ async function sendChat(text){
   const ci=$('#chatin');if(ci){ci.value='';ci.blur()}
   S.chat.push({r:'u',t:text});S.busy=true;saveChat();render();
   const hist=S.chat.slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
-  const sys='Eres Claude, el asistente dentro de la app de productividad «Kairós» del usuario. Hoy es '+longDate(today())+' ('+today()+'). '+RULES+' Responde en español, breve y claro, pensado para leer en el móvil. Devuelve SOLO un objeto JSON: {"respuesta":"texto","acciones":[]}. Acciones posibles: {"op":"crear","tipo":"tarea|cita|proyecto|nota|bloque","texto":"...","perfil":"personal|trabajo|negocio","fecha":"AAAA-MM-DD","hora":"HH:MM","fin":"HH:MM","proyectoId":"id o null"} y {"op":"actualizar","id":"...","cambios":{"estado":"pendiente|en curso|esperando|hecho|archivo","fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"...","perfil":"..."}}. Si solo te preguntan algo, deja acciones vacío. Usa solo ids que existan. Datos actuales del sistema: '+JSON.stringify(snapshot());
+  const sys='Eres Claude, el asistente dentro de la app de productividad «Kairós» del usuario. Hoy es '+longDate(today())+' ('+today()+'). '+RULES+' '+AI_ROLE+' Responde en español, breve y claro, pensado para leer en el móvil. Devuelve SOLO un objeto JSON: {"respuesta":"texto","acciones":[]}. Acciones posibles: {"op":"crear","tipo":"tarea|cita|proyecto|nota|bloque","texto":"...","perfil":"personal|trabajo|negocio","fecha":"AAAA-MM-DD","hora":"HH:MM","fin":"HH:MM","proyectoId":"id o null"} y {"op":"actualizar","id":"...","cambios":{"estado":"pendiente|en curso|esperando|hecho|archivo","fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"...","perfil":"..."}}. Si solo te preguntan algo, deja acciones vacío. Usa solo ids que existan. Datos actuales del sistema: '+JSON.stringify(snapshot());
   try{
     const r=pj(await callAI(sys,hist,1800));
-    const ch=applyActions(r.acciones);
-    S.chat.push({r:'a',t:String(r.respuesta||'Hecho.'),c:ch});
+    const A=(Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&(a.op==='crear'||a.op==='actualizar')).slice(0,5);
+    S.chat.push({r:'a',t:String(r.respuesta||'Aquí tienes.'),p:A.length?A:null,sel:A.map(()=>1)});
   }catch(err){S.chat.push({r:'a',t:'No he podido responder: '+err.message})}
   S.busy=false;saveChat();render();
   setTimeout(()=>{const l=$('#chatlog');if(l)l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})},50);
@@ -4271,6 +4276,7 @@ header{background:var(--bg)!important;-webkit-backdrop-filter:none!important;bac
 header #vt{transition:opacity .2s}header:not(.tsh) #vt:empty{opacity:0}header.tsh #vt{font-size:17px!important;opacity:1}
 .tbfade{position:fixed;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 82%,transparent) 45%,var(--bg) 78%);pointer-events:none;z-index:25}
 .ovx{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
+.aip{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px}.aip small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.aip label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35}.aip input{margin-top:2px;accent-color:var(--k)}.aipb{display:flex;gap:8px;margin-top:4px}.aipb .btn{flex:1;padding:9px 10px}
 </style>
 </body>
 </html>
