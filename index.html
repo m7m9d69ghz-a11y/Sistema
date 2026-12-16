@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v225"><title>Kairós</title>
+<meta name="sysver" content="v226"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3428,8 +3428,10 @@ addEventListener('scroll',()=>{if(S._inP)bigT()},{passive:true});document.addEve
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdd')&&d.open)document.querySelectorAll('details.hdd[open]').forEach(x=>{if(x!==d)x.open=false})},true);
 document.addEventListener('click',e=>{if(!e.target.closest('details.hdd'))document.querySelectorAll('details.hdd[open]').forEach(x=>x.open=false)},true);
 document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input,textarea'))setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea'))window.scrollTo(window.scrollX,window.scrollY)},80)},true);
-document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-qty]'))e.preventDefault()},true);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const k=b.dataset.qty,c=document.querySelector('#cap');S.qtipo=S.qtipo===k?null:k;if(c&&c.value.trim()&&S.qtipo){capture(c.value);return}document.querySelectorAll('[data-qty]').forEach(x=>x.classList.toggle('on',x.dataset.qty===S.qtipo));if(c){c.placeholder=S.qtipo?({tarea:'Nueva tarea…',cita:'Nueva cita…',proyecto:'Nuevo proyecto…',nota:'Nueva nota…'})[S.qtipo]:'Captura algo…';c.focus()}},true);
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-qty]'))e.preventDefault()},true);
+function qtyAct(k){const c=document.querySelector('#cap');S.qtipo=S.qtipo===k?null:k;if(c&&c.value.trim()&&S.qtipo){const tl=({tarea:'Tarea',cita:'Cita',proyecto:'Proyecto',nota:'Nota'})[S.qtipo];capture(c.value);toast(tl+' guardada');return}document.querySelectorAll('[data-qty]').forEach(x=>x.classList.toggle('on',x.dataset.qty===S.qtipo));if(c){c.placeholder=S.qtipo?({tarea:'Escribe la tarea y pulsa Intro',cita:'Escribe la cita y pulsa Intro',proyecto:'Escribe el proyecto y pulsa Intro',nota:'Escribe la nota y pulsa Intro'})[S.qtipo]:'Captura algo…';c.focus()}}
+let _qtyT=0;document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('[data-qty]');if(!b)return;e.preventDefault();_qtyT=Date.now();qtyAct(b.dataset.qty)},{capture:true,passive:false});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-qty]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();if(Date.now()-_qtyT<700)return;qtyAct(b.dataset.qty)},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-atab]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();S.atab=b.dataset.atab;render()},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cfgn){saveCfgApp({[t.dataset.cfgn]:+t.value});toast('Guardado')}else if(t.dataset&&t.dataset.cfgb){saveCfgApp({[t.dataset.cfgb]:t.checked});toast(t.checked?'Activado':'Desactivado')}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wipe]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();if(!b.dataset.sure){b.dataset.sure='1';b.textContent='¿Seguro? Exporta antes una copia. Toca otra vez para borrar todo';return}if(b.dataset.sure==='1'){b.dataset.sure='2';b.textContent='Último aviso: no se puede deshacer. Toca para borrar';return}try{for(const k of Object.keys(localStorage))if(k.startsWith('sys.')&&k!=='sys.sbcfg')localStorage.removeItem(k)}catch(_){}location.reload()},true);
