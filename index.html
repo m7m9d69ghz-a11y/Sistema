@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v245"><title>Kairós</title>
+<meta name="sysver" content="v246"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4034,7 +4034,7 @@ document.addEventListener('change',e=>{const t=e.target;if(S.bopen!=='negocio'||
   if(t.dataset.nvd!==undefined){e.stopImmediatePropagation();t._rr=()=>{S.nvd=t.value||today();render()};return}
   if(t.dataset.ngcfg){e.stopImmediatePropagation();const k=t.dataset.ngcfg,v=t.value;const f=()=>{saveNegCfg({[k]:k==='objU'?(+v||null):(v||null)});render()};if(t.type==='date')t._rr=f;else f();return}
   if(t.dataset.ngli){e.stopImmediatePropagation();const[k,i,f]=t.dataset.ngli.split('|'),c=negCfg(),L=[...(c[k]||[])];L[+i]={...L[+i],[f]:f==='importe'?(t.value===''?null:parseFloat(String(t.value).replace(',','.'))):t.value};saveNegCfg({[k]:L});render()}},true);
-(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){if(y>72)h.classList.add('hid');else if(y<20)h.classList.remove('hid');document.documentElement.style.setProperty('--hdr',(Math.round(h.getBoundingClientRect().bottom+6))+'px')}ly=y;tk=false})},{passive:true})})();
+(()=>{let ly=0,tk=false;addEventListener('scroll',()=>{if(tk)return;tk=true;requestAnimationFrame(()=>{const y=scrollY,h=document.querySelector('header');if(h&&!(window._psc&&Date.now()-window._psc<600)){const want=y>72?1:y<20?0:-1;if(want!==-1&&h.classList.contains('hid')!==!!want){h.classList.toggle('hid',!!want)}if(!window._hdrH||want!==-1){const v=Math.round(h.offsetHeight+6);if(v!==window._hdrH){window._hdrH=v;document.documentElement.style.setProperty('--hdr',v+'px')}}}ly=y;tk=false})},{passive:true})})();
 
 /* ---------- organizar el día: recorrido ---------- */
 function ogFixed(t){return all().filter(n=>vis(n)&&n.fecha===t&&n.estado!=='archivo'&&n.estado!=='hecho'&&n.hora&&['cita','bloque','turno','tarea'].includes(n.tipo)).sort((a,b)=>a.hora.localeCompare(b.hora))}
@@ -4669,6 +4669,27 @@ html.aiov-on body{overflow:hidden}
 html.aiov-on body{overflow:auto}
 
 .aiaskb{display:block;width:100%;text-align:left;margin:12px 0 4px;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--k) 9%,var(--soft));color:var(--ink);font-size:14.5px;font-weight:500}
+
+/* ===== Fluidez (v246): nada de efectos caros mientras desplazas ===== */
+/* sin desenfoques en vivo: colores sólidos */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.tb{background:var(--tbg,var(--accs))!important;box-shadow:0 0 18px 10px color-mix(in srgb,var(--bg) 85%,transparent)!important}
+/* textura: pintada una vez en el fondo, sin mezclas ni capas fijas */
+:root[data-tex] body::before{content:none!important}
+:root[data-tex] body{background-image:var(--tex)!important;background-size:200px 200px}
+:root[data-tex=grano]{--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+:root[data-tex=papel]{--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* cabecera: al recogerse no cambia de alto (no hay saltos); solo se atenúa el subtítulo y el título se achica con transform */
+header h1{font-size:22px!important;transform-origin:left center;transition:transform .22s var(--ease)!important;will-change:transform}
+header #psel{max-height:none!important;transition:opacity .18s ease!important}
+header.hid h1{font-size:22px!important;transform:scale(.86)}
+header.hid #psel{max-height:none!important;opacity:0;padding:0 0 4px!important}
+header.hid .top{min-height:44px!important}
+/* animaciones: solo opacidad y transform (las que van fluidas); fuera transiciones de color/tamaño en listas */
+.row,[data-inproc],.wg,.acd,.lbt{transition:transform .14s var(--ease)!important}
+main.vin>*{animation:none!important}
+.vin{animation:kcalm .14s ease-out!important}
+
 </style>
 </body>
 </html>
