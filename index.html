@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v210"><title>Kairós</title>
+<meta name="sysver" content="v211"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3465,11 +3465,22 @@ function apGaps(d,used){const[ds,dE]=dayWin(),now=new Date(),nm=now.getHours()*6
 function apLimit(n){let L=n.limite||null;if(n.proyecto){const p=S.nodes.get(n.proyecto);if(p&&p.limite&&(!L||p.limite<L))L=p.limite}return L}
 function apCands(){const t=today();return all().filter(n=>isTask(n)&&n.tipo==='tarea'&&n.estado!=='esperando'&&(!n.hora||n.plan)&&!n.fija&&((n.fecha&&n.fecha<=addDays(t,6))||apLimit(n)||n.sig||(n.plan&&n.fecha)))}
 function apScore(n){const t=today(),L=apLimit(n);let s=0;if(n.top&&n.top>=t)s+=100;if(L){const d=Math.round((toDate(L)-toDate(t))/864e5);s+=d<0?90:Math.max(0,60-d*6)}if(n.fecha&&n.fecha<t)s+=40;if(n.fecha===t)s+=30;if(n.sig)s+=10;s+=Math.min(15,(n.aplaz||0)*5);return s}
+const AP_STOP=new Set('comprar buscar llamar mirar hacer para preparar terminar revisar empezar escribir enviar pagar pedir llevar recoger organizar actualizar cambiar contactar estudiar leer limpiar sobre entre donde cuando desde hasta tienda nuevo nueva nuevos nuevas grande grandes algunas algunos otras otros todas todos'.split(' '));
+const AP_ERR=/^(comprar|recoger|llevar|devolver|ir a|pasar por|encargar)\b/i;
+function apWords(n){return[...new Set(norm(plain(n.text)).replace(/[^a-z0-9ñ ]/g,' ').split(/\s+/).filter(w=>w.length>=5&&!AP_STOP.has(w)).map(w=>w.replace(/(es|s)$/,'')))]}
+function apGroup(C){const sc=new Map(C.map(n=>[n.id,apScore(n)])),P=new Map(C.map(n=>[n.id,n.id])),f=x=>{while(P.get(x)!==x)x=P.get(x);return x},u=(a,b)=>{a=f(a);b=f(b);if(a!==b)P.set(b,a)};
+  const W=new Map(C.map(n=>[n.id,apWords(n)])),df={};for(const n of C)for(const w of W.get(n.id))df[w]=(df[w]||0)+1;
+  for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const a=C[i],b=C[j];if(a.proyecto&&a.proyecto===b.proyecto){u(a.id,b.id);continue}const wb=W.get(b.id);if(W.get(a.id).some(w=>wb.includes(w)&&df[w]<=4))u(a.id,b.id)}
+  const cl={};for(const n of C)(cl[f(n.id)]=cl[f(n.id)]||[]).push(n);let G=Object.values(cl).map(L=>L.sort((a,b)=>sc.get(b.id)-sc.get(a.id)||a.creado-b.creado));const mx=L=>Math.max(...L.map(n=>sc.get(n.id)));
+  const err=G.filter(L=>L.some(n=>AP_ERR.test(plain(n.text).trim())));const rest=G.filter(L=>!err.includes(L));
+  if(err.length>1){err.sort((a,b)=>mx(b)-mx(a));const E=err.flat();E._s=mx(E);G=[...rest,E]}
+  G.sort((a,b)=>mx(b)-mx(a));const R=G.flat();R._cl=new Map();G.forEach((L,i)=>L.forEach(n=>R._cl.set(n.id,i)));return R}
 function apRun(days){days=days||7;const t=today(),D=[...Array(days)].map((_,i)=>addDays(t,i)),used={},out=[],risk=[],noDur=[];
-  const C=apCands().sort((a,b)=>apScore(b)-apScore(a)||(a.creado-b.creado));
-  for(const n of C){const dur=apDur(n),L=apLimit(n),fixD=n.fecha&&n.fecha>t&&(!n.plan||n.rep)?n.fecha:null;if(!n.tiempo)noDur.push(n);
-    let placed=null;const urg=(L&&L<=addDays(t,1))||(n.fecha&&n.fecha<=t);for(const d of D){if(fixD&&d!==fixD)continue;if(L&&d>L&&!(L<t&&d===t))break;const load=(used[d]||[]).reduce((q,[a,b])=>q+b-a,0);if(!urg&&!fixD&&load+dur>(+appC().planMax||240))continue;const g=apGaps(d,used[d]).find(([a,b])=>b-a>=dur);if(g){placed=[d,hmm(g[0])];(used[d]=used[d]||[]).push([g[0],g[0]+dur+10]);break}}
-    if(placed)out.push({n,d:placed[0],h:placed[1],dur});else{out.push({n,d:null,h:null,dur});if(L)risk.push(n)}}
+  const C=apGroup(apCands().sort((a,b)=>apScore(b)-apScore(a)||(a.creado-b.creado)));
+  const CAP=+appC().planMax||240,isU=n=>{const L=apLimit(n);return(L&&L<=addDays(t,1))||(n.top&&n.top>=t)||(n.fecha===t&&!n.plan)},soft=Math.min(CAP,Math.max(120,Math.ceil(C.filter(n=>!isU(n)).reduce((q,n)=>q+apDur(n)+10,0)/3)));let prev=null;
+  for(const n of C){const dur=apDur(n),L=apLimit(n),fixD=n.fecha&&n.fecha>t&&(!n.plan||n.rep)?n.fecha:null;if(!n.tiempo)noDur.push(n);const sameG=prev&&prev.d&&C._cl&&C._cl.get(prev.n.id)===C._cl.get(n.id);
+    let placed=null;const urg=(L&&L<=addDays(t,1))||(n.top&&n.top>=t)||(n.fecha===t&&!n.plan);for(const d of D){if(fixD&&d!==fixD)continue;if(L&&d>L&&!(L<t&&d===t))break;const load=(used[d]||[]).reduce((q,[a,b])=>q+b-a,0);if(!urg&&!fixD&&load+dur>((sameG&&d===prev.d)?CAP:soft))continue;const g=apGaps(d,used[d]).find(([a,b])=>b-a>=dur);if(g){placed=[d,hmm(g[0])];(used[d]=used[d]||[]).push([g[0],g[0]+dur+10]);break}}
+    if(placed){prev={n,d:placed[0]};out.push({n,d:placed[0],h:placed[1],dur})}else{prev=null;out.push({n,d:null,h:null,dur});if(L)risk.push(n)}}
   for(const h of all().filter(h=>h.tipo==='habito'&&h.estado!=='archivo'&&+h.hdur>0&&habToday(h)&&!(h.hechos||[]).includes(t)&&!all().some(b=>b.tipo==='bloque'&&b.hab===h.id&&b.fecha===t&&b.estado!=='archivo'))){const dur=+h.hdur,G=apGaps(t,used[t]);let g=null;if(h.hhab){const pm=mins(h.hhab);g=G.find(([a,b])=>a<=pm&&b-pm>=dur);if(g)g=[pm,g[1]]}if(!g)g=G.find(([a,b])=>b-a>=dur);if(g){(used[t]=used[t]||[]).push([g[0],g[0]+dur+10]);out.push({n:h,d:t,h:hmm(g[0]),dur,hab:1})}}
   return{out,risk,noDur,D}}
 function apApply(P){let k=0;for(const x of P.out){if(!x.d)continue;if(x.hab){const b=newNode({text:plain(x.n.text),tipo:'bloque',hab:x.n.id,fecha:x.d,hora:x.h,fin:hmm(mins(x.h)+x.dur),estado:'pendiente',perfil:x.n.perfil||null,sinArea:!x.n.perfil,plan:x.h});S.nodes.set(b.id,b);markDirty(b.id);k++;continue}const n=S.nodes.get(x.n.id);if(!n)continue;S.nodes.set(n.id,{...n,fecha:x.d,hora:x.h,fin:null,plan:x.h,upd:Date.now()});markDirty(n.id);k++}saveLocal();schedSync();sbSched();saveCfgApp({planRisk:P.risk.map(n=>n.id),planDay:today()});render();return k}
@@ -3477,7 +3488,7 @@ function apDaily(){const c=appC(),t=today();if(!c.planAuto||c.planDay===t)return
 function renderAutoPlan(){S.open=null;S.aplan=true;const P=S.apP=apRun(7),t=today(),dl=d=>d===t?'Hoy':d===addDays(t,1)?'Mañana':fdate(d),c=appC();
   const byD={};for(const x of P.out)if(x.d)(byD[x.d]=byD[x.d]||[]).push(x);const none=P.out.filter(x=>!x.d);
   $('#panel').innerHTML=`<div class="ph"><button class="bk" data-act="apclose" aria-label="Atrás">${ARW}</button><span class="tag">plan</span></div><div class="ttl">Planificar automático</div>
-  <p class="meta" style="margin-top:2px">Coloco tus tareas en tus huecos libres de los próximos 7 días, sin tocar turnos, citas, bloques ni las horas que pusiste tú. Primero lo importante y lo que vence antes.</p>
+  <p class="meta" style="margin-top:2px">Coloco tus tareas en tus huecos libres de los próximos 7 días, sin tocar turnos, citas, bloques ni las horas que pusiste tú. Primero lo importante y lo que vence antes. Junto lo relacionado (mismo proyecto o tema) y los recados seguidos. Lo atrasado sin prisa se reparte por la semana.</p>
   ${P.risk.length?`<div class="aprisk"><b>No llegas a tiempo</b>${P.risk.map(n=>`<div>${esc(plain(n.text))} · límite ${fdate(apLimit(n)).toLowerCase()}</div>`).join('')}<span>No hay huecos suficientes antes de la fecha límite. Libera tiempo o cambia la fecha.</span></div>`:''}
   ${P.D.map(d=>byD[d]?`<h2>${dl(d)}<span>${fmtM(byD[d].reduce((a,x)=>a+x.dur,0))}</span></h2>${byD[d].sort((a,b)=>a.h.localeCompare(b.h)).map(x=>`<div class="row" data-apopen="${esc(x.n.id)}"><div class="time">${x.h}<small>${hmm(mins(x.h)+x.dur)}</small></div><div class="rb"><div class="rt">${esc(plain(x.n.text))}</div><div class="meta">${x.hab?'Hábito · '+fmtM(x.dur):[x.n.top&&x.n.top>=t?'★ Importante':'',apLimit(x.n)?'Límite '+fdate(apLimit(x.n)).toLowerCase():'',x.n.tiempo?fmtM(x.dur)+(apRatio(x.n)!==1?' (ajustado a tus tiempos)':''):'<span class="soon">'+fmtM(x.dur)+' supuestos · toca para poner duración</span>',x.n.perfil&&PL[x.n.perfil]?ptag(x.n.perfil,x.n):''].filter(Boolean).join(' · ')}</div></div></div>`).join('')}`:'').join('')||empty('No hay tareas que colocar. Pon fecha, fecha límite o marca importantes, y las planifico.')}
   ${none.length?`<h2>Sin hueco<span>${none.length}</span></h2>${none.map(x=>`<div class="row" data-apopen="${esc(x.n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${esc(plain(x.n.text))}</div><div class="meta">${fmtM(x.dur)}</div></div></div>`).join('')}`:''}
