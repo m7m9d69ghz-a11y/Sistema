@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v233"><title>Kairós</title>
+<meta name="sysver" content="v234"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -847,8 +847,25 @@ function vInbox(){
   const ifa=[S.iage?(AGES.find(x=>x[0]===S.iage)||['',''])[1]:'',S.itag?'#'+S.itag:''].filter(Boolean);
   const fl=ifa.length?`<div class="fact"><span>Filtrado: ${esc(ifa.join(' · '))}</span><button class="link" data-if-clear>Quitar</button></div>`:'';
   if(!items.length)return captureBox()+fl+(ifa.length?empty('Nada con este filtro.'):`<div class="empty elogo">${LOGO(38,'bpop')}<span>Inbox vacío. Todo procesado.</span></div>`);
-  const r=n=>`<div class="row inr" data-inproc="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${[inAge(n),n.fecha||n.hora?'<b>Para '+esc([n.fecha?fdate(n.fecha).toLowerCase():'',n.hora?'las '+n.hora:''].filter(Boolean).join(' a '))+'</b>':'',n.tipo?'#'+esc(n.tipo)+' · sin área':'',...(n.tags||[]).map(x=>`<a class="ref tg" data-tagsearch="${esc(x)}">#${esc(x)}</a>`)].filter(Boolean).join(' · ')}</div></div><span class="meta" style="align-self:center">Procesar ›</span></div>`;
+  const r=n=>`<div class="row inr" data-inproc="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${[inAge(n),n.fecha||n.hora?'<b>Para '+esc([n.fecha?fdate(n.fecha).toLowerCase():'',n.hora?'las '+n.hora:''].filter(Boolean).join(' a '))+'</b>':'',n.tipo?'#'+esc(n.tipo)+' · sin área':'',...(n.tags||[]).map(x=>`<a class="ref tg" data-tagsearch="${esc(x)}">#${esc(x)}</a>`)].filter(Boolean).join(' · ')}</div></div><span class="meta" style="align-self:center">Procesar ›</span></div>${inSugHTML(n)}`;
+  if(aiOn())setTimeout(inSug,400);
   return captureBox()+fl+`<h2 class="inh">Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
+const SUGK=n=>!!(n.sug&&n.sug.t===plain(n.text));
+function inSugHTML(n){if(!aiOn()||!SUGK(n))return'';const g=n.sug,a=(getAreas().find(x=>x.id===g.perfil)||{}).nombre,pj2=g.proyecto&&S.nodes.get(g.proyecto);
+  const d=[TL[g.tipo]||'',g.fecha?fdate(g.fecha).toLowerCase()+(g.hora?' '+g.hora:''):'',a||'',pj2?plain(pj2.text):''].filter(Boolean).join(' · ');
+  return`<div class="insug" data-insug="${esc(n.id)}"><span>✦ ${esc(d)}${g.texto&&g.texto!==plain(n.text)?`<small>«${esc(g.texto)}»</small>`:''}${g.q?`<em>${esc(g.q)}</em>`:''}</span><button data-insok="${esc(n.id)}" aria-label="Aceptar sugerencia">✓</button></div>`}
+async function inSug(){if(!aiOn()||S.sugBusy)return;const L=all().filter(n=>inInbox(n)&&visIn(n)&&!SUGK(n)&&n.sugTry!==plain(n.text)).slice(0,10);if(!L.length)return;S.sugBusy=true;
+  const projs=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&n.estado!=='hecho').slice(0,60).map(n=>({id:n.id,texto:plain(n.text),perfil:n.perfil}));
+  const fixed='Preparas sugerencias para procesar el Inbox de la app «Kairós». El usuario decide; tú solo propones. '+RULES+' Para cada entrada propone: tipo (tarea, cita, proyecto o nota), perfil (id de un área), fecha y hora SOLO si se deducen del texto, un texto limpio y breve en su forma de escribir (o null si ya está bien), proyectoId si encaja claramente, y una pregunta corta (q) SOLO si falta algo imprescindible, como la hora de una cita. No inventes datos. Devuelve SOLO JSON: {"s":[{"id":"","tipo":"","perfil":"","fecha":null,"hora":null,"texto":null,"proyectoId":null,"q":null}]}';
+  const live=aiCtx()+' Proyectos: '+JSON.stringify(projs)+'. Entradas: '+JSON.stringify(L.map(n=>({id:n.id,texto:plain(n.text),fecha:n.fecha||null,hora:n.hora||null})));
+  let R=[];try{R=(pj(await callAI(aiSys(fixed,live),[{role:'user',content:'Propón cómo procesar cada entrada.'}],1000,{kind:'inbox'})).s)||[]}catch(e){}
+  const by=new Map(R.map(x=>[x.id,x]));for(const n0 of L){const n=S.nodes.get(n0.id);if(!n)continue;const x=by.get(n.id),u={...n,sugTry:plain(n.text)};
+    if(x&&okTipo(x.tipo))u.sug={t:plain(n.text),tipo:okTipo(x.tipo),perfil:okPerf(x.perfil),fecha:okDate(x.fecha),hora:okTime(x.hora),texto:x.texto?String(x.texto).slice(0,200):null,proyecto:x.proyectoId&&S.nodes.get(x.proyectoId)?x.proyectoId:null,q:x.q?String(x.q).slice(0,120):null};
+    S.nodes.set(n.id,u)}saveLocal();S.sugBusy=false;if(S.view==='inbox')render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-insok]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();const n=S.nodes.get(b.dataset.insok);if(!n||!SUGK(n))return;const g=n.sug,prev={...n};
+  if(g.tipo==='cita'&&!g.hora){openProc(n.id);toast('Falta la hora de la cita');return}
+  save({...n,text:g.texto||n.text,tipo:g.tipo,perfil:g.perfil||n.perfil||null,sinArea:!g.perfil&&!n.perfil,fecha:g.fecha||n.fecha||null,hora:g.hora||n.hora||null,proyecto:g.proyecto||n.proyecto||null,estado:g.tipo==='proyecto'?'activo':(n.estado||'pendiente'),sug:null});
+  render();toast('Procesado: '+(TL[g.tipo]||''),()=>{save(prev);render()})},true);
 function drawProc(){const n=S.nodes.get(S.procOpen);if(!n||!inInbox(n)){S.procOpen=null;$('#sheet').hidden=true;return}
   if(S.proc.id!==n.id){S.proc={};S.pcf=false}procRows(n);const pnl=$('#panel'),st=pnl.scrollTop;
   pnl.innerHTML=`<div class="ph"><button class="bk" data-act="plater" aria-label="Cerrar">${ARW}</button><span class="meta">${n.text?'Capturado '+fdate(n.dia||today()).toLowerCase():'Nueva captura'}</span><span class="phl"><button class="link" data-ppaste>Pegar</button>${getKey()?`<label class="link" style="cursor:pointer">Foto<input type="file" id="imgin" accept="image/*" hidden></label>`:''}</span></div><textarea data-pf="text" rows="2" class="ptext" aria-label="Texto">${esc((S.proc.id===n.id?S.proc.text:resolveBack(n.text))||'')}</textarea>${sugPHTML(n)}<div class="qrows">${procRows(n)}</div>${!S.proc.tipo||S.proc.tipo==='tarea'?'<p class="pdone"><button class="link" data-act="pdone">¿Ya la has hecho? Marcar como hecha</button></p>':''}<div class="pf"><span style="display:flex;gap:8px"><button class="btn ghost" data-act="plater">Más tarde</button><button class="btn ghost" data-act="pdel" aria-label="Borrar" style="color:var(--late)">Borrar</button></span><button class="btn" data-act="process" ${S.proc.tipo?'':'disabled'}>${S.proc.tipo==='archivo'?'Archivar':'Procesar'}</button></div>`;$('#sheet').hidden=false;pnl.scrollTop=st}
@@ -4421,6 +4438,7 @@ main{min-height:calc(100lvh + 1px)}
 .orgbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}.orgbar>button{border:1px solid var(--cdb,var(--line));background:var(--cd,var(--soft));color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer}.orgbar .orgp{background:var(--ink);color:var(--bg);border-color:transparent}.orgbar .orgp b,.orgbar .orgl b{font-weight:600}.orgbar .orgl{color:var(--late)}
 .orgbar details.orgm{margin:0!important;position:relative}.orgbar details.orgm>summary{padding:8px 14px!important;letter-spacing:.1em;font-weight:700;list-style:none}.orgbar details.orgm>summary::-webkit-details-marker{display:none}.orgbar details.orgbar{position:relative}.orgbar .orgm{position:static!important}.orgm .ddm{position:absolute;left:0;right:auto;top:calc(100% + 6px);width:min(360px,100%);z-index:15}
 .aimi{display:block;margin-top:6px;font-size:11px;color:var(--mut)}.aibar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0}.aideep{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12.5px;color:var(--mut)}.aideep.on{border-color:var(--k);color:var(--ink)}
+.insug{display:flex;align-items:center;gap:10px;margin:-4px 0 6px;padding:6px 12px 8px 30px;font-size:13px;color:var(--mut)}.insug span{flex:1;min-width:0}.insug small{display:block;font-size:12px;opacity:.85}.insug em{display:block;font-style:normal;color:var(--late);font-size:12.5px}.insug button{flex:none;width:32px;height:32px;border-radius:50%;background:var(--accs);color:var(--ink);font-size:15px}
 .pqsum{background:var(--soft);border-radius:12px;padding:12px 14px;margin:8px 0 12px;display:flex;flex-direction:column;gap:4px}.pqsum span{font-size:13.5px;color:var(--mut)}.pqsum .link{align-self:flex-start;margin-top:4px}.pqch{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.pqch span{flex:1;font-size:14.5px}.pqch small{display:block;color:var(--late);font-size:12px}.pqch button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 10px;font-size:12.5px;color:var(--ink);margin-left:4px}.pqi{display:flex;justify-content:flex-start;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.pqi input{flex:none;margin:0;width:20px;height:20px}.pqi small{font-size:12.5px}
 .hline{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;margin:0 0 6px;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}.hline span{flex:1;min-width:0}.hline>em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}.hline span em{font-style:normal}.hld{width:7px;height:7px;border-radius:50%;background:var(--k);flex:none}.hld.old{background:#d97706}
 .wday .wnow{font-style:normal;color:var(--k);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}.wday .wnt{font-style:normal;font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
@@ -4455,6 +4473,31 @@ main{min-height:calc(100lvh + 1px)}
 .adjadd{aspect-ratio:1;border-radius:12px;border:1.5px dashed var(--cdb);display:grid;place-items:center;color:var(--mut);font-size:13.5px;cursor:pointer}.adjv{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:20px}.adjv img{max-width:100%;max-height:90vh;border-radius:10px}.adjv button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:16px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px}
 .snr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.snr>div{display:grid}.snr small{color:var(--mut);font-size:12.5px}
 .aicl{display:grid;gap:4px;padding:14px;border-radius:16px;background:var(--cd);border:1px solid var(--cdb);margin-bottom:10px}.aicl span{color:var(--mut);font-size:13.5px}.aicl .btn{justify-self:start;margin-top:6px}
+
+/* ===== Modo suave (v234): un solo plano, sin sombras ni cristales, contraste cómodo ===== */
+:root:not([data-bgk]){--bg:#f1efea;--cd:#f8f6f2;--soft:#ebe8e2;--accs:#e4e1da;--line:#e3dfd7;--cdb:transparent;--ink:#2b2a27;--mut:#7f7c74;--acc:#3b3a36;--sh:none;--shs:none;--hl:0 0 0 transparent}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-bgk]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}}
+:root[data-theme=dark]:not([data-bgk]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}
+/* todo en un plano: fuera sombras y cristales */
+.card,.wg,.wday,.nowc,.row,.list,.grp,.sgb,details.sg,.acd,.lbt,.ddm,.capin,.qcap,.cardf,.aip,.pqsum{box-shadow:none!important}
+:root:not([data-theme=light]) .wday,:root:not([data-theme=light]) .nowc{box-shadow:none!important;border-color:transparent!important}
+/* cabecera: una sola pieza, del color del fondo, sin línea ni sombra, más baja */
+header{background:var(--bg)!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+header .top{padding-top:4px!important;padding-bottom:2px!important}
+header h1{font-size:24px!important;letter-spacing:-.02em}
+header #psel{font-size:12.5px!important;padding:0 0 6px!important;margin:-2px 0 0!important;color:var(--mut)!important}
+header.hid{transform:translateY(-100%)!important}
+html.sbt body::after{background:var(--bg)!important}
+/* pestañas/chips: seleccionado suave, no negro */
+.tabs2 button.on,.ftabs button.on,.fchips button.on,.ftabs button[aria-selected=true]{background:var(--accs)!important;color:var(--ink)!important;box-shadow:none!important}
+.ftabs button,.fchips button,.tabs2 button{background:transparent;color:var(--mut)}.tabs2 button.on i{color:var(--mut)!important}
+.orgp{background:var(--accs)!important;color:var(--ink)!important}.tabs2 button{background:transparent!important;border:0!important;box-shadow:none!important}.tabs2 button.on{background:var(--accs)!important;color:var(--ink)!important}
+/* botones principales menos duros */
+.btn:not(.ghost),.ib.go,.go{background:var(--acc)!important;color:var(--bg)!important;box-shadow:none!important}
+/* barra de abajo: sólida y separada; el contenido se difumina detrás */
+.tb{background:var(--cd)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:1px solid var(--line)!important;box-shadow:0 6px 18px rgba(0,0,0,.06)!important}
+:root:not([data-theme=light]) .tb{box-shadow:0 6px 18px rgba(0,0,0,.35)!important}
+.tbfade{background:linear-gradient(180deg,transparent 0,color-mix(in srgb,var(--bg) 92%,transparent) 36px,var(--bg) 56px)!important}
 </style>
 </body>
 </html>
