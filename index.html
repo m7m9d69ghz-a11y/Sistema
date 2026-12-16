@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v229"><title>Kairós</title>
+<meta name="sysver" content="v230"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1526,23 +1526,42 @@ document.addEventListener('change',e=>{
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,recOn=false,recText='';
 const getKey=()=>{try{return localStorage.getItem('sys.key')||''}catch(e){return''}};
-const getModel=()=>{try{return localStorage.getItem('sys.model')||'claude-haiku-5-5'}catch(e){return'claude-haiku-5-5'}};
+const getModel=()=>{try{return localStorage.getItem('sys.model')||'auto'}catch(e){return'auto'}};
+const AIM={rapido:'claude-haiku-5-5',listo:'claude-sonnet-5-5',max:'claude-opus-5-5'};
+const AIN={'claude-haiku-5-5':'rápido','claude-sonnet-5-5':'listo','claude-opus-5-5':'máximo'};
+// Criterio: lo sencillo (limpiar dictados, leer imágenes, preguntas cortas) va al modelo rápido; planificar, priorizar o hablar de proyectos al listo; «a fondo» o el botón Máximo al mejor.
+function pickModel(kind,txt){const m=getModel();if(m!=='auto')return m;if(S.aiDeep)return AIM.max;if(kind!=='chat')return AIM.rapido;const t=norm(String(txt||''));
+  if(/\b(a fondo|piensa bien|en profundidad|estrategia|plan de negocio|muy importante)\b/.test(t))return AIM.max;
+  if(t.length>220||/\b(planific|plan |organiz|prioriz|semana|proyecto|objetivo|negocio|decid|revis|repart)/.test(t))return AIM.listo;return AIM.rapido}
+const AIP={haiku:[.1,.5,.01,.125],sonnet:[2,10,.1,2.5],opus:[4,20,.2,5]};
+function aiCost(model,u){const k=/opus/.test(model)?'opus':/haiku/.test(model)?'haiku':'sonnet',P=AIP[k];u=u||{};return((u.input_tokens||0)*P[0]+(u.output_tokens||0)*P[1]+(u.cache_read_input_tokens||0)*P[2]+(u.cache_creation_input_tokens||0)*P[3])/1e6}
+function aiUse(){let o={};try{o=JSON.parse(localStorage.getItem('sys.aiUse')||'{}')}catch(e){}const m=today().slice(0,7);if(o.m!==m)o={m,usd:0,n:0};return o}
+function aiTrack(model,u){const o=aiUse(),c=aiCost(model,u);o.usd+=c;o.n++;try{localStorage.setItem('sys.aiUse',JSON.stringify(o))}catch(e){}S.aiLast={model,c}}
+const aiEur=u=>{const v=u*0.95;return v<0.01?'menos de 1 céntimo':v.toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:v<1?3:2})};
 try{S.chat=JSON.parse(localStorage.getItem('sys.chat')||'[]')}catch(e){S.chat=[]}
 const saveChat=()=>{try{localStorage.setItem('sys.chat',JSON.stringify(S.chat.slice(-40)))}catch(e){}};
 const aiOn=()=>!!getKey()||(lsGet('sys.aiCloud')==='1'&&!!sbSess());
-async function callAI(system,messages,max){
-  if(!getKey()&&lsGet('sys.aiCloud')==='1'&&sbSess()){const t=await sbToken();const r=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify({model:getModel(),max_tokens:max||1500,system,messages})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status));return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('')}
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:getModel(),max_tokens:max||1500,system,messages})});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===401?'La clave no es válida':(j.error&&j.error.message)||('Error '+r.status));
+async function callAI(system,messages,max,opt){
+  opt=opt||{};const model=opt.model||pickModel(opt.kind,opt.txt);
+  const sys=Array.isArray(system)?system:String(system||'');
+  let j,r;
+  if(!getKey()&&lsGet('sys.aiCloud')==='1'&&sbSess()){const t=await sbToken();r=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',headers:{'content-type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify({model,max_tokens:max||1500,system:sys,messages})});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status))}
+  else{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:max||1500,system:sys,messages})});
+  j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===401?'La clave no es válida':(j.error&&j.error.message)||('Error '+r.status))}
+  aiTrack(j.model||model,j.usage);
   return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
 }
+// Instrucciones en bloques: lo fijo primero y marcado para reutilizarse (sale más barato), lo que cambia al final.
+const aiSys=(fixed,live,cacheLive)=>[{type:'text',text:fixed,cache_control:{type:'ephemeral'}},{type:'text',text:live,...(cacheLive?{cache_control:{type:'ephemeral'}}:{})}];
+function aiCtx(){const c=appC(),h=x=>x>=60?(x%60?Math.floor(x/60)+' h '+x%60+' min':x/60+' h'):x+' min';
+  return'Hoy es '+longDate(today())+' ('+today()+'). Áreas del usuario (campo perfil = id del área): '+JSON.stringify(getAreas().map(a=>({id:a.id,nombre:a.nombre})))+'. Sus preferencias de planificación ACTUALES (respétalas siempre que propongas horas): '+h(c.planWake??45)+' de margen al empezar el día; '+h(c.planTurno??30)+' de margen antes y después de cada turno; '+h(c.planGap??10)+' entre tareas; como mucho '+h(c.planMax||240)+' de tareas al día.'}
 const pj=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Respuesta no válida');return JSON.parse(t.slice(a,b+1))};
 const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:null,okTime=v=>/^\d{2}:\d{2}$/.test(v||'')?v:null;
 const okPerf=v=>PL[v]?v:(PERF[norm(String(v||''))]||null),okTipo=v=>TL[v]?v:null;
-function snapshot(){return all().filter(n=>n.estado!=='archivo'&&(n.tipo||!n.parent)).sort((a,b)=>b.creado-a.creado).slice(0,400).map(n=>({id:n.id,texto:plain(n.text),tipo:n.tipo||'sin procesar',perfil:n.perfil,fecha:n.fecha,hora:n.hora,fin:n.fin,estado:n.estado,proyectoId:n.proyecto||null}))}
+function snapshot(){const t=today(),lo=addDays(t,-30),hi=addDays(t,60),cl=o=>{for(const k in o)if(o[k]==null||o[k]==='')delete o[k];return o};
+  return all().filter(n=>n.estado!=='archivo'&&n.estado!=='hecho'&&(n.tipo||!n.parent)&&n.tipo!=='config'&&n.tipo!=='gasto'&&n.tipo!=='producto'&&(n.tipo==='proyecto'||!n.fecha||(n.fecha>=lo&&n.fecha<=hi))).sort((a,b)=>(a.fecha||'9')<(b.fecha||'9')?-1:1).slice(0,220).map(n=>cl({id:n.id,texto:plain(n.text).slice(0,140),tipo:n.tipo||'sin procesar',perfil:n.perfil,fecha:n.fecha,hora:n.hora,fin:n.fin,estado:n.estado==='pendiente'?null:n.estado,proyectoId:n.proyecto||null}))}
 const AI_ROLE='Tu papel: ayudar, no hacer el trabajo por el usuario ni llenarle de cosas. La app es suya y él decide. Principios: 1) Propón poco: como mucho 5 acciones por respuesta, mejor 1 a 3, y solo si las pide o ayudan claramente. 2) Nada se aplica solo: el usuario revisa y acepta cada propuesta, así que propón, no impongas. 3) Respeta su manera de organizarse: usa sus áreas, sus proyectos y su forma de escribir; no reorganices ni cambies lo que no te pide. 4) Sé concreto: si tiene que comprar utensilios, di cuáles; si tiene un proyecto, propón el siguiente paso claro, no una lista enorme. 5) Si algo es ambiguo, haz una sola pregunta corta en vez de suponer. 6) Sin sermones, sin frases motivadoras y sin repetir lo que ya ve en la app. 7) Responde corto: de 2 a 5 frases o una lista breve.';
-const RULES='Su sistema: Inbox (capturar y procesar) → Hoy (ordenar el día; con pestañas 7 días, Más adelante, En curso y Sin fecha para clasificar) → Calendario (ver). Áreas del usuario (campo perfil = id del área): '+JSON.stringify(getAreas().map(a=>({id:a.id,nombre:a.nombre})))+'. Los turnos de trabajo son el tipo turno. Tipos: tarea, cita, proyecto, nota, bloque. Reglas: 1) Un bloque del calendario son las tareas con fecha de su perfil ese día: si creas un bloque, crea también sus tareas con esa fecha y perfil; nunca dejes un bloque enlazado solo a un proyecto. 2) Toda tarea que crees lleva fecha, para que salga en Qué hacer. 3) Archivar, no borrar.';
+const RULES='Su sistema: Inbox (capturar y procesar; lo capturado se queda en el Inbox hasta que él lo procese) → Hoy (ordenar el día; con pestañas 7 días, Más adelante, En curso y Sin fecha para clasificar) → Calendario (ver). Los turnos de trabajo son el tipo turno. Tipos: tarea, cita, proyecto, nota, bloque. Reglas: 1) Un bloque del calendario son las tareas con fecha de su perfil ese día: si creas un bloque, crea también sus tareas con esa fecha y perfil; nunca dejes un bloque enlazado solo a un proyecto. 2) Toda tarea que crees lleva fecha, para que salga en Qué hacer. 3) Archivar, no borrar.';
 function applyActions(acts){
   const out=[];
   for(const a of Array.isArray(acts)?acts:[]){
@@ -1564,27 +1583,28 @@ function applyActions(acts){
 }
 function aiDesc(a){if(a.op==='crear')return(TL[okTipo(a.tipo)]||'Tarea')+' · '+String(a.texto||'').slice(0,120)+(a.fecha?' · '+fdate(okDate(a.fecha)||''):'')+(a.hora?' '+a.hora:'');const n=S.nodes.get(a.id),c=a.cambios||{};return'Cambiar «'+(n?plain(n.text).slice(0,60):'?')+'»'+(c.estado?' → '+(EST[c.estado]||c.estado):'')+(c.fecha?' → '+fdate(okDate(c.fecha)||''):'')+(c.hora?' '+c.hora:'')+(c.texto?' → «'+String(c.texto).slice(0,60)+'»':'')}
 function aiProp(m,i){return`<div class="aip"><small>Te propongo · tú decides</small>${m.p.map((a,k)=>`<label><input type="checkbox" data-aisel="${i}" data-aik="${k}" ${m.sel[k]?'checked':''}><span>${esc(aiDesc(a))}</span></label>`).join('')}<div class="aipb"><button class="btn" data-aiok="${i}">Añadir</button><button class="btn ghost" data-aino="${i}">No, gracias</button></div></div>`}
+document.addEventListener('change',e=>{if(e.target.id==='mdl'){try{localStorage.setItem('sys.model',e.target.value)}catch(x){}toast('Modelo guardado')}},true);
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.aisel!==undefined){const m=S.chat[+t.dataset.aisel];if(m&&m.sel)m.sel[+t.dataset.aik]=t.checked?1:0}},true);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-aiok],[data-aino]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();const ok=el.dataset.aiok!==undefined,m=S.chat[+(ok?el.dataset.aiok:el.dataset.aino)];if(!m||!m.p)return;if(ok){const L=m.p.filter((a,k)=>m.sel[k]);m.c=applyActions(L);if(!L.length)m.c=['No has añadido nada.']}else m.c=['Descartado.'];m.p=null;saveChat();render()},true);
 const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
 function vChat(){
   if(!aiOn())return`<div class="empty">Para hablar con Claude, añade tu clave de API en Ajustes.</div><button class="btn" data-set>Abrir ajustes</button>`;
   const sc=['¿Qué tengo hoy?','¿Qué está atrasado?','Resume mis proyectos activos','Ayúdame a planificar la semana'];
-  return`<div id="chatlog">${S.chat.map(m=>`<div class="msg ${m.r}">${fmt(m.t)}${m.c&&m.c.length?`<div class="meta">${m.c.map(esc).join('<br>')}</div>`:''}${m.p?aiProp(m,S.chat.indexOf(m)):''}</div>`).join('')}${S.busy?'<div class="msg a meta">Pensando…</div>':''}</div>
+  return`<div id="chatlog">${S.chat.map(m=>`<div class="msg ${m.r}">${fmt(m.t)}${m.mi?`<small class="aimi">Claude ${esc(m.mi)}</small>`:''}${m.c&&m.c.length?`<div class="meta">${m.c.map(esc).join('<br>')}</div>`:''}${m.p?aiProp(m,S.chat.indexOf(m)):''}</div>`).join('')}${S.busy?'<div class="msg a meta">Pensando…</div>':''}</div>
   <div class="sc">${sc.map(x=>`<button data-sc="${esc(x)}">${x}</button>`).join('')}</div>
   <div class="capin"><textarea id="chatin" rows="1" placeholder="Escribe a Claude…" aria-label="Mensaje"></textarea><button class="ib go" data-ai="send" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
-  ${S.chat.length?'<p><button class="link" data-ai="clear">Nueva conversación</button></p>':''}`;
+  <p class="aibar"><button class="aideep${S.aiDeep?' on':''}" data-ai="deep">${S.aiDeep?'✓ ':''}Máximo para la próxima</button>${S.chat.length?'<button class="link" data-ai="clear">Nueva conversación</button>':''}</p>`;
 }
 async function sendChat(text){
   text=(text||'').trim();if(!text||S.busy)return;
   const ci=$('#chatin');if(ci){ci.value='';ci.blur()}
   S.chat.push({r:'u',t:text});S.busy=true;saveChat();render();
   const hist=S.chat.slice(-10).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));while(hist.length&&hist[0].role!=='user')hist.shift();
-  const sys='Eres Claude, el asistente dentro de la app de productividad «Kairós» del usuario. Hoy es '+longDate(today())+' ('+today()+'). '+RULES+' '+AI_ROLE+' Responde en español, breve y claro, pensado para leer en el móvil. Devuelve SOLO un objeto JSON: {"respuesta":"texto","acciones":[]}. Acciones posibles: {"op":"crear","tipo":"tarea|cita|proyecto|nota|bloque","texto":"...","perfil":"personal|trabajo|negocio","fecha":"AAAA-MM-DD","hora":"HH:MM","fin":"HH:MM","proyectoId":"id o null"} y {"op":"actualizar","id":"...","cambios":{"estado":"pendiente|en curso|esperando|hecho|archivo","fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"...","perfil":"..."}}. Si solo te preguntan algo, deja acciones vacío. Usa solo ids que existan. Datos actuales del sistema: '+JSON.stringify(snapshot());
+  const sys=aiSys('Eres Claude, el asistente dentro de la app de productividad «Kairós» del usuario. '+RULES+' '+AI_ROLE+' Responde en español, breve y claro, pensado para leer en el móvil. Devuelve SOLO un objeto JSON: {"respuesta":"texto","acciones":[]}. Acciones posibles: {"op":"crear","tipo":"tarea|cita|proyecto|nota|bloque","texto":"...","perfil":"personal|trabajo|negocio","fecha":"AAAA-MM-DD","hora":"HH:MM","fin":"HH:MM","proyectoId":"id o null"} y {"op":"actualizar","id":"...","cambios":{"estado":"pendiente|en curso|esperando|hecho|archivo","fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"...","perfil":"..."}}. Si solo te preguntan algo, deja acciones vacío. Usa solo ids que existan. ',aiCtx()+' Datos actuales del sistema: '+JSON.stringify(snapshot()),true);
   try{
-    const r=pj(await callAI(sys,hist,1800));
+    const r=pj(await callAI(sys,hist,1800,{kind:'chat',txt:text}));S.aiDeep=false;
     const A=(Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&(a.op==='crear'||a.op==='actualizar')).slice(0,5);
-    S.chat.push({r:'a',t:String(r.respuesta||'Aquí tienes.'),p:A.length?A:null,sel:A.map(()=>1)});
+    S.chat.push({r:'a',t:String(r.respuesta||'Aquí tienes.'),p:A.length?A:null,sel:A.map(()=>1),mi:S.aiLast?(AIN[S.aiLast.model]||'')+' · '+aiEur(S.aiLast.c):''});
   }catch(err){S.chat.push({r:'a',t:'No he podido responder: '+err.message})}
   S.busy=false;saveChat();render();
   setTimeout(()=>{const l=$('#chatlog');if(l)l.lastElementChild&&l.lastElementChild.scrollIntoView({block:'end',behavior:'smooth'})},50);
@@ -1605,9 +1625,9 @@ async function voiceDone(txt){
   if(!aiOn()){S.draft=(S.draft?S.draft+' ':'')+txt;render();return}
   const h=$('#hint');if(h)h.textContent='Limpiando lo que has dicho…';
   const projs=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo').map(n=>({id:n.id,texto:plain(n.text),perfil:n.perfil}));
-  const sys='Limpias dictados de voz para la app «Kairós». Hoy es '+longDate(today())+' ('+today()+'). '+RULES+' Quita muletillas, repeticiones y rectificaciones (si dice "el miércoles, no, el jueves", queda el jueves) y pon buena puntuación, sin cambiar el sentido. Si el dictado contiene varias cosas distintas, sepáralas en elementos. Asigna tipo, perfil, fecha, hora o proyecto SOLO si el usuario lo dice claramente; si no, déjalos en null y el elemento irá al Inbox. Proyectos existentes: '+JSON.stringify(projs)+'. Devuelve SOLO JSON: {"elementos":[{"texto":"","tipo":null,"perfil":null,"fecha":null,"hora":null,"fin":null,"proyectoId":null}]}';
+  const sys=aiSys('Limpias dictados de voz para la app «Kairós». '+RULES+' Quita muletillas, repeticiones y rectificaciones (si dice "el miércoles, no, el jueves", queda el jueves) y pon buena puntuación, sin cambiar el sentido. Si el dictado contiene varias cosas distintas, sepáralas en elementos. Asigna tipo, perfil, fecha, hora o proyecto SOLO si el usuario lo dice claramente; si no, déjalos en null y el elemento irá al Inbox. Devuelve SOLO JSON: {"elementos":[{"texto":"","tipo":null,"perfil":null,"fecha":null,"hora":null,"fin":null,"proyectoId":null}]}',aiCtx()+' Proyectos existentes: '+JSON.stringify(projs));
   try{
-    const r=pj(await callAI(sys,[{role:'user',content:txt}],1000));
+    const r=pj(await callAI(sys,[{role:'user',content:txt}],1000,{kind:'voz'}));
     const made=[];
     for(const x of r.elementos||[]){
       if(!x||!x.texto)continue;const tipo=okTipo(x.tipo);const pid=x.proyectoId&&S.nodes.get(x.proyectoId)?x.proyectoId:null;
@@ -1639,7 +1659,7 @@ function openSettings(){
   ${G('tareas','Tareas y Hoy','Contextos y planificación',`<div class="f"><label for="ctxin">Contextos: dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>${(()=>{const c=appC(),pm=+c.planMax||240,tm=c.planTurno??30;return`<h3 class="sh3">Planificador</h3><div class="two"><div class="f"><label for="pmax">Máximo de tareas al día</label><select id="pmax" data-cfgn="planMax">${[120,180,240,300,360,480].map(v=>`<option value="${v}" ${v===pm?'selected':''}>${v/60} h</option>`).join('')}</select></div><div class="f"><label for="pwk">Margen al levantarte</label><select id="pwk" data-cfgn="planWake">${[0,15,30,45,60,90].map(v=>`<option value="${v}" ${v===+(c.planWake??45)?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div><div class="f"><label for="pgap">Margen entre tareas</label><select id="pgap" data-cfgn="planGap">${[0,5,10,15,20,30].map(v=>`<option value="${v}" ${v===+(c.planGap??10)?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div><div class="f"><label for="ptur">Margen con los turnos</label><select id="ptur" data-cfgn="planTurno">${[0,15,30,45,60].map(v=>`<option value="${v}" ${v===+tm?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div></div><label class="srow"><span>Planificar mi día solo, cada mañana<small>Lo ves en Hoy; puedes deshacerlo</small></span><input type="checkbox" data-cfgb="planAuto" ${c.planAuto?'checked':''}></label>`})()}`)}
   ${SH('Herramientas')}${G('captura','Captura','Siri y atajos: apunta sin abrir la app',`<h3 class="sh3">Capturar con Siri (directo al Inbox)</h3><ol class="meta guide"><li>Abre la app <b>Atajos</b> y toca + para crear uno nuevo.</li><li>Añade la acción <b>Dictar texto</b>.</li><li>Añade la acción <b>URL</b> y escribe: <b>${esc(location.origin+location.pathname)}?c=</b> y, justo detrás, toca «Variables» y elige «Texto dictado».</li><li>Añade <b>Abrir URL</b>.</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar» y dicta: se abre Kairós y queda guardado en el Inbox.</li></ol><p class="meta">Funciona igual con «Pedir entrada» en vez de «Dictar texto», para escribir. Puedes ponerlo en la pantalla de inicio o en el botón de acción del iPhone. Si lo que dictas lleva #etiquetas, se respetan.</p>`)}
   ${G('claude','Claude','Asistente con inteligencia artificial',`${sbSess()?`<div class="aicl"><b>Claude desde tu nube</b><span>${lsGet('sys.aiCloud')==='1'?'Activado: tu clave está guardada en Supabase, no en el móvil.':'La forma segura: tu clave se guarda en Supabase y no en el móvil.'}</span><button class="btn ${lsGet('sys.aiCloud')==='1'?'ghost':''}" data-aitest>${lsGet('sys.aiCloud')==='1'?'Comprobar':'Activar'}</button></div><p class="meta">O, si lo prefieres, pega la clave aquí (se guarda en este móvil):</p>`:''}<div class="f"><label for="k">Clave de API</label><input id="k" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(getKey())}" placeholder="sk-ant-…"></div>
-    <div class="f"><label for="mdl">Modelo</label><select id="mdl"><option value="claude-haiku-5-5">Rápido y económico (Haiku)</option><option value="claude-sonnet-5-5">Más capaz (Sonnet)</option></select></div>
+    <div class="f"><label for="mdl">Modelo</label><select id="mdl">${[['auto','Automático (recomendado)'],['claude-haiku-5-5','Siempre rápido (Haiku)'],['claude-sonnet-5-5','Siempre listo (Sonnet)'],['claude-opus-5-5','Siempre máximo (Opus)']].map(([v,l])=>`<option value="${v}"${getModel()===v?' selected':''}>${l}</option>`).join('')}</select></div><p class="meta" style="margin-top:4px">Automático: lo sencillo con el rápido (casi gratis), planificar y proyectos con el listo, y lo que pidas «a fondo» o con el botón Máximo del chat con el mejor.</p>${(()=>{const u=aiUse();return`<p class="meta"><b>Gasto este mes:</b> ${u.n?aiEur(u.usd)+' · '+u.n+(u.n===1?' consulta':' consultas'):'nada todavía'} <span style="opacity:.7">(aprox., en este dispositivo)</span></p>`})()}
     <div class="meta" style="margin-top:10px">La clave se guarda solo en este iPhone. Se crea en console.anthropic.com. Si te quedas sin saldo, la app sigue funcionando, solo sin IA.</div>
     <div class="cardf"><button class="btn ghost" data-ai="test">Probar</button><button class="btn" data-ai="savekey">Guardar</button></div>`)}
   ${SH('Tus datos')}${G('datos','Datos y copias','Exportar, importar y copias automáticas',`<p class="meta" style="margin-top:0">Tus datos se guardan en este dispositivo. Si borras el icono de la app se borran los datos. Exporta una copia de vez en cuando: elige «Guardar en Archivos» → iCloud Drive.</p>
@@ -1657,6 +1677,7 @@ document.addEventListener('click',e=>{
   if(el=e.target.closest('[data-ai]')){const a=el.dataset.ai;
     if(a==='send'){const c=$('#chatin');sendChat(c&&c.value)}
     else if(a==='clear'){const prev=S.chat;S.chat=[];saveChat();render();toast('Conversación borrada',()=>{S.chat=prev;saveChat();render()})}
+    else if(a==='deep'){S.aiDeep=!S.aiDeep;render()}
     else if(a==='savekey'){try{localStorage.setItem('sys.key',$('#k').value.trim());localStorage.setItem('sys.model',$('#mdl').value)}catch(err){}toast('Ajustes guardados');$('#sheet').hidden=true;render()}
     else if(a==='test'){try{localStorage.setItem('sys.key',$('#k').value.trim());localStorage.setItem('sys.model',$('#mdl').value)}catch(err){}el.textContent='Probando…';callAI('Responde solo: ok',[{role:'user',content:'hola'}],10).then(()=>toast('Conexión correcta'),err=>toast(err.message)).finally(()=>{el.textContent='Probar'})}
   }
@@ -1997,8 +2018,8 @@ async function aiImage(file){
     const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
     const data=c.toDataURL('image/jpeg',0.85).split(',')[1];
     const projs=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo').map(n=>({id:n.id,texto:plain(n.text),perfil:n.perfil}));
-    const sys='Lees una imagen (la foto o captura de una cita, un ticket, una nota, un horario…) para la app «Kairós». Hoy es '+longDate(today())+' ('+today()+'). '+RULES+' Extrae lo que haya que guardar. Si es una cita, crea un elemento tipo cita con fecha y hora. Si es un horario de trabajo, crea elementos tipo turno con fecha, hora y fin. Si no está claro qué es, deja el tipo en null y irá al Inbox. Textos breves y claros en español. Proyectos existentes: '+JSON.stringify(projs)+'. Devuelve SOLO JSON: {"elementos":[{"texto":"","tipo":null,"perfil":null,"fecha":null,"hora":null,"fin":null,"proyectoId":null}]}';
-    const r=pj(await callAI(sys,[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Procesa esta imagen.'}]}],1200));
+    const sys=aiSys('Lees una imagen (la foto o captura de una cita, un ticket, una nota, un horario…) para la app «Kairós». '+RULES+' Extrae lo que haya que guardar. Si es una cita, crea un elemento tipo cita con fecha y hora. Si es un horario de trabajo, crea elementos tipo turno con fecha, hora y fin. Si no está claro qué es, deja el tipo en null y irá al Inbox. Textos breves y claros en español. Devuelve SOLO JSON: {"elementos":[{"texto":"","tipo":null,"perfil":null,"fecha":null,"hora":null,"fin":null,"proyectoId":null}]}',aiCtx()+' Proyectos existentes: '+JSON.stringify(projs));
+    const r=pj(await callAI(sys,[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:'Procesa esta imagen.'}]}],1200,{kind:'img'}));
     const made=[];
     for(const x of r.elementos||[]){if(!x||!x.texto)continue;const tipo=okTipo(x.tipo);const pid=x.proyectoId&&S.nodes.get(x.proyectoId)?x.proyectoId:null;
       const n=newNode({text:String(x.texto).slice(0,300),tipo,perfil:okPerf(x.perfil)||(tipo?defA(tipo):null),fecha:okDate(x.fecha),hora:okTime(x.hora),fin:okTime(x.fin),estado:tipo==='proyecto'?'activo':'pendiente',proyecto:tipo&&tipo!=='proyecto'?pid:null});
@@ -4368,6 +4389,7 @@ main{min-height:calc(100lvh + 1px)}
 .wgrid{grid-auto-flow:row dense}.wsr>div{display:flex;flex-direction:column}
 .orgbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}.orgbar>button{border:1px solid var(--cdb,var(--line));background:var(--cd,var(--soft));color:var(--ink);border-radius:999px;padding:9px 15px;font-size:14px;cursor:pointer}.orgbar .orgp{background:var(--ink);color:var(--bg);border-color:transparent}.orgbar .orgp b,.orgbar .orgl b{font-weight:600}.orgbar .orgl{color:var(--late)}
 .orgbar details.orgm{margin:0!important;position:relative}.orgbar details.orgm>summary{padding:8px 14px!important;letter-spacing:.1em;font-weight:700;list-style:none}.orgbar details.orgm>summary::-webkit-details-marker{display:none}.orgbar details.orgm .ddm{position:absolute;right:0;left:auto;top:calc(100% + 6px);width:min(330px,86vw);z-index:15}
+.aimi{display:block;margin-top:6px;font-size:11px;color:var(--mut)}.aibar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0}.aideep{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:12.5px;color:var(--mut)}.aideep.on{border-color:var(--k);color:var(--ink)}
 .hline{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;margin:0 0 6px;color:var(--ink);font-size:14px;text-align:left;cursor:pointer}.hline span{flex:1;min-width:0}.hline>em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}.hline span em{font-style:normal}.hld{width:7px;height:7px;border-radius:50%;background:var(--k);flex:none}.hld.old{background:#d97706}
 .wday .wnow{font-style:normal;color:var(--k);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-right:6px}.wday .wnt{font-style:normal;font-weight:400;color:var(--mut);font-size:13px;margin-left:6px}
 .qtyp{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}.qtyp button{border:1px solid var(--cdb,var(--line));background:var(--cd,var(--soft));color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer}.qtyp button.on{background:var(--ink);color:var(--bg);border-color:transparent}
