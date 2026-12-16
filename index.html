@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v239"><title>Kairós</title>
+<meta name="sysver" content="v240"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>try{const t=localStorage.getItem('sys.theme'),b=localStorage.getItem('sys.bgk'),dk=b?!['niebla','papel'].includes(b):(t===null||t==='dark'||(t===''&&matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.add(dk?'sbt':'sbl')}catch(e){}</script>
+<script>try{const t=localStorage.getItem('sys.theme'),b=localStorage.getItem('sys.bgk'),dk=b?!['niebla','papel','arena','salvia'].includes(b):(t===null||t==='dark'||(t===''&&matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.add(dk?'sbt':'sbl')}catch(e){}</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0c0c0f" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark" id="mcs">
-<script>function applyTheme(th){const r=document.documentElement;if(th)r.dataset.theme=th;else delete r.dataset.theme;const m=document.getElementById('mcs');if(m)m.content=th||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(x=>{if(th)x.content=th==='dark'?'#0c0c0f':'#ffffff';else x.content=x.media.includes('dark')?'#0c0c0f':'#ffffff'})}try{const _t=localStorage.getItem('sys.theme');applyTheme(_t===null?'dark':_t)}catch(e){}try{const _f=localStorage.getItem('sys.fs');if(_f)document.documentElement.dataset.fs=_f;const _b=localStorage.getItem('sys.bgk');if(_b){document.documentElement.dataset.bgk=_b;applyTheme(['niebla','papel'].includes(_b)?'light':'dark')}document.documentElement.dataset.acc=localStorage.getItem('sys.acc')||'verde'}catch(e){}</script>
+<script>function applyTheme(th){const r=document.documentElement;if(th)r.dataset.theme=th;else delete r.dataset.theme;const m=document.getElementById('mcs');if(m)m.content=th||'light dark';document.querySelectorAll('meta[name=theme-color]').forEach(x=>{if(th)x.content=th==='dark'?'#0c0c0f':'#ffffff';else x.content=x.media.includes('dark')?'#0c0c0f':'#ffffff'})}try{const _t=localStorage.getItem('sys.theme');applyTheme(_t===null?'dark':_t)}catch(e){}try{const _f=localStorage.getItem('sys.fs');if(_f)document.documentElement.dataset.fs=_f;const _b=localStorage.getItem('sys.bgk');if(_b){document.documentElement.dataset.bgk=_b;applyTheme(['niebla','papel','arena','salvia'].includes(_b)?'light':'dark')}document.documentElement.dataset.acc=localStorage.getItem('sys.acc')||'verde';const _x=localStorage.getItem('sys.tex');if(_x)document.documentElement.dataset.tex=_x}catch(e){}</script>
 <link rel="apple-touch-icon" href="icon-180.png?v=5">
 <link rel="icon" href="favicon.svg?v=5" type="image/svg+xml"><link rel="alternate icon" href="icon-512.png?v=5">
 <link rel="manifest" href="manifest.json">
@@ -1068,8 +1068,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-fm],[data
   else if(d.fadd==='fijo'||d.fadd==='fijoin'){const ing=d.fadd==='fijoin',n=newNode({text:ing?'Nuevo ingreso fijo':'Nuevo gasto fijo',tipo:'fijo',mov:ing?'ingreso':'gasto',frec:'mensual',proximo:null,estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);return}
   else if(d.fadd){const ing=d.fadd==='ingreso',n=newNode({text:ing?'Nuevo ingreso':'Nuevo gasto',tipo:'gasto',mov:ing?'ingreso':'gasto',fecha:today(),estado:'pendiente',perfil:null,sinArea:true,importe:null});save(n);openNode(n.id);setTimeout(()=>{const i=document.querySelector('#panel .ttl,#panel [data-f="text"]');if(i&&i.select)i.select()},80);return}render()},true);
 function syncThemeColor(){try{const c=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();if(!c)return;document.querySelectorAll('meta[name=theme-color]').forEach(m=>{m.content=c;m.removeAttribute('media')})}catch(e){}}setTimeout(syncThemeColor,300);
+document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-tex]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const k=b.dataset.tex,r=document.documentElement;lsSet('sys.tex',k);if(k)r.dataset.tex=k;else delete r.dataset.tex;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-bgk],.apa [data-acc]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const r=document.documentElement;
-  if(b.dataset.acc!==undefined){lsSet('sys.acc',b.dataset.acc);r.dataset.acc=b.dataset.acc}else{const k=b.dataset.bgk;if(k){lsSet('sys.bgk',k);r.dataset.bgk=k;const th=['niebla','papel'].includes(k)?'light':'dark';lsSet('sys.theme',th);applyTheme(th)}else{try{localStorage.removeItem('sys.bgk');localStorage.setItem('sys.theme','')}catch(err){}delete r.dataset.bgk;applyTheme('')}}
+  if(b.dataset.acc!==undefined){lsSet('sys.acc',b.dataset.acc);r.dataset.acc=b.dataset.acc}else{const k=b.dataset.bgk;if(k){lsSet('sys.bgk',k);r.dataset.bgk=k;const th=['niebla','papel','arena','salvia'].includes(k)?'light':'dark';lsSet('sys.theme',th);applyTheme(th)}else{try{localStorage.removeItem('sys.bgk');localStorage.setItem('sys.theme','')}catch(err){}delete r.dataset.bgk;applyTheme('')}}
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setTimeout(syncThemeColor,50)},true);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdn'))S.hdnO=d.open},true);
 /* --- calendario: mover, estirar y crear --- */
@@ -1671,7 +1672,7 @@ function openSettings(){
   ${SH('Preferencias')}${G('general','General','Pantalla de inicio, tu horario y letra',`<div class="f"><label for="stv">Al abrir la app, mostrar</label><select id="stv">${[['inbox','Inbox'],['hoy','Hoy'],['home','Inicio'],['cal','Calendario'],['proy','Áreas']].map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></div><div class="f"><label for="fsz">Tamaño de letra</label><select id="fsz">${[['','Normal'],['s','Pequeño'],['l','Grande'],['xl','Muy grande']].map(([v,l])=>`<option value="${v}" ${(lsGet('sys.fs')||'')===v?'selected':''}>${l}</option>`).join('')}</select></div>
     ${(()=>{const[ds,dE]=dayWin(),o=(a,b,cur)=>{const r=[];for(let m=a;m<=b;m+=30)r.push(`<option value="${m}" ${m===cur?'selected':''}>${hmm(m)}</option>`);return r.join('')};return`<div class="f"><label>Tu día (lo que no duermes)</label><div class="two"><select id="dstart">${o(300,720,ds)}</select><select id="dend2">${o(1260,1620,dE)}</select></div><p class="meta" style="margin-top:4px">El resto es sueño: no cuenta como tiempo libre en el resumen de Hoy.</p></div>`})()}
     `)}
-  ${G('apariencia','Apariencia','Tema, texto y colores',`<div class="f"><label for="theme">Tema</label><select id="theme"><option value="">Automático (como el iPhone)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>${(()=>{const bk=lsGet('sys.bgk')||'',ac=lsGet('sys.acc')||'verde',B=[['','Automático','linear-gradient(135deg,#fff 50%,#0c0c0f 50%)'],['grafito','Grafito','#0c0c0f'],['medianoche','Medianoche','#070b14'],['carbon','Carbón','#110f0d'],['niebla','Niebla','#eceef2'],['papel','Papel','#f4f1ea']],A=[['verde','#12B76A'],['azul','#3B82F6'],['violeta','#8B5CF6'],['ambar','#F59E0B']];return`<div class="f"><label>Fondo</label><div class="apg">${B.map(([k,l,c])=>`<button data-bgk="${k}" class="${bk===k?'on':''}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div><div class="f"><label>Color de acento</label><div class="apa">${A.map(([k,c])=>`<button data-acc="${k}" class="${ac===k?'on':''}" style="background:${c};color:${c}" aria-label="${k}"></button>`).join('')}</div></div>`})()}`)}
+  ${G('apariencia','Apariencia','Tema, texto y colores',`<div class="f"><label for="theme">Tema</label><select id="theme"><option value="">Automático (como el iPhone)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></div>${(()=>{const bk=lsGet('sys.bgk')||'',ac=lsGet('sys.acc')||'verde',B=[['','Automático','linear-gradient(135deg,#efece6 50%,#18181a 50%)'],['arena','Arena','#efece6'],['papel','Papel','#f1ece1'],['niebla','Niebla','#e9ebee'],['salvia','Salvia','#e8ebe5'],['grafito','Grafito','#18181a'],['medianoche','Noche','#14171c'],['carbon','Carbón','#19160f']],A=[['verde','#12B76A'],['azul','#3B82F6'],['violeta','#8B5CF6'],['ambar','#F59E0B']];return`<div class="f"><label>Fondo</label><div class="apg">${B.map(([k,l,c])=>`<button data-bgk="${k}" class="${bk===k?'on':''}"><i style="background:${c}"></i>${l}</button>`).join('')}</div></div><div class="f"><label>Textura del fondo</label><div class="apg">${[['','Lisa'],['grano','Grano fino'],['papel','Papel']].map(([k,l])=>`<button data-tex="${k}" class="${(lsGet('sys.tex')||'')===k?'on':''}">${l}</button>`).join('')}</div></div><div class="f"><label>Color de acento</label><div class="apa">${A.map(([k,c])=>`<button data-acc="${k}" class="${ac===k?'on':''}" style="background:${c};color:${c}" aria-label="${k}"></button>`).join('')}</div></div>`})()}`)}
   ${G('avisos','Notificaciones','Avisos de citas, tareas y revisiones',`<p class="meta" style="margin-top:0">${sbSess()?'Los avisos funcionan con tu nube. Actívalos en Nube y cuenta → Avisos.':'Los avisos del móvil necesitan la nube conectada (Nube y cuenta). Mientras tanto, «Pasar al calendario del iPhone» te avisa de tus citas y bloques.'}</p><p><button class="link" data-ics>Pasar al calendario del iPhone</button></p>`)}
   ${G('tareas','Tareas y Hoy','Contextos y planificación',`<div class="f"><label for="ctxin">Contextos: dónde o con qué haces las tareas, separados por comas</label><input id="ctxin" value="${esc(getCtx().join(', '))}"></div>${(()=>{const c=appC(),pm=+c.planMax||240,tm=c.planTurno??30;return`<h3 class="sh3">Planificador</h3><div class="two"><div class="f"><label for="pmax">Máximo de tareas al día</label><select id="pmax" data-cfgn="planMax">${[120,180,240,300,360,480].map(v=>`<option value="${v}" ${v===pm?'selected':''}>${v/60} h</option>`).join('')}</select></div><div class="f"><label for="pwk">Margen al levantarte</label><select id="pwk" data-cfgn="planWake">${[0,15,30,45,60,90].map(v=>`<option value="${v}" ${v===+(c.planWake??45)?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div><div class="f"><label for="pgap">Margen entre tareas</label><select id="pgap" data-cfgn="planGap">${[0,5,10,15,20,30].map(v=>`<option value="${v}" ${v===+(c.planGap??10)?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div><div class="f"><label for="ptur">Margen con los turnos</label><select id="ptur" data-cfgn="planTurno">${[0,15,30,45,60].map(v=>`<option value="${v}" ${v===+tm?'selected':''}>${v?v+' min':'Sin margen'}</option>`).join('')}</select></div></div><label class="srow"><span>Planificar mi día solo, cada mañana<small>Lo ves en Hoy; puedes deshacerlo</small></span><input type="checkbox" data-cfgb="planAuto" ${c.planAuto?'checked':''}></label>`})()}`)}
   ${SH('Herramientas')}${G('captura','Captura','Siri y atajos: apunta sin abrir la app',`<h3 class="sh3">Capturar con Siri (directo al Inbox)</h3><ol class="meta guide"><li>Abre la app <b>Atajos</b> y toca + para crear uno nuevo.</li><li>Añade la acción <b>Dictar texto</b>.</li><li>Añade la acción <b>URL</b> y escribe: <b>${esc(location.origin+location.pathname)}?c=</b> y, justo detrás, toca «Variables» y elige «Texto dictado».</li><li>Añade <b>Abrir URL</b>.</li><li>Llámalo, por ejemplo, «Apuntar». Di «Oye Siri, apuntar» y dicta: se abre Kairós y queda guardado en el Inbox.</li></ol><p class="meta">Funciona igual con «Pedir entrada» en vez de «Dictar texto», para escribir. Puedes ponerlo en la pantalla de inicio o en el botón de acción del iPhone. Si lo que dictas lleva #etiquetas, se respetan.</p>`)}
@@ -4483,9 +4484,6 @@ main{min-height:calc(100lvh + 1px)}
 .aicl{display:grid;gap:4px;padding:14px;border-radius:16px;background:var(--cd);border:1px solid var(--cdb);margin-bottom:10px}.aicl span{color:var(--mut);font-size:13.5px}.aicl .btn{justify-self:start;margin-top:6px}
 
 /* ===== Modo suave (v234): un solo plano, sin sombras ni cristales, contraste cómodo ===== */
-:root:not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#f1efea;--cd:#f8f6f2;--soft:#ebe8e2;--accs:#e4e1da;--line:#e3dfd7;--cdb:transparent;--ink:#2b2a27;--mut:#7f7c74;--acc:#3b3a36;--sh:none;--shs:none;--hl:0 0 0 transparent}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}}
-:root[data-theme=dark]:not([data-bgk=medianoche]):not([data-bgk=carbon]){--bg:#161616;--cd:#1d1d1d;--soft:#222;--accs:#2a2a2a;--line:rgba(255,255,255,.055);--cdb:transparent;--ink:#dddbd6;--mut:#8e8c86;--acc:#d8d6d1;--sh:none;--shs:none;--hl:0 0 0 transparent}
 /* todo en un plano: fuera sombras y cristales */
 .card,.wg,.wday,.nowc,.row,.list,.grp,.sgb,details.sg,.acd,.lbt,.ddm,.capin,.qcap,.cardf,.aip,.pqsum{box-shadow:none!important}
 :root:not([data-theme=light]) .wday,:root:not([data-theme=light]) .nowc{box-shadow:none!important;border-color:transparent!important}
@@ -4527,6 +4525,58 @@ header.hid .top{min-height:40px!important}
 html,body{overflow-anchor:none}
 
 .tb [data-v=home]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* ===== Diseño v240: temas calmados, texturas y lectura cómoda ===== */
+/* Temas (sustituyen a los anteriores). Pocas diferencias de tono entre fondo y tarjetas, nada de blanco ni negro puros */
+:root,:root[data-bgk=arena]{--bg:#efece6;--cd:#f6f4ef;--soft:#e8e4dd;--accs:#e1ddd5;--line:#dfdad1;--ink:#33312d;--mut:#85817a;--acc:#46433e}
+:root[data-bgk=papel]{--bg:#f1ece1;--cd:#f8f4ea;--soft:#ebe4d7;--accs:#e3dbcc;--line:#e0d7c7;--ink:#3a352d;--mut:#8a8275;--acc:#4a443a}
+:root[data-bgk=niebla]{--bg:#e9ebee;--cd:#f2f3f5;--soft:#e2e5e9;--accs:#dadee4;--line:#d9dde3;--ink:#30343a;--mut:#7d838c;--acc:#40454c}
+:root[data-bgk=salvia]{--bg:#e8ebe5;--cd:#f1f3ee;--soft:#e1e5dd;--accs:#d9ded4;--line:#d7dcd1;--ink:#2f342e;--mut:#7b8278;--acc:#3f453d}
+:root[data-theme=dark],:root[data-bgk=grafito]{--bg:#18181a;--cd:#1f1f22;--soft:#242427;--accs:#2c2c30;--line:rgba(255,255,255,.06);--ink:#d9d8d4;--mut:#8b8a86;--acc:#cfcdc8}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-bgk]){--bg:#18181a;--cd:#1f1f22;--soft:#242427;--accs:#2c2c30;--line:rgba(255,255,255,.06);--ink:#d9d8d4;--mut:#8b8a86;--acc:#cfcdc8}}
+:root[data-bgk=medianoche]{--bg:#14171c;--cd:#1a1e24;--soft:#1f242b;--accs:#272d35;--line:rgba(190,205,230,.07);--ink:#d6dae0;--mut:#868d98;--acc:#cdd2d9}
+:root[data-bgk=carbon]{--bg:#19160f;--cd:#201c15;--soft:#25211a;--accs:#2e2921;--line:rgba(255,235,205,.07);--ink:#ddd6ca;--mut:#8f877b;--acc:#d2cbbf}
+:root{--cdb:transparent;--sh:none;--shs:none;--hl:0 0 0 transparent}
+/* Texturas: grano fino o papel, muy suaves, solo en el fondo */
+:root[data-tex=grano]{--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--texo:.06}
+:root[data-tex=papel]{--tex:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");--texo:.07}
+:root[data-tex] body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:var(--tex);opacity:var(--texo);mix-blend-mode:multiply}
+:root[data-tex][data-theme=dark] body::before,:root[data-tex][data-bgk=grafito] body::before,:root[data-tex][data-bgk=medianoche] body::before,:root[data-tex][data-bgk=carbon] body::before{mix-blend-mode:screen;opacity:calc(var(--texo) * .6)}
+:root[data-tex] main,:root[data-tex] header{position:relative;z-index:1}
+/* Lectura: menos peso, más aire, nada que "salte" */
+body{line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.rt{font-weight:450!important;letter-spacing:-.003em}
+h1,h2,h3,b,strong{font-weight:600}
+header h1{font-weight:650!important;letter-spacing:-.015em}
+.wbig{font-weight:600!important}
+.meta,.wsm small{color:var(--mut)}
+#view h2{font-weight:600;letter-spacing:.04em}
+.row,.card,.wg{border-color:transparent!important}
+.wgrid{gap:12px!important}
+.late{color:color-mix(in srgb,var(--late) 85%,var(--mut))}
+/* selección y botones principales, sin negros duros */
+.btn:not(.ghost),.ib.go,.go{background:var(--acc)!important;color:var(--bg)!important}
+.apg{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Animaciones calmadas: nada salta hacia ti; fundidos cortos y toques con respuesta */
+:root{--ease:cubic-bezier(.32,.72,0,1)}
+@keyframes kcalm{from{opacity:0}to{opacity:1}}
+main.vin>*,main.vin>*:nth-child(n){animation:kcalm .2s ease-out both!important;animation-delay:0s!important}
+.vin{animation:kcalm .18s ease-out!important}
+.amb{animation:kcalm .2s ease-out!important}
+button,.row,.wg,.acd,.lbt,[data-open],[data-inproc]{transition:transform .16s var(--ease),background-color .2s ease,opacity .2s ease,color .2s ease}
+button:active,.wg:active,.acd:active,.lbt:active{transform:scale(.97)}
+.row:active,[data-inproc]:active{transform:scale(.985)}
+.tb button:active{transform:scale(.9)}
+.toast{animation:kpopin .26s var(--ease)!important}
+header h1,header #psel{transition:font-size .25s var(--ease),max-height .25s var(--ease),opacity .2s ease,padding .25s var(--ease)!important}
+@media (prefers-reduced-motion:reduce){button:active,.row:active,.wg:active{transform:none}}
+
+/* sin bordes de "cartón": las tarjetas se distinguen solo por el tono */
+.sysq,.acd,.lbt,.bsc,.cgh,.cad,.wg,.wa,.capin,.stop,.sr.pers,.hddm{border-color:transparent!important;box-shadow:none!important}
+.cg{border-color:var(--line)!important}
+.cad,.cgh,.wk7.cad{box-shadow:none!important}
+input,select,textarea{border-color:var(--line)!important}
 </style>
 </body>
 </html>
