@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v212"><title>Kairós</title>
+<meta name="sysver" content="v213"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3380,6 +3380,9 @@ document.addEventListener('pointerdown',e=>{if(S.view==='home'&&e.target.closest
 function bigT(){const hd=document.querySelector('header');if(!S._inP){hd.classList.remove('tsh');return}const h=document.querySelector('#view h1'),vt=document.querySelector('#vt');if(!h){hd.classList.remove('tsh');return}const show=h.getBoundingClientRect().bottom<hd.getBoundingClientRect().bottom;if(show&&vt.textContent!==h.textContent)vt.textContent=h.textContent;hd.classList.toggle('tsh',show)}
 addEventListener('scroll',()=>{if(S._inP)bigT()},{passive:true});document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&(t.classList.contains('qbar')||t.classList.contains('fchips')||t.classList.contains('ftabs')))t.classList.toggle('ovx',t.scrollLeft+t.clientWidth<t.scrollWidth-4)},{capture:true,passive:true});
 (()=>{const f=document.createElement('div');f.className='tbfade';f.setAttribute('aria-hidden','true');document.body.appendChild(f)})();
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdd')&&d.open)document.querySelectorAll('details.hdd[open]').forEach(x=>{if(x!==d)x.open=false})},true);
+document.addEventListener('click',e=>{if(!e.target.closest('details.hdd'))document.querySelectorAll('details.hdd[open]').forEach(x=>x.open=false)},true);
+document.addEventListener('focusout',e=>{if(e.target.matches&&e.target.matches('input,textarea'))setTimeout(()=>{if(!document.activeElement||!document.activeElement.matches('input,textarea'))window.scrollTo(window.scrollX,window.scrollY)},80)},true);
 /* ---------- píldora deslizante de la barra ---------- */
 let tbDrag=null;
 function tbBtns(){return[...document.querySelectorAll('.tb .wrap > button')]}
@@ -4277,6 +4280,7 @@ header #vt{transition:opacity .2s}header:not(.tsh) #vt:empty{opacity:0}header.ts
 .tbfade{position:fixed;left:0;right:0;bottom:0;height:calc(118px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--bg) 82%,transparent) 45%,var(--bg) 78%);pointer-events:none;z-index:25}
 .ovx{-webkit-mask-image:linear-gradient(90deg,#000 82%,transparent);mask-image:linear-gradient(90deg,#000 82%,transparent)}
 .aip{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:8px}.aip small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.aip label{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.35}.aip input{margin-top:2px;accent-color:var(--k)}.aipb{display:flex;gap:8px;margin-top:4px}.aipb .btn{flex:1;padding:9px 10px}
+main{min-height:calc(100lvh + 1px)}
 </style>
 </body>
 </html>
