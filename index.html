@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v238"><title>Kairós</title>
+<meta name="sysver" content="v239"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4187,6 +4187,14 @@ const timer=setTimeout(()=>goLocal(''),10000);
     }
   }catch(e){}
 })();
+
+/* Mantener pulsado el anillo de Inicio abre Claude desde cualquier pestaña */
+(()=>{let tm=null,fired=false;const go=()=>{fired=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}S.view='proy';S.homeSub=false;S._pdHome=false;S.sv='claude';S.page='';S.bopen=null;S.prof=null;render();setTimeout(()=>{const c=document.querySelector('#chatin');if(c)c.focus()},150)};
+  document.addEventListener('touchstart',e=>{const b=e.target.closest('.tb [data-v="home"]');if(!b)return;fired=false;clearTimeout(tm);tm=setTimeout(go,480)},{passive:true,capture:true});
+  ['touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(tm),{passive:true,capture:true}));
+  window.addEventListener('touchend',e=>{clearTimeout(tm);if(fired&&e.target.closest&&e.target.closest('.tb [data-v="home"]')){e.preventDefault();e.stopImmediatePropagation();setTimeout(()=>{fired=false},400)}},{passive:false,capture:true});
+  window.addEventListener('click',e=>{if(fired&&e.target.closest('.tb [data-v="home"]')){e.preventDefault();e.stopImmediatePropagation()}},true);
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('.tb [data-v="home"]'))e.preventDefault()});})();
 }
 </script>
 <script>["gesturestart","gesturechange","gestureend"].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));let lt=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lt<300&&!e.target.closest("input,textarea,select"))e.preventDefault();lt=n},{passive:false});</script>
@@ -4517,6 +4525,8 @@ header.hid .top{min-height:40px!important}
 :root:not([data-theme=light]) .tb{box-shadow:0 0 22px 14px color-mix(in srgb,var(--bg) 88%,transparent)!important}
 
 html,body{overflow-anchor:none}
+
+.tb [data-v=home]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </body>
 </html>
