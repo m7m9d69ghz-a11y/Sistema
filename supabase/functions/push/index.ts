@@ -40,13 +40,13 @@ Deno.serve(async (req) => {
     const tz = S[0].tz || "Europe/Rome", now = local(tz);
     const { data: rows } = await db.from("nodes").select("data").eq("user_id", uid).eq("deleted", false);
     const N = (rows || []).map((r: any) => r.data).filter((n: any) => n && n.estado !== "archivo");
-    const msgs: { k: string; title: string; body: string }[] = [];
+    const msgs: { k: string; title: string; body: string; url?: string }[] = [];
     // A) 15 minutos antes de turnos, citas, bloques y tareas con hora
     for (const n of N) {
       if (n.fecha !== now.d || !n.hora || n.estado === "hecho") continue;
       if (!["turno", "cita", "bloque", "tarea"].includes(n.tipo)) continue;
       const dm = mins(n.hora) - now.m;
-      if (dm >= 10 && dm <= 16) msgs.push({ k: "a:" + n.id + ":" + n.fecha + n.hora, title: n.tipo === "turno" ? "Turno a las " + n.hora : plain(n.text), body: n.tipo === "turno" ? "Empieza en 15 minutos" + (n.fin ? " · hasta las " + n.fin : "") : "A las " + n.hora + (n.lugar ? " · " + n.lugar : "") });
+      if (dm >= 10 && dm <= 16) msgs.push({ k: "a:" + n.id + ":" + n.fecha + n.hora, title: n.tipo === "turno" ? "Turno a las " + n.hora : plain(n.text), body: n.tipo === "turno" ? "Empieza en 15 minutos" + (n.fin ? " · hasta las " + n.fin : "") : "A las " + n.hora + (n.lugar ? " · " + n.lugar : ""), url: "./?open=" + encodeURIComponent(n.id) });
     }
     // B) Resumen de la mañana a las 8:00
     if (now.m >= 480 && now.m < 490) {
@@ -55,13 +55,13 @@ Deno.serve(async (req) => {
       const lim = N.filter((n: any) => n.limite === now.d && n.estado !== "hecho" && ["tarea", "proyecto"].includes(n.tipo));
       const pay = N.filter((n: any) => n.tipo === "fijo" && n.proximo === addD(now.d, 1) && n.mov !== "ingreso");
       const parts = [T.length ? T.length + (T.length === 1 ? " tarea" : " tareas") : "", tu ? "turno " + tu.hora + (tu.fin ? "–" + tu.fin : "") : "", lim.length ? lim.length + " vence" + (lim.length === 1 ? "" : "n") + " hoy" : "", pay.length ? "mañana pagas " + eur(pay.reduce((a: number, f: any) => a + (+f.importe || 0), 0)) : ""].filter(Boolean);
-      if (parts.length) msgs.push({ k: "d:" + now.d, title: "Tu día", body: parts.join(" · ") });
+      if (parts.length) msgs.push({ k: "d:" + now.d, title: "Tu día", body: parts.join(" · "), url: "./?v=hoy" });
     }
     for (const m of msgs) {
       const { error } = await db.from("push_log").insert({ user_id: uid, k: m.k });
       if (error) continue; // ya enviado
       for (const s of S) {
-        try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body })); sent++; }
+        try { await webpush.sendNotification(s.sub, JSON.stringify({ title: m.title, body: m.body, url: m.url || "./?v=hoy" })); sent++; }
         catch (e: any) { if (e && (e.statusCode === 404 || e.statusCode === 410)) await db.from("push_subs").delete().eq("user_id", uid).eq("endpoint", s.endpoint); }
       }
     }
