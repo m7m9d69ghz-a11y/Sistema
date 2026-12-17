@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v261"><title>Kairós</title>
+<meta name="sysver" content="v262"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1072,7 +1072,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-tex]'
 document.addEventListener('click',e=>{const b=e.target.closest('.apg [data-bgk],.apa [data-acc]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();const r=document.documentElement;
   if(b.dataset.acc!==undefined){lsSet('sys.acc',b.dataset.acc);r.dataset.acc=b.dataset.acc}else{const k=b.dataset.bgk;if(k){lsSet('sys.bgk',k);r.dataset.bgk=k;const th=['nieve','niebla','papel','arena','salvia','piedra','bruma','arcilla'].includes(k)?'light':'dark';lsSet('sys.theme',th);applyTheme(th)}else{try{localStorage.removeItem('sys.bgk');localStorage.setItem('sys.theme','')}catch(err){}delete r.dataset.bgk;applyTheme('')}}
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));setTimeout(syncThemeColor,50);try{lookSave()}catch(_){}},true);
-document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdn'))S.hdnO=d.open;if(d.classList&&d.classList.contains('htam'))S.htamO=d.open},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('hdn'))S.hdnO=d.open;if(d.classList&&d.classList.contains('htam'))lsSet('sys.htam',d.open?'1':'0')},true);
 /* --- calendario: mover, estirar y crear --- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-csel]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();S.calSel=b.dataset.csel;render()},true);
 document.addEventListener('click',e=>{if(window._calDragT&&Date.now()-window._calDragT<450&&e.target.closest('.cg')){e.stopImmediatePropagation();e.preventDefault()}},true);
@@ -3934,7 +3934,7 @@ function vHoyT(){const t=today(),c=appC();S.groups={};const PL=hoyPlan(t),{R,tur
   ${(()=>{const sf=ds.filter(n=>!n.fecha),av=ds.filter(n=>n.fecha&&n.fecha>t);return (sf.length?`<h2>Vence pronto</h2>${sf.map(n=>row(n)).join('')}`:'')+(av.length?`<div class="dsav">${av.map(n=>`<button data-dsav="${esc(n.id)}"><span>Vence ${fdate(n.limite).toLowerCase()}</span> ${esc(plain(n.text))}</button>`).join('')}</div>`:'')})()}
   ${wd.length?`<h2>Toca insistir</h2>${wd.map(n=>row(n)).join('')}`:''}
   ${bdays(t).length?`<h2>Cumpleaños</h2>${bdays(t).map(n=>bdRow(n,t)).join('')}`:''}
-  ${(()=>{const D=habs.filter(h=>habKind(h)==='dia'),N=hoyHabsToday(t).filter(h=>!(S._trA&&S._trA.has(h.id))),pend=D.filter(h=>!(h.hechos||[]).includes(t)).length+N.length;if(!D.length&&!N.length)return'';return`<details class="xd org htam"${S.htamO?' open':''}><summary>Hoy también${pend?' · '+pend:' · todo hecho'}<span class="car">▾</span></summary>${N.map(h=>hdRow(h,t,1)).join('')}${D.map(h=>hdRow(h,t)).join('')}<p class="meta" style="margin:10px 0 2px"><button class="link" data-gobt="habito">Tus hábitos ›</button></p></details>`})()}
+  ${(()=>{const D=habs.filter(h=>habKind(h)==='dia'),N=hoyHabsToday(t).filter(h=>!(S._trA&&S._trA.has(h.id))),pend=D.filter(h=>!(h.hechos||[]).includes(t)).length+N.length;if(!D.length&&!N.length)return'';return`<details class="xd org htam"${lsGet('sys.htam')!=='0'?' open':''}><summary>Hoy también${pend?' · '+pend:' · todo hecho'}<span class="car">▾</span></summary>${N.map(h=>hdRow(h,t,1)).join('')}${D.map(h=>hdRow(h,t)).join('')}<p class="meta" style="margin:10px 0 2px"><button class="link" data-gobt="habito">Tus hábitos ›</button></p></details>`})()}
   ${(()=>{const HD=habs.filter(h=>habKind(h)!=='dia'&&(h.hechos||[]).includes(t)),k=done.length+HD.length;return k?`<details class="xd org hdn"${S.hdnO?' open':''}><summary>Hechas hoy · ${k}<span class="car">▾</span></summary>${list(done,{date:false})}${HD.map(h=>`<div class="row hblk done"><button class="chk" data-hdone="${esc(h.id)}|${t}" aria-label="Desmarcar"></button><div class="rb" data-open="${esc(h.id)}"><div class="rt">${esc(plain(h.text))}</div><div class="meta">Hábito</div></div></div>`).join('')}</details>`:''})()}
   ${hoyBanners()}
   <div class="hoyft"><button class="btn ghost" data-orgdo="close">Cerrar el día</button><button class="btn ghost" data-act="newblk">Nuevo bloque</button></div>`}
