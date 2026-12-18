@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v266"><title>Kairós</title>
+<meta name="sysver" content="v267"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1671,14 +1671,27 @@ function applyAI(acts){const out=[],rest=[];
   return out.concat(applyActions(rest))}
 const aiMes=()=>{const u=aiUse(),cap=aiCap();return'Este mes: '+(u.usd*0.95).toLocaleString('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2})+(cap?' de '+cap+' €':'')};
 const aiCP=key=>`<div class="aicp"><input type="text" data-aicpt="${esc(key)}" placeholder="¿Otra idea? Ej.: menos cosas, más pequeñas…" enterkeyhint="send" autocomplete="off"><button class="btn ghost" data-aicp="${esc(key)}">Otra propuesta</button></div>`;
+function aiCardInfo(a){const n=a.id&&S.nodes.get(a.id),c=a.cambios||{},pr=id=>{const p=id&&S.nodes.get(id);return p?plain(p.text).slice(0,40):''},ar=id=>(getAreas().find(x=>x.id===id)||{}).nombre||'',fd=d=>d?(d===today()?'Hoy':d===addDays(today(),1)?'Mañana':fdate(d)):'';
+  if(a.op==='crear'){const tp=okTipo(a.tipo)||'tarea',V={tarea:'Nueva tarea',cita:'Nueva cita',proyecto:'Nuevo proyecto',nota:'Nueva nota',bloque:'Nuevo bloque',quizas:'Nueva idea para Algún día'};
+    return{v:V[tp]||'Nueva',t:String(a.texto||''),m:[tp==='quizas'?'Algún día':a.fecha?fd(okDate(a.fecha))+(a.hora?' · '+a.hora:''):tp==='tarea'?'Sin fecha':'',a.estado==='esperando'?'Esperando':'',pr(a.proyectoId),ar(a.perfil)]}}
+  const tx=n?plain(n.text):'?';
+  if(a.op==='actualizar'){let v='Cambiar',m=[];if(c.estado==='archivo')v='Archivar';else if(c.estado==='hecho')v='Marcar como hecha';else if(c.tipo==='quizas')v='Pasar a Algún día';else if('fecha'in c){v=c.fecha?'Mover de día':'Quitar la fecha';m.push(c.fecha?(n&&n.fecha?fd(n.fecha)+' → ':'→ ')+fd(okDate(c.fecha)):'Sin fecha')}if(c.estado==='esperando')m.push('Esperando');if(c.estado==='en curso')m.push('En curso');if(c.texto){v='Renombrar';m.push('→ «'+String(c.texto).slice(0,60)+'»')}if(c.hora)m.push('a las '+c.hora);return{v,t:tx,m}}
+  if(a.op==='tramo')return{v:'Hoy · '+((AIB.org.lab||{})[a.k]||'su tramo'),t:tx,m:[n&&n.tipo==='habito'?'Hábito':'',n&&n.tipo!=='habito'&&n.fecha!==today()?'La traigo a hoy':'']};
+  if(a.op==='importante')return{v:'Marcar como importante',t:tx,m:[]};
+  if(a.op==='hoyno')return{v:'Hoy no',t:tx,m:['Hábito']};
+  if(a.op==='seccion')return{v:'Sección del súper',t:tx,m:['→ '+((secList().find(x=>x.k===a.sec)||{}).l||a.sec)]};
+  if(a.op==='habito'){const d=aiDesc2(a);return{v:'Ajustar hábito',t:tx,m:[d.split(': ').slice(1).join(': ')]}}
+  return{v:'',t:aiDesc2(a),m:[]}}
+function aiCard(a,key,k,on){const I=aiCardInfo(a);return`<label class="aic${on?' on':''}"><input type="checkbox" data-aibs="${esc(key)}|${k}" ${on?'checked':''}><span class="aick"></span><span class="aicb">${I.v?`<span class="aicv">${esc(I.v)}</span>`:''}<b>${esc(I.t)}</b>${I.m.filter(Boolean).length?`<span class="aicm">${I.m.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}${a.por?`<span class="aicw">${esc(String(a.por).slice(0,140))}</span>`:''}</span></label>`}
+function aiMini(a,i){const n=S.nodes.get(a.id);if(!n)return'';const d=n.tipo==='habito'?habDurT(n):apDur(n),p=n.proyecto&&S.nodes.get(n.proyecto);return`<div class="aim"><span class="aio">${i}</span><span class="aicb"><b>${esc(plain(n.text))}</b><span class="aicm">${[n.tipo==='habito'?'Hábito':'',d?fmtM(d):'',p?plain(p.text).slice(0,30):'',n.tipo!=='habito'&&n.fecha!==today()?'La traigo a hoy':''].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}</span></span></div>`}
 function aiBoxHTML(key,label,qs){if(!aiOn())return'';const b=S.aiB[key];
   if(b&&(b.d?b.d!==today():Date.now()-b.at>45*60000))delete S.aiB[key];const B=S.aiB[key];
   if(!B)return`<div class="aibx">${qs||''}<button class="aiaskb" data-aibx="${esc(key)}">✦ ${esc(label)}</button></div>`;
   if(B.busy)return`<div class="aibx aip"><small>Claude</small><p class="meta" style="margin:4px 0">Mirándolo…</p></div>`;
   if(B.err)return`<div class="aibx aip"><small>Claude</small><p class="meta" style="margin:4px 0">${esc(B.err)}</p><div class="aipb"><button class="btn ghost" data-aibxx="${esc(key)}">Vale</button></div></div>`;
   if(key==='org'&&!B.list&&!B.done&&B.p.some(a=>a.op==='tramo')){const L=AIB.org.lab||{},byK={};B.p.forEach(a=>{if(a.op==='tramo')(byK[a.k]=byK[a.k]||[]).push(a)});const ot=B.p.filter(a=>a.op!=='tramo');
-    return`<div class="aibx aip aiplan"><small>Claude · así lo haría yo</small><p style="margin:6px 0">${fmt(B.t)}</p>${Object.keys(byK).map(k=>`<div class="aipt"><b>${esc(L[k]||'Hoy')}</b><ol>${byK[k].sort((x,y)=>(+x.orden||99)-(+y.orden||99)).map(a=>{const n=S.nodes.get(a.id);return n?`<li>${esc(plain(n.text).slice(0,70))}${n.tipo==='habito'?' <small class="meta">· hábito</small>':n.fecha!==today()?' <small class="meta">· la traigo a hoy</small>':''}</li>`:''}).join('')}</ol></div>`).join('')}${ot.length?`<div class="aipt"><b>Además</b><ul>${ot.map(a=>`<li>${esc(aiDesc2(a))}${a.por?` <small class="meta">· ${esc(String(a.por).slice(0,80))}</small>`:''}</li>`).join('')}</ul></div>`:''}<div class="aipb"><button class="btn" data-aiba="org">Aceptar el plan</button><button class="btn ghost" data-aibl="org">Elegir uno a uno</button></div>${aiCP('org')}<p style="text-align:center;margin:8px 0 0"><button class="link" data-aibxx="org">No, gracias</button></p>${B.mi?`<small class="aimi">Claude ${esc(B.mi)} · ${esc(aiMes())}</small>`:''}</div>`}
-  return`<div class="aibx aip"><small>Claude · te propongo, tú decides</small><p style="margin:6px 0">${fmt(B.t)}</p>${B.p.map((a,k)=>`<label><input type="checkbox" data-aibs="${esc(key)}|${k}" ${B.sel[k]?'checked':''}><span>${esc(aiDesc2(a))}${a.por?`<small class="meta"> · ${esc(String(a.por).slice(0,90))}</small>`:''}</span></label>`).join('')}${B.done?`<div class="meta" style="margin-top:6px">${B.done.map(esc).join('<br>')}</div>`:''}<div class="aipb">${B.p.length?`<button class="btn" data-aiba="${esc(key)}">Aplicar</button><button class="btn ghost" data-aibxx="${esc(key)}">No, gracias</button>`:`<button class="btn ghost" data-aibxx="${esc(key)}">Vale</button>`}</div>${B.done?'':aiCP(key)}${B.mi?`<small class="aimi">Claude ${esc(B.mi)} · ${esc(aiMes())}</small>`:''}</div>`}
+    return`<div class="aibx aip aiplan"><small>Claude · así lo haría yo</small><p style="margin:6px 0">${fmt(B.t)}</p>${Object.keys(byK).map(k=>`<div class="aipt"><h4>${esc(L[k]||'Hoy')}</h4>${byK[k].sort((x,y)=>(+x.orden||99)-(+y.orden||99)).map((a,i)=>aiMini(a,i+1)).join('')}</div>`).join('')}${ot.length?`<div class="aipt"><h4>Además</h4>${ot.map(a=>{const I=aiCardInfo(a);return`<div class="aim"><span class="aio">✦</span><span class="aicb"><span class="aicv">${esc(I.v)}</span><b>${esc(I.t)}</b>${I.m.filter(Boolean).length?`<span class="aicm">${I.m.filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:''}${a.por?`<span class="aicw">${esc(String(a.por).slice(0,140))}</span>`:''}</span></div>`}).join('')}</div>`:''}<div class="aipb"><button class="btn" data-aiba="org">Aceptar el plan</button><button class="btn ghost" data-aibl="org">Elegir uno a uno</button></div>${aiCP('org')}<p style="text-align:center;margin:8px 0 0"><button class="link" data-aibxx="org">No, gracias</button></p>${B.mi?`<small class="aimi">Claude ${esc(B.mi)} · ${esc(aiMes())}</small>`:''}</div>`}
+  return`<div class="aibx aip"><small>Claude · te propongo, tú decides</small><p style="margin:6px 0">${fmt(B.t)}</p>${B.p.length>1?`<p class="meta" style="margin:2px 0 4px">Toca una para quitarla o volver a ponerla.</p>`:''}${B.p.map((a,k)=>aiCard(a,key,k,!!B.sel[k])).join('')}${B.done?`<div class="meta" style="margin-top:6px">${B.done.map(esc).join('<br>')}</div>`:''}<div class="aipb">${B.p.length?`<button class="btn" data-aiba="${esc(key)}">Aplicar</button><button class="btn ghost" data-aibxx="${esc(key)}">No, gracias</button>`:`<button class="btn ghost" data-aibxx="${esc(key)}">Vale</button>`}</div>${B.done?'':aiCP(key)}${B.mi?`<small class="aimi">Claude ${esc(B.mi)} · ${esc(aiMes())}</small>`:''}</div>`}
 function saveAIB(){try{const o={};for(const k of ['org','week'])if(S.aiB[k]&&S.aiB[k].d===today()&&!S.aiB[k].busy)o[k]=S.aiB[k];lsSet('sys.aiBox',JSON.stringify(o))}catch(e){}}
 try{const o=JSON.parse(lsGet('sys.aiBox')||'{}');for(const k of ['org','week'])if(o[k]&&o[k].d===today())S.aiB[k]=o[k]}catch(e){}
 async function aiBoxRun(key,op){op=op||{};const [k0,arg]=key.split(':'),D=AIB[k0];if(!D||!aiOn())return;let q;try{q=D.build(arg)}catch(e){q=null}if(!q){if(!op.silent)toast('No hay nada que revisar');return}
@@ -1697,7 +1710,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-aibx],[da
   const key=el.dataset.aiba||el.dataset.aibxx,D=AIB[key.split(':')[0]],B=S.aiB[key];
   if(el.dataset.aiba!==undefined&&B&&B.p){const L=B.p.filter((a,k)=>B.sel[k]);const done=L.length?applyAI(L):['No has aplicado nada.'];S.aiB[key]={...B,p:[],done,at:Date.now()};render()}else{delete S.aiB[key];if(S.aiPanel&&S.aiPanel.key===key){saveAIB();aiPanelBack();return}render()}
   saveAIB();if(D&&!$('#sheet').hidden)D.re(key)},true);
-document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.aibs===undefined)return;const i=t.dataset.aibs.lastIndexOf('|'),key=t.dataset.aibs.slice(0,i),B=S.aiB[key];if(B&&B.sel){B.sel[+t.dataset.aibs.slice(i+1)]=t.checked?1:0;saveAIB()}},true);
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.aibs===undefined)return;const i=t.dataset.aibs.lastIndexOf('|'),key=t.dataset.aibs.slice(0,i),B=S.aiB[key];if(B&&B.sel){B.sel[+t.dataset.aibs.slice(i+1)]=t.checked?1:0;saveAIB()}const c=t.closest('.aic');if(c)c.classList.toggle('on',t.checked)},true);
 function aiCardHTML(){if(!aiOn()||appC().hoyClasica)return'';const t=today(),one=x=>esc(String(x||'').split(/(?<=[.!?])\s/)[0].slice(0,150));let o='';
   const B=S.aiB.org;if(B&&B.auto&&B.d===t&&!B.done&&!B.err)o+=B.busy?`<div class="aicard"><b>✦ Claude está preparando tu día…</b></div>`:B.p&&B.p.length?`<div class="aicard" data-orgdo="auto"><b>✦ Claude te ha preparado el día</b><span>${one(B.t)}</span><em>Ver la propuesta ›</em></div>`:'';
   const W=S.aiB.week;if(W&&W.auto&&W.d===t&&!W.done&&!W.err&&!W.busy)o+=`<div class="aicard" data-orgdo="week"><b>✦ Tu revisión semanal está lista</b><span>${one(W.t)}</span><em>Verla ›</em></div>`;
@@ -5217,6 +5230,21 @@ input,select,textarea{border-radius:var(--r1)}
 .aicp{display:flex;gap:8px;margin:10px 0 0}.aicp input{flex:1;min-width:0;font-size:16px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--cd);color:var(--ink)}.aicp .btn{white-space:nowrap}
 
 .aibx small.meta,.aiplan small.meta{text-transform:none;letter-spacing:0;font-size:13px;font-weight:400}
+
+/* propuestas de Claude como tarjetas (v267) */
+.aibx .aic{position:relative;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;margin:8px 0;border-radius:16px;background:var(--soft);cursor:pointer;opacity:.5;transition:opacity .15s,background .15s}
+.aibx .aic.on{opacity:1;background:var(--cd);box-shadow:0 0 0 1px var(--line),0 2px 10px rgba(0,0,0,.05)}
+.aibx .aic input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+.aick{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);margin-top:1px;display:grid;place-items:center}
+.aic.on .aick{background:#3ecf8e;border-color:#3ecf8e}.aic.on .aick::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2px 2px 0;transform:translate(0,-1px) rotate(45deg)}
+.aicb{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.aicv{font-size:12.5px;font-weight:600;color:light-dark(#0f9a58,#3ecf8e);letter-spacing:0;text-transform:none}
+.aicb b{font-size:16px;font-weight:600;line-height:1.3;color:var(--ink)}
+.aicm{display:flex;flex-wrap:wrap;gap:6px}.aicm i{font-style:normal;font-size:12.5px;padding:2px 9px;border-radius:999px;background:var(--bg);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.aicw{font-size:13.5px;color:var(--mut);line-height:1.4}
+.aim{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:6px 0;border-radius:14px;background:var(--cd);box-shadow:0 0 0 1px var(--line)}
+.aio{flex:none;width:24px;height:24px;border-radius:50%;background:light-dark(rgba(18,183,106,.12),rgba(62,207,142,.16));color:light-dark(#0f9a58,#3ecf8e);font-size:13px;font-weight:700;display:grid;place-items:center}
+.aiplan .aipt h4{margin:14px 0 4px;font-size:14px;font-weight:650;color:var(--mut)}
 </style>
 </body>
 </html>
