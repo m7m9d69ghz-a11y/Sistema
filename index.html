@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v264"><title>Kairós</title>
+<meta name="sysver" content="v265"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1567,14 +1567,15 @@ const aiEur=u=>{const v=u*0.95;return v<0.01?'menos de 1 céntimo':v.toLocaleStr
 try{S.chat=JSON.parse(localStorage.getItem('sys.chat')||'[]')}catch(e){S.chat=[]}
 const saveChat=()=>{try{localStorage.setItem('sys.chat',JSON.stringify(S.chat.slice(-40)))}catch(e){}};
 const aiOn=()=>!!getKey()||(lsGet('sys.aiCloud')==='1'&&!!sbSess());
+const aiErr=(st,j)=>{const m=String((j&&j.error&&j.error.message)||'');return st===401?'La clave no es válida':/credit balance|billing/i.test(m)?'No te queda saldo en la API de Claude. Recarga en platform.claude.com.':st===529||/overloaded/i.test(m)?'Claude está saturado ahora mismo. Prueba en un minuto.':st===429?'Demasiadas peticiones seguidas. Espera un momento.':m||('Error '+st)};
 const aiCap=()=>{const v=lsGet('sys.aicap');return v==null||v===''?10:+v||0};
 async function callAI(system,messages,max,opt){
   opt=opt||{};{const cap=aiCap();if(cap&&aiUse().usd*0.95>=cap)throw new Error('Has llegado a tu tope de '+cap+' € de este mes. Puedes cambiarlo en Ajustes → Claude.')}const model=opt.model||pickModel(opt.kind,opt.txt);
   const sys=Array.isArray(system)?system:String(system||'');
   let j,r;
-  if(!getKey()&&lsGet('sys.aiCloud')==='1'&&sbSess()){const t=await sbToken();r=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(90000):undefined,headers:{'content-type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify({model,max_tokens:max||1500,system:sys,messages})});j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status))}
+  if(!getKey()&&lsGet('sys.aiCloud')==='1'&&sbSess()){const t=await sbToken();r=await fetch(SB_URL+'/functions/v1/claude',{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(90000):undefined,headers:{'content-type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+t},body:JSON.stringify({model,max_tokens:max||1500,system:sys,messages})});j=await r.json().catch(()=>({}));if(!r.ok){if([429,500,502,503,529].includes(r.status)&&!opt._re){await new Promise(z=>setTimeout(z,2500));return callAI(system,messages,max,{...opt,_re:1})}throw new Error(aiErr(r.status,j))}}
   else{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:AbortSignal.timeout?AbortSignal.timeout(90000):undefined,headers:{'content-type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:max||1500,system:sys,messages})});
-  j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(r.status===401?'La clave no es válida':(j.error&&j.error.message)||('Error '+r.status))}
+  j=await r.json().catch(()=>({}));if(!r.ok){if([429,500,502,503,529].includes(r.status)&&!opt._re){await new Promise(z=>setTimeout(z,2500));return callAI(system,messages,max,{...opt,_re:1})}throw new Error(aiErr(r.status,j))}}
   aiTrack(j.model||model,j.usage);
   return(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
 }
@@ -1582,7 +1583,10 @@ async function callAI(system,messages,max,opt){
 const aiSys=(fixed,live,cacheLive)=>[{type:'text',text:fixed,cache_control:{type:'ephemeral'}},{type:'text',text:live,...(cacheLive?{cache_control:{type:'ephemeral'}}:{})}];
 function aiCtx(){const c=appC(),h=x=>x>=60?(x%60?Math.floor(x/60)+' h '+x%60+' min':x/60+' h'):x+' min';
   return'Hoy es '+longDate(today())+' ('+today()+'). Áreas del usuario (campo perfil = id del área): '+JSON.stringify(getAreas().map(a=>({id:a.id,nombre:a.nombre})))+'. Sus preferencias de planificación ACTUALES (respétalas siempre que propongas horas): '+h(c.planWake??45)+' de margen al empezar el día; '+h(c.planTurno??30)+' de margen antes y después de cada turno; '+h(c.planGap??10)+' entre tareas; como mucho '+h(c.planMax||240)+' de tareas al día.'}
-const pj=t=>{const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Respuesta no válida');return JSON.parse(t.slice(a,b+1))};
+const pj=t=>{t=String(t||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Respuesta no válida');const x=t.slice(a,b+1);try{return JSON.parse(x)}catch(e){}
+  let o='',inS=false,bs=false;for(const ch of x){if(inS){if(bs){bs=false;o+=ch;continue}if(ch==='\\'){bs=true;o+=ch;continue}if(ch==='"'){inS=false;o+=ch;continue}if(ch==='\n'){o+='\\n';continue}if(ch==='\r')continue;if(ch==='\t'){o+='\\t';continue}o+=ch}else{if(ch==='"')inS=true;o+=ch}}
+  try{return JSON.parse(o)}catch(e){}try{return JSON.parse(o.replace(/,\s*([}\]])/g,'$1'))}catch(e){}throw new Error('Respuesta no válida')};
+const pjText=t=>{t=String(t||'');const m=t.match(/"respuesta"\s*:\s*"((?:[^"\\]|\\.)*)/);return(m?m[1].replace(/\\n/g,'\n').replace(/\\"/g,'"'):t.replace(/```(json)?/g,'')).trim().slice(0,3000)};
 const okDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'')?v:null,okTime=v=>/^\d{2}:\d{2}$/.test(v||'')?v:null;
 const okPerf=v=>PL[v]?v:(PERF[norm(String(v||''))]||null),okTipo=v=>TL[v]?v:null;
 function snapshot(){const t=today(),lo=addDays(t,-30),hi=addDays(t,60),cl=o=>{for(const k in o)if(o[k]==null||o[k]==='')delete o[k];return o};
@@ -1677,7 +1681,7 @@ function saveAIB(){try{const o={};for(const k of ['org','week'])if(S.aiB[k]&&S.a
 try{const o=JSON.parse(lsGet('sys.aiBox')||'{}');for(const k of ['org','week'])if(o[k]&&o[k].d===today())S.aiB[k]=o[k]}catch(e){}
 async function aiBoxRun(key,op){op=op||{};const [k0,arg]=key.split(':'),D=AIB[k0];if(!D||!aiOn())return;let q;try{q=D.build(arg)}catch(e){q=null}if(!q){if(!op.silent)toast('No hay nada que revisar');return}
   const prev=S.aiB[key];S.aiB[key]={busy:true,at:Date.now(),d:today(),auto:!!op.auto};if(op.silent)render();else D.re(key);
-  try{const msgs=op.fb&&prev&&prev.raw?[{role:'user',content:q.ask},{role:'assistant',content:prev.raw},{role:'user',content:'Mi contrapropuesta: '+op.fb+'. Rehaz la propuesta entera teniéndolo en cuenta. Devuelve SOLO el JSON.'}]:[{role:'user',content:q.ask}];const raw=await callAI(aiSys(q.fixed,q.live),msgs,k0==='org'?2200:1400,{kind:k0,model:S.aiDeep?AIM.max:aiMdl(D.mdl)}),r=pj(raw);S.aiDeep=false;
+  try{const msgs=op.fb&&prev&&prev.raw?[{role:'user',content:q.ask},{role:'assistant',content:prev.raw},{role:'user',content:'Mi contrapropuesta: '+op.fb+'. Rehaz la propuesta entera teniéndolo en cuenta. Devuelve SOLO el JSON.'}]:[{role:'user',content:q.ask}];const raw=await callAI(aiSys(q.fixed,q.live),msgs,k0==='org'?3500:2200,{kind:k0,model:S.aiDeep?AIM.max:aiMdl(D.mdl)}),r=pj(raw);S.aiDeep=false;
     const A=(Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&D.ops.includes(a.op)&&(a.op==='crear'||(a.id&&S.nodes.get(a.id)))&&(a.op!=='tramo'||(D.keys||[]).includes(a.k))).slice(0,D.max);
     S.aiB[key]={at:Date.now(),d:today(),auto:!!op.auto&&!op.fb,raw:String(raw).slice(0,8000),t:String(r.respuesta||(A.length?'Esto es lo que cambiaría:':'Lo veo bien así.')),p:A,sel:A.map(()=>1),mi:S.aiLast?(AIN[S.aiLast.model]||'')+' · '+aiEur(S.aiLast.c):''}}
   catch(err){S.aiB[key]={at:Date.now(),d:today(),auto:!!op.auto,err:'No he podido: '+(err&&err.name==='TimeoutError'?'Claude ha tardado demasiado. Inténtalo otra vez.':err.message)}}
@@ -1725,7 +1729,7 @@ async function sendChat(text){
   const sys=aiSys('Eres Claude, el asistente dentro de la app de productividad «Kairós» del usuario. '+RULES+' '+AI_ROLE+' Responde en español, breve y claro, pensado para leer en el móvil. Devuelve SOLO un objeto JSON: {"respuesta":"texto","acciones":[]}. Acciones posibles: {"op":"crear","tipo":"tarea|cita|proyecto|nota|bloque","texto":"...","perfil":"personal|trabajo|negocio","fecha":"AAAA-MM-DD","hora":"HH:MM","fin":"HH:MM","proyectoId":"id o null"} y {"op":"actualizar","id":"...","cambios":{"estado":"pendiente|en curso|esperando|hecho|archivo","fecha":"AAAA-MM-DD","hora":"HH:MM","texto":"...","perfil":"..."}}. Si solo te preguntan algo, deja acciones vacío. Usa solo ids que existan. ',aiCtx()+' Datos actuales del sistema: '+JSON.stringify(snapshot()),true);
   if(S.aiHere)sys.push({type:'text',text:'DÓNDE ESTÁ EL USUARIO: ha abierto Claude desde la app. '+S.aiHere.txt+'\nSi dice «esto», «aquí», «este», «esta» o pregunta sin decir de qué, se refiere a lo que tiene delante. Responde sobre eso primero. Para proponer acciones usa los ids de los datos del sistema.'});
   try{
-    const r=pj(await callAI(sys,hist,1800,{kind:'chat',txt:text}));S.aiDeep=false;
+    const raw=await callAI(sys,hist,3000,{kind:'chat',txt:text});let r;try{r=pj(raw)}catch(e){r={respuesta:pjText(raw)||'No he entendido bien la respuesta. Pregúntamelo otra vez.',acciones:[]}}S.aiDeep=false;
     const A=(Array.isArray(r.acciones)?r.acciones:[]).filter(a=>a&&(a.op==='crear'||a.op==='actualizar')).slice(0,5);
     S.chat.push({r:'a',t:String(r.respuesta||'Aquí tienes.'),p:A.length?A:null,sel:A.map(()=>1),mi:S.aiLast?(AIN[S.aiLast.model]||'')+' · '+aiEur(S.aiLast.c):''});
   }catch(err){S.chat.push({r:'a',t:'No he podido responder: '+(err&&err.name==='TimeoutError'?'Claude ha tardado demasiado. Inténtalo otra vez.':err.message)})}
