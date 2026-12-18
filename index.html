@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="sysver" content="v267"><title>Kairós</title>
+<meta name="sysver" content="v268"><title>Kairós</title>
 <meta name="claude:search" content="Aplicación personal de productividad para el móvil que combina un outliner al estilo Tana con un sistema GTD de tareas, proyectos, notas y calendario. Se captura escribiendo o dictando con etiquetas como #tarea o @proyecto, se procesa un Inbox tarjeta a tarjeta y se revisa la lista Qué hacer y los bloques del día. Diseño sobrio en blanco y negro con un solo color de acento.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -849,7 +849,7 @@ function vInbox(){
   if(!items.length)return captureBox()+fl+(ifa.length?empty('Nada con este filtro.'):`<div class="empty elogo">${LOGO(38,'bpop')}<span>Inbox vacío. Todo procesado.</span></div>`);
   const r=n=>`<div class="row inr" data-inproc="${esc(n.id)}"><span class="dot"></span><div class="rb"><div class="rt">${rt(n.text)}</div><div class="meta">${[inAge(n),n.fecha||n.hora?'<b>Para '+esc([n.fecha?fdate(n.fecha).toLowerCase():'',n.hora?'las '+n.hora:''].filter(Boolean).join(' a '))+'</b>':'',n.tipo?'#'+esc(n.tipo)+' · sin área':'',...(n.tags||[]).map(x=>`<a class="ref tg" data-tagsearch="${esc(x)}">#${esc(x)}</a>`)].filter(Boolean).join(' · ')}</div></div><span class="meta" style="align-self:center">Procesar ›</span></div>${inSugHTML(n)}`;
   if(aiOn())setTimeout(inSug,400);
-  return captureBox()+fl+`<h2 class="inh">Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
+  return captureBox()+fl+`${aiOn()&&items.length?`<button class="cbtn" data-hub="inbox">✦ Procesar con Claude</button>`:''}<h2 class="inh">Por procesar<span>${items.length}</span></h2>${items.map(r).join('')}<p class="meta" style="margin-top:10px">Toca una entrada para clasificarla, o déjala aquí para después.</p>`}
 const SUGK=n=>!!(n.sug&&n.sug.t===plain(n.text));
 function inSugHTML(n){if(!aiOn()||!SUGK(n))return'';const g=n.sug,a=(getAreas().find(x=>x.id===g.perfil)||{}).nombre,pj2=g.proyecto&&S.nodes.get(g.proyecto);
   const d=[TL[g.tipo]||'',g.fecha?fdate(g.fecha).toLowerCase()+(g.hora?' '+g.hora:''):'',a||'',pj2?plain(pj2.text):'',g.lugar?'en '+g.lugar:''].filter(Boolean).join(' · ');
@@ -1647,6 +1647,10 @@ const AIB={
   node:{ops:['crear','actualizar'],max:6,mdl:'listo',re:k=>{if(S.aiPanel&&S.aiPanel.key===k)renderAIPanel()},build(id){const n=S.nodes.get(id);if(!n)return null;const kids=all().filter(x=>(x.proyecto===n.id||x.parent===n.id)&&x.estado!=='archivo').slice(0,30).map(x=>({id:x.id,texto:plain(x.text).slice(0,90),estado:x.estado,fecha:x.fecha||undefined}));
     return{fixed:AIBASE+AIACT,live:aiCtx()+' Elemento: '+JSON.stringify({id:n.id,tipo:n.tipo,texto:plain(n.text),fecha:n.fecha||null,hora:n.hora||null,perfil:n.perfil||null,proyectoId:n.proyecto||null,contenido:String(plain(n.body||n.nota||n.desc||'')).slice(0,2500)||undefined,dentro:kids.length?kids:undefined})+'. Proyectos activos: '+JSON.stringify(all().filter(x=>x.tipo==='proyecto'&&x.estado==='activo').slice(0,40).map(x=>({id:x.id,texto:plain(x.text).slice(0,60)})))+'.',ask:aiAskNode(n)}}},
   ask:{ops:['crear','actualizar'],max:8,mdl:'listo',re:k=>{if(S.aiPanel&&S.aiPanel.key===k)renderAIPanel()},build(){if(!S.aiAskQ)return null;return{fixed:AIBASE+AIACT,live:aiCtx()+' Datos actuales del sistema: '+JSON.stringify(snapshot()),ask:S.aiAskQ}}},
+  inbox:{ops:['procesar','actualizar'],max:20,mdl:'listo',re:k=>{if(S.aiPanel&&S.aiPanel.key===k)renderAIPanel()},build(){const L=all().filter(n=>inInbox(n)&&visIn(n)).slice(0,20);if(!L.length)return null;
+    const projs=all().filter(n=>n.tipo==='proyecto'&&n.estado!=='archivo'&&n.estado!=='hecho').slice(0,60).map(n=>({id:n.id,texto:plain(n.text).slice(0,60),perfil:n.perfil}));
+    return{fixed:AIBASE+'Ayudas a procesar su Inbox. Para cada entrada propone cómo procesarla: {"op":"procesar","id":"","tipo":"tarea|cita|proyecto|nota|quizas","perfil":"id de área","fecha":"AAAA-MM-DD o null","hora":"HH:MM o null","texto":"texto limpio y breve en su forma de escribir, o null si ya está bien","proyectoId":"id o null","lugar":"sitio o tienda si el texto lo dice, o null","por":""}. Lo que claramente sobra o ya no tiene sentido: {"op":"actualizar","id":"","cambios":{"estado":"archivo"},"por":""}. No inventes fechas ni horas: ponlas solo si se deducen del texto o son claramente para hoy o mañana. Una cita sin hora no se puede: déjala como tarea y dilo en "por". En la respuesta, una frase.',
+      live:aiCtx()+' Proyectos: '+JSON.stringify(projs)+'. Sus sitios: '+JSON.stringify(sitios())+'. Entradas del Inbox: '+JSON.stringify(L.map(n=>({id:n.id,texto:plain(n.text),fecha:n.fecha||null,hora:n.hora||null,capturada:ymd(new Date(n.creado||Date.now()))})))+'.',ask:'Propón cómo procesar mi Inbox.'}}},
   shop:{ops:['seccion'],max:20,mdl:'rapido',re:()=>drawShop(),build(){const L=shopItems().filter(n=>n.estado!=='hecho'&&secOf(n)==='otros').slice(0,20),sl=secList().filter(x=>x.k!=='otros');if(!L.length)return null;
     return{fixed:'Colocas productos de la lista de la compra en la sección del súper que les toca. Usa solo las claves de sección que te doy. Devuelve SOLO JSON: {"respuesta":"una frase","acciones":[{"op":"seccion","id":"","sec":"clave","por":""}]}',
       live:'Secciones: '+JSON.stringify(sl.map(x=>({k:x.k,nombre:x.l})))+'. Productos: '+JSON.stringify(L.map(n=>({id:n.prod&&S.nodes.get(n.prod)?n.prod:n.id,texto:plain(n.text)})))+'.',ask:'Colócalos por secciones.'}}}
@@ -1665,6 +1669,7 @@ function applyAI(acts){const out=[],rest=[];
     if(a.op==='tramo'&&n){const t=today(),u={...n,trp:{d:t,k:a.k,u:1}};if(+a.orden>0)u.ordenHoy=+a.orden;if(n.tipo!=='habito'&&n.fecha!==t)u.fecha=t;save(u);out.push('En '+((AIB.org.lab||{})[a.k]||'su tramo')+': «'+plain(n.text).slice(0,50)+'»')}
     else if(a.op==='importante'&&n){save({...n,top:today()});out.push('Importante: «'+plain(n.text).slice(0,60)+'»')}
     else if(a.op==='hoyno'&&n&&n.tipo==='habito'){save({...n,skip:today()});out.push('Hoy no: «'+plain(n.text).slice(0,60)+'»')}
+    else if(a.op==='procesar'&&n&&inInbox(n)&&okTipo(a.tipo)){const tp=okTipo(a.tipo),pid=a.proyectoId&&S.nodes.get(a.proyectoId)?a.proyectoId:null,u={...n,text:a.texto?String(a.texto).slice(0,300):n.text,tipo:tp,perfil:okPerf(a.perfil)||n.perfil||null,sinArea:!okPerf(a.perfil)&&!n.perfil,fecha:tp==='quizas'?null:(okDate(a.fecha)||n.fecha||null),hora:okTime(a.hora)||n.hora||null,proyecto:tp==='proyecto'?null:(pid||n.proyecto||null),estado:tp==='proyecto'?'activo':(n.estado||'pendiente'),sug:null};if(a.lugar&&tp==='tarea'){u.lugar=String(a.lugar).slice(0,60);u.ctx=n.ctx||'Fuera'}if(tp==='cita'&&!u.hora){u.tipo='tarea'}save(u);out.push('Procesado: «'+plain(u.text).slice(0,50)+'» → '+(TL[u.tipo]||u.tipo))}
     else if(a.op==='seccion'&&n&&secList().some(x=>x.k===a.sec)){save({...n,sec:a.sec});out.push(aiDesc2(a))}
     else if(a.op==='habito'&&n&&n.tipo==='habito'&&a.cambios){const c=a.cambios,u={...n};if(['','manana','tarde','noche','cierre','hora','dia'].includes(c.franja))u.franja=c.franja;if(okTime(c.hora)){u.hhab=okTime(c.hora);if(c.franja==null)u.franja='hora'}if(c.dura!=null&&+c.dura>=0)u.hdur=Math.round(+c.dura)||null;if(c.minima!=null&&+c.minima>=0)u.hmind=Math.round(+c.minima)||null;if(u.hmind&&(!u.hdur||u.hmind>=u.hdur))u.hmind=null;save(u);out.push('Ajustado: «'+plain(n.text).slice(0,60)+'»')}
     else rest.push(a)}
@@ -1679,6 +1684,7 @@ function aiCardInfo(a){const n=a.id&&S.nodes.get(a.id),c=a.cambios||{},pr=id=>{c
   if(a.op==='tramo')return{v:'Hoy · '+((AIB.org.lab||{})[a.k]||'su tramo'),t:tx,m:[n&&n.tipo==='habito'?'Hábito':'',n&&n.tipo!=='habito'&&n.fecha!==today()?'La traigo a hoy':'']};
   if(a.op==='importante')return{v:'Marcar como importante',t:tx,m:[]};
   if(a.op==='hoyno')return{v:'Hoy no',t:tx,m:['Hábito']};
+  if(a.op==='procesar'){const tp=okTipo(a.tipo)||'tarea',V={tarea:'Como tarea',cita:'Como cita',proyecto:'Como proyecto',nota:'Como nota',quizas:'A Algún día'};return{v:V[tp]||'Procesar',t:a.texto?String(a.texto):tx,m:[tp!=='quizas'&&a.fecha?fd(okDate(a.fecha))+(a.hora?' · '+a.hora:''):'',ar(a.perfil),pr(a.proyectoId),a.lugar?'en '+a.lugar:'',a.texto&&n&&String(a.texto)!==plain(n.text)?'Era: «'+plain(n.text).slice(0,40)+'»':'']}}
   if(a.op==='seccion')return{v:'Sección del súper',t:tx,m:['→ '+((secList().find(x=>x.k===a.sec)||{}).l||a.sec)]};
   if(a.op==='habito'){const d=aiDesc2(a);return{v:'Ajustar hábito',t:tx,m:[d.split(': ').slice(1).join(': ')]}}
   return{v:'',t:aiDesc2(a),m:[]}}
@@ -1705,7 +1711,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-aibx],[da
   if(el.dataset.aipback!==undefined){aiPanelBack();return}
   if(el.dataset.aicp){const k=el.dataset.aicp,i=[...document.querySelectorAll('[data-aicpt]')].find(x=>x.dataset.aicpt===k);aiBoxRun(k,{fb:(i&&i.value.trim())||'Dame una alternativa distinta.'});return}
   if(el.dataset.aibl){const B=S.aiB[el.dataset.aibl];if(B){B.list=true;saveAIB()}AIB.org.re();return}
-  if(el.dataset.orgq){const[k,v]=el.dataset.orgq.split('|');if(k==='en')S.orgQ.en=v;else{const L=S.orgQ.no;S.orgQ.no=L.includes(v)?L.filter(x=>x!==v):[...L,v]}renderOrg2();return}
+  if(el.dataset.orgq){const[k,v]=el.dataset.orgq.split('|');if(k==='en')S.orgQ.en=v;else{const L=S.orgQ.no;S.orgQ.no=L.includes(v)?L.filter(x=>x!==v):[...L,v]}if(el.closest('.hub'))renderAIHub();else renderOrg2();return}
   if(el.dataset.aibx){aiBoxRun(el.dataset.aibx);return}
   const key=el.dataset.aiba||el.dataset.aibxx,D=AIB[key.split(':')[0]],B=S.aiB[key];
   if(el.dataset.aiba!==undefined&&B&&B.p){const L=B.p.filter((a,k)=>B.sel[k]);const done=L.length?applyAI(L):['No has aplicado nada.'];S.aiB[key]={...B,p:[],done,at:Date.now()};render()}else{delete S.aiB[key];if(S.aiPanel&&S.aiPanel.key===key){saveAIB();aiPanelBack();return}render()}
@@ -1722,6 +1728,24 @@ function openAIPanel(key,title){if(!aiOn()){toast('Añade tu clave de Claude en 
 function renderAIPanel(){const P=S.aiPanel;if(!P)return;$('#panel').innerHTML=`<div class="ph"><button class="bk" data-aipback aria-label="Atrás">${ARW}</button><span class="tag">${esc(aiMes())}</span></div><div class="ttl">${esc(P.title)}</div>${aiBoxHTML(P.key,'Pedir otra propuesta')}`;$('#sheet').hidden=false}
 function aiPanelBack(){const P=S.aiPanel;S.aiPanel=null;if(P&&P.back&&S.nodes.get(P.back))openNode(P.back);else{$('#sheet').hidden=true;S.open=null;render()}}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.dataset&&t.dataset.aicpt){e.preventDefault();aiBoxRun(t.dataset.aicpt,{fb:t.value.trim()||'Dame una alternativa distinta.'})}},true);
+function renderAIHub(){if(!aiOn()){toast('Añade tu clave de Claude en Ajustes');return}try{closeAiOv()}catch(e){}S.open=null;S.aiPanel=null;const t=today(),late=tasks().filter(n=>n.fecha&&n.fecha<t&&n.estado!=='esperando'),P=all().filter(p=>p.tipo==='proyecto'&&p.estado==='activo'&&!all().some(x=>x.proyecto===p.id&&!['hecho','archivo'].includes(x.estado))).slice(0,4);
+  $('#panel').innerHTML=`<div class="hub"><div class="ph"><button class="bk" data-hub="close" aria-label="Atrás">${ARW}</button><span class="tag">${esc(aiMes())}</span></div><div class="ttl">✦ Claude</div><p class="meta" style="margin-top:2px">Te propone y tú decides. Nada cambia hasta que tocas «Aplicar».</p>
+  <div class="hubc"><b>Tu día</b><span>Te monta el día entero: el orden, cada cosa en su tramo y lo que pasaría a otro día.</span>${orgQs()}<button class="cbtn" data-hub="org">✦ Organízame el día</button></div>
+  ${(()=>{const k=all().filter(n=>inInbox(n)&&visIn(n)).length;return k?`<div class="hubc"><b>Inbox · ${k} por procesar</b><span>Te propone qué es cada cosa, su área, su proyecto y su fecha.</span><button class="cbtn" data-hub="inbox">✦ Procesar con Claude</button></div>`:''})()}
+  ${late.length?`<div class="hubc"><b>${late.length} ${late.length===1?'atrasada':'atrasadas'}</b><span>Te propone a qué día va cada una, según tus turnos.</span><button class="cbtn" data-hub="late">✦ Repártelas</button></div>`:''}
+  <div class="hubc"><b>Cerrar el día</b><span>Qué hacer con lo que te queda: a qué día, sin fecha o archivar.</span><button class="cbtn" data-hub="close2">✦ ¿Qué hago con lo que queda?</button></div>
+  <div class="hubc"><b>Tu semana</b><span>Cómo viene la semana y el siguiente paso para lo que está parado.</span><button class="cbtn" data-hub="week">✦ Revisión semanal</button></div>
+  ${P.length?`<div class="hubc"><b>Proyectos sin siguiente paso</b><span>Toca uno y te propone los siguientes pasos.</span>${P.map(p=>`<button class="hubr" data-aiask="node|${esc(p.id)}"><span>${esc(plain(p.text))}</span><i>✦ Proponer</i></button>`).join('')}</div>`:''}
+  <div class="hubc"><b>Pregúntale lo que quieras</b><span>El chat, para cuando lo necesites.</span><button class="btn ghost" data-hub="chat" style="width:100%">Abrir el chat</button></div></div>`;$('#sheet').hidden=false}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-hub]');if(!el)return;e.stopImmediatePropagation();e.preventDefault();const a=el.dataset.hub;
+  if(a==='open'){const d=el.closest('details');if(d)d.open=false;renderAIHub();return}
+  if(a==='close'){$('#sheet').hidden=true;render();return}
+  if(a==='org'){renderOrg2();aiBoxRun('org');return}
+  if(a==='close2'){renderClose();aiBoxRun('close');return}
+  if(a==='week'){renderWeekPlan();aiBoxRun('week');return}
+  if(a==='late'){const t=today(),L=tasks().filter(n=>n.fecha&&n.fecha<t&&n.estado!=='esperando').slice(0,25);S.aiAskQ='Tengo estas tareas atrasadas: '+L.map(n=>'«'+plain(n.text)+'» (id '+n.id+', era el '+n.fecha+')').join('; ')+'. Propón a qué día va cada una mirando mis turnos y la carga de cada día; lo que no corra prisa, sin fecha o a Algún día; lo que ya no importe, archivarlo.';openAIPanel('ask','Repartir atrasadas');return}
+  if(a==='inbox'){openAIPanel('inbox','Procesar el Inbox');return}
+  if(a==='chat'){$('#sheet').hidden=true;S.aiHere=null;S._aiKeep=true;openAiOv();return}},true);
 function orgQs(){return`<div class="orgq"><div class="fchips"><span>Energía</span>${[['alta','Alta'],['normal','Normal'],['baja','Baja']].map(([v,l])=>`<button data-orgq="en|${v}" class="${S.orgQ.en===v?'on':''}">${l}</button>`).join('')}</div><div class="fchips"><span>Hoy no puedo</span>${[['salir','Salir de casa'],['llamar','Llamar'],['conc','Concentrarme mucho']].map(([v,l])=>`<button data-orgq="no|${v}" class="${S.orgQ.no.includes(v)?'on':''}">${l}</button>`).join('')}</div></div>`}
 function aiProp(m,i){return`<div class="aip"><small>Te propongo · tú decides</small>${m.p.map((a,k)=>`<label><input type="checkbox" data-aisel="${i}" data-aik="${k}" ${m.sel[k]?'checked':''}><span>${esc(aiDesc(a))}</span></label>`).join('')}<div class="aipb"><button class="btn" data-aiok="${i}">Añadir</button><button class="btn ghost" data-aino="${i}">No, gracias</button></div></div>`}
 document.addEventListener('change',e=>{if(e.target.id==='mdl'){try{localStorage.setItem('sys.model',e.target.value)}catch(x){}toast('Modelo guardado')}if(e.target.dataset&&e.target.dataset.aiauto){lsSet(e.target.dataset.aiauto,e.target.checked?'1':'0');toast(e.target.checked?'Activado':'Desactivado')}if(e.target.id==='aicap'){lsSet('sys.aicap',e.target.value);toast(+e.target.value?'Tope: '+e.target.value+' € al mes':'Sin tope');openSettings()}},true);
@@ -2072,7 +2096,7 @@ document.addEventListener('click',e=>{if(!S.shop)return;let el;const stop=()=>{e
   if(e.target.closest('[data-act="shclose"]')){stop();S.shop=false;S.sprod=null;S.sq='';$('#sheet').hidden=true;render();return}
 },true);
 document.addEventListener('click',e=>{const b=e.target.closest('#hplan,#htoday,#htur,#hwid,#hhist');if(!b)return;e.stopImmediatePropagation();e.preventDefault();
-  if(b.id==='hplan'){if(S.view==='home'&&aiOn()){S.aiHere=null;S._aiKeep=true;openAiOv();return}renderAutoPlan();return}
+  if(b.id==='hplan'){if(S.view==='home'&&aiOn()){renderAIHub();return}renderAutoPlan();return}
   if(b.id==='htoday'){S.cal=today();S.calSel=today();S._cgk=null;render();return}
   if(b.id==='htur'){const d=S.cal||today(),dt=toDate(d);openTuWeek(addDays(d,-((dt.getDay()+6)%7)));return}
   if(b.id==='hwid'){const x=document.createElement('div');x.dataset.gopers='';document.body.appendChild(x);x.click();x.remove();S.esec='inicio';setTimeout(()=>{const d=document.querySelector('[data-esec=inicio]');if(d){d.open=true;d.scrollIntoView({block:'start',behavior:'smooth'})}},150);return}
@@ -3362,11 +3386,10 @@ document.addEventListener('click',e=>{let el;const stop=()=>{e.stopPropagation()
 /* organizar el día */
 function orgMenu(late,tr){const h=new Date().getHours(),eve=h>=19,cl=!!((appC().cierres||{})[today()]);
   const prim=eve&&!cl?`<button class="orgp" data-orgdo="close"><b>Cerrar el día</b></button>`:tr===2?`<button class="orgp" data-orgdo="auto"><b>Organizar hoy</b></button>`:tr?'':`<button class="orgp" data-orgdo="auto"><b>${eve?'Planificar mañana':'Planificar mi día'}</b></button>`;
-  return`<div class="orgbar">${prim}${late?`<button class="orgl" data-orgdo="late"><b>Repartir ${late} ${late===1?'atrasada':'atrasadas'}</b></button>`:''}<details class="xd org orgm"><summary aria-label="Más opciones">···</summary><div class="ddm">
+  return`<div class="orgbar">${prim}${aiOn()?'<button class="cbtn cpill" data-hub="open">✦ Claude</button>':''}${late?`<button class="orgl" data-orgdo="late"><b>Repartir ${late} ${late===1?'atrasada':'atrasadas'}</b></button>`:''}<details class="xd org orgm"><summary aria-label="Más opciones">···</summary><div class="ddm">
   ${tr?'<button data-orgdo="auto"><b>Organizar hoy</b><span>Lo importante y qué hacer con lo que no cabe</span></button>':'<button data-orgdo="auto"><b>Planificar</b><span>Coloco tus tareas en tus huecos libres. Antes de aplicar, lo ves.</span></button>'}
   <button data-orgdo="org"><b>Paso a paso</b><span>Tú decides qué haces, qué es lo importante y a qué hora</span></button>
   <button data-orgdo="close"><b>Cerrar el día</b><span>Lo que no terminaste, a otro día, y la nota del día</span></button>
-  ${aiOn()?`<button data-aiask="dia|1"><b>✦ Revisar mi día con Claude</b><span>Qué priorizar, qué mover y por qué, en dos frases</span></button>`:''}
   <details class="sub"><summary><b>Revisión</b><span>Semanal, mensual o trimestral</span><i>›</i></summary>
   <button data-orgdo="rv:sem"><b>Semanal</b><span>Inbox, proyectos y la semana que viene</span></button>
   <button data-orgdo="rv:mes"><b>Mensual</b><span>Áreas, objetivos y proyectos</span></button>
@@ -5245,6 +5268,15 @@ input,select,textarea{border-radius:var(--r1)}
 .aim{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;margin:6px 0;border-radius:14px;background:var(--cd);box-shadow:0 0 0 1px var(--line)}
 .aio{flex:none;width:24px;height:24px;border-radius:50%;background:light-dark(rgba(18,183,106,.12),rgba(62,207,142,.16));color:light-dark(#0f9a58,#3ecf8e);font-size:13px;font-weight:700;display:grid;place-items:center}
 .aiplan .aipt h4{margin:14px 0 4px;font-size:14px;font-weight:650;color:var(--mut)}
+
+/* botón de Claude (v268) */
+.cbtn,button.aiaskb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 18px;border:0;border-radius:999px;font:inherit;font-weight:650;font-size:16px;color:#05301d;background:linear-gradient(135deg,#7beebb 0%,#3ecf8e 48%,#1fb5a5 100%);box-shadow:0 6px 18px rgba(46,190,130,.32),inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer;text-align:center;margin:8px 0;transition:transform .12s}
+.cbtn:active,button.aiaskb:active{transform:scale(.98)}
+.orgbar .cpill{width:auto;flex:none;margin:0;padding:10px 16px;font-size:15px}
+.hubc{background:var(--cd);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 0 0 1px var(--line)}.hubc>b{display:block;font-size:16px;font-weight:650}.hubc>span{display:block;color:var(--mut);font-size:14px;line-height:1.4;margin:4px 0 10px}
+.hubr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer}.hubr i{font-style:normal;color:light-dark(#0f9a58,#3ecf8e);font-weight:600;white-space:nowrap}
+
+.orgbar button.cbtn.cpill{background:linear-gradient(135deg,#7beebb 0%,#3ecf8e 48%,#1fb5a5 100%)!important;color:#05301d!important;box-shadow:0 6px 18px rgba(46,190,130,.32),inset 0 1px 0 rgba(255,255,255,.4)!important;border:0!important;font-weight:650}
 </style>
 </body>
 </html>
