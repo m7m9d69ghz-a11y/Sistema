@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v289"><title>Kairós</title>
+<meta name="sysver" content="v290"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -524,7 +524,6 @@ input[type='range'] {
   border-radius: 13px;
   background: color-mix(in srgb, var(--ok) 15%, var(--cd));
   color: var(--okt);
-  margin-bottom: auto;
 }
 .tar b {
   display: block;
@@ -543,10 +542,6 @@ input[type='range'] {
   border-radius: 9px;
   background: color-mix(in srgb, var(--ok) 15%, var(--cd));
   color: var(--okt);
-}
-.tar.roja em {
-  background: #fff;
-  color: #b3221a;
 }
 .tar small {
   display: block;
@@ -568,30 +563,6 @@ input[type='range'] {
 }
 .tar.ancha b {
   margin: 0;
-}
-.tar.roja {
-  grid-column: 1/-1;
-  flex-direction: row;
-  align-items: center;
-  gap: 14px;
-  min-height: 78px;
-  background: #d32a1e;
-  border-color: #d32a1e;
-  color: #fff;
-}
-.tar.roja i {
-  margin: 0;
-  flex: none;
-  background: rgba(255, 255, 255, 0.2);
-  color: #fff;
-}
-.tar.roja b {
-  display: block;
-  margin: 0;
-}
-.tar.roja small {
-  display: block;
-  color: #fff;
 }
 .tar:active {
   transform: scale(0.98);
@@ -900,9 +871,10 @@ input[type='range'] {
 }
 nav {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   border-top: 1px solid var(--line);
-  padding: 0 0 env(safe-area-inset-bottom);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
 }
 @media (display-mode: standalone) {
   nav {
@@ -921,6 +893,14 @@ nav button {
   color: var(--mut);
   padding: 0;
   min-height: 44px;
+}
+nav .urg {
+  padding: 0 18px;
+  border-radius: 14px;
+  background: #d32a1e;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 650;
 }
 nav svg {
   width: 20px;
@@ -6321,7 +6301,7 @@ footer:not([style]) .go {
     const [t, s0, ic] = EJ[m],
       s = s0,
       av = medias(m) ? 'A medias' : m === 'reto' && reA() ? `${RE[reA().id].t}, paso ${reN(reA().id) + 1} de 8` : '';
-    return `<button class="tar${m === 'sos' ? ' roja' : ex}" data-ex="${m}"><i>${svg(ic, 22)}</i><span><b>${t}</b><small>${s}</small>${av ? `<em>${av}</em>` : ''}</span></button>`;
+    return `<button class="tar${ex}" data-ex="${m}"><i>${svg(ic, 22)}</i><span><b>${t}</b><small>${s}</small>${av ? `<em>${av}</em>` : ''}</span></button>`;
   };
   const panel = () =>
     `<div class="panel">${['diario', 'proc', 'prac', 'calma'].map(m => tarjE(m)).join('')}${tarjE('reto', ' ancha')}</div>${[
@@ -6340,7 +6320,7 @@ footer:not([style]) .go {
       .map(m => `<button class="alt" data-ex="${m}" style="min-height:50px;margin-bottom:8px">Seguir con ${EJ[m][0]}</button>`)
       .join(
         ''
-      )}<div class="dos" style="margin:0 0 12px"><button class="alt" data-v="buz">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button><button class="alt" data-tod aria-expanded="${!!S.tod}" aria-controls="mas">${S.tod ? 'Ver menos' : 'Todos'}</button></div>${S.tod ? `<div id="mas">${resto()}</div>` : ''}${portB()}<div class="panel">${tarjE('sos')}</div>`;
+      )}${portB()}<div class="dos" style="margin:0 0 12px"><button class="alt" data-v="buz">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button><button class="alt" data-tod aria-expanded="${!!S.tod}" aria-controls="mas">${S.tod ? 'Ver menos' : 'Todos'}</button></div>${S.tod ? `<div id="mas">${resto()}</div>` : ''}`;
   // Básicos en Inicio: plegados enseñan cuántos llevo; al tocar se abren ahí mismo
   // El que toca según la hora, si aún no lo he marcado
   const tocaB = () => {
@@ -6868,7 +6848,7 @@ footer:not([style]) .go {
       ['home', 'Inicio', '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/>']
     ]
       .map(([v, t, d]) => `<button data-v="${v}" ${S.v === v ? 'aria-current="page"' : ''}>${svg(d)}${t}</button>`)
-      .join('')}</nav>`;
+      .join('<button class="urg" data-ex="sos">Emergencia</button>')}</nav>`;
   let donde = '';
   const crece = t => {
     t.style.height = 'auto';
@@ -7001,7 +6981,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 289</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 290</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
