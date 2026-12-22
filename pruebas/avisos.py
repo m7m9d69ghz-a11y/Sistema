@@ -1,4 +1,16 @@
-exec(open('pruebas/fin7.py').read().split("    s()\n")[0].split("try:\n")[0])
+from playwright.sync_api import sync_playwright
+from PIL import Image
+import json,subprocess,time
+srv=subprocess.Popen(['python3','-m','http.server','8123','-d','.'],stdout=-3,stderr=-3);time.sleep(1)
+U='http://localhost:8123/index.html'; nube={}
+def sb(r):
+    q=r.request
+    if '/auth/' in q.url: return r.fulfill(json={'access_token':'a','refresh_token':'r2','expires_in':3600,'user':{'id':'u','email':'x'}})
+    if q.method=='POST':
+        for x in json.loads(q.post_data): nube[x['id']]=x
+        return r.fulfill(status=201,body='')
+    if q.method=='DELETE': return r.fulfill(status=204,body='')
+    return r.fulfill(json=[{'id':k,'data':v['data'],'upd':v['upd']} for k,v in nube.items()])
 ERR=[]
 borr=[]
 def sb2(r):
