@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v288"><title>Kairós</title>
+<meta name="sysver" content="v289"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -610,6 +610,61 @@ input[type='range'] {
 }
 .gru:first-child {
   margin-top: 0;
+}
+.portb {
+  padding: 0;
+  margin-bottom: 12px;
+}
+.portb > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.portb {
+  scroll-margin-bottom: 12px;
+}
+.portb > button > span:first-child {
+  flex: 1;
+}
+.portb small {
+  display: block;
+  color: var(--mut);
+  font-size: 14px;
+}
+.portb .basf {
+  padding: 0 16px 16px;
+}
+.portb .pieb {
+  padding: 0 16px 16px;
+}
+.portb .basf {
+  margin-bottom: 0;
+}
+.portb .cu {
+  color: var(--mut);
+  font-size: 14px;
+  margin-left: 4px;
+}
+.punt {
+  display: flex;
+  gap: 5px;
+}
+.punt i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.punt i.si {
+  background: var(--ok);
 }
 #mas {
   overflow: hidden;
@@ -5135,8 +5190,8 @@ footer:not([style]) .go {
       '<path d="M5 20V7a3 3 0 0 1 6 0M8 8h6M9 12v.01M12 12v.01M9 15.500v.01M13 15.500v.01M11 19v.01M15 19v.01"/>'
     ],
     listo: [
-      'Mañana listo',
-      'Ropa limpia fuera y lo que necesito, a mano',
+      'Preparar mañana',
+      'La ropa limpia y lo que necesite, a mano',
       '<path d="M8.500 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4.500-3a3.500 3.500 0 0 1-7 0z"/>'
     ],
     paron: ['Parón', 'Diez minutos sin hacer nada al llegar', '<path d="M9 5v14M15 5v14"/>']
@@ -6285,7 +6340,31 @@ footer:not([style]) .go {
       .map(m => `<button class="alt" data-ex="${m}" style="min-height:50px;margin-bottom:8px">Seguir con ${EJ[m][0]}</button>`)
       .join(
         ''
-      )}<div class="dos" style="margin:0 0 12px"><button class="alt" data-v="buz">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button><button class="alt" data-tod aria-expanded="${!!S.tod}" aria-controls="mas">${S.tod ? 'Ver menos' : 'Todos'}</button></div>${S.tod ? `<div id="mas">${resto()}</div>` : ''}<div class="panel">${tarjE('sos')}</div>`;
+      )}<div class="dos" style="margin:0 0 12px"><button class="alt" data-v="buz">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button><button class="alt" data-tod aria-expanded="${!!S.tod}" aria-controls="mas">${S.tod ? 'Ver menos' : 'Todos'}</button></div>${S.tod ? `<div id="mas">${resto()}</div>` : ''}${portB()}<div class="panel">${tarjE('sos')}</div>`;
+  // Básicos en Inicio: plegados enseñan cuántos llevo; al tocar se abren ahí mismo
+  // El que toca según la hora, si aún no lo he marcado
+  const tocaB = () => {
+    const t = new Date().getHours(),
+      l =
+        t >= 5 && t < 11
+          ? ['comer', 'ducha', 'mover']
+          : t >= 11 && t < 17
+            ? ['comer', 'mover', 'paron']
+            : t >= 17 && t < 21
+              ? ['paron', 'ducha', 'mover', 'comer']
+              : ['listo', 'ducha', 'comer'];
+    return l.find(x => !bas()[x]);
+  };
+  const portB = () =>
+    `<div class="box bas portb"><button data-bab aria-expanded="${!!S.bab}" aria-controls="basi"><span><b>Mis básicos</b> <span class="cu">${nB(dia())} de 6</span><small>${nB(dia()) === 6 ? 'Los seis de hoy' : tocaB() ? `Ahora: ${min(BA[tocaB()][0])}` : 'Toca para marcarlos'}</small></span><span class="punt" aria-hidden="true">${Object.keys(BA)
+      .map(x => `<i class="${bas()[x] ? 'si' : ''}"></i>`)
+      .join('')}</span>${svg(S.bab ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', 20)}</button>${
+      S.bab
+        ? `<div class="basf" id="basi">${Object.entries(BA)
+            .map(([id, [t, , ic]]) => `<button data-ba="${id}" aria-pressed="${!!bas()[id]}"><i>${svg(ic, 22)}</i>${t}</button>`)
+            .join('')}</div><p class="lab pieb">${nB(dia()) === 6 ? 'Se nota en todo lo demás.' : tocaB() ? `<b>${BA[tocaB()][0]}.</b> ${BA[tocaB()][1]}.` : 'El mínimo también cuenta.'}</p>`
+        : ''
+    }</div>`;
   // Lo que se lee antes de empezar: para qué sirve, cuándo usarlo, qué se hace y cuánto dura
   const INF = {
     diario: [
@@ -6922,13 +7001,18 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 288</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 289</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
     app.querySelectorAll('textarea').forEach(crece);
     apaga();
     if (y0) app.querySelector('main').scrollTop = y0;
+    if (desplB) {
+      desplB = false;
+      const q = app.querySelector('.portb');
+      if (q) q.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+    }
     if (despl) {
       despl = false;
       const q = app.querySelector('#mas');
@@ -6976,7 +7060,8 @@ footer:not([style]) .go {
     f();
     tic = setInterval(f, 1000);
   }
-  let despl = false;
+  let despl = false,
+    desplB = false;
   let prev = 'home',
     AY = 'home',
     PILA = [],
@@ -6986,6 +7071,7 @@ footer:not([style]) .go {
   const foto = () => ({
     v: S.v,
     tod: S.tod,
+    bab: S.bab,
     ver: S.ver,
     gm: S.gm,
     el: S.el,
@@ -7292,6 +7378,9 @@ footer:not([style]) .go {
         return;
       }
       paso1(may(w));
+    } else if ('bab' in d) {
+      S.bab = !S.bab;
+      desplB = S.bab;
     } else if ('tod' in d) {
       S.tod = !S.tod;
       despl = S.tod;
