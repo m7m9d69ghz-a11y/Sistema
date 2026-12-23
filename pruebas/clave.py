@@ -26,11 +26,11 @@ try:
     def s(x,q=None):
         if q: g.evaluate("q=>document.querySelector(q).scrollIntoView({block:'center'})",q)
         g.wait_for_timeout(300);g.screenshot(path=f'pruebas/K{x}.png')
-    c('.rueda');s('ajustes','#ck');c('[data-iaon]');w();ok('interruptor pide clave','Pega aquí debajo' in t())
+    c('[data-v=aj]');s('ajustes','#ck');c('[data-iaon]');w();ok('interruptor pide clave','Pega aquí debajo' in t())
     g.fill('#ck','hola');c('[data-iak]');ok('rechaza lo que no es clave','No parece' in t() and not LL)
     M['v']=401;g.fill('#ck',K);c('[data-iak]');w();ok('clave mala no se guarda','no es válida' in t() and not g.evaluate("localStorage['sys.ck']"))
     M['v']=400;c('[data-iak]');w();ok('sin saldo','no tiene saldo' in t())
-    M['v']=200;g.reload();c('.rueda');c('[data-iaon]') ;w();ok('activa al recuperar saldo',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-iaq]');ok('quitar',not g.evaluate("localStorage['sys.ck']") and g.get_attribute('[data-iaon]','aria-checked')=='false')
+    M['v']=200;g.reload();c('[data-v=aj]');c('[data-iaon]') ;w();ok('activa al recuperar saldo',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-iaq]');ok('quitar',not g.evaluate("localStorage['sys.ck']") and g.get_attribute('[data-iaon]','aria-checked')=='false')
     g.fill('#ck',' '+K+' ');c('[data-iak]');w();s('activa','[data-iaq]');ok('activa','acaba en zz9q' in t().lower() and K not in g.content() and g.get_attribute('[data-iaon]','aria-checked')=='true')
     h=LL[-1][0];ok('cabeceras',h.get('x-api-key')==K and h.get('anthropic-dangerous-direct-browser-access')=='true' and h.get('anthropic-version'))
     # la clave no viaja a la nube

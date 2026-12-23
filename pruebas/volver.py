@@ -39,7 +39,7 @@ try:
     if abs(top()-y)>2: print('FALLO posicion historial',top(),y); mal+=1
     g.evaluate("document.querySelectorAll('.row')[3].click()");c('[data-corr]');c('[data-next]');A();A();ok('corregir>dia',t(),'Diario de las');A();ok('>historial',t(),'Historial')
     c('[data-v=inf]');A();ok('informe',t(),'Historial');c('[data-pr] >> nth=0');A();ok('practicarlo>historial',t(),'Historial')
-    c('.rueda');c('[data-v=av]');A();ok('avisos>ajustes',t(),'Ajustes');A();ok('ajustes>historial',t(),'Historial');c('nav [data-v=home]');c('.rueda');A();ok('ajustes>inicio',t(),'Kairós')
+    c('[data-v=aj]');c('[data-v=av]');A();ok('avisos>ajustes',t(),'Ajustes');A();ok('ajustes>historial',t(),'Historial');c('nav [data-v=home]');c('[data-v=aj]');A();ok('ajustes>inicio',t(),'Kairós')
     # ayuda desde el buzon tras dejar otro ejercicio
     c('[data-v=buz]');g.fill('#buz','a veces quiero morir');c('[data-bza]');c('[data-vuelvo]');ok('ayuda>buzon',t(),'Buzón');A()
     # deslizar

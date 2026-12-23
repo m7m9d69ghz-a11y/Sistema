@@ -54,7 +54,7 @@ try:
     print(t()[:300], g.inner_text('.falta')) if not vio else s('pend');ok('diario pregunta',vio);c('[data-next]');ok('no avanza vacio','¿Lo has dicho?' in t());c('main button:has-text("Sí, y fue bien")');c('[data-next]');ok('avanza','¿Lo has dicho?' not in t())
     # Claude
     g.evaluate("()=>{localStorage['sys.sbcfg']=JSON.stringify({url:'https://x.supabase.co',key:'k'});localStorage['sys.sb']=JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Date.now()/1000+9e5,exp:Date.now()+9e8,user:{id:'u'}})}")
-    g.goto('http://localhost:8131/index.html');c('.rueda');c('[data-iaon]');g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-iaon]').scrollIntoView({block:'center'})");s('aj');ok('activado',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-atras]')
+    g.goto('http://localhost:8131/index.html');c('[data-v=aj]');c('[data-iaon]');g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-iaon]').scrollIntoView({block:'center'})");s('aj');ok('activado',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-atras]')
     g.wait_for_timeout(5)
     c('[data-ex=eco]');c('footer [data-como=nuevo]');c('[data-co^="Que me"]');RESP['v']='Aquí: {"ideas":["Llegó tarde y <b>no</b> avisó","Otra idea","Me quiero morir","Una más"]}';c('[data-iap]');g.wait_for_timeout(600);s('ia');x=t();ok('ideas','<b>no</b>' in x and 'Otra idea' in x);ok('filtra riesgo','morir' not in x);c('.ejm >> nth=1');ok('rellena',g.input_value('#ch')=='Otra idea')
     RESP['v']=500;c('[data-iap]');g.wait_for_timeout(500);ok('error suave','Ahora no puede' in t())

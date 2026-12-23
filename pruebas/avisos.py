@@ -29,7 +29,7 @@ try:
     g.goto(U); g.evaluate("()=>{localStorage.setItem('sys.sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k'}));localStorage.setItem('sys.sb',JSON.stringify({at:'o',rt:'r',exp:0,uid:'u'}))}"); g.reload()
     def s():
         global n; g.wait_for_timeout(100); g.screenshot(path=f'pruebas/v{n}.png'); n+=1
-    s(); g.click('.rueda'); s(); g.click('[data-v=av]'); s(); g.click('[data-avon]'); g.wait_for_timeout(1200); print('estado',g.inner_text('main .box >> nth=0')); s()
+    s(); g.click('[data-v=aj]'); s(); g.click('[data-v=av]'); s(); g.click('[data-avon]'); g.wait_for_timeout(1200); print('estado',g.inner_text('main .box >> nth=0')); s()
     A={k:v['data'] for k,v in nube.items() if k.startswith('noche-av')}
     print(len(A),'avisos'); [print(k,A[k]['fecha'],A[k]['hora'],A[k]['text'],'|',A[k].get('lugar')) for k in sorted(A)[:3]]
     g.fill('[data-avh="3"]','00:00'); g.click('[data-avt="120"]'); g.wait_for_timeout(2500)

@@ -70,7 +70,7 @@ with sync_playwright() as p:
     g.click('[data-v=inf]'); g.fill('[data-f=d1]','2026-12-10'); g.screenshot(path='pruebas/ze.png'); im.append('pruebas/ze.png')
     with g.expect_download() as dl: g.click('[data-pdf]')
     dl.value.save_as('pruebas/inf2.pdf')
-    g.click('.ic'); g.click('.rueda'); g.screenshot(path='pruebas/za.png'); im.append('pruebas/za.png')
+    g.click('.ic'); g.click('[data-v=aj]'); g.screenshot(path='pruebas/za.png'); im.append('pruebas/za.png')
     print('errores',er)
     W=7;H=-(-len(im)//W);O=Image.new('RGB',(400*W,770*H),'red')
     for i,f in enumerate(im):O.paste(Image.open(f),(400*(i%W),770*(i//W)))
