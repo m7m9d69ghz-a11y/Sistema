@@ -6,6 +6,7 @@ Desde la carpeta del repositorio, antes de publicar:
 - `python3 pruebas/azar8.py 1`: recorre al azar todos los ejercicios y el diario. "largo" no es un fallo.
 - `python3 pruebas/avisos.py`: avisos, con un servidor simulado.
 - `python3 pruebas/dia.py`: el Diario aprovecha los ejercicios del día.
+- `python3 pruebas/reto.py`: Reto, Alba, Freno, Chequeo y respuestas múltiples.
 - `python3 pruebas/basicos.py`: la tarjeta de básicos en Inicio.
 - `python3 pruebas/nuevo.py`: Arranque, semana, conversaciones pendientes, Claude simulado y Todos.
 

@@ -30,11 +30,11 @@ try:
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']);const n=Date.now();c.l.push({t:n-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});c.l.push({t:n-2*864e5,modo:'proc',v:2,paso:'SECRETO',siento:['Agobio'],seguro:'Sí, o no estoy seguro',extremo:'Quiero dejar de sentir'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.reload();c=g.click;t=lambda:g.inner_text('main');n=0
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
-    s('inicio');c('[data-tod]');s('todos');ok('desplegado',g.locator('#mas .tar').count()==10 and 'Ver menos' in t());c('[data-tod]');ok('plegado',not g.query_selector('#mas'))
+    s('inicio');c('[data-tod]');s('todos');ok('desplegado',g.locator('#mas .tar').count()==9 and 'Ver menos' in t());c('[data-tod]');ok('plegado',not g.query_selector('#mas'))
     ok('pendiente en inicio','Necesito que me avises antes' in t())
     c('[data-tod]');c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
     ok('vuelve desplegado',bool(g.query_selector('#mas')))
-    c('[data-ex=arr]');c('footer [data-como=nuevo]');c('[data-co^="No tengo ganas"]');s('cuerpo');c('[data-co=Ducharme]');c('[data-co="Ya está"]');s('sigo');c('[data-co^="Por hoy"]');ok('final cuerpo','undefined' not in t());print(t()[:160].replace('\n',' / '));g.click('[data-close]') if g.query_selector('[data-close]') else None
+    c('[data-ex=arr]');c('footer [data-como=nuevo]');c('[data-co^="No tengo ganas"]');s('cuerpo');c('[data-cv=Ducharme]');c('[data-cm]');c('[data-co="Ya está"]');s('sigo');c('[data-co^="Por hoy"]');ok('final cuerpo','undefined' not in t());print(t()[:160].replace('\n',' / '));g.click('[data-close]') if g.query_selector('[data-close]') else None
     # semana
     g.goto(g.url);c('nav [data-v=reg]');c('[data-v=sem]');s('sem');ok('semana dura','muy duros' in t());ok('sin boton Claude si va mal',not g.query_selector('[data-iasem]'));c('[data-mia1] >> nth=0');ok('guardada','Guardada en Ensayo' in t());c('[data-semok]');ok('vuelve a historial','Historial' in t())
     # diario pregunta pendiente
