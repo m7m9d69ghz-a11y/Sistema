@@ -11,7 +11,7 @@ N[k]={upd:Date.now()-i*864e5,n:Math.max(1,Math.min(9,Math.round(7-i*.07+2*Math.s
 if(i%4==0)l.push({t:Date.now()-i*864e5,modo:i%8?'proc':'prac',v:2,paso:'algo',tema:'El trabajo',siento:['Agobio'],fin:i%8?'Mejor':undefined,p:'x'})}
 l.push({t:Date.now()-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});localStorage.setItem('dia.noches',JSON.stringify(N));localStorage.setItem('dia.calmas',JSON.stringify({upd:1,l}))}"""
 with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome'); g=c.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)"); g.set_default_timeout(3000); er=[]
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome'); g=c.new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)"); g.set_default_timeout(3000); er=[]
     g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:400]))
     g.goto(U)
     # recorrido al azar de todos los pasos

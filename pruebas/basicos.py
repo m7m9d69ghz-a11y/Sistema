@@ -10,7 +10,7 @@ import subprocess,time,atexit
 srv=subprocess.Popen(['python3','-m','http.server','8137','-d','.'],stdout=-3,stderr=-3);atexit.register(srv.kill);time.sleep(1)
 with sync_playwright() as p:
     for tema in ['light','dark']:
-        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
+        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
         g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
         g.goto('http://localhost:8137/index.html');t=lambda:g.inner_text('main')
         f=lambda n:F and g.screenshot(path=f'{F}/B{tema}{n}.png')

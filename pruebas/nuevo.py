@@ -23,14 +23,14 @@ def ruta(r):
     return r.fulfill(status=200,json=[],headers=H)
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
     cx.route('**/x.supabase.co/**',ruta)
     g.goto('http://localhost:8131/index.html');g.evaluate(seed)
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']);const n=Date.now();c.l.push({t:n-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});const w=new Date(n-18e6);w.setHours(12,0,0,0);w.setDate(w.getDate()-w.getDay());c.l.push({t:+w,modo:'proc',v:2,paso:'SECRETO',siento:['Agobio'],seguro:'Sí, o no estoy seguro',extremo:'Quiero dejar de sentir'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.reload();c=g.click;t=lambda:g.inner_text('main');n=0
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
-    s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==15);c('[data-cat="1"]');ok('se pliega',g.locator('.cat .tar').count()==9 and 'Calma, Freno' in t());c('[data-cat="1"]')
+    s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==15)
     ok('pendiente en inicio','Necesito que me avises antes' in t())
     g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
     ok('sigue abierta',g.locator('.cat .tar').count()==15)

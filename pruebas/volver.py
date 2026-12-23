@@ -9,7 +9,7 @@ def ok(n,x,y):
     if y not in x: mal+=1; print('FALLO',n,'| esperaba',y,'| hay',x[:70].replace('\n',' / '))
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();g=b.new_context(viewport={'width':390,'height':700},service_workers='block',locale='es-ES').new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000);e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:400]))
+    b=p.chromium.launch();g=b.new_context(viewport={'width':390,'height':700},service_workers='block',locale='es-ES').new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000);e=[];g.on('pageerror',lambda x:e.append(str(x)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:400]))
     U='http://localhost:8130/index.html';g.goto(U);g.evaluate(seed);g.reload()
     t=lambda:g.inner_text('main');A=lambda:g.click('.top .ic');T=lambda:g.wait_for_timeout(5);c=g.click
     top=lambda:g.evaluate("document.querySelector('main').scrollTop")

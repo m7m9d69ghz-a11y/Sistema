@@ -23,7 +23,7 @@ def sb2(r):
     return sb(r)
 try:
   with sync_playwright() as p:
-    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':1250},locale='es-ES',timezone_id='Europe/Rome',service_workers='block'); g=c.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)"); g.set_default_timeout(5000); er=[]; n=0
+    b=p.chromium.launch(); c=b.new_context(viewport={'width':390,'height':1250},locale='es-ES',timezone_id='Europe/Rome',service_workers='block'); g=c.new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)"); g.set_default_timeout(5000); er=[]; n=0
     g.on('pageerror',lambda e:er.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:400])); c.route('https://x.supabase.co/**',sb2)
     g.add_init_script("""Object.defineProperty(window,'Notification',{value:{requestPermission:async()=>'granted'}});window.PushManager=window.PushManager||function(){};Object.defineProperty(navigator,'serviceWorker',{value:{controller:null,register:async()=>{},addEventListener(){},ready:Promise.resolve({pushManager:{getSubscription:async()=>null,subscribe:async()=>({endpoint:'https://e/1',toJSON:()=>({endpoint:'https://e/1',keys:{}})})}})}})""")
     g.goto(U); g.evaluate("()=>{localStorage.setItem('sys.sbcfg',JSON.stringify({url:'https://x.supabase.co',key:'k'}));localStorage.setItem('sys.sb',JSON.stringify({at:'o',rt:'r',exp:0,uid:'u'}))}"); g.reload()

@@ -9,7 +9,7 @@ def ok(n,c):
 import subprocess,time,atexit
 srv=subprocess.Popen(['python3','-m','http.server','8135','-d','.'],stdout=-3,stderr=-3);atexit.register(srv.kill);time.sleep(1)
 with sync_playwright() as p:
-    g=p.chromium.launch().new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome',service_workers='block').new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.set_default_timeout(3000)
+    g=p.chromium.launch().new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome',service_workers='block').new_page();g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)[:300]));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
     U='http://localhost:8135/index.html';c=g.click;t=lambda:g.inner_text('main')
     def f(x): F and g.screenshot(path=f'{F}/S{x}.png')
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     R1=dict(modo='arr',tarea='Llamar al banco',fin='Igual')
     ini([dict(R1,h=60),dict(R1,h=30)],{'dn':['No la he tocado',None]});ab('arr');co('No la he');f('decide');ok('a la segunda, decide','Decide de verdad' in t());co('Soltarla');co('Mejor');fin();ini([dict(R1,h=30,est2='Soltada')]);ab('arr');ok('soltada no vuelve','¿Cuál es tu caso?' in t())
     # objetivo
-    ini([dict(modo='lim',h=3,frase='x')]);ok('propone objetivo','Elige un objetivo' in t());f('ini1');c('[data-v=obj]');f('obj1');c('[data-obj=antes]');f('obj2');c('[data-obn="2"]');ok('semana','Semana 1: a medias' in t());c('[data-atras]');f('ini2');ok('en Inicio','Decir lo que siento antes' in t() and 'Entrenarlo con' in t());c('main .box .alt[data-ex]');ok('abre el que toca','Ensayo' in t() or 'Paces' in t())
+    ini([dict(modo='lim',h=3,frase='x')]);ok('objetivo escondido','Mi objetivo' in t() and 'Elige un objetivo' not in t());f('ini1');c('[data-v=obj]');f('obj1');c('[data-obj=antes]');f('obj2');c('[data-obn="2"]');ok('semana','Semana 1: a medias' in t());c('[data-atras]');f('ini2');ok('no sale en Inicio','Decir lo que siento antes' not in t());c('[data-v=obj]');ok('se ve dentro','Decir lo que siento antes' in t())
     # foco
     ini();ab('foco');f('fc1');co('Con los sonidos');ok('un minuto','0:5' in t() or '1:00' in t());f('fc2');co('Ya está');co('Muchas');ok('volver cuenta','repetición bien hecha' in t());cv('Cosas pendientes');ok('manda a Plan','Plan está para eso' in t());co('Al empezar');co('Mejor');fin();ok('foco guardado',ult()['fcV']=='Al empezar una tarea' and 'fcR' not in ult())
     ini([dict(modo='foco',fcV='Al comer',h=30+i) for i in range(5)]);ab('foco');ok('seguimiento','¿Te acordaste?' in t());co('Sí, y fue');cv('Lo dije corto');ok('sube a tres','3 minutos' in t());co('Caminando');co('Me ha');ok('si agobia, cambia','ojos abiertos' in t())
@@ -106,10 +106,10 @@ with sync_playwright() as p:
         n+=1;c('main [data-co^=Seguir]') if g.query_selector('main [data-co^=Seguir]') else c('footer .go')
     co('Con mi pareja');co('Mejor');fin();ok('escuchar guardado','Pues busca' in ult()['oH'] and 'oN' not in ult())
     # todos los objetivos
-    ini();c('[data-v=obj]');f('ob0');c('[data-obj=todos]');f('ob1');ok('rota','Las próximas semanas' in t());c('[data-atras]');ok('esta semana','Todos mis objetivos. Esta semana' in t())
-    a=g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.obj.f-=8*864e5;localStorage['dia.ajustes']=JSON.stringify(a);return 1}");g.goto(U);ok('a la semana cambia','Parar antes de actuar' in t() and 'undefined' not in t())
+    ini();c('[data-v=obj]');f('ob0');c('[data-obj=todos]');f('ob1');ok('rota','Las próximas semanas' in t());ok('esta semana','Todos mis objetivos. Esta semana' in t())
+    a=g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.obj.f-=8*864e5;localStorage['dia.ajustes']=JSON.stringify(a);return 1}");g.goto(U);c('[data-v=obj]');ok('a la semana cambia','Parar antes de actuar' in t() and 'undefined' not in t())
     # inicio
-    g.evaluate("localStorage.clear()");g.add_init_script("localStorage.removeItem('dia.cats')");g.goto(U);f('ini301');ok('solo cada día abierta',g.locator('.cat .tar').count()==3);c('[data-cat="3"]');g.wait_for_timeout(500);f('cat');ok('abre crecer','Foco' in t() and bool(g.query_selector('.tar[data-ex=foco]')));g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'")
+    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==15 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
     # alba por niveles
     A0=dict(modo='alba',wAng='Mi casa',wGra='x',comp='Cenar sin móvil',wCu='Cenando',wFr='Una cosa cada vez',fin='Mejor')
     def al():

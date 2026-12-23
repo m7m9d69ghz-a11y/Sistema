@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v303"><title>Kairós</title>
+<meta name="sysver" content="v304"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -1224,10 +1224,19 @@ footer:not([style]) .go {
 .dos .alt {
   margin: 0 !important;
 }
+.cuy {
+  margin: 14px 0 10px auto;
+  width: fit-content;
+  max-width: 88%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--soft);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 12px;
+}
 .cat { margin-bottom: 8px; }
-.cat > button[data-cat] { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; min-height: 56px; padding: 10px 4px; background: none; }
-.cat > button[data-cat] b { font-size: 18px; }
-.cat > button[data-cat] small { display: block; color: var(--mut); font-size: 14px; margin-top: 2px; }
+.cat h2 { font-size: 18px; margin: 18px 4px 10px; }
 </style>
 </head>
 <body>
@@ -3395,12 +3404,6 @@ footer:not([style]) .go {
     if (o.id !== 'todos') return OBJ[o.id] ? o : null;
     const l = obVuelta();
     return { ...o, id: l[Math.floor((Date.now() - o.f) / 6048e5) % l.length], todos: 1 };
-  };
-  const obToca = () => {
-    const o = obA();
-    if (!o) return '';
-    const u = m => Math.max(0, ...C.l.filter(x => x.modo === m).map(x => x.t));
-    return [...OBJ[o.id][1]].sort((a, b) => u(a) - u(b))[0];
   };
   const obSem = () => Math.floor((Date.now() - obA().f) / 6048e5);
   // Cada paso: di (textos; el último es la pregunta), op (un botón), va (varias), tx (escribir), ej (ejemplos), pq (por qué ayuda), re (respirar), caja, k (dónde se guarda), a (siguiente)
@@ -7588,9 +7591,9 @@ footer:not([style]) .go {
               : ''
           }`;
         }),
-      Object.keys(EJ).some(q => q !== 'med' && !U.m[q]) &&
+      Object.keys(EJ).some(q => q !== 'med' && q !== 'cue' && !U.m[q]) &&
         `Sin usar desde el ${F(U.d)}: ${Object.keys(EJ)
-          .filter(q => q !== 'med' && !U.m[q])
+          .filter(q => q !== 'med' && q !== 'cue' && !U.m[q])
           .map(q => EJ[q][0])
           .join(', ')}`,
       `Inteligencia: ${P.ia ? 'activa' : 'no activa'}. Avisos: ${
@@ -7827,6 +7830,8 @@ footer:not([style]) .go {
     ['wPor', 'Por qué fue posible'],
     ['wVer', 'El pensamiento de ayer'],
     ['wGate', 'Qué necesitaba esa mañana'],
+    ['cuR', 'Lo que me respondió'],
+    ['cuH', 'Qué me propuso'],
     ['kN', 'Ejercicio'],
     ['fcQue', 'Con qué entrené'],
     ['fcVeces', 'Cuántas veces me fui'],
@@ -8860,7 +8865,7 @@ footer:not([style]) .go {
     const e = EJ[x.modo === 'sos' && x.paso ? 'sos' : x.modo] || EJ.proc;
     return `${e[0]} (${e[1].toLowerCase()})`;
   };
-  const proces = l => l.filter(x => !['prac', 'pulso', 'lleg', 'reto', 'alba', 'fre', 'foco', 'plan', 'med'].includes(x.modo));
+  const proces = l => l.filter(x => !['prac', 'pulso', 'lleg', 'reto', 'alba', 'fre', 'foco', 'plan', 'med', 'cue'].includes(x.modo));
   const an = l => l.map(([t, d]) => `<div class="an"><p class="lab">${t}</p><p>${esc(d)}</p></div>`).join('');
   const resumen = D => {
     const L = lista().filter(k => D.includes(DD(k))),
@@ -9614,7 +9619,7 @@ footer:not([style]) .go {
       '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2"/>'
     ],
     lleg: ['Calma al llegar', 'Descargo el día antes de entrar en casa', '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'],
-    pulso: ['Chequeo', 'Miro cómo estoy y qué me conviene', '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>'],
+    pulso: ['Chequeo', 'Cuento qué me pasa y me orienta', '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>'],
     alba: [
       'Alba',
       'Entreno cómo miro el día',
@@ -9638,6 +9643,7 @@ footer:not([style]) .go {
       'Vacío la cabeza y elijo tres cosas',
       '<path d="M10 6h10M10 12h10M10 18h10M4 6l1.200 1.200L7.500 5M4 12l1.200 1.200 2.300-2.200M4 18l1.200 1.200 2.300-2.200"/>'
     ],
+    cue: ['Cuéntame', 'Digo qué me pasa y me orienta', '<path d="M4 5h16v11h-9l-4 4v-4H4zM8.500 9h7M8.500 12h4"/>'],
     med: [
       'A medida',
       'El ejercicio que la app ha hecho para mí',
@@ -9668,6 +9674,11 @@ footer:not([style]) .go {
   };
   // Abre un ejercicio: si está a medias, pregunta si seguir o empezar de nuevo
   const abre = (m, como, dir) => {
+    if (m === 'cue') {
+      if (!CU || (CU.m.length && Date.now() - CU.t > 432e5)) cuNueva();
+      S.v = 'cue';
+      return;
+    }
     if (m === 'med' && !P.med) return;
     if (!dir && como === undefined && (m === 'proc' || m === 'calma')) {
       S.gm = m;
@@ -9761,8 +9772,6 @@ footer:not([style]) .go {
     ['Con alguien', ['lim', 'tes']],
     ['Para crecer', ['foco', 'reto', 'prac', 'arr', 'med']]
   ];
-  // Qué categorías tengo abiertas. Al principio, solo la de cada día
-  const cats = () => get('dia.cats', [0]);
   const tarjE = (m, ex = '') => {
     const [t, s0, ic] = EJ[m],
       s = s0,
@@ -9770,17 +9779,12 @@ footer:not([style]) .go {
         ? 'A medias'
         : m === 'reto' && reA()
           ? RE[reA().id].t
-          : m === 'arr' && zPend('arr')
-            ? 'Sigues con: ' + min(zPend('arr').v.slice(0, 40))
-            : '';
+          : m === 'med' && !C.l.some(x => x.modo === 'med' && x.t > P.med.f)
+            ? 'Nuevo: ' + min(P.med.n)
+            : m === 'arr' && zPend('arr')
+              ? 'Sigues con: ' + min(zPend('arr').v.slice(0, 40))
+              : '';
     return `<button class="tar${ex}" data-ex="${m}"><i>${svg(ic, 22)}</i><span><b>${t}</b><small>${s}</small>${av ? `<em>${av}</em>` : ''}</span></button>`;
-  };
-  const portO = () => {
-    const o = obA();
-    if (!o)
-      return '<button class="box" data-v="obj" style="width:100%;text-align:left"><p class="big">Elige un objetivo para este mes</p><p class="lab">Uno solo. O todos, de uno en uno</p></button>';
-    const m = obToca();
-    return `<div class="box"><button data-v="obj" style="width:100%;text-align:left;padding:0;background:none"><p class="lab">${o.todos ? 'Todos mis objetivos. Esta semana' : 'Mi objetivo'}${o.todos ? '' : obSem() > 3 ? ', ya ha pasado un mes' : `, semana ${obSem() + 1} de 4`}</p><p class="big">${OBJ[o.id][0]}</p></button><button class="alt" data-ex="${m}" style="margin-top:10px">Entrenarlo con ${EJ[m][0]}</button></div>`;
   };
   const vistaObj = () => {
     const o = obA(),
@@ -9796,43 +9800,19 @@ footer:not([style]) .go {
     const l = C.l.filter(x => x.t >= o.f && OBJ[o.id][1].includes(x.modo)),
       si = l.filter(hechoOk).length,
       nt = ['Nada', 'Poco', 'A medias', 'Bastante', 'Mucho'];
-    return `${cab}<h2 style="margin-top:0">${OBJ[o.id][0]}</h2><p class="sub">${OBJ[o.id][2]}</p>
+    return `${cab}${o.todos ? '<p class="lab">Todos mis objetivos. Esta semana</p>' : ''}<h2 style="margin-top:0">${OBJ[o.id][0]}</h2><p class="sub">${OBJ[o.id][2]}</p>
  <div class="box"><p class="lab">Desde el ${new Date(o.f).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</p><p class="big">${l.length} ${l.length === 1 ? 'entrenamiento' : 'entrenamientos'}</p><p class="lab">${si ? `${si} ${si === 1 ? 'vez lo has hecho' : 'veces lo has hecho'} en la vida real, que es lo que cuenta` : 'Cuando lo hagas en la vida real, el ejercicio te preguntará y lo verás aquí'}</p></div>
  <div class="box"><p class="big">Esta semana, ¿cuánto lo has conseguido?</p><div class="chips" style="margin-top:10px">${nt.map((x, i) => `<button class="chip" data-obn="${i}" aria-pressed="${(o.r || []).some(y => y.s === obSem() && y.v === i)}">${x}</button>`).join('')}</div>${(o.r || []).length ? `<p class="lab" style="margin-top:12px">${o.r.map(y => `Semana ${y.s + 1}: ${nt[y.v].toLowerCase()}`).join('. ')}.</p>` : ''}</div>
  ${o.todos ? `<div class="box"><p class="lab">Las próximas semanas</p>${[1, 2, 3].map(i => `<p style="margin-top:6px">${OBJ[obVuelta()[(obSem() + i) % obVuelta().length]][0]}</p>`).join('')}</div>` : ''}<p class="fam">Lo entrenas con</p>${OBJ[o.id][1].map(m => `<button class="opt" data-ex="${m}"><span>${EJ[m][0]}<small>${EJ[m][1]}</small></span></button>`).join('')}
  <details class="pq" style="margin-top:14px"${!o.todos && obSem() > 3 ? ' open' : ''}><summary>${!o.todos && obSem() > 3 ? 'Ha pasado un mes. Puedes seguir con este o cambiar' : 'Cambiar de objetivo'}</summary><div>${!o.todos && obSem() > 3 ? `<button class="opt" data-obj="${o.id}"><span>Otro mes con el mismo<small>Si aún te cuesta, es buena idea</small></span></button>` : ''}${o.todos ? '' : tod}${lis}</div></details></main>`;
   };
-  const toca = () => {
-    const x = tocaBien();
-    if (x) return x;
-    const m = obToca();
-    return m ? { m, por: 'Hoy ya has hecho lo de cada día. Esto entrena tu objetivo.' } : null;
-  };
-  const cajaToca = () => {
-    const h = cajaHola();
-    if (h) return h;
-    const x = toca();
-    return x
-      ? `<div class="box"><p class="lab">Ahora te toca</p><p class="big">${EJ[x.m][0]}</p><p class="lab">${x.por}</p><button class="go" data-ex="${x.m}" style="margin-top:12px">Empezar</button></div>`
-      : '';
-  };
-  const panel = () => {
-    const ab = cats();
-    return `<div class="panel">${tarjE('pulso', ' ancha')}</div>${GRU.map(([t, l0], i) => {
-      const l = l0.filter(m => m !== 'med' || P.med),
-        s = ab.includes(i);
-      return `<section class="cat"><button data-cat="${i}" aria-expanded="${s}" aria-controls="cat${i}"><span><b>${t}</b>${s ? '' : `<small>${l.map(m => EJ[m][0]).join(', ')}</small>`}</span>${svg(s ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', 20)}</button>${
-        s
-          ? `<div class="panel" id="cat${i}">${l.map((m, j) => tarjE(m, l.length % 2 && j === l.length - 1 ? ' ancha' : '')).join('')}</div>`
-          : l
-              .filter(medias)
-              .map(m => `<button class="alt" data-ex="${m}" style="min-height:50px;margin-bottom:8px">Seguir con ${EJ[m][0]}</button>`)
-              .join('')
-      }</section>`;
+  const panel = () =>
+    `<div class="panel">${tarjE('pulso', ' ancha')}</div>${GRU.map(([t, l0]) => {
+      const l = l0.filter(m => m !== 'med' || P.med);
+      return `<section class="cat"><h2>${t}</h2><div class="panel">${l.map((m, j) => tarjE(m, l.length % 2 && j === l.length - 1 ? ' ancha' : '')).join('')}</div></section>`;
     }).join(
       ''
-    )}${portO()}${P.med && !C.l.some(x => x.modo === 'med' && x.t > P.med.f) ? `<div class="box"><p class="lab">Hecho para ti esta semana</p><p class="big">${esc(P.med.n)}</p><p class="lab">${esc(P.med.w)}</p><button class="alt" data-ex="med" style="margin-top:10px">Empezar</button></div>` : ''}${P.iaP && Date.now() - P.iaP.f < 1296e5 ? `<div class="box"><p class="lab">Para hoy, por lo de ${EJ[P.iaP.m] ? EJ[P.iaP.m][0] : 'antes'}</p><p class="big">${esc(P.iaP.x)}</p><div class="dos"><button class="alt" data-iah="1">Hecho</button><button class="alt" data-iah="0">Quitar</button></div></div>` : ''}${portB()}<button class="alt" data-v="buz" style="margin-bottom:12px">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button>`;
-  };
+    )}${P.iaP && Date.now() - P.iaP.f < 1296e5 ? `<div class="box"><p class="lab">Para hoy, por lo de ${EJ[P.iaP.m] ? EJ[P.iaP.m][0] : 'antes'}</p><p class="big">${esc(P.iaP.x)}</p><div class="dos"><button class="alt" data-iah="1">Hecho</button><button class="alt" data-iah="0">Quitar</button></div></div>` : ''}${portB()}<div class="dos" style="margin:0 0 12px"><button class="alt" data-v="obj">Mi objetivo</button><button class="alt" data-v="buz">Buzón${buz(0).length ? ` (${buz(0).length})` : ''}</button></div>`;
   // Básicos en Inicio: plegados enseñan cuántos llevo; al tocar se abren ahí mismo
   // El que toca según la hora, si aún no lo he marcado
   const tocaB = () => {
@@ -9966,9 +9946,13 @@ footer:not([style]) .go {
       '5 minutos.'
     ],
     pulso: [
-      'Para saber cómo estás de verdad y no tener que adivinar qué ejercicio hacer. Te pregunta y te lleva al que toca.',
+      'Para entender qué te pasa y no tener que adivinar qué ejercicio hacer.',
       'En cualquier momento, estés bien, normal o mal. Si estás bien, te propone el ejercicio que toca a esa hora.',
-      ['Dices cómo estás y qué notas en el cuerpo', 'Miras qué te falta y qué hay detrás', 'Te propone un ejercicio y te dice por qué'],
+      [
+        'Lo cuentas con tus palabras, y te digo cómo lo veo y qué puedes hacer',
+        'O respondes unas preguntas rápidas, si no sabes qué contar',
+        'Sales con un ejercicio y el motivo'
+      ],
       '1 minuto.'
     ],
     alba: [
@@ -10346,7 +10330,9 @@ footer:not([style]) .go {
     }</div>`;
   };
   // Lo que Claude va sabiendo de mí. Lo escribe él, yo lo veo, lo corrijo o lo borro
-  const conoce = () => (P.con && P.con.t ? `Lo que ya sabes de él (escrito por ti y corregido por él):\n${P.con.t}\n` : '');
+  const conoce = () =>
+    (P.cuU && Date.now() - P.cuU.f < 864e5 ? `Hoy te ha contado: <datos>${P.cuU.x}</datos>\n` : '') +
+    (P.con && P.con.t ? `Lo que ya sabes de él (escrito por ti y corregido por él):\n${P.con.t}\n` : '');
   let conYa = 0;
   // Lectura de todo: los números los calcula la app y Claude los interpreta
   async function iaLee(b0) {
@@ -10362,7 +10348,7 @@ footer:not([style]) .go {
         `${conoce()}<datos>\n${q.t.slice(0, 34000)}\n</datos>\nSon sus últimos ${D.length} días con datos${D0.length > 2 ? ` y el resumen de los 30 anteriores` : ''}. Los números ya están calculados y son correctos: úsalos y no calcules otros. Interprétalo como lo haría un terapeuta con mucha experiencia que lo conoce. No repitas lo que ya se lee: conecta datos de sitios distintos. Devuelve {"idea":"la idea más importante, 1 o 2 frases","patrones":["2 a 4 cadenas concretas: qué pasa antes, qué piensa o siente, qué hace y qué le cuesta, con su prueba en los datos (cuántas veces o qué día)"],"mejora":"en qué ha avanzado, con la prueba; si no se ve, dilo sin adornos","ciego":"algo que quizá no está viendo, dicho con cuidado, como posibilidad","duda":"qué no puedes saber con estos datos","paso":"un solo siguiente paso para esta semana, concreto","ej":"id del ejercicio que lo entrena: ${Object.keys(
           EJ
         )
-          .filter(x => x !== 'sos' && x !== 'med')
+          .filter(x => x !== 'sos' && x !== 'med' && x !== 'cue')
           .join(
             ', '
           )}"}. De tú, claro y corto, máximo 40 palabras cada parte. Añade también en el mismo JSON "objetivo":"id del objetivo del mes que más le conviene: ${Object.entries(
@@ -10595,30 +10581,107 @@ footer:not([style]) .go {
       conYa = 0;
     }
   }
-  // Un saludo al día, de alguien que sabe cómo vas
-  let holYa = '';
-  async function iaHola() {
-    if (S.v !== 'home' || !iaVa() || holYa === dia() || (P.hol || {}).k === dia() || C.l.length + lista().length < 3 || semana().mal) return;
-    holYa = dia();
-    const l = C.l.filter(x => x.v === 2 && x.modo !== 'sos' && sano(x)).slice(-5),
-      h = new Date().getHours(),
-      ok = Object.keys(EJ).filter(m => m !== 'sos' && (m !== 'med' || P.med));
+  // Cuéntame: escribo lo que me pasa, me orienta y me lleva al ejercicio
+  let CU = get('dia.cue', null);
+  const cuFin = 4;
+  const guardaCu = () => set('dia.cue', CU);
+  const cuNueva = () => {
+    CU = { t: Date.now(), m: [], b: '' };
+    guardaCu();
+  };
+  const cuReg = o => {
+    const i = C.l.findIndex(x => x.t === CU.t && x.modo === 'cue'),
+      r = { ...(i < 0 ? { t: CU.t, modo: 'cue', v: 2 } : C.l[i]), ...o };
+    C = { upd: Date.now(), l: i < 0 ? [...C.l, r] : C.l.map((x, j) => (j === i ? r : x)) };
+    set('dia.calmas', C);
+    sucio('noche-calmas');
+  };
+  async function iaCue(b) {
+    const q = document.getElementById('cue'),
+      m = document.getElementById('cuem'),
+      w = q.value.trim();
+    if (w.length < 4) {
+      m.textContent = 'Escribe un poco más.';
+      return;
+    }
+    if (RIESGO.test(w)) {
+      AY = 'cue';
+      S.v = 'ayuda';
+      draw();
+      return;
+    }
+    if (!P.ia || !(clk() || nube())) {
+      m.textContent = 'Para responderte hace falta activar la inteligencia, en Ajustes. Mientras tanto, Chequeo te orienta.';
+      return;
+    }
+    const c0 = CU;
+    b.disabled = q.disabled = true;
+    b.textContent = 'Pensando…';
+    m.textContent = '';
     try {
-      const j = await clau(
-        `${conoce()}${obA() ? `Objetivo del mes: ${OBJ[obA().id][0]}.\n` : ''}<datos>\nÚltimos ejercicios:\n${l.map(x => `${tit(x)}, ${hace(x.t)}: ${deT(x).replace(/\n/g, '. ').slice(0, 400)}`).join('\n')}\n${P.iaP ? `Le propusiste: ${P.iaP.x}\n` : ''}Hora: ${h}:00\n</datos>\nAbre la app. Dile algo como lo haría alguien que lo conoce bien: 1 o 2 frases, máximo 32 palabras, de tú, sin saludar con su nombre ni felicitar por usar la app. Que se note que te acuerdas de algo concreto, sin sacar lo más doloroso de golpe. Y elige el ejercicio que más le conviene ahora entre: ${ok.map(m => `${m} (${EJ[m][1]})`).join('; ')}. Por la mañana suele tocar alba y por la noche diario. Devuelve {"texto":"...","ej":"id"}`,
-        250,
-        'claude-sonnet-5-6'
-      );
-      const t = sanea(j.texto, 260);
-      if (!t || j.ayuda) return;
-      ajusta({ hol: { k: dia(), t, m: ok.includes(j.ej) ? j.ej : '' } });
-      if (S.v === 'home') draw();
-    } catch (x) {}
+      const ok = Object.keys(EJ).filter(x => !['sos', 'cue', 'pulso', 'med'].includes(x)),
+        hilo = CU.m.map(x => (x.y ? `Él: ${x.y}` : `Tú: ${[x.e, x.d, x.p, ...(x.h || [])].filter(Boolean).join(' ')}`)).join('\n'),
+        j = await clau(
+          `${conoce()}${obA() ? `Objetivo que trabaja: ${OBJ[obA().id][0]}.\n` : ''}<datos>\n${hilo ? hilo + '\n' : ''}Él: ${w}\n</datos>\nTe cuenta algo que le pasa y quiere que le orientes, como lo haría un buen terapeuta que lo conoce: cercano, claro y sin rodeos, de tú. Primero que note que le entiendes; después, una mirada útil, que puede llevarle la contraria con respeto si hace falta. No des por hecho lo que sienten otros ni les eches la culpa. Si pide algo que no va de esto (salud física, dinero, leyes), dile con quién hablarlo. Devuelve {"entiendo":"1 o 2 frases: qué tiene sentido de lo que siente","debajo":"1 o 2 frases: qué puede haber debajo, como posibilidad","pensar":"una frase más justa que pueda decirse, en primera persona","hacer":["2 o 3 cosas concretas y pequeñas, para hoy o estos días, máximo 22 palabras cada una"],"decir":"si hay algo que hablar con alguien, la frase para decirlo, en primera persona y sin reproche; si no, vacío","ej":"id del ejercicio que más le conviene: ${ok.map(x => `${x} (${EJ[x][1]})`).join('; ')}","porque":"por qué ese, 1 frase","pregunta":"una sola pregunta corta para entenderlo mejor, o vacío"}`,
+          1100,
+          'claude-sonnet-5-6'
+        );
+      if (j.ayuda) {
+        AY = 'cue';
+        S.v = 'ayuda';
+        draw();
+        return;
+      }
+      const r = {
+        e: sanea(j.entiendo, 420),
+        d: sanea(j.debajo, 420),
+        p: sanea(j.pensar, 200),
+        h: lim1(j.hacer, 3, 220).filter(x => sanea(x, 220)),
+        f: sanea(j.decir, 360),
+        j: ok.includes(j.ej) ? j.ej : '',
+        o: sanea(j.porque, 220),
+        q: sanea(j.pregunta, 200)
+      };
+      if (!r.e && !r.h.length) throw new Error('vacio');
+      if (CU !== c0) return;
+      CU = { ...CU, m: [...CU.m, { y: w }, r], b: '' };
+      guardaCu();
+      cuReg({
+        paso: CU.m
+          .filter(x => x.y)
+          .map(x => x.y)
+          .join('\n'),
+        cuR: [r.e, r.d].filter(Boolean).join(' '),
+        justo: r.p ? [r.p] : [],
+        cuH: r.h.join('. ')
+      });
+      ajusta({ cuU: { x: w.slice(0, 400), f: Date.now() } });
+      if (S.v !== 'cue') return;
+      draw();
+      const l = app.querySelectorAll('.cuy');
+      if (l.length) l[l.length - 1].scrollIntoView({ block: 'start' });
+    } catch (x) {
+      b.disabled = q.disabled = false;
+      b.textContent = 'Probar otra vez';
+      m.textContent = claErr(x) || 'Ahora no ha podido. Lo que has escrito sigue aquí.';
+    }
   }
-  const cajaHola = () =>
-    iaVa() && P.hol && P.hol.k === dia() && !P.hol.x
-      ? `<div class="box"><p>${esc(P.hol.t)}</p><div class="dos">${P.hol.m ? `<button class="alt" data-ex="${P.hol.m}">${EJ[P.hol.m][0]}</button>` : ''}<button class="alt" data-holx>Cerrar</button></div></div>`
-      : '';
+  const vistaCue = () => {
+    if (!CU) cuNueva();
+    const n = CU.m.filter(x => x.y).length,
+      u = CU.m[CU.m.length - 1];
+    return `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><h2 style="margin-top:0">${n ? 'Cuéntame' : '¿Qué te pasa?'}</h2>${n ? '' : '<p class="sub">Escríbelo tal cual te venga. Te digo cómo lo veo, qué puedes hacer y qué ejercicio te sirve.</p>'}${CU.m
+      .map(x =>
+        x.y
+          ? `<p class="cuy">${esc(x.y)}</p>`
+          : `<div class="box">${x.e ? `<p>${esc(x.e)}</p>` : ''}${x.d ? `<p style="margin-top:10px">${esc(x.d)}</p>` : ''}${x.p ? `<p class="lab" style="margin-top:14px">Qué pensar</p><p class="big">${esc(x.p)}</p>` : ''}${x.h.length ? `<p class="lab" style="margin-top:14px">Qué hacer</p>${x.h.map(y => `<p style="margin-top:6px">${esc(y)}</p>`).join('')}` : ''}${x.f ? `<p class="lab" style="margin-top:14px">Cómo decirlo</p><p>«${esc(x.f.replace(/^[«"]|[»"]$/g, ''))}»</p>${x === u ? `<button class="alt" data-cuf style="margin-top:10px">${CU.f ? 'Guardado en Inicio' : 'Recordármelo en Inicio'}</button>` : ''}` : ''}${x === u && x.j ? `<p class="lab" style="margin-top:14px">${esc(x.o || 'Para trabajarlo')}</p><button class="go" data-ex="${x.j}" style="margin-top:8px">Hacer ${EJ[x.j][0]}</button>` : ''}</div>`
+      )
+      .join('')}${
+      n >= cuFin
+        ? '<p class="sub" style="margin-top:14px">Ya tienes por dónde empezar. Darle más vueltas aquí no lo resuelve: haz una de las cosas de arriba. Y si te sigue pesando, cuéntaselo a alguien.</p>'
+        : `${u && u.q ? `<p class="fam">${esc(u.q)}</p>` : ''}<textarea id="cue" aria-label="${n ? 'Seguir contando' : 'Qué te pasa'}" placeholder="${n ? 'Seguir contando, si quieres' : 'Ej.: he discutido en el trabajo y no dejo de darle vueltas'}" style="min-height:${n ? 90 : 130}px">${esc(CU.b || '')}</textarea><p class="hint" id="cuem" role="status"></p><button class="${n ? 'alt' : 'go'}" data-cue>${n ? 'Enviar' : 'Contar'}</button>`
+    }${n ? '<button class="txt" data-cun>Contar otra cosa</button>' : '<p class="lab" style="margin-top:12px">No es un psicólogo y puede equivocarse. Si no estás a salvo, toca Emergencia en Inicio.</p>'}</main>`;
+  };
   const vistaCon = () =>
     `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><h2 style="margin-top:0">Lo que la app sabe de ti</h2><p class="sub">Lo va escribiendo con lo que haces en los ejercicios y lo usa para ayudarte mejor. Si algo no es verdad, cámbialo o bórralo: manda lo que pongas tú.</p>${
       P.con && P.con.t
@@ -10976,7 +11039,6 @@ footer:not([style]) .go {
       pantalla();
       iaAuto();
       iaSolo();
-      iaHola();
       iaFondo();
       cae = 0;
     } catch (e) {
@@ -10998,7 +11060,7 @@ footer:not([style]) .go {
     S.i = Math.min(S.i, L.length - 1);
     let h = '';
     if (S.v === 'home') {
-      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${semLista() ? '<button class="box" data-v="sem" style="width:100%;text-align:left"><p class="big">Tu semana está lista</p><p class="lab">Qué ha ido bien, qué ha pesado y una sola cosa para esta</p></button>' : ''}${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${cajaToca()}${cajaPlan()}${[
+      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${semLista() ? '<button class="box" data-v="sem" style="width:100%;text-align:left"><p class="big">Tu semana está lista</p><p class="lab">Qué ha ido bien, qué ha pesado y una sola cosa para esta</p></button>' : ''}${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${cajaPlan()}${[
         compH()
       ]
         .filter(Boolean)
@@ -11030,6 +11092,7 @@ footer:not([style]) .go {
     else if (S.v === 'obj') h = vistaObj();
     else if (S.v === 'con') h = vistaCon();
     else if (S.v === 'lee') h = vistaLee();
+    else if (S.v === 'cue') h = vistaCue();
     else if (S.v === 'opi') h = vistaOpi();
     else if (S.v === 'guia') {
       const [t, s] = EJ[S.gm || 'proc'];
@@ -11039,7 +11102,7 @@ footer:not([style]) .go {
         q = medias(m),
         [t, , ic] = EJ[m],
         [pa, cu, pq, du] = INF[m];
-      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main class="pre"><i class="gi">${svg(ic, 28)}</i><h2 style="margin-bottom:0">${t}</h2><p class="lab" style="font-size:16px;margin-bottom:14px">${EJ[m][1]}</p><p class="lead2">${pa}</p>${fund(m)}<p class="fam">Cuándo usarlo</p><p>${cu}</p><p class="fam">Qué vas a hacer</p><ol>${pq.map(x => `<li>${x}</li>`).join('')}</ol><p class="fam">Cuánto dura</p><p>${du}</p></main><footer style="flex-direction:column">${q ? `<p class="note" style="margin:0 auto;padding:0">Lo dejaste a medias${q.t ? ', ' + hace(q.t) : ''}</p><button class="go" data-ex="${m}" data-como="seguir">Seguir donde lo dejé</button><button class="alt" data-ex="${m}" data-como="nuevo" style="min-height:52px">Empezar de nuevo</button>` : `<button class="go" data-ex="${m}" data-como="nuevo">Empezar</button>`}</footer>`;
+      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main class="pre"><i class="gi">${svg(ic, 28)}</i><h2 style="margin-bottom:0">${t}</h2><p class="lab" style="font-size:16px;margin-bottom:14px">${EJ[m][1]}</p><p class="lead2">${pa}</p>${fund(m)}<p class="fam">Cuándo usarlo</p><p>${cu}</p><p class="fam">Qué vas a hacer</p><ol>${pq.map(x => `<li>${x}</li>`).join('')}</ol><p class="fam">Cuánto dura</p><p>${du}</p></main><footer style="flex-direction:column">${q ? `<p class="note" style="margin:0 auto;padding:0">Lo dejaste a medias${q.t ? ', ' + hace(q.t) : ''}</p><button class="go" data-ex="${m}" data-como="seguir">Seguir donde lo dejé</button><button class="alt" data-ex="${m}" data-como="nuevo" style="min-height:52px">Empezar de nuevo</button>` : m === 'pulso' ? `<button class="go" data-ex="cue">Contarlo con mis palabras</button><button class="alt" data-ex="pulso" data-como="nuevo" style="min-height:52px">Responder preguntas</button>` : `<button class="go" data-ex="${m}" data-como="nuevo">Empezar</button>`}</footer>`;
     } else if (S.v === 'sos') h = charla();
     else if (S.v === 'ayuda')
       h = `<div class="top"><button class="p" data-vuelvo>Volver</button></div><main class="sos"><h2>No me quedo solo con esto</h2><p class="lead">Si pienso en hacerme daño, o creo que puedo hacer daño a alguien, pido ayuda ya.</p><div class="box"><p class="lab">Emergencias, gratis en toda Europa</p><p style="font-size:64px;font-weight:700;line-height:1.1">112</p><a class="go rojo tel" href="tel:112">Llamar al 112</a></div>${gente()
@@ -11101,7 +11164,7 @@ footer:not([style]) .go {
               .map(a => `${NM(a.m)[0]} ${a.h}`)
               .join(', ') || 'Ninguno activo'
           : 'Elige ejercicios y horas'
-      }</p></button><div class="box"><div class="avf"><p class="big" style="flex:1">Inteligencia de la app</p><button class="sw" data-iaon role="switch" aria-checked="${!!P.ia}" aria-label="Inteligencia de la app"></button></div><p class="lab" style="margin-top:8px">Aprende de lo que haces: añade opciones para tu caso, practica conversaciones contigo, te dice lo que ve y sigue tu evolución.</p><p class="lab" style="margin-top:8px">Para hacerlo, lo que escribes en los ejercicios y en el Diario sale de tu móvil hacia la API de Anthropic. Emergencia, nunca. Se paga por uso con tu clave.</p>${P.ia ? `<div class="avf" style="margin-top:12px"><p style="flex:1">Que actúe sola<span class="lab" style="display:block">Si lo quitas, solo actúa cuando tocas un botón</span></p><button class="sw" data-iano role="switch" aria-checked="${!P.iaNo}" aria-label="Que actúe sola"></button></div><button class="alt" data-v="con" style="margin-top:12px">Lo que la app sabe de ti</button>` : ''}<p class="falta" id="iaj" role="status" style="text-align:left;margin-top:6px"></p>${
+      }</p></button><div class="box"><div class="avf"><p class="big" style="flex:1">Inteligencia de la app</p><button class="sw" data-iaon role="switch" aria-checked="${!!P.ia}" aria-label="Inteligencia de la app"></button></div><p class="lab" style="margin-top:8px">Aprende de lo que haces: añade opciones para tu caso, practica conversaciones contigo, te dice lo que ve y sigue tu evolución.</p><p class="lab" style="margin-top:8px">Para hacerlo, lo que escribes en los ejercicios, en Cuéntame y en el Diario sale de tu móvil hacia la API de Anthropic. Emergencia, nunca. Se paga por uso con tu clave.</p>${P.ia ? `<div class="avf" style="margin-top:12px"><p style="flex:1">Que actúe sola<span class="lab" style="display:block">Si lo quitas, solo actúa cuando tocas un botón</span></p><button class="sw" data-iano role="switch" aria-checked="${!P.iaNo}" aria-label="Que actúe sola"></button></div><button class="alt" data-v="con" style="margin-top:12px">Lo que la app sabe de ti</button>` : ''}<p class="falta" id="iaj" role="status" style="text-align:left;margin-top:6px"></p>${
         clk()
           ? `<p class="lab" style="margin-top:10px">Clave guardada en este móvil. Acaba en ${esc(clk().slice(-4))}.</p><button class="alt" data-iaq style="margin-top:8px">Quitar la clave</button>`
           : `<input class="in" id="ck" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Tu clave" placeholder="Pega aquí tu clave (sk-ant-…)" style="margin-top:10px"><button class="alt" data-iak>Guardar y activar</button><p class="lab" style="margin-top:8px">Se queda solo en este móvil. No va a tu nube ni a tus copias. <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color:inherit">Crear una clave</a></p>`
@@ -11124,7 +11187,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 303</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 304</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
@@ -11135,11 +11198,6 @@ footer:not([style]) .go {
       desplB = false;
       const q = app.querySelector('.portb');
       if (q) q.scrollIntoView({ block: 'nearest', behavior: 'auto' });
-    }
-    if (despl) {
-      const q = app.querySelector(`[data-cat="${despl - 1}"]`);
-      despl = 0;
-      if (q) q.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
     }
     if (S.v === 'flow' && !S.edit) borrador();
     if (T) TT[T.modo] = T;
@@ -11185,14 +11243,13 @@ footer:not([style]) .go {
     f();
     tic = setInterval(f, 1000);
   }
-  let despl = 0,
-    desplB = false;
+  let desplB = false;
   let prev = 'home',
     AY = 'home',
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const PANT = ['elige', 'sem', 'home', 'guia', 'buz', 'obj', 'con', 'lee', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
+  const PANT = ['elige', 'sem', 'home', 'guia', 'buz', 'obj', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
     bab: S.bab,
@@ -11426,15 +11483,23 @@ footer:not([style]) .go {
     } else if ('recar' in d) {
       recarga(b);
       return;
-    } else if ('holx' in d) ajusta({ hol: { ...P.hol, x: 1 } });
-    else if ('cond' in d) ajusta({ conN: P.conN ? 0 : 1 });
+    } else if ('cue' in d) {
+      iaCue(b);
+      return;
+    } else if ('cun' in d) cuNueva();
+    else if ('cuf' in d) {
+      const u = CU.m[CU.m.length - 1];
+      CU.f = CU.f ? 0 : 1;
+      guardaCu();
+      cuReg(CU.f ? { frase: u.f.replace(/^[«"]|[»"]$/g, ''), hacer: 'Decirlo hoy' } : { frase: '', hacer: '' });
+    } else if ('cond' in d) ajusta({ conN: P.conN ? 0 : 1 });
     else if ('cong' in d) {
       ajusta({ con: { ...P.con, t: document.getElementById('con').value.trim() } });
       draw();
       const m = document.getElementById('conm');
       if (m) m.textContent = 'Guardado.';
       return;
-    } else if ('conx' in d) ajusta({ con: null, hol: null });
+    } else if ('conx' in d) ajusta({ con: null });
     else if ('cona' in d) {
       const m = document.getElementById('conm');
       if (!iaVa()) {
@@ -11586,11 +11651,6 @@ footer:not([style]) .go {
     } else if ('bab' in d) {
       S.bab = !S.bab;
       desplB = S.bab;
-    } else if (d.cat) {
-      const c = +d.cat,
-        l = cats();
-      if (!l.includes(c)) despl = c + 1;
-      set('dia.cats', l.includes(c) ? l.filter(x => x !== c) : [...l, c]);
     } else if (d.pd) {
       ajusta({ dich: { ...(P.dich || {}), [d.pd]: d.pr2 } });
     } else if (d.rt) {
@@ -11678,6 +11738,10 @@ footer:not([style]) .go {
   app.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'buz') set('dia.buzb', t.value);
+    if (t.id === 'cue' && CU) {
+      CU.b = t.value;
+      guardaCu();
+    }
     if (t.id === 'ch' && T && S.v === 'sos') {
       const c = CH[T.s];
       T.r = { ...T.r, [T.s]: c.pre ? { t: t.value, p: c.pre(T.d) } : t.value };

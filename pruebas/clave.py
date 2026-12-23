@@ -19,7 +19,7 @@ def api(r):
 SB=[]
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome',permissions=['clipboard-read','clipboard-write']);g=cx.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.set_default_timeout(3000)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome',permissions=['clipboard-read','clipboard-write']);g=cx.new_page();g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));cx.route('https://api.anthropic.com/**',api)
     cx.route('**/x.supabase.co/**',lambda r:(SB.append((r.request.url,r.request.post_data or '')),r.fulfill(status=200,json=[],headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'})))
     U='http://localhost:8133/index.html';g.goto(U);g.evaluate(seed);g.reload();c=g.click;t=lambda:g.inner_text('main');w=lambda:g.wait_for_timeout(400)
