@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v296"><title>Kairós</title>
+<meta name="sysver" content="v297"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -3522,8 +3522,24 @@ footer:not([style]) .go {
       a: (d, r, l) => {
         d.siento = [].concat(l || r);
         d.foco = d.siento.find(x => RUTA[x]) || d.siento[0];
-        return d.siento.some(x => RUTA[x]) || /Regular|Bajo|^Mal|^Muy mal/.test(d.nivel) ? 'puCuerpo' : 'puBien';
+        return d.siento.some(x => RUTA[x]) || /Regular|Bajo|^Mal|^Muy mal/.test(d.nivel) ? 'puCuerpo' : tocaBien() ? 'puToca' : 'puBien';
       }
+    },
+    puToca: {
+      di: () => {
+        const q = tocaBien() || { m: 'alba', por: '' };
+        return [q.por, `Te propongo ${EJ[q.m][0]}`].filter(Boolean);
+      },
+      op: () => {
+        const m = (tocaBien() || { m: 'alba' }).m;
+        return [
+          [`Empezar ${EJ[m][0]}`, EJ[m][1]],
+          ['Prefiero otra cosa', 'Ver más opciones'],
+          ['Ahora no', 'Queda apuntado']
+        ];
+      },
+      k: 'chR',
+      a: (d, r) => (/^Pref/.test(r) ? 'puBien' : /^Ahora/.test(r) ? 'puFin' : 'IR:' + Object.keys(EJ).find(k => r === 'Empezar ' + EJ[k][0]))
     },
     puBien: {
       mu: 1,
@@ -7685,6 +7701,17 @@ footer:not([style]) .go {
   const bueno = d => /^(Genial|Muy bien|Bien|Tranquilo|Normal|Ni bien ni mal)$/.test(d.nivel || '');
   // Cómo me levanto o llego: solo cuenta como bien si no hay nada que pese
   const pesa = s => /sueño|cansad|acelerad|cargad|preocupad|enfadad|triste|quemad|agobiad|sin ganas|solo\b|\bmal\b|no lo sé|regular/i.test(s || '');
+  // Si estoy bien o normal: el ejercicio que toca según la hora y lo que ya he hecho hoy
+  const tocaBien = () => {
+    const t = new Date().getHours(),
+      no = m => !hechoHoy(m, dia()),
+      hace7 = C.l.some(x => x.modo === 'reto' && Date.now() - x.t < 6 * 864e5);
+    if (t >= 5 && t < 17 && no('alba')) return { m: 'alba', por: 'No hace falta estar mal para entrenar. Es buen momento para empezar el día mirando lo que tienes.' };
+    if ((t >= 20 || t < 5) && no('diario')) return { m: 'diario', por: 'Los días buenos también se cierran. Así recuerdas qué los hizo buenos.' };
+    if (!hace7) return { m: 'reto', por: 'Un día normal es el mejor para enfrentarse a algo. Esta semana aún no lo has hecho.' };
+    if (no('prac')) return { m: 'prac', por: 'Estando tranquilo se graba mejor cómo quieres reaccionar.' };
+    return null;
+  };
   const GANAS = {
     'Guardar lo bueno de hoy': 'diario',
     'Agradecer y elegir un compromiso': 'alba',
@@ -7988,7 +8015,7 @@ footer:not([style]) .go {
     ],
     pulso: [
       'Para saber cómo estás de verdad y no tener que adivinar qué ejercicio hacer. Te pregunta y te lleva al que toca.',
-      'Cuando notes que algo va mal, o a mitad del día.',
+      'En cualquier momento, estés bien, normal o mal. Si estás bien, te propone el ejercicio que toca a esa hora.',
       ['Dices cómo estás y qué notas en el cuerpo', 'Miras qué te falta y qué hay detrás', 'Te propone un ejercicio y te dice por qué'],
       '1 minuto.'
     ],
@@ -8626,7 +8653,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 296</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 297</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
