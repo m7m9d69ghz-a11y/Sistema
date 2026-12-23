@@ -13,3 +13,4 @@ Desde la carpeta del repositorio, antes de publicar:
 Todas deben acabar con `errores []` y `consola []`. Los datos son de ejemplo.
 
 Al publicar: cambiar la versión en `index.html` (dos sitios) y en `sw.js`.
+- `clave.py`: clave de Claude en el móvil (simulada) y diagnóstico para copiar.
