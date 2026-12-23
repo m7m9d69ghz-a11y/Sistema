@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v304"><title>Kairós</title>
+<meta name="sysver" content="v305"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -2154,24 +2154,19 @@ footer:not([style]) .go {
       .join('')}<button class="alt" data-ens style="margin-top:14px">Practicarlo ahora</button></div>`;
   const preg = () => `<p class="fam">¿Con qué tiene que ver?</p>${chips('tema', TEMAS)}`;
   const min = s => {
-    s = (s || '').trim().replace(/[.\s]+$/, '');
+    // Varias líneas pasan a una frase: «a, b y c»
+    const v = (s || '')
+      .split('\n')
+      .map(x => x.trim().replace(/[.\s]+$/, ''))
+      .filter(Boolean);
+    s =
+      v.length > 1
+        ? [v[0], ...v.slice(1).map(x => (/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ ]/.test(x) ? x[0].toLowerCase() + x.slice(1) : x))]
+            .join(', ')
+            .replace(/, ([^,]*)$/, (m, x) => (/^h?i(?!e)/i.test(x) ? ' e ' : ' y ') + x)
+        : v[0] || '';
     return /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ ]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s;
   };
-  const sitio = c =>
-    ({
-      Pecho: 'el pecho',
-      Estómago: 'el estómago',
-      Garganta: 'la garganta',
-      Mandíbula: 'la mandíbula',
-      Cabeza: 'la cabeza',
-      Cara: 'la cara',
-      Cuello: 'el cuello',
-      Piernas: 'las piernas',
-      Hombros: 'los hombros',
-      Espalda: 'la espalda',
-      Manos: 'las manos',
-      'Todo el cuerpo': 'todo el cuerpo'
-    })[c] || (c && c !== 'No lo sé' ? 'esa zona' : 'el pecho');
   const yoMismo = d => ['El trabajo', 'Conmigo mismo', 'El futuro', 'No lo sé'].includes(d.tema);
   const GR = {
     'Estoy enfadado': [
@@ -2260,24 +2255,14 @@ footer:not([style]) .go {
     'Comprobar o controlar todo': ['Ansiedad', 'Celos', 'Preocupación', 'Inseguridad'],
     'Quedarme callado y serio': ['Me siento dolido', 'Resentimiento', 'Decepción', 'Me siento ignorado']
   };
-  const RP = {
-    'No quiero que se sienta mal':
-      'Te lo callas para cuidar. Pero lo que te tragas suele salir después, en la cara, en el tono o de golpe. Decirlo con cariño también es cuidar.',
-    'No quiero discutir': 'Decir lo que sientes no es empezar una pelea. Muchas veces la pelea llega por aguantar hasta explotar.',
-    'Creo que no tengo derecho': 'Querer algo distinto no es ser egoísta. Dos personas pueden querer cosas distintas y estar bien.',
-    'No sé cómo decirlo': 'No pasa nada. Al final te preparo una frase.',
-    'Creo que no va a servir': 'Puede que no cambie todo. Pero decirlo te saca de aguantar solo, y eso ya cambia algo.',
-    'Estoy acostumbrado a aguantar': 'Aguantar te habrá servido muchas veces. El problema es que no vacía nada: solo lo guarda.',
-    'Ahora no es el momento': 'Bien visto. Elegir el momento es cuidar. Lo importante es que haya un momento.'
-  };
   const PERS = ['Mi pareja', 'Familia o amigos', 'Otra persona', 'El trabajo'];
   const persona = d => PERS.includes(d.tema);
   const foco = d => d.foco || (d.siento || [])[0] || '';
   const rt = d => d.ruta || ruta(foco(d));
   const ejr = (d, k) => mez(d, k, [...((EJR[rt(d)] || {})[k] || []), ...EJR.x[k]]);
-  const sigue = d => (d.directo ? 'bien' : d.paso === undefined ? 'extremo' : 'cuerpo');
+  const sigue = d => (d.directo || d.fin ? 'bien' : d.paso === undefined ? 'extremo' : 'mensaje');
   const FINOP = ['Mejor', 'Un poco mejor', 'Igual', 'Peor'];
-  const aFin = (d, r) => (r === 'Peor' ? 'peor' : r === 'Igual' ? 'igual' : 'guardo');
+  const aFin = (d, r) => (r === 'Peor' ? 'peor' : r === 'Igual' ? 'igual' : 'bien');
   const CAM = {
     enfado: d => (persona(d) ? 'callo' : 'nodep'),
     celos: () => 'sabes',
@@ -2519,7 +2504,6 @@ footer:not([style]) .go {
       'reaccion'
     ],
     CLV = { limite: 'cedi', siento: 'emo' };
-  const CORTO = { cuerpo: 'mensaje', frases: 'justoC', porque: 'cede', ella: 'hacer', pruebas: 'depende', reaccion: 'molesta', otraEmo: 'bien' };
   const PLANM = {
     lleg: ['Si llego cargado, lo digo al entrar y me ducho antes de hablar'],
     eco: [
@@ -2546,6 +2530,7 @@ footer:not([style]) .go {
     ]
   };
   const BIEN = {
+    plan: 'Una habilidad más. Con poco y a menudo, organizarse deja de costar.',
     reto: 'Hoy le has enseñado algo nuevo a tu miedo.',
     eco: 'Has comprobado el pensamiento antes de obedecerlo. Es justo lo que quieres entrenar.',
     ami: 'Te has hablado con respeto. Al principio suena raro, y es normal.',
@@ -2554,7 +2539,6 @@ footer:not([style]) .go {
     tes: 'Has vuelto a la discusión para entender o reparar, y no para ganar. Es de lo más difícil.',
     arr: 'Lo has mirado de frente en vez de dejarlo otra vez.'
   };
-  const quedan = d => (d.siento || []).filter(x => x !== foco(d) && !(d.vistas || []).includes(x) && RUTA[x] && ruta(x) !== rt(d)).slice(0, 2);
   const debe = d => !!d.queexp && !/solo$/.test(d.conquien || '') && !d.dicho && !/empujado/.test(d.queexp);
   const camino = d => CAM[rt(d)](d);
   const frase = d => {
@@ -2564,9 +2548,8 @@ footer:not([style]) .go {
       return `Siento ${min(d.quehice) || 'cómo te hablé'}. Entiendo que te ${/^((dolida|sola|atacada|ignorada|asustada|humillada)(, |$))+$/i.test(d.sintio || '') ? 'sintieras ' + min(d.sintio) : 'sentara mal'}. No es culpa tuya. ${d.cambio ? `La próxima vez voy a ${min(d.cambio)}.` : 'Quiero hacerlo mejor.'} ¿Cómo estás tú?`;
     if (d.hacer === 'Poner un límite')
       return [
-        d.ella ? `Entiendo que para ti es importante ${min(d.ella)}.` : 'Te entiendo.',
-        d.limtx ? `Para mí el límite es este: ${min(d.limtx)}.` : 'Esta vez no puedo decir que sí.',
-        d.yo ? `Lo digo porque necesito ${min(d.yo)}, no contra ti.` : 'No es contra ti. Es para estar bien.'
+        d.limtx ? `${may(min(d.limtx))}.` : 'Esta vez no puedo decir que sí.',
+        d.yo ? `Lo digo porque para mí es importante ${min(d.yo)}, no contra ti.` : 'No es contra ti. Es para estar bien.'
       ].join(' ');
     if ((d.falta || []).length)
       return `Quiero contarte algo, y no es un reproche. ${s ? `Hoy ${/^me /.test(s) ? s.replace('me siento', 'me he sentido') : s.replace('siento', 'he sentido')}. ` : ''}Me ayudaría ${{ 'Que me escuchen': 'que me escuches un rato, sin arreglarlo', 'Un abrazo': 'un abrazo', Compañía: 'que estemos un rato juntos', 'Que me pidan perdón': 'que habláramos de lo que pasó', 'Que reconozcan lo que hago': 'que me digas si ves lo que hago', 'Hablar con los míos': 'hablar un rato contigo' }[d.falta[0]] || min(d.falta[0])}.`;
@@ -2597,7 +2580,7 @@ footer:not([style]) .go {
       return {
         Completa: n,
         Corta: `Prefiero decírtelo claro: ${l}.`,
-        Cariñosa: `${par ? 'Te quiero' : 'Me importa que estemos bien'}, y por eso te lo digo a tiempo. Para mí el límite es este: ${l}. ¿Cómo lo ves?`,
+        Cariñosa: `${par ? 'Te quiero' : 'Me importa que estemos bien'}, y por eso te lo digo a tiempo. ${may(l)}. ¿Cómo lo ves?`,
         Firme: `Lo he pensado bien: ${l}. Entiendo que no te guste, y lo mantengo.`
       };
     }
@@ -3131,7 +3114,7 @@ footer:not([style]) .go {
     },
     rechazo: {
       t: 'Miedo al rechazo',
-      d: 'Un no me duele mucho, o lo evito',
+      d: 'Me duele que me digan que no, o evito pedir',
       v: ['Si me dicen que no, es que no valgo', 'Mejor no pedir', 'Molesto', 'Se van a enfadar conmigo'],
       n: ['Un no es a lo que pido, no a mí', 'Puedo oír un no y estar bien', 'Pedir no es molestar'],
       m: ['Pedirlo como si me diera igual', 'Disculparme antes de pedir', 'No pedirlo y enfadarme', 'Retirarlo enseguida'],
@@ -3163,6 +3146,7 @@ footer:not([style]) .go {
     }
   };
   const reA = () => (P.rt && RE[P.rt.id] ? P.rt : null);
+  const GANN = [['Casi ninguna'], ['Pocas'], ['Bastantes'], ['Muchas'], ['No puedo más']];
   const NIV5 = [['Nada'], ['Un poco'], ['Bastante'], ['Mucho'], ['Al límite']];
   const esce = d => ESC[Object.keys(RE).find(k => RE[k].t === d.rTema) || reA().id][Math.max(0, GRD.indexOf(d.rGr))];
   const trasR = () => (reI()[1] ? 'rSigue' : 'rVieja');
@@ -3183,7 +3167,7 @@ footer:not([style]) .go {
     tes: { v: x => x.cambio, t: 'La próxima vez ibas a hacer esto', q: '¿Has podido hacerlo?' },
     ami: { v: x => x.mHaz, t: 'En vez de castigarte, ibas a hacer esto', q: '¿Qué pasó?' },
     prac: { v: x => x.facil || x.p, t: 'Practicaste esto', q: '¿Te ha tocado usarlo?' },
-    eco: { v: x => x.absoluto, t: 'Tu cabeza te decía esto', q: '¿Ha sido así?' },
+    eco: { v: x => (/^Lo sé, me/.test(x.hecho || '') ? '' : x.absoluto), t: 'Tu cabeza te decía esto', q: '¿Ha sido así?' },
     arr: {
       v: x => (/^(Está terminada|Soltada)/.test(x.est2 || '') || /^No puedo/.test(x.tarea || '') ? '' : x.tarea),
       t: 'Estabas con esto',
@@ -3407,6 +3391,176 @@ footer:not([style]) .go {
   };
   const obSem = () => Math.floor((Date.now() - obA().f) / 6048e5);
   // Cada paso: di (textos; el último es la pregunta), op (un botón), va (varias), tx (escribir), ej (ejemplos), pq (por qué ayuda), re (respirar), caja, k (dónde se guarda), a (siguiente)
+  // Orden: i la idea, q y o un ejemplo para pillarla, h los pasos de fuera, m la versión pequeña, r la regla y c cuándo
+  const orUsa = (d, x) => (d || '').toLowerCase().includes(x.toLowerCase());
+  const orSitio = d =>
+    orUsa(d, 'Motion')
+      ? 'Motion'
+      : orUsa(d, 'Notion')
+        ? 'Notion'
+        : orUsa(d, 'libreta')
+          ? 'tu libreta'
+          : orUsa(d, 'notas')
+            ? 'las notas del móvil'
+            : orUsa(d, 'calendario')
+              ? 'el calendario del móvil'
+              : 'el sitio que elijas (las notas del móvil valen)';
+  const ORG = [
+    {
+      n: 'Un solo sitio',
+      i: 'Si lo pendiente está en la cabeza, en mensajes y en tres sitios más, no te fías de ninguno y lo repasas todo el día.',
+      q: '¿Qué funciona mejor?',
+      o: [
+        ['Una lista para cada cosa', 'Cuantas más listas, más sitios que mirar, y se acaban abandonando. Mejor uno solo, aunque sea feo.'],
+        ['Un solo sitio, aunque sea feo', 'Eso es. No importa cuál: importa que sea uno y que te fíes de él.'],
+        ['Acordarme de todo', 'La cabeza sirve para pensar, no para guardar. Por eso te lo recuerda a las dos de la mañana. Mejor un solo sitio.']
+      ],
+      h: d => [
+        `Abre ${orSitio(d)}. Desde hoy, lo que tienes que hacer va ahí.`,
+        'Pon diez minutos en el reloj y escribe todo lo pendiente, sin orden.',
+        'Mira mensajes, notas y papeles, y pásalo también.',
+        orUsa(d, 'Motion') && orUsa(d, 'Notion')
+          ? 'Lo que sea de un proyecto, ideas y apuntes, se queda en Notion. A Motion pasa solo el siguiente paso.'
+          : 'Para ahí. No hagas nada de la lista todavía.'
+      ],
+      m: 'Escribe solo cinco cosas que te ronden por la cabeza, en un único sitio.',
+      r: 'Si aparece algo pendiente, lo apunto en mi sitio y sigo.',
+      c: ['En cuanto me acuerde de algo', 'Al salir del trabajo', 'Antes de cenar']
+    },
+    {
+      n: 'Que se pueda empezar',
+      i: '«El banco» no se puede hacer: es un tema. Por eso lo ves en la lista y te lo saltas.',
+      q: '¿Cuál podrías empezar ahora mismo?',
+      o: [
+        [
+          'Arreglar lo del banco',
+          'Sigue sin decir qué hacer, y te toca pensarlo cada vez que lo lees. «Escribir al banco para pedir cita» sí se puede empezar.'
+        ],
+        ['Escribir al banco para pedir cita', 'Exacto. Tiene un verbo y sabes cuándo está acabado.'],
+        ['Papeles', 'Eso es un montón, no una tarea. «Escribir al banco para pedir cita» sí se puede empezar.']
+      ],
+      h: d => [
+        `En ${orSitio(d)}, busca tres cosas que lleves tiempo saltándote.`,
+        'Cámbiales el nombre: verbo, qué, y a quién o dónde.',
+        'Si alguna lleva más de una hora, escribe solo el primer trozo.',
+        'Si alguna se hace en dos minutos, hazla ya y táchala.'
+      ],
+      m: 'Coge una sola, la que más te pesa, y escríbela empezando por un verbo.',
+      r: 'Todo lo que apunto empieza por un verbo.',
+      c: ['Cada vez que apunte algo', 'Al revisar la lista', 'Antes de cenar']
+    },
+    {
+      n: 'Elegir lo de hoy',
+      i: 'Veinte cosas no son un día, son un almacén. Si vas a por todo, haces lo fácil y lo importante se queda.',
+      q: 'Tienes diez cosas y tres horas. ¿Qué haces?',
+      o: [
+        ['Empezar por arriba e ir bajando', 'La lista no sabe qué importa. Eso lo decides tú, antes de empezar: una importante y dos pequeñas.'],
+        ['Una importante y dos pequeñas', 'Eso es. Un día así se puede acabar, y acabar da ganas de seguir.'],
+        ['Quitarme primero las fáciles', 'Da gusto, pero se lleva tu mejor rato. Mejor una importante primero, y dos pequeñas después.']
+      ],
+      h: d => [
+        'Mira tu lista y pregúntate: si hoy solo hiciera una, ¿cuál me quitaría más peso?',
+        orUsa(d, 'Motion') ? 'En Motion, ponle la prioridad más alta. Solo a esa.' : 'Márcala. Esa va primero.',
+        'Elige dos pequeñas, y nada más.',
+        orUsa(d, 'Motion')
+          ? 'A lo demás ponle fecha de otro día, para que hoy no te aparezca.'
+          : 'Lo demás no es para hoy: pásalo a otra página o tápalo.'
+      ],
+      m: 'Elige una sola cosa para hoy y escríbela donde la veas.',
+      r: 'Cada día, una importante y dos pequeñas.',
+      c: ['Con el primer café', 'La noche anterior', 'Al llegar al trabajo']
+    },
+    {
+      n: 'Darle tiempo de verdad',
+      i: 'Casi todo tarda más de lo que creemos, aunque ya nos haya pasado otras veces.',
+      q: 'Crees que limpiar te lleva media hora. ¿Cuánto reservas?',
+      o: [
+        ['Media hora', 'Ese es el tiempo si todo sale perfecto. Reserva una hora: si sobra, es descanso.'],
+        ['Una hora', 'Bien. Si sobra es descanso, y si falta no se te cae el día.'],
+        ['Ya veré cuando me ponga', 'Sin hora, compite con todo lo demás y suele perder. Resérvale una hora.']
+      ],
+      h: d =>
+        orUsa(d, 'Motion')
+          ? [
+              'Coge lo más importante que tengas en Motion.',
+              'Piensa cuánto tardas y ponle el doble de duración.',
+              'Ponle fecha límite y deja que Motion le busque el hueco.',
+              'Mira el día entero. Si no queda ningún hueco vacío, quita algo.'
+            ]
+          : [
+              'Coge lo más importante de hoy o de mañana.',
+              'Ponlo en el calendario con hora, y con el doble del tiempo que crees.',
+              'Añade un aviso diez minutos antes.',
+              'Deja un hueco vacío detrás, para lo que se alargue.'
+            ],
+      m: 'Pon una sola alarma, con el nombre de lo que vas a hacer.',
+      r: 'Lo importante tiene hora, y el doble de tiempo.',
+      c: ['Cuando elija lo del día', 'La noche anterior', 'Al apuntar algo nuevo']
+    },
+    {
+      n: 'Aparcar lo que se cruza',
+      i: 'Cuando algo aburre, la cabeza trae otra cosa que parece urgente. Casi nunca lo es.',
+      q: 'Estás con algo y te acuerdas de que falta leche. ¿Qué haces?',
+      o: [
+        ['Voy a por ella y me lo quito', 'Y al volver ya no estás donde estabas: recuperar el hilo cuesta más que la leche. Apúntalo y sigue.'],
+        ['Lo apunto y sigo', 'Eso es. Apuntado no se pierde, y tú tampoco.'],
+        ['Intento no pensar en ello', 'Cuanto más lo empujas, más vuelve. Un papel lo suelta antes.']
+      ],
+      h: () => [
+        'Elige una tarea. Pon un papel al lado y diez minutos en el reloj.',
+        'Deja el móvil boca abajo, donde no llegues con la mano.',
+        'Si aparece otra cosa, apúntala en el papel y vuelve. Todas las veces que haga falta.',
+        'Al sonar, mira el papel: ¿cuántas eran urgentes de verdad?'
+      ],
+      m: 'Cinco minutos con el papel al lado. Solo cinco.',
+      r: 'Si aparece otra cosa, la apunto y vuelvo.',
+      c: ['Al empezar cualquier tarea', 'Cuando note que cojo el móvil', 'Con lo que más me aburre']
+    },
+    {
+      n: 'Cerrar el día',
+      i: 'Acostarte con todo abierto es llevarte la lista a la cama. Cinco minutos la cierran.',
+      q: '¿Qué haces con lo que no te ha dado tiempo hoy?',
+      o: [
+        ['Nada, ya es tarde', 'Entonces te lo recordará la cabeza, justo al apagar la luz. Pásalo a otro día o bórralo.'],
+        ['Lo paso a otro día o lo borro', 'Eso es. Decidirlo es lo que lo cierra, y borrar también es organizarse.'],
+        ['Me quedo hasta acabarlo', 'Mañana lo pagas. Un día no da para todo, y está bien. Pásalo a otro día o bórralo.']
+      ],
+      h: d => [
+        `Abre ${orSitio(d)} y tacha lo hecho. Míralo un segundo.`,
+        'Lo que queda: ponlo en un día concreto o bórralo.',
+        'Elige la primera cosa de mañana.',
+        'Deja a la vista lo que necesites para empezarla. Y cierra.'
+      ],
+      m: 'Escribe solo la primera cosa de mañana, y cierra la lista.',
+      r: 'Cierro el día en cinco minutos.',
+      c: ['Al salir del trabajo', 'Después de cenar', 'Antes del Diario']
+    },
+    {
+      n: 'Volver cada semana',
+      i: 'Cualquier sistema se desordena. No es que falles: es que toca ordenarlo, y basta con un rato a la semana.',
+      q: 'Llevas diez días sin mirar tu lista. ¿Qué haces?',
+      o: [
+        ['Buscar una aplicación mejor', 'Estrenar da ganas unos días. Casi nunca falta otra aplicación: falta volver. Coge la misma y límpiala.'],
+        ['Volver a la misma y limpiarla', 'Eso es. Saber volver vale más que no dejarlo nunca.'],
+        ['Empezar de cero el lunes', 'No hace falta esperar ni empezar de cero. Coge la misma y límpiala.']
+      ],
+      h: d => [
+        'Borra lo que ya no importa. Sin pena.',
+        'Mira en el calendario los próximos siete días.',
+        orUsa(d, 'Notion')
+          ? 'Abre en Notion tu proyecto más importante y elige un solo siguiente paso.'
+          : 'Elige lo más importante que quieres que pase esta semana.',
+        orUsa(d, 'Motion') ? 'Pasa ese paso a Motion, con fecha y con el doble de tiempo.' : 'Ponle día y hora.',
+        'Añade algo que te apetezca. También va en la semana.'
+      ],
+      m: 'Borra tres cosas que ya no vas a hacer.',
+      r: 'Una vez por semana, quince minutos para poner orden.',
+      c: ['El domingo por la tarde', 'Mi día libre, con el café', 'El lunes al empezar']
+    }
+  ];
+  const orI = () => Math.min(ORG.length - 1, (P.org || {}).i || 0);
+  const orD = () => (P.org || {}).d || '';
+  const orG = o => ajusta({ org: { ...(P.org || {}), ...o } });
   const CH = {
     // Seguimiento de la última vez
     zIni: {
@@ -3667,7 +3821,7 @@ footer:not([style]) .go {
         ['Necesito ayuda ahora', 'Ver cómo pedirla']
       ],
       k: 'separados',
-      a: (d, r) => (/ayuda/.test(r) ? 'fisico2' : 'fisico2')
+      a: () => 'fisico2'
     },
     fisico2: {
       di: () => [
@@ -3757,13 +3911,16 @@ footer:not([style]) .go {
       a: (d, r) => (/^Igual|subido/.test(r) ? ((d.vuelta || 0) > 1 ? 'largo' : 'otraForma') : sigue(d))
     },
     otraForma: {
-      di: () => ['Normal, a veces tarda. A cada uno le funciona una cosa.', '¿Qué probamos ahora?'],
+      di: d =>
+        d.ult || d.vuelta
+          ? ['Normal, a veces tarda. A cada uno le funciona una cosa.', '¿Qué probamos ahora?']
+          : ['A cada uno le funciona una cosa.', '¿Cómo quieres bajar?'],
       op: d => {
         const l = {
             aqui: ['Mirar lo que hay alrededor', 'Si la cabeza no para'],
             musculo: ['Soltar los músculos', 'Si estás tenso o con rabia'],
             muevo: ['Caminar despacio', 'Si no puedes estar quieto'],
-            aire: ['Respirar otra vez', 'Si te estaba ayudando']
+            aire: d.ult || d.vuelta ? ['Respirar otra vez', 'Si te estaba ayudando'] : ['Respirar despacio', 'Si vas acelerado']
           },
           m = tecnica(d, [d.ult]);
         return [m, ...TEC.filter(t => t !== m && t !== d.ult), ...(d.ult ? [d.ult] : [])].map(t => l[t]);
@@ -3869,7 +4026,7 @@ footer:not([style]) .go {
           : [['Entender qué me ha pasado', 'Unos minutos, paso a paso']]),
         ['Con esto me vale por ahora', 'Lo miro más tarde']
       ],
-      a: (d, r) => (/^Entender/.test(r) ? (bas()._q ? 'tema' : 'basico') : /^Preparar/.test(r) ? 'sintio' : debe(d) ? 'pendiente' : 'bien')
+      a: (d, r) => (/^Entender/.test(r) ? 'tema' : /^Preparar/.test(r) ? 'sintio' : debe(d) ? 'pendiente' : 'bien')
     },
     // Chequeo: seis preguntas y el ejercicio que más conviene
     puNivel: {
@@ -3963,33 +4120,11 @@ footer:not([style]) .go {
         ['Estoy a punto de estallar', 'Emergencia']
       ],
       k: 'chT',
-      a: (d, r) => (/^Estoy/.test(r) ? 'IR:sos' : 'puFalta')
-    },
-    puFalta: {
-      di: () => ['Con el depósito vacío, todo parece peor de lo que es.', '¿Qué te ha faltado hoy?'],
-      va: () =>
-        [
-          'Dormir',
-          'Comer',
-          'Beber agua',
-          'Parar un rato',
-          'Moverme',
-          'Aire libre',
-          'Estar a solas',
-          'Estar con alguien',
-          'Hablar de lo mío',
-          'Un poco de cariño',
-          'Reírme',
-          'Tiempo para lo mío',
-          'Nada'
-        ].map(x => [x]),
-      otra: 'Otra cosa',
-      k: 'chF',
-      a: () => 'puPasa'
+      a: (d, r) => (/^Estoy/.test(r) ? 'IR:sos' : 'puPasa')
     },
     puPasa: {
       mu: 1,
-      di: () => ['La que más se acerque.', '¿Qué hay detrás?'],
+      di: () => ['Puede haber más de una cosa.', '¿Qué hay detrás?'],
       op: [
         ['Siento que me rechazan o se alejan', ''],
         ['Una discusión que me da vueltas', ''],
@@ -4219,17 +4354,21 @@ footer:not([style]) .go {
       op: () => {
         const u = {};
         C.l.filter(x => x.modo === 'alba' && x.wCu).forEach(x => (u[x.wCu] = (u[x.wCu] || 0) + (cumplio(x) ? 2 : 1)));
+        const t = new Date().getHours(),
+          h = t < 5 ? t + 24 : t;
         return [
-          'Ahora mismo',
-          'Esta mañana',
-          'De camino al trabajo',
-          'En un descanso del trabajo',
-          'A la hora de comer',
-          'Justo al llegar a casa',
-          'Antes de cenar',
-          'Cenando',
-          'Antes de dormir'
+          ['Ahora mismo', 30],
+          ['Esta mañana', 12],
+          ['De camino al trabajo', 19],
+          ['En un descanso del trabajo', 22],
+          ['A la hora de comer', 14],
+          ['Justo al llegar a casa', 25],
+          ['Antes de cenar', 21],
+          ['Cenando', 22],
+          ['Antes de dormir', 30]
         ]
+          .filter(x => h < x[1])
+          .map(x => x[0])
           .sort((a, b) => (u[b] || 0) - (u[a] || 0))
           .map(x => [x]);
       },
@@ -4237,33 +4376,6 @@ footer:not([style]) .go {
       k: 'wCu',
       a: d => {
         d.prac = `${d.wCu}: ${min(d.comp)}`;
-        return 'wBien';
-      }
-    },
-    wBien: {
-      mu: 1,
-      di: () => [
-        'La cabeza prepara sola lo que puede ir mal. Lo que puede ir bien hay que buscarlo a propósito, y también es real.',
-        '¿Qué puede ir bien hoy?'
-      ],
-      op: () =>
-        [
-          'Un rato tranquilo en casa',
-          'Una buena conversación',
-          'Reírme con alguien',
-          'Que el turno vaya fluido',
-          'Aprender algo',
-          'Avanzar en lo mío',
-          'Comer algo rico',
-          'Entrenar',
-          'Hablar con alguien nuevo',
-          'Que me salga algo que me costaba',
-          'Descansar de verdad',
-          'Un gesto de cariño'
-        ].map(x => [x]),
-      ot: 1,
-      k: 'wBien',
-      a: d => {
         const v = albaN();
         if (v < 2) return 'wFr';
         const n = C.l.filter(x => x.modo === 'alba').length;
@@ -4291,7 +4403,6 @@ footer:not([style]) .go {
       a: (d, r) => (/^Hoy no/.test(r) ? 'wFr' : 'wAlt')
     },
     wAlt: {
-      mu: 1,
       di: () => ['No busques una frase bonita. Busca una que siga siendo verdad si alguien te la discute.', 'Si aparece, ¿qué te contestas?'],
       caja: d => d.wLio,
       op: d => {
@@ -4325,7 +4436,6 @@ footer:not([style]) .go {
       a: () => 'wFin'
     },
     wFr: {
-      mu: 1,
       di: () => [ALBR[albaRuta()].por, '¿Con qué idea miras el día?'],
       op: d =>
         [...new Set([...(reI()[1] ? [reI()[1]] : []), ...ALBR[albaRuta()].f, ...(pesa(d.wAsi) ? ALBF[1] : ALBF[0])])]
@@ -4341,7 +4451,7 @@ footer:not([style]) .go {
       caja: d =>
         !d.wFr
           ? `${d.wCu}: ${min(d.comp)}\n\nCon eso hoy ya has cumplido`
-          : `Miro el día así: ${min(d.wFr)}\n\n${d.wCu}: ${min(d.comp)}\n\nPuede ir bien: ${min(d.wBien)}${d.wSi ? `\n\nSi aparece «${d.wLio}»: ${min(d.wSi)}` : ''}`,
+          : `Miro el día así: ${min(d.wFr)}\n\n${d.wCu}: ${min(d.comp)}${d.wSi ? `\n\nSi aparece «${d.wLio}»: ${min(d.wSi)}` : ''}`,
       op: FINOP,
       k: 'fin',
       a: (d, r) => (r === 'Peor' ? 'peor' : 'bien')
@@ -4438,7 +4548,7 @@ footer:not([style]) .go {
     fcV: {
       di: d => [
         /pendientes/.test(d.fcDonde || '')
-          ? 'Si se va siempre a lo pendiente, sácalo de la cabeza: Plan está para eso.'
+          ? 'Si se va siempre a lo pendiente, apúntalo fuera de la cabeza. En Orden aprendes cómo.'
           : 'Lo que cuenta es usarlo cuando te haga falta.',
         '¿En qué momento de hoy vas a volver a propósito?'
       ],
@@ -4460,134 +4570,184 @@ footer:not([style]) .go {
       k: 'fin',
       a: (d, r) => (r === 'Peor' ? 'peor' : 'bien')
     },
-    // Plan: vaciar la cabeza, tres cosas como mucho y con momento
-    plTod: {
-      di: () => [
-        `Vamos a organizar ${planPara() === dia() ? 'hoy' : 'mañana'}. Primero fuera de la cabeza, sin orden.`,
-        '¿Qué tienes? Una cosa en cada línea'
-      ],
-      tx: 'comprar comida, contestar a mi madre, lavadora',
-      ej: () => {
-        const q = P.plan && P.plan.l.filter(x => !x.ok).map(x => x.t);
-        return [
-          ...new Set([
-            ...(q || []),
-            ...(zPend('arr') ? [zPend('arr').v] : []),
-            'comprar comida',
-            'contestar un mensaje pendiente',
-            'un trámite',
-            'ordenar una cosa de casa',
-            'entrenar',
-            'avanzar en lo mío'
-          ])
-        ].slice(0, 9);
-      },
-      k: 'monton',
-      a: d => {
-        d.plL = [
-          ...new Set(
-            d.monton
-              .split(/\n|,|;/)
-              .map(x => may(x.trim()))
-              .filter(Boolean)
-          )
-        ].slice(0, 12);
-        if (d.plL.length > 1) return 'plTres';
-        d.plT = d.plL;
-        return 'plHora';
-      }
-    },
-    plTres: {
+    // Orden: aprender a organizarme, una habilidad cada vez. Se practica fuera de la app
+    orDonde: {
       mu: 1,
-      di: () => ['Tres como mucho. No es que las demás no importen: es que con siete no haces ninguna.', '¿Cuáles tienen que salir?'],
-      op: d => d.plL.map(x => [x]),
-      k: 'plE',
-      a: (d, r, l) => {
-        if (l.length > 3) {
-          d.zAv = `Has marcado ${l.length}. Quita las que puedan esperar un día sin que pase nada.`;
-          return 'plTres';
-        }
-        d.plT = l;
-        d.plH = [];
-        return 'plHora';
-      }
-    },
-    plHora: {
-      di: d => [
-        d.plT.length > 1
-          ? `${(d.plH || []).length + 1} de ${d.plT.length}. Sin momento, una tarea es solo un deseo.`
-          : 'Sin momento, una tarea es solo un deseo.',
-        '¿Cuándo?'
-      ],
-      caja: d => d.plT[(d.plH || []).length],
-      op: () => HORAS.map(x => [x]),
+      di: () => ['Aquí no se guardan tareas. Aquí aprendes a organizarte, y lo practicas donde tú lo llevas todo.', '¿Dónde te organizas?'],
+      op: [['Motion'], ['Notion'], ['Las notas del móvil'], ['El calendario del móvil'], ['Una libreta'], ['De momento, en la cabeza']],
       ot: 1,
-      k: 'plX',
-      a: (d, r) => {
-        d.plH = [...(d.plH || []), r];
-        return d.plH.length < d.plT.length ? 'plHora' : 'plGesto';
-      }
-    },
-    plGesto: {
-      solo: 1,
-      di: () => ['Empezar es lo que más cuesta. Deja decidido el primer gesto, que dure menos de dos minutos.', '¿Por dónde empiezas esta?'],
-      caja: d => d.plT[0],
-      tx: 'sacar los papeles y ponerlos en la mesa',
-      ej: () => [
-        'abrirlo y mirarlo, nada más',
-        'poner lo que necesito en la mesa',
-        'escribir la primera frase',
-        'ponerme las zapatillas',
-        'buscar el teléfono'
-      ],
-      k: 'gesto',
-      a: () => 'plBien'
-    },
-    plBien: {
-      di: () => [
-        'Un día solo de obligaciones se hace cuesta arriba. Lo que te gusta también va en el plan, y no es un premio: no tienes que ganártelo.',
-        '¿Qué te vas a dar?'
-      ],
-      op: [
-        ['Un paseo sin prisa', ''],
-        ['Un rato bueno con alguien', ''],
-        ['Cocinar algo rico', ''],
-        ['Música o una serie, sin culpa', ''],
-        ['Entrenar porque me apetece', ''],
-        ['Algo mío, media hora', ''],
-        ['No hacer nada un rato', '']
-      ],
-      ot: 1,
-      k: 'plBien',
-      a: () => 'plLio'
-    },
-    plLio: {
-      di: () => [
-        'Casi ningún plan sale entero. Si decides ahora qué harás cuando se tuerza, no lo tiras a la primera.',
-        '¿Qué es lo más fácil que lo rompa?'
-      ],
-      op: () => Object.keys(PLR).map(x => [x]),
-      ot: 1,
-      k: 'plLio',
+      k: 'orDon',
       a: d => {
-        const o = x => (HORAS.includes(x) ? HORAS.indexOf(x) : 3.5);
-        ajusta({
-          plan: {
-            k: planPara(),
-            t: T.t,
-            l: d.plT.map((x, i) => ({ t: x, h: d.plH[i], g: i ? '' : d.gesto })).sort((a, b) => o(a.h) - o(b.h)),
-            b: d.plBien
-          }
-        });
-        return 'plFin';
+        orG({ d: d.orDon, i: 0 });
+        return 'orIdea';
       }
     },
-    plFin: {
-      di: d => [PLR[d.plLio] || 'Si pasa, haz solo el primer gesto de la siguiente. Con eso el plan sigue vivo.', '¿Cómo estás ahora?'],
-      caja: d => `${P.plan.l.map(x => `${x.h}: ${min(x.t)}`).join('\n')}\n\nY para ti: ${min(d.plBien)}`,
+    orSeg: {
+      di: () => [`La última vez: ${min(ORG[orI()].n)}${P.org.f ? ' (' + hace(P.org.f) + ')' : ''}.`, '¿Lo has usado?'],
+      caja: () => ORG[orI()].r,
+      op: [
+        ['Sí, y me sirve', 'Pasamos a la siguiente'],
+        ['A ratos', ''],
+        ['Lo probé y no me sirve', ''],
+        ['Se me ha olvidado', ''],
+        ['Todavía no he podido', 'Lo hacemos ahora']
+      ],
+      k: 'orR',
+      a: (d, r) => {
+        const sig = () => {
+          if (orI() >= ORG.length - 1) return 'orFinal';
+          orG({ i: orI() + 1, p: 0 });
+          return 'orIdea';
+        };
+        if (/^Sí/.test(r)) {
+          d.zAv = 'Bien. Eso ya es tuyo.';
+          return sig();
+        }
+        if (/^Lo probé/.test(r)) {
+          d.zAv = 'Vale. No todo le sirve a todo el mundo, y saberlo también es organizarte. Vamos con otra cosa.';
+          return sig();
+        }
+        if (/^A ratos/.test(r)) return 'orRatos';
+        if (/olvidado/.test(r)) {
+          d.zAv = 'Es lo más normal. No te falta voluntad, te falta un enganche: algo que ya haces cada día y que te lo recuerde.';
+          return 'orCu';
+        }
+        return 'orHaz';
+      }
+    },
+    orRatos: {
+      di: () => ['A ratos ya es usarlo. Una costumbre no se rompe por fallar un día.', '¿Qué prefieres?'],
+      op: d => [
+        ['Afianzar esta', 'La hago otra vez hoy'],
+        ...(orI() < ORG.length - 1 ? [['Pasar a la siguiente', 'Y sigo con las dos']] : [['Dejarlo así', 'Ya las tienes todas']])
+      ],
+      k: 'orP',
+      a: (d, r) => {
+        if (/^Afianzar/.test(r)) return 'orHaz';
+        if (/^Dejarlo/.test(r)) return 'orFinal';
+        orG({ i: orI() + 1, p: 0 });
+        return 'orIdea';
+      }
+    },
+    orIdea: {
+      di: d => {
+        d.orN = ORG[orI()].n;
+        return [`${orI() + 1} de ${ORG.length}. ${ORG[orI()].n}. ${ORG[orI()].i}`, ORG[orI()].q];
+      },
+      op: () => ORG[orI()].o.map(x => [x[0]]),
+      k: 'orQ',
+      a: (d, r) => {
+        d.zAv = (ORG[orI()].o.find(x => x[0] === r) || ['', ''])[1];
+        return 'orHaz';
+      }
+    },
+    orHaz: {
+      di: d => {
+        d.orN = ORG[orI()].n;
+        return ['Sal de la app y hazlo allí. Puedes tardar lo que quieras: esto te espera aquí.', 'Ahora, tú'];
+      },
+      caja: () =>
+        ORG[orI()]
+          .h(orD())
+          .map((x, i) => `${i + 1}. ${x}`)
+          .join('\n\n'),
+      op: [
+        ['Hecho', ''],
+        ['Me he atascado', 'Lo hacemos más pequeño'],
+        ['Ahora no puedo', 'Le pongo momento']
+      ],
+      k: 'orH',
+      a: (d, r) => (r === 'Hecho' ? 'orVe' : /^Me he/.test(r) ? 'orAtas' : 'orCu')
+    },
+    orAtas: {
+      di: () => ['Si te has atascado, el paso era grande. No tú.', '¿Qué ha pasado?'],
+      op: [
+        ['Eran demasiadas cosas', ''],
+        ['No sabía cómo hacerlo', ''],
+        ['Me he ido a otra cosa', ''],
+        ['Me ha agobiado verlo todo', '']
+      ],
+      ot: 1,
+      k: 'orA',
+      a: (d, r) => {
+        d.zAv = /demasiadas/.test(r)
+          ? 'Entonces hoy no las mires todas.'
+          : /cómo/.test(r)
+            ? 'No hay una forma perfecta. Una versión fea también vale.'
+            : /otra cosa/.test(r)
+              ? 'Le pasa a cualquiera. Un reloj con cinco minutos ayuda a quedarse.'
+              : /agobiado/.test(r)
+                ? 'Verlo todo junto agobia aunque sea poco. Tapa el resto.'
+                : '';
+        return 'orMini';
+      }
+    },
+    orMini: {
+      di: () => ['Hoy basta con esto. Cinco minutos como mucho.', 'La versión pequeña'],
+      caja: () => ORG[orI()].m,
+      op: [
+        ['Hecho', ''],
+        ['Hoy no', 'Le pongo momento']
+      ],
+      k: 'orH',
+      a: (d, r) => (r === 'Hecho' ? 'orVe' : 'orCu')
+    },
+    orVe: {
+      mu: 1,
+      di: () => ['Hecho. Fíjate un momento, porque lo que notas es lo que hará que quieras repetirlo.', '¿Qué has notado?'],
+      op: [
+        ['Menos peso en la cabeza'],
+        ['Era menos de lo que parecía'],
+        ['Era más de lo que creía'],
+        ['Me ha dado claridad'],
+        ['Me ha costado ponerme'],
+        ['Me he liado con los detalles'],
+        ['Nada en especial']
+      ],
+      ot: 1,
+      k: 'orV',
+      a: (d, r) => {
+        d.zAv = /detalles/.test(r)
+          ? 'Los detalles son otra forma de no empezar. La próxima vez, reloj y sin adornos.'
+          : /más de lo que creía/.test(r)
+            ? 'Mejor saberlo que notarlo. Ahora puedes elegir, y antes no.'
+            : /costado/.test(r)
+              ? 'Te ha costado y lo has hecho. La segunda vez pesa menos.'
+              : '';
+        return 'orCu';
+      }
+    },
+    orCu: {
+      di: () => ['Hacerlo una vez es probarlo. Pegarlo a algo que ya haces es lo que lo convierte en costumbre.', '¿Cuándo lo vas a usar?'],
+      caja: () => ORG[orI()].r,
+      op: () => ORG[orI()].c.map(x => [x]),
+      ot: 1,
+      k: 'orC',
+      a: () => 'orFin'
+    },
+    orFin: {
+      di: () => ['Solo esto hasta la próxima vez. Aprenderlo todo de golpe es la mejor forma de dejarlo.', '¿Cómo estás ahora?'],
+      caja: d => `${d.orC}\n\n${ORG[orI()].r}`,
       op: FINOP,
       k: 'fin',
-      a: (d, r) => (r === 'Peor' ? 'peor' : 'bien')
+      a: (d, r) => {
+        orG({ p: 1, f: Date.now() });
+        return r === 'Peor' ? 'peor' : 'bien';
+      }
+    },
+    orFinal: {
+      di: () => ['Ya conoces las siete. Lo normal es que alguna se caiga de vez en cuando: se recoge y se sigue.', '¿Cuál quieres reforzar?'],
+      op: ORG.map(x => [x.n]),
+      k: 'orN',
+      a: (d, r) => {
+        orG({
+          i: Math.max(
+            0,
+            ORG.findIndex(x => x.n === r)
+          )
+        });
+        return 'orHaz';
+      }
     },
     // Límite: también pedir y escuchar
     lQue: {
@@ -4608,7 +4768,7 @@ footer:not([style]) .go {
     },
     gCosa: {
       solo: 1,
-      di: () => ['«Que me hagas más caso» no se puede hacer. «Escucharme diez minutos sin el móvil», sí.', '¿Podrías…? Acaba la frase'],
+      di: () => ['«Que me hagas más caso» no se puede hacer. «Escucharme diez minutos sin el móvil», sí.', 'Acaba la frase: «¿Podrías…»'],
       tx: 'avisarme si vas a llegar tarde',
       ej: d =>
         d.tema === 'El trabajo'
@@ -4625,7 +4785,7 @@ footer:not([style]) .go {
     },
     gHecho: {
       solo: 1,
-      di: () => ['Un hecho, sin «siempre» ni «nunca». Con eso no hay nada que discutir.', 'Cuando pasa… Acaba la frase'],
+      di: () => ['Un hecho, sin «siempre» ni «nunca». Con eso no hay nada que discutir.', 'Acaba la frase: «Cuando…»'],
       tx: 'llegas más tarde y no lo sé',
       ej: d =>
         d.tema === 'El trabajo'
@@ -4641,7 +4801,15 @@ footer:not([style]) .go {
     },
     gSiento: {
       di: () => ['Tú no fallas por sentirlo, y la otra persona no te lo «hace». Solo lo cuentas.', 'Me siento…'],
-      op: [['preocupado'], ['solo'], ['cansado'], ['poco importante'], ['agobiado'], ['perdido'], ['lejos de ti']],
+      op: d => [
+        ['preocupado'],
+        ['solo'],
+        ['cansado'],
+        ['poco importante'],
+        ['agobiado'],
+        ['perdido'],
+        ...(d.tema === 'El trabajo' ? [['desbordado']] : [['lejos de ti']])
+      ],
       ot: 1,
       k: 'gSiento',
       a: () => 'gFrase'
@@ -4764,9 +4932,9 @@ footer:not([style]) .go {
     },
     fN1: {
       di: () => ['Ponle fuerza, como si midieras una ola.', '¿Cuántas ganas tienes?'],
-      op: NIV5,
+      op: GANN,
       k: 'fN1',
-      a: (d, r) => (r === 'Al límite' ? 'fLejos' : 'fGana')
+      a: (d, r) => (r === 'No puedo más' ? 'fLejos' : 'fGana')
     },
     fLejos: {
       di: d => ['Con tanta fuerza no se aguanta a base de voluntad. Primero pon distancia, y luego seguimos.', imp(d).lejos],
@@ -4827,9 +4995,9 @@ footer:not([style]) .go {
     },
     fN2: {
       di: () => ['Fíjate en si ha cambiado, aunque sea poco.', '¿Cuántas ganas quedan?'],
-      op: NIV5,
+      op: GANN,
       k: 'fN2',
-      a: (d, r) => (/Mucho|límite/.test(r) && !d.fOtra ? 'fOtra' : 'fEn')
+      a: (d, r) => (/Muchas|No puedo/.test(r) && !d.fOtra ? 'fOtra' : 'fEn')
     },
     fOtra: {
       di: d => ['Hay olas largas. No es que lo hagas mal.', '¿Qué te ayuda más ahora?'],
@@ -4841,7 +5009,6 @@ footer:not([style]) .go {
       }
     },
     fEn: {
-      mu: 1,
       di: () => ['Debajo del impulso suele haber una necesidad de verdad.', '¿Qué haces en su lugar?'],
       op: d => imp(d).en.map(x => [x]),
       ot: 1,
@@ -5020,7 +5187,7 @@ footer:not([style]) .go {
         return [
           l.length
             ? `Este miedo ya vino ${l.length === 1 ? 'una vez' : `${l.length} veces`}.${no ? ` En ${no} de ellas no era para tanto.` : ''}`
-            : 'Ponle un número a ojo. Luego lo comparas.',
+            : 'Mídelo a ojo. Luego lo comparas.',
           'Ahora mismo, ¿cuánto te lo crees?'
         ];
       },
@@ -5048,7 +5215,7 @@ footer:not([style]) .go {
       op: [['Estar con alguien que me quiera bien'], ['Tiempo para estar triste'], ['Preguntar qué ha pasado, con calma'], ['No contestar hoy']],
       ot: 1,
       k: 'hacer',
-      a: () => 'eDarme'
+      a: () => 'eFin'
     },
     eOtras: {
       di: d => [`Tu miedo dice: "${d.absoluto}". Puede ser. Y también puede haber otras cosas.`, '¿Qué más podría estar pasando?'],
@@ -5067,7 +5234,7 @@ footer:not([style]) .go {
       otra: 'Otra explicación',
       pq: 'No es para quitarle importancia. Es para no contestar a tu miedo como si fuera la otra persona.',
       k: 'justo',
-      a: () => 'eImpulso'
+      a: () => 'eCree2'
     },
     eImpulso: {
       mu: 1,
@@ -5101,7 +5268,7 @@ footer:not([style]) .go {
         ['Darme yo un poco de lo que necesito', 'Mientras llega']
       ],
       k: 'hacer',
-      a: (d, r) => (/^Decirlo/.test(r) ? 'eFrase' : 'eDarme')
+      a: (d, r) => (/^Decirlo/.test(r) ? 'eFrase' : /^Darme/.test(r) ? 'eDarme' : 'eFin')
     },
     eFrase: {
       di: () => ['Una vez, y luego déjale sitio para contestar.', 'Puedes decirlo así'],
@@ -5109,7 +5276,7 @@ footer:not([style]) .go {
       pre: d =>
         `Me ha entrado miedo a ${{ 'Que ya no me quiere': 'que ya no me quieras', 'Que se va a ir': 'que te alejes', 'Que no le importo': 'no importarte', 'Que he hecho algo mal': 'haber hecho algo mal' }[clavea(d, 'absoluto')] || 'que algo vaya mal'}, y sé que puede ser cosa mía. ¿Cómo estás tú conmigo hoy?`,
       k: 'frase',
-      a: () => 'eDarme'
+      a: () => 'eFin'
     },
     eDarme: {
       mu: 1,
@@ -5119,14 +5286,14 @@ footer:not([style]) .go {
       ],
       op: [
         ['Decirme: "me duele, y sigo valiendo"'],
-        ['Hacer algo mío, sin mirar el móvil'],
-        ['Una ducha, comer bien, dormir'],
+        ['Hacer algo mío, que me guste'],
+        ['Descansar, sin mirar el móvil'],
         ['Escribir a otra persona que me quiera'],
         ['Acordarme de una vez que sí estuvo ahí']
       ],
       ot: 1,
       k: 'cuida',
-      a: () => 'eCree2'
+      a: () => 'eFin'
     },
     eCree2: {
       di: () => ['Vuelve a mirarlo. No tiene que haber bajado.', '¿Cuánto te lo crees ahora?'],
@@ -5135,14 +5302,21 @@ footer:not([style]) .go {
       k: 'cr2',
       a: (d, r) => {
         d.zAv =
-          CRE[r] < CRE[d.cr1]
-            ? 'Ha bajado sin que nadie te asegurara nada. Lo has bajado tú.'
-            : 'Sigue fuerte. No hace falta que baje para no obedecerlo.';
-        return 'eFin';
+          CRE[r] < 4 && CRE[r] === CRE[d.cr1]
+            ? 'Pesaba poco, y sigue pesando poco. Buen sitio para decidir.'
+            : CRE[r] < CRE[d.cr1]
+              ? 'Ha bajado sin que nadie te asegurara nada. Lo has bajado tú.'
+              : 'Sigue fuerte. No hace falta que baje para poder elegir qué haces.';
+        return 'eImpulso';
       }
     },
     eFin: {
-      di: () => ['La próxima vez te preguntaré si era verdad. Así verás cuántas veces acierta tu miedo.', '¿Cómo estás ahora?'],
+      di: d => [
+        /^Lo sé, me/.test(d.hecho || '')
+          ? 'Duele, y no has tenido que negarlo ni atacar. Hoy, trátate con cuidado.'
+          : 'La próxima vez te preguntaré si era verdad. Así verás cuántas veces acierta tu miedo.',
+        '¿Cómo estás ahora?'
+      ],
       op: FINOP,
       k: 'fin',
       a: aFin
@@ -5181,31 +5355,6 @@ footer:not([style]) .go {
       caja: d => d.callo,
       op: Object.keys(CRE).map(x => [x]),
       k: 'cr1',
-      a: () => 'mPor'
-    },
-    mPor: {
-      mu: 1,
-      di: () => ['Esa voz suele querer algo, aunque lo pida a golpes.', '¿Para qué crees que te lo dices?'],
-      op: [
-        ['Para no volver a fallar'],
-        ['Porque creo que me lo merezco'],
-        ['Para que no me lo digan otros'],
-        ['Para obligarme a cambiar'],
-        ['Me sale solo']
-      ],
-      ot: 1,
-      k: 'parte',
-      a: () => 'mSirve'
-    },
-    mSirve: {
-      di: d => [
-        /merezco/.test(d.parte)
-          ? 'Hacerte cargo de algo y castigarte son cosas distintas. La primera cambia cosas. La segunda solo duele.'
-          : 'Si funcionara, llevarías años sin fallar. Castigarte te deja sin fuerza para hacerlo mejor.',
-        '¿Le hablarías así a alguien a quien quieres?'
-      ],
-      op: [['No, nunca'], ['Alguna vez, y me he arrepentido'], ['Si se lo mereciera, sí']],
-      k: 'medio',
       a: () => 'mHecho'
     },
     mHecho: {
@@ -5238,10 +5387,10 @@ footer:not([style]) .go {
       caja: d => d.amigo,
       re: 1,
       op: ['Ya lo he leído'],
-      a: () => 'mHaz'
+      a: () => 'mCree2'
     },
     mHaz: {
-      di: () => ['Un buen amigo no te deja solo con palabras bonitas: te ayuda a hacer algo.', '¿Qué haces con esto? Que se pueda hacer en un día'],
+      di: () => ['Un buen amigo no te deja solo con palabras bonitas: te ayuda a hacer algo.', '¿Qué vas a hacer con esto?'],
       caja: d => d.paso,
       op: d => [
         ...(/grit|dich|mal a|enfad|contest/i.test(d.paso || '') ? [['Pedir perdón por eso, sin insultarme', '']] : []),
@@ -5254,7 +5403,7 @@ footer:not([style]) .go {
       ot: 1,
       k: 'mHaz',
       pq: 'Hacerte cargo y castigarte no son lo mismo. Hacer algo concreto repara. Insultarte, no.',
-      a: () => 'mCree2'
+      a: () => 'mFin'
     },
     mCree2: {
       di: () => ['Vuelve a la frase del principio.', '¿Cuánto te la crees ahora?'],
@@ -5263,24 +5412,13 @@ footer:not([style]) .go {
       k: 'cr2',
       a: (d, r) => {
         d.zAv =
-          CRE[r] < CRE[d.cr1]
-            ? 'Pesa menos que hace cinco minutos, y no ha cambiado nada fuera. Era la frase, no tú.'
-            : 'Sigue pesando, y es normal: llevas mucho tiempo diciéndotela. Se afloja repitiendo esto, no a la primera.';
-        return 'mQuito';
+          CRE[r] < 4 && CRE[r] === CRE[d.cr1]
+            ? 'Pesaba poco, y sigue pesando poco. Buen sitio para decidir.'
+            : CRE[r] < CRE[d.cr1]
+              ? 'Pesa menos que hace cinco minutos, y no ha cambiado nada fuera. Era la frase, no tú.'
+              : 'Sigue pesando, y es normal: llevas mucho tiempo diciéndotela. Se afloja repitiendo esto, no a la primera.';
+        return 'mHaz';
       }
-    },
-    mQuito: {
-      di: () => ['Castigarse también es quitarse cosas: no salir, no descansar, no comer algo que te gusta.', '¿Te has quitado algo hoy?'],
-      op: [['Sí'], ['No'], ['Lo estaba pensando']],
-      k: 'quito',
-      a: (d, r) => (r === 'No' ? 'mFin' : 'mDevuelvo')
-    },
-    mDevuelvo: {
-      di: () => ['No tienes que ganártelo.', '¿Qué te devuelves hoy?'],
-      tx: 'ver un capítulo tranquilo',
-      ej: () => ['salir a dar una vuelta', 'cenar algo que me gusta', 'entrenar porque me apetece', 'llamar a alguien', 'acostarme pronto'],
-      k: 'cuida',
-      a: () => 'mFin'
     },
     mFin: { di: () => ['Con esto, el fallo pesa lo que pesa, y no más.', '¿Cómo estás ahora?'], op: FINOP, k: 'fin', a: aFin },
     // Balanza
@@ -5479,7 +5617,6 @@ footer:not([style]) .go {
       a: () => 'tHago'
     },
     tHago: {
-      mu: 1,
       di: () => [
         'Este es vuestro baile. Con que uno cambie un paso, ya no sale igual, y el único paso que controlas es el tuyo.',
         '¿Qué paso cambias la próxima vez?'
@@ -5852,14 +5989,13 @@ footer:not([style]) .go {
     },
     // Arranque
     aIni: {
-      di: () => ['A veces sabes qué es, y a veces solo notas que hay cosas y no te mueves.', '¿Cuál es tu caso?'],
+      di: () => ['Vamos a por eso que estás dejando. No a acabarlo: solo a empezarlo.', '¿Qué tienes pendiente?'],
       op: [
-        ['Sé lo que tengo que hacer', 'Y no me pongo'],
-        ['Tengo mil cosas en la cabeza', 'Y no hago ninguna'],
-        ['No tengo ganas de nada', 'Ni de pensar qué toca']
+        ['Una cosa concreta', 'Sé cuál es y no me pongo'],
+        ['Varias, y no sé por cuál empezar', 'Las sacamos y elegimos una']
       ],
       k: 'arr0',
-      a: (d, r) => (/^Sé/.test(r) ? 'aQue' : /^Tengo/.test(r) ? 'aMil' : 'aCuerpo')
+      a: (d, r) => (/^Una/.test(r) ? 'aQue' : 'aMil')
     },
     aMil: {
       di: () => ['Mientras están en la cabeza, pesan todas a la vez. Fuera pesan menos.', 'Suéltalas todas, una en cada línea'],
@@ -5884,58 +6020,34 @@ footer:not([style]) .go {
         ]
           .slice(0, 8)
           .map(x => [may(x)]),
-        ['No puedo con ninguna', 'Empezamos por el cuerpo']
+        ['Elige por mí', 'Cualquiera vale más que ninguna']
       ],
       ot: 1,
       k: 'tarea',
-      a: (d, r) => (/^No puedo/.test(r) ? 'aCuerpo' : 'aFreno')
-    },
-    aCuerpo: {
-      mu: 1,
-      di: () => ['Cuando la cabeza no arranca, se empieza por el cuerpo. No tienes que decidir nada más.', 'Elige una y hazla ya'],
-      op: [['Levantarme y beber agua'], ['Ducharme'], ['Abrir la ventana y respirar'], ['Salir cinco minutos a la calle'], ['Comer algo']],
-      ot: 1,
-      k: 'gesto',
       a: (d, r) => {
-        if (/Duch/.test(r)) marca('ducha', 1);
-        if (/Comer/.test(r)) marca('comer', 1);
-        return 'aCuerpo2';
+        if (/^Elige por mí/.test(r)) {
+          const l = d.monton
+            .split(/\n|,|;/)
+            .map(x => x.trim())
+            .filter(Boolean);
+          d.tarea = may(l[Math.floor(Math.random() * l.length)]);
+          d.zAv = `Te ha tocado: ${min(d.tarea)}. Sin darle más vueltas.`;
+        }
+        return 'aFreno';
       }
-    },
-    aCuerpo2: {
-      di: () => ['Deja el móvil aquí. Te espero.', 'Hazlo y vuelve'],
-      caja: d => d.gesto,
-      op: [['Ya está'], ['No he podido']],
-      k: 'diez',
-      a: () => 'aSigo'
-    },
-    aSigo: {
-      di: d => [
-        /^Ya/.test(d.diez) ? 'Te has movido. Ese era el atasco.' : 'No pasa nada. Hay días en que el cuerpo pide parar, y eso no es fallar.',
-        '¿Quieres probar con una cosa pequeña?'
-      ],
-      op: d => [['Sí, una'], ['Por hoy me vale con esto']],
-      a: (d, r) => (/^Sí/.test(r) ? (d.monton ? 'aUna' : 'aQue') : 'aTras')
     },
     aQue: {
       solo: 1,
-      di: () => ['No empezar no es vaguería. Casi siempre hay algo que frena.', '¿Qué estás dejando para luego?'],
+      di: () => ['Dilo con un verbo: llamar, ordenar, escribir. «El tema del banco» no se puede empezar.', '¿Qué estás dejando para luego?'],
       tx: 'mirar ofertas de trabajo',
       ej: () => ['un trámite', 'recoger la casa', 'contestar un mensaje', 'hacer cuentas', 'entrenar', 'avanzar en mi proyecto'],
       k: 'tarea',
       a: () => 'aFreno'
     },
     aFreno: {
-      mu: 1,
-      di: () => ['¿Qué te frena más?'],
-      op: [
-        ['Es demasiado grande', 'No veo el final'],
-        ['No sé por dónde empezar', 'Lo miro y me bloqueo'],
-        ['Me aburre', 'La cabeza se va a otra cosa'],
-        ['Me da miedo hacerlo mal', 'O que no sirva'],
-        ['Estoy agotado', 'No me queda batería'],
-        ['Se me olvida', 'Me acuerdo cuando ya no puedo']
-      ],
+      di: () => ['No empezar no es vaguería. Según lo que te frene, el truco es distinto.', '¿Qué te frena con esto?'],
+      caja: d => may(d.tarea),
+      op: () => Object.entries(TRU).map(([x, v]) => [x, v.s]),
       ot: 1,
       k: 'bloqueo',
       a: (d, r) => (/agotado/.test(r) ? 'aCansado' : 'aGesto')
@@ -5943,52 +6055,36 @@ footer:not([style]) .go {
     aCansado: {
       di: () => ['Puede que hoy no toque, y descansar también es una decisión.', '¿Qué es más honesto ahora?'],
       op: [
-        ['Descansar, y ponerle día', ''],
-        ['Hacer solo dos minutos', '']
+        ['Descansar, y ponerle día', 'Hoy la suelto de verdad'],
+        ['Hacer solo dos minutos', 'Y luego descanso']
       ],
       k: 'cuando',
       a: (d, r) => {
         if (/^Desc/.test(r)) {
           d.hacer = 'Descansar y ponerle día';
-          return 'pasoFin';
+          return 'aDia';
         }
         return 'aGesto';
       }
     },
     aGesto: {
       solo: 1,
-      di: d => [
-        {
-          'Es demasiado grande': 'No tienes que hacerlo. Solo tienes que tocarlo.',
-          'No sé por dónde empezar': 'No busques el mejor sitio para empezar. Vale cualquiera.',
-          'Me aburre': 'Ponle un final cerca: solo diez minutos, y se acabó.',
-          'Me da miedo hacerlo mal': 'Hazlo mal a propósito. Lo malo se arregla; lo que no existe, no.',
-          'Se me olvida': 'Entonces que sea ahora, mientras lo tienes delante.'
-        }[clavea(d, 'bloqueo')] || 'Cuanto más pequeño, mejor.',
-        '¿Cuál es el primer gesto? Que dure menos de dos minutos'
-      ],
-      tx: 'abrir la página y no hacer nada más',
-      ej: d => [
-        ...(d.prox0 ? [d.prox0] : []),
-        'sacar los papeles y ponerlos en la mesa',
-        'escribir la primera frase, aunque sea mala',
-        'ponerme las zapatillas',
-        'abrir el mensaje y poner "hola"',
-        'apuntar tres cosas que hacen falta'
-      ],
+      di: d => [(TRU[d.bloqueo] || { t: 'Cuanto más pequeño, mejor.' }).t, '¿Cuál es el primer gesto? Que dure menos de dos minutos'],
+      caja: d => may(d.tarea),
+      tx: 'dejarlo delante y mirarlo, nada más',
+      ej: d => [...(d.prox0 ? [d.prox0] : []), ...gestos(d.tarea)],
       k: 'gesto',
       a: () => 'aFuera'
     },
     aFuera: {
       mu: 1,
-      di: () => ['Pónselo fácil a tu cabeza antes de empezar.', '¿Qué quitas o qué preparas?'],
-      op: [
-        ['El móvil, en silencio y boca abajo'],
-        ['Música sin letra'],
-        ['Dejo a mano lo que necesito'],
-        ['Aviso a alguien de que empiezo'],
-        ['Nada, voy ya']
-      ],
+      di: () => ['La fuerza de voluntad falla. Lo que tienes preparado alrededor, no.', '¿Qué te lo pone más fácil?'],
+      op: d =>
+        [
+          ...(TRU[d.bloqueo] || { f: ['Dejar a mano lo que necesito', 'Avisar a alguien de que empiezo'] }).f,
+          'El móvil en silencio y lejos',
+          'Nada, voy ya'
+        ].map(x => [x]),
       ot: 1,
       k: 'entorno',
       a: () => 'aDiez'
@@ -6058,13 +6154,11 @@ footer:not([style]) .go {
     },
     aTras: {
       di: d => [
-        !d.tarea || /^No puedo/.test(d.tarea)
-          ? 'Has hecho algo por ti cuando no te apetecía nada. Cuenta.'
-          : /^Ya/.test(d.diez)
-            ? 'Eso era lo difícil. Seguir cuesta mucho menos que empezar.'
-            : /antes/.test(d.diez)
-              ? 'Has empezado, y eso cuenta. Lo que has hecho ya está hecho.'
-              : 'No pasa nada. Quizá el gesto era grande todavía. Puedes hacerlo más pequeño otro rato.',
+        /^Ya/.test(d.diez)
+          ? 'Eso era lo difícil. Seguir cuesta mucho menos que empezar.'
+          : /antes/.test(d.diez)
+            ? 'Has empezado, y eso cuenta. Lo que has hecho ya está hecho.'
+            : 'No pasa nada. Quizá el gesto era grande todavía. Puedes hacerlo más pequeño otro rato.',
         '¿Cómo estás ahora?'
       ],
       op: FINOP,
@@ -6072,40 +6166,11 @@ footer:not([style]) .go {
       a: aFin
     },
     // Procesar
-    tiempo: {
-      di: () => ['Gracias por parar a mirarlo, en vez de tragártelo.', '¿Cuánto tienes ahora?'],
-      op: [
-        ['Tres minutos', 'Lo esencial, con pocas preguntas'],
-        ['Con calma', 'Completo, unos diez minutos']
-      ],
-      k: 'rato',
-      a: (d, r) => {
-        if (/^Tres/.test(r)) d.corto = 1;
-        return bas()._q ? 'tema' : 'basico';
-      }
-    },
-    basico: {
-      di: () => ['A veces lo que parece un problema es también un cuerpo sin dormir o sin comer.', '¿Hoy te pasa algo de esto?'],
-      va: () => [
-        ['He dormido mal', ''],
-        ['No he comido bien', ''],
-        ['No he parado en todo el día', ''],
-        ['Nada de eso', '']
-      ],
-      k: 'cuerpoHoy',
-      a: (d, r) => {
-        marca('_q', 1);
-        if (r.includes('He dormido mal')) marca('dormir', 0);
-        if (r.includes('No he comido bien')) marca('comer', 0);
-        if (r.includes('No he parado en todo el día')) marca('paron', 0);
-        return 'tema';
-      }
-    },
     quienL: {
       di: () => ['Un límite no es alejarte de nadie. Es decir a tiempo lo que, si no, acaba saliendo mal.', '¿Con quién lo necesitas?'],
       op: [['Mi pareja'], ['Familia o amigos'], ['El trabajo'], ['Otra persona'], ['Conmigo mismo', 'Exigirme menos, parar antes']],
       k: 'tema',
-      a: (d, r) => (r === 'Conmigo mismo' ? 'limYo' : 'cede')
+      a: (d, r) => (r === 'Conmigo mismo' ? 'limYo' : 'valla')
     },
     quienP: {
       di: () => ['Pedir perdón bien es corto: qué hiciste, cómo le sentó y qué harás distinto.', '¿A quién?'],
@@ -6137,7 +6202,12 @@ footer:not([style]) .go {
       a: () => 'paso'
     },
     paso: {
-      di: () => ['Solo lo que se vería en un vídeo. Lo que piensas de ello viene después.', '¿Qué ha pasado?'],
+      di: d => [
+        /^(Conmigo|El futuro|Cansancio|Lejos|No lo sé|Otra cosa)/.test(d.tema || '')
+          ? 'Un momento concreto de hoy o de estos días, el que mejor lo resuma.'
+          : 'Solo lo que se vería en un vídeo. Lo que piensas de ello viene después.',
+        '¿Qué ha pasado?'
+      ],
       tx: 'Ella quería comprar algo y yo prefería ahorrar',
       ej: d => EJP[d.tema] || EJP['Otra cosa'],
       pq: 'Separar lo que pasó de lo que interpretas ya baja un poco la intensidad.',
@@ -6145,7 +6215,7 @@ footer:not([style]) .go {
       a: () => 'siento'
     },
     siento: {
-      di: () => ['Vamos a ponerle nombre, sin prisa.', '¿Qué se parece más a lo que te pasa? Puedes marcar varias.'],
+      di: () => ['Vamos a ponerle nombre, sin prisa.', '¿Qué se parece a lo que te pasa?'],
       va: () => Object.entries(GR).map(([k, v]) => [k, v[0]]),
       k: 'grupo',
       a: (d, r) => (!r.length || r.every(x => x === 'No lo sé') ? 'pide' : 'afina')
@@ -6209,66 +6279,7 @@ footer:not([style]) .go {
         ['Me desborda', 'No puedo con ello ahora mismo']
       ],
       k: 'fuerza',
-      a: (d, r) => (r === 'Me desborda' && !d.baja ? 'aire' : 'cuerpo')
-    },
-    cuerpo: {
-      mu: 1,
-      di: d => [
-        EMO[foco(d)]
-          ? `${foco(d)}: suele ayudar ${EMO[foco(d)][1][0].toLowerCase() + EMO[foco(d)][1].slice(1)}`
-          : 'No saber ponerle nombre también es normal.',
-        'Sentirlo no te hace mala persona, ni significa que quieras menos a nadie.',
-        '¿Dónde lo notas en el cuerpo?'
-      ],
-      op: [
-        'Pecho',
-        'Estómago',
-        'Garganta',
-        'Mandíbula',
-        'Cabeza',
-        'Cara',
-        'Cuello',
-        'Hombros',
-        'Espalda',
-        'Manos',
-        'Piernas',
-        'Todo el cuerpo',
-        'No lo sé'
-      ],
-      ot: 1,
-      k: 'cuerpo',
-      a: (d, r) => (r !== 'No lo sé' ? 'sensa' : d.fuerza === 'Poca' ? 'mensaje' : 'estar')
-    },
-    sensa: {
-      di: () => ['Solo describirlo, sin querer cambiarlo.', '¿Qué notas ahí?'],
-      va: () =>
-        [
-          'Un nudo',
-          'Presión',
-          'Tensión',
-          'Calor',
-          'Frío',
-          'Temblor',
-          'Vacío',
-          'Peso',
-          'Hormigueo',
-          'Corazón rápido',
-          'Me falta el aire',
-          'Nada en especial'
-        ].map(x => [x, '']),
-      otra: 'Con mis palabras',
-      k: 'sensa',
-      a: d => (d.fuerza === 'Poca' ? 'mensaje' : 'estar')
-    },
-    estar: {
-      di: d => [
-        `${CAL[rt(d)].replace('Aflojo', 'Afloja').replace('abro', 'abre').replace('No miro', 'No mires').replace('busco', 'busques').replace('Suelto', 'Suelta').replace('lo cojo', 'lo coges').replace('Pongo', 'Pon').replace('como haría', 'como harías').replace('las dejo', 'déjalas').replace('Me hablo', 'Háblate').replace('insultarme', 'insultarte').replace('Apoyo', 'Apoya').replace('Noto', 'Nota')} Si te vas a la historia, vuelve al cuerpo.`,
-        `Pon la atención en ${sitio((d.cuerpo || '').split(', ')[0])} y déjalo estar un minuto`
-      ],
-      re: 1,
-      op: ['Ya está'],
-      pq: 'Una emoción que se deja sentir suele subir y bajar. Si la empujas para que se vaya, tiende a quedarse más tiempo. No busques que desaparezca, solo hacerle sitio.',
-      a: () => 'mensaje'
+      a: (d, r) => (r === 'Me desborda' && !d.baja ? 'aire' : 'mensaje')
     },
     mensaje: {
       di: d => [foco(d) ? `Vamos con esto: ${min(foco(d))}. ${AV[rt(d)]}` : AV.vacio, QM[rt(d)]],
@@ -6285,7 +6296,7 @@ footer:not([style]) .go {
     frases: {
       di: d => [
         d.ruta ? 'Buena pista. Entonces vamos a eso, que es lo de debajo.' : 'Vale. Eso tiene sentido.',
-        '¿Qué frase te viene a la cabeza cuando lo piensas?'
+        '¿Qué frases te vienen a la cabeza cuando lo piensas?'
       ],
       va: d => [...PR[rt(d)], 'Ninguna en concreto'].map(x => [x, '']),
       otra: 'Con mis palabras',
@@ -6320,8 +6331,8 @@ footer:not([style]) .go {
       di: d => [
         d.hecho === 'Es un hecho'
           ? 'Si es así, no hace falta negarlo. Busca una frase que sea verdad y además te ayude.'
-          : 'Busca una que te creas, aunque sea a medias. No tiene que sonar bonita.',
-        '¿Qué frase sería más justa contigo?'
+          : 'Tienes que poder creértela, aunque sea a medias. No hace falta que suene bonita.',
+        '¿Qué sería más justo decirte?'
       ],
       va: d => [
         ...sirvio(d).map(x => [x, 'Con este mismo pensamiento te sirvió']),
@@ -6331,7 +6342,7 @@ footer:not([style]) .go {
       ],
       otra: 'La mía',
       k: 'justo',
-      a: (d, r) => (T.modo !== 'proc' || d.corto || !(d.pens || []).length || [].concat(r).some(x => /^Todavía/.test(x)) ? camino(d) : 'nCree')
+      a: (d, r) => (T.modo !== 'proc' || !(d.pens || []).length || [].concat(r).some(x => /^Todavía/.test(x)) ? camino(d) : 'nCree')
     },
     nCree: {
       di: d => [`Tu frase nueva: "${[].concat(d.justo)[0]}". Ahora vuelve a mirar la primera.`, '¿Cuánto te la crees, comparado con antes?'],
@@ -6362,50 +6373,14 @@ footer:not([style]) .go {
     },
     // Enfado con alguien
     callo: {
-      di: d => ['Ahora que está un poco más suelto. Aquí puedes escribir sin cuidar las palabras.', '¿Qué es lo que no estás diciendo?'],
+      di: d => ['Aquí puedes escribir sin cuidar las palabras. Nadie lo va a leer.', '¿Qué es lo que no estás diciendo?'],
       tx: 'Me da miedo que no ahorremos',
       ej: d => ejr(d, 'callo'),
       k: 'callo',
-      a: () => 'porque'
-    },
-    porque: {
-      mu: 1,
-      di: () => ['¿Y qué te frena para decirlo?'],
-      op: [...Object.keys(RP), 'Nada, puedo decirlo'],
-      ot: 1,
-      k: 'porque',
-      a: () => 'cede'
-    },
-    cede: {
-      mu: 1,
-      di: d => [halla(RP, d.porque)[0] || 'Bien. Entonces solo falta tenerlo claro.', '¿Has cedido en algo que no querías?'],
-      op: [
-        'Dije que sí queriendo decir que no',
-        'Hice algo que no quería, por no decepcionar',
-        'Cedí para no discutir',
-        'Cedí para que no se sintiera mal',
-        'Acepté más de lo que puedo',
-        'Dejé pasar algo que me molestó',
-        'No, no es eso'
-      ],
-      ot: 1,
-      k: 'limite',
-      a: (d, r) => (d.directo ? 'temor' : r === 'No, no es eso' ? 'yo' : 'temor')
-    },
-    temor: {
-      mu: 1,
-      di: d => [
-        'Ceder está bien cuando lo eliges. Cuando cedes por miedo, se queda dentro y sale después como enfado.',
-        d.directo ? '¿Qué temes que pase si lo pones?' : '¿Qué temías que pasara si decías que no?'
-      ],
-      op: Object.keys(TEM),
-      ot: 1,
-      k: 'temor',
-      a: () => 'valla'
+      a: () => 'yo'
     },
     valla: {
-      di: d =>
-        [halla(TEM, d.temor)[0] || '', d.directo ? '¿Qué tipo de límite necesitas?' : '¿Qué tipo de límite te habría ayudado?'].filter(Boolean),
+      di: () => ['Cuanto más concreto, más fácil de decir y de mantener.', '¿Qué tipo de límite necesitas?'],
       op: Object.entries(VAL).map(([k, v]) => [k, v[0]]),
       k: 'valla',
       a: () => 'limite2'
@@ -6425,17 +6400,6 @@ footer:not([style]) .go {
       tx: 'ahorrar para estar tranquilos',
       ej: d => ejr(d, 'yo'),
       k: 'yo',
-      a: () => 'ella'
-    },
-    ella: {
-      di: () => [
-        'Eso merece tener sitio. Ahora ponte un momento en el otro lado. Si no lo sabes, supón lo mejor.',
-        '¿Qué puede ser importante para la otra persona? Escríbelo como si se lo dijeras.'
-      ],
-      tx: 'darte un gusto después de una semana dura',
-      ej: d => ejr(d, 'ella'),
-      pq: 'Entender al otro no es darle la razón. Pero quien se siente entendido escucha mucho mejor.',
-      k: 'ella',
       a: d => (d.directo ? 'frase' : 'hacer')
     },
     hacer: {
@@ -6493,14 +6457,16 @@ footer:not([style]) .go {
           ? `${d.cuando}, entonces. Hasta ese momento no tienes que resolverlo.`
           : d.hacer === 'Reparar'
             ? 'Sin "pero" y sin explicarte de más. Si no quiere hablar aún, dale tiempo.'
-            : 'Elige un momento en que estéis los dos tranquilos.',
+            : d.quien && !/con la que/.test(d.quien)
+              ? 'No hace falta explicarlo todo. Con esto ya sabe cómo ayudarte.'
+              : 'Elige un momento en que estéis los dos tranquilos.',
         'Puedes decirlo así. Cámbialo para que suene a ti.'
       ],
       tx: '',
       pre: frase,
       pq: 'Empezar por lo que sientes tú, y no por lo que hizo el otro, hace que se defienda menos.',
       k: 'frase',
-      a: d => (d.hacer === 'Reparar' ? 'yadicho' : persona(d) ? 'reaccion' : 'molesta')
+      a: d => (d.hacer === 'Reparar' ? 'yadicho' : persona(d) && !(d.quien && !/con la que/.test(d.quien)) ? 'reaccion' : 'molesta')
     },
     yadicho: {
       di: () => ['Una disculpa vale cuando llega. Si estás tranquilo, ve ahora. Te espero aquí.', '¿Se lo has dicho?'],
@@ -6522,35 +6488,13 @@ footer:not([style]) .go {
           'No ha querido hablar': 'Respétalo. Dile "cuando quieras, aquí estoy" y no insistas.',
           'Todavía no es el momento': 'De acuerdo. La frase queda guardada en Inicio para cuando lo sea.'
         }[d.dicho] || 'De acuerdo.',
-        d.paso === undefined
-          ? d.queexp
-            ? '¿Miramos ahora qué te llevó a estallar?'
-            : '¿Miramos ahora qué te llevó a hacerlo?'
-          : '¿Cómo estás ahora?'
+        '¿Cómo estás ahora?'
       ],
-      op: d =>
-        d.paso === undefined
-          ? [
-              ['Sí, quiero entenderlo', 'Para que no se repita'],
-              ['Lo miro más tarde', '']
-            ]
-          : FINOP.map(x => [x]),
+      op: FINOP,
       k: 'fin',
-      a: (d, r) => {
-        if (/^Sí, quiero/.test(r)) {
-          delete d.fin;
-          d.hacer = '';
-          return 'tema';
-        }
-        if (/^Lo miro/.test(r)) {
-          delete d.fin;
-          return 'bien';
-        }
-        return aFin(d, r);
-      }
+      a: aFin
     },
     reaccion: {
-      mu: 1,
       di: () => ['Prepararte para la respuesta hace que no te pille en caliente.', '¿Qué es lo que más temes que conteste?'],
       op: [
         'Que se enfade',
@@ -6576,7 +6520,7 @@ footer:not([style]) .go {
         }[clavea(d, 'reaccion')] ||
           (d.hacer === 'Reparar'
             ? 'Pedir perdón no te hace menos. Lo que repara de verdad es lo que haces después.'
-            : persona(d)
+            : persona(d) && !(d.quien && !/con la que/.test(d.quien))
               ? 'Dilo una vez, con calma. No hace falta que lo justifiques veinte veces.'
               : 'Contarlo no te hace menos. Quien te quiere suele preferir saberlo.'),
         '¿Cómo estás ahora?'
@@ -6642,7 +6586,7 @@ footer:not([style]) .go {
       otra: 'Otra cosa',
       pq: 'El miedo exagera el peligro y se olvida de lo que tú sabes hacer. Tener un plan, aunque sea pequeño, lo coloca en su sitio.',
       k: 'haria',
-      a: () => 'depende'
+      a: () => 'hacerYo'
     },
     // Control
     nodep: {
@@ -6766,25 +6710,7 @@ footer:not([style]) .go {
         'Que descanse y mañana lo ve'
       ],
       k: 'amigo',
-      a: () => 'pruebas'
-    },
-    pruebas: {
-      di: d => [
-        d.amigo ? 'Eso también vale para ti. Léelo otra vez, pero dirigido a ti.' : 'Prueba a hablarte con el mismo cuidado que a él.',
-        '¿Qué cosas ciertas no encajan con lo que te estás diciendo?'
-      ],
-      va: () => [
-        ['He salido de situaciones difíciles', ''],
-        ['Vivo fuera y me las apaño', ''],
-        ['Hay gente que confía en mí', ''],
-        ['He aprendido cosas que no sabía', ''],
-        ['Trabajo duro', ''],
-        ['Estoy intentando cambiar, y eso cuesta', ''],
-        ['Ahora no se me ocurre nada', 'Pasa cuando uno está mal. No quiere decir que no haya']
-      ],
-      otra: 'Otra',
-      k: 'pruebas',
-      a: () => 'depende'
+      a: () => 'hacerYo'
     },
     depende: {
       di: d => [
@@ -6944,15 +6870,7 @@ footer:not([style]) .go {
         ].map(x => [x]),
       pq: 'Decidir antes "si pasa esto, hago esto" ayuda más que proponerse "voy a cambiar".',
       k: 'prac',
-      a: d => (quedan(d).length ? 'otraEmo' : 'bien')
-    },
-    otraEmo: {
-      di: d => [
-        `Has trabajado ${min(foco(d)) || 'una parte'}. Al principio también marcaste ${quedan(d).map(min).join(' y ')}, y eso pide otras preguntas.`,
-        '¿La miramos también?'
-      ],
-      op: d => [...quedan(d).map(x => [`Sí, ${min(x)}`, EMO[x][0]]), ['Por hoy es suficiente', 'Queda apuntado']],
-      a: (d, r) => (/^Sí, /.test(r) ? 'SIG' : 'bien')
+      a: () => 'bien'
     },
     bien: {
       di: d => [
@@ -6969,16 +6887,19 @@ footer:not([style]) .go {
                   : 'Has hecho lo difícil: sentirlo sin tragártelo y sin estallar.',
         d.ini && d.paso === undefined ? 'Si vuelve a subir, aquí está el botón' : 'Queda guardado en tu historial'
       ],
-      op: ['Terminar'],
-      a: () => 'FIN'
+      op: d => [
+        ['Terminar'],
+        ...(/^(proc|eco|ami|tes|lim)$/.test(T.modo) && !d.prac ? [['Llevarme algo para la próxima vez', 'Lo practicas en Ensayo']] : [])
+      ],
+      a: (d, r) => (/^Llevarme/.test(r) ? 'guardo' : 'FIN')
     },
     igual: {
       di: () => [
-        'Está bien. No tiene que irse del todo, pero ya no lo llevas solo en la cabeza.',
+        'Está bien. No todo cambia en el momento, y lo que has hecho queda hecho.',
         'Haz algo suave ahora: caminar, ducharte, descansar. Y si te sigue pesando, cuéntaselo a alguien de confianza.'
       ],
-      op: ['Terminar', 'Guardar algo para practicar', 'Empezar otra vez'],
-      a: (d, r) => (r === 'Terminar' ? 'FIN' : /^Guardar/.test(r) ? 'guardo' : 'OTRA')
+      op: ['Terminar'],
+      a: () => 'FIN'
     },
     peor: {
       di: () => [
@@ -6989,6 +6910,7 @@ footer:not([style]) .go {
       a: (d, r) => {
         if (r === 'Terminar') return 'FIN';
         d.vuelta = 0;
+        delete d.baja;
         return 'aire';
       }
     },
@@ -7008,11 +6930,18 @@ footer:not([style]) .go {
       ],
       ot: 1,
       k: 'donde',
-      a: () => (reales().length ? 'pEsc' : 'pSenal')
+      a: d => (d.cue ? ((d.esc = may(cueCorto(d))), 'pSenal') : reales().length ? 'pEsc' : 'pSenal')
     },
     pEsc: {
       di: () => ['Lo que mejor se graba es lo que ya te ha pasado. Puedes volver a una escena y cambiar el final.', '¿Con qué escena lo practicas?'],
-      op: () => [...reales().map(x => [x, 'Te pasó hace poco']), ['Una que me puede pasar', 'La imagino yo']],
+      op: d => [
+        ...(d.cue ? [[may(cueCorto(d)), 'Lo que acabas de contar']] : []),
+        ...reales()
+          .filter(x => !d.cue || !d.cue.includes(x))
+          .slice(0, d.cue ? 1 : 3)
+          .map(x => [x, 'Te pasó hace poco']),
+        ['Una que me puede pasar', 'La imagino yo']
+      ],
       k: 'esc',
       a: (d, r) => {
         if (/^Una que me/.test(r)) delete d.esc;
@@ -7021,9 +6950,10 @@ footer:not([style]) .go {
     },
     pSenal: {
       di: d => [
-        d.esc ? `Vuelve ahí. ${d.donde}. ${may(d.esc)}. Esta vez lo cambias tú.` : `Cierra los ojos. ${d.donde}. Está pasando.`,
+        d.esc ? `Vuelve ahí. ${d.donde}. ${may(d.esc)}. Esta vez lo cambias tú.` : `Imagínatelo. ${d.donde}. Está pasando.`,
         '¿Cuál es la primera señal de que empieza?'
       ],
+      uno: 1,
       va: () => [
         ['Tensión en el pecho o la mandíbula', ''],
         ['Calor o ganas de contestar', ''],
@@ -7059,6 +6989,7 @@ footer:not([style]) .go {
         '¿Qué dices, con tus palabras?'
       ],
       caja: d => may(parte(d.p)[1]),
+      uno: 1,
       va: d => {
         const q = (d.p.match(/"([^"]+)"/) || [])[1];
         return [
@@ -7081,8 +7012,7 @@ footer:not([style]) .go {
       a: () => 'pLio'
     },
     pLio: {
-      mu: 1,
-      di: () => ['Casi nunca sale como en la cabeza. Si lo piensas ahora, no te pillará.', '¿Qué lo puede complicar?'],
+      di: () => ['Casi nunca sale como en la cabeza. Si lo piensas ahora, no te pillará.', '¿Qué es lo más fácil que lo complique?'],
       op: [
         'Que se enfade',
         'Que esté muy cansado',
@@ -7168,34 +7098,62 @@ footer:not([style]) .go {
   };
   const RIESGO = /suicid|matarme|quitarme la vida|hacerme da[ñn]o|no quiero (seguir )?vivi|quiero morir|acabar con todo|autolesi/i;
   let T = null;
+  // Lo que acabo de contar viaja al ejercicio: no se pregunta dos veces y las opciones van de eso
+  const llevaCue = (d, cu) => {
+    const y = cu.m.filter(x => x.y).map(x => x.y),
+      u = cu.m.filter(x => !x.y).pop() || {};
+    d.cue = y.join('\n').slice(0, 1500);
+    d.cueO = [u.e, u.d, u.p, ...(u.h || [])].filter(Boolean).join(' ').slice(0, 900);
+    d.cueT = u.t || '';
+    d.cueR = u.r || '';
+  };
+  const sabido = n => {
+    for (let i = 0; i < 4; i++) {
+      const c = CH[n],
+        d = T.d;
+      if (!c || !d.cue) return n;
+      if (c.k === 'tema' && d.cueT && (val(c.op, d) || []).some(x => [].concat(x)[0] === d.cueT)) d.tema = d.cueT;
+      else if (c.k === 'paso' && n !== 'mHecho') d.paso = d.cue;
+      else return n;
+      n = c.a(d, d[c.k]);
+    }
+    return n;
+  };
+  const cueCorto = d => (d.cueR || (d.cue || '').split('\n')[0]).slice(0, 90).replace(/[.\s]+$/, '');
   const nueva = (s, m) => ({ s: s || 'ini', l: [], d: {}, h: [], t: Date.now(), modo: m || (s ? 'proc' : 'sos') });
   const porque = t => (t ? `<details class="pq"><summary>¿Por qué ayuda?</summary><p>${t}</p></details>` : '');
   const conIA = c =>
     P.ia &&
+    c &&
     T &&
     T.modo !== 'sos' &&
     !T.d.ini &&
     (clk() || nube()) &&
-    !/^(frase|gFrase|plHora|plLio|xUno|zBien|wCu|xCuando|aDia|cuando|pCual)$/.test(T.s) &&
-    ((c.tx !== undefined && !c.pre) || (c.va && c.otra) || ((c.mu || c.op) && c.ot));
+    !/^(frase|gFrase|orCu|orDonde|orVe|orAtas|xUno|zBien|wCu|xCuando|aDia|cuando)$/.test(T.s) &&
+    ((c.tx !== undefined && !c.pre) || (c.va && c.otra) || ((c.mu || c.op) && c.ot) || T.s === 'pCual');
   // Opciones que añade Claude, siempre debajo de las demás para que nada se mueva al llegar
+  const conMio = () => T.d.cue || T.d.ctx || deT(T.d).length >= 40;
   const iaOpc = () => {
     const c = CH[T.s],
       l = (T.ia || {})[T.s] || [],
       R1 = (T.r || {})[T.s],
-      si = x => [].concat(R1 || []).includes(x);
+      si = x => [].concat(R1 || []).includes(x),
+      esp = !l.length && conMio() && iaVa() && !(T.no || {})[T.s];
     return `<div id="ian">${
       l.length
-        ? `<p class="fam">Por lo que has contado</p>${l
+        ? `<p class="fam">${T.d.cue ? 'Sobre lo que has contado' : T.d.ctx ? 'Según tu chequeo' : conMio() ? 'Según lo que has respondido' : 'Más opciones'}</p>${l
             .map(x =>
               c.tx !== undefined
                 ? `<button class="ejm" data-ej="ch" data-tx="${esc(x)}">${esc(x)}</button>`
                 : `<button class="opt" data-${c.mu || c.va ? 'cv' : 'co'}="${esc(x)}" aria-pressed="${si(x)}"><span>${esc(x)}</span></button>`
             )
             .join('')}`
-        : ''
-    }</div>`;
+        : esp
+          ? '<p class="lab" role="status">Preparando opciones para ti…</p>'
+          : ''
+    }</div>${l.length ? `${btIA()}<p class="fam">${c.tx !== undefined ? '' : 'Otras opciones'}</p>` : ''}`;
   };
+  const pieIA = () => ((T.ia || {})[T.s] ? '' : `<div id="iap">${btIA()}</div>`);
   const btIA = () => `<button class="alt" data-iap style="margin:10px 0">${(T.ia || {})[T.s] ? 'Otras ideas' : 'Dame ideas'}</button>`;
   const suma = (v, x) => {
     const l = v
@@ -7229,6 +7187,8 @@ footer:not([style]) .go {
       es1 = x => [].concat(R1 || []).includes(x),
       libre1 = l => [].concat(R1 || []).filter(x => typeof x === 'string' && !l.includes(x))[0] || '';
     if (c.caja && c.caja(T.d)) p += `<div class="box"><p class="big" style="white-space:pre-wrap">${esc(c.caja(T.d))}</p></div>`;
+    if (T.d.cue && !T.h.length)
+      p += `<div class="box"><p class="lab">Partimos de lo que has contado</p><p style="margin-top:4px">${esc(cueCorto(T.d))}</p></div>`;
     p += iaCaja();
     if (c.re) p += breath(1);
     if (c.cron) {
@@ -7240,11 +7200,12 @@ footer:not([style]) .go {
         p += `<div class="chips" style="margin-bottom:10px">${Object.keys(frases(T.d))
           .map(x => `<button class="chip" data-fr="${x}">${x}</button>`)
           .join('')}</div>`;
-      p += `<textarea id="ch" aria-label="Tu respuesta" placeholder="${c.tx ? 'Ej.: ' + esc(c.tx) : ''}">${esc(dado)}</textarea>${conIA(c) ? iaOpc() : ''}${conIA(c) ? btIA() : ''}${c.ej ? ejem('ch', c.ej(T.d)) : ''}${c.pre ? '' : '<button class="txt" data-cs>No sé qué poner</button>'}`;
+      p += `<textarea id="ch" aria-label="Tu respuesta" placeholder="${c.tx ? 'Ej.: ' + esc(c.tx) : ''}">${esc(dado)}</textarea>${conIA(c) ? `<div id="iaz">${iaOpc()}</div>${pieIA()}` : ''}${c.ej ? ejem('ch', c.ej(T.d)) : ''}${c.pre ? '' : '<button class="txt" data-cs>No sé qué poner</button>'}`;
       f = '<p class="falta" role="status"></p><button class="go" data-ct>Seguir</button>';
     }
+    if (conIA(c) && c.tx === undefined) p += `<div id="iaz">${iaOpc()}</div>`;
     if (VA) {
-      p += '<p class="lab" style="margin:-8px 0 10px">Puedes marcar varias</p>';
+      if (!c.uno) p += '<p class="lab" style="margin:-8px 0 10px">Puedes marcar varias</p>';
       const fi = or(VA(T.d)),
         ch = fi.length > 8 && !fi.some(x => x[1]);
       const boton = x => `<button class="chip" data-cv="${esc(x)}" aria-pressed="${es1(x)}">${esc(x)}</button>`;
@@ -7265,7 +7226,7 @@ footer:not([style]) .go {
         .join(
           ''
         )}${ch && !c.gru ? '</div>' : ''}${OT ? `<input class="in" id="cvx" autocomplete="off" aria-label="${OT}" placeholder="${OT}" value="${esc(libre1([...VA(T.d).map(x => x[0]), ...((T.ia || {})[T.s] || [])]))}" style="background:var(--cd);min-height:54px">` : ''}`;
-      if (conIA(c)) p += iaOpc() + btIA();
+      if (conIA(c)) p += pieIA();
       f = '<p class="falta" role="status"></p><button class="go" data-cm>Seguir</button>';
     }
     if (op.length === 1 && !op[0][1]) f = `<button class="go" data-co="${esc(op[0][0])}">${esc(op[0][0])}</button>`;
@@ -7279,8 +7240,8 @@ footer:not([style]) .go {
                   `<button class="opt" data-co="${esc(x)}" aria-pressed="${es1(x)}"><span>${esc(x)}${s ? `<small>${esc(s)}</small>` : ''}${yaA(x)}</span></button>`
               )
               .join('') +
-            (c.ot
-              ? `<div class="mia" style="margin-top:10px"><input class="in" id="cvx" autocomplete="off" aria-label="Otra respuesta" placeholder="Otra respuesta" value="${esc(libre1([...op.map(x => x[0]), ...((T.ia || {})[T.s] || [])]))}"><button class="alt" data-cw>Seguir</button></div>${conIA(c) ? iaOpc() + btIA() : ''}`
+            (c.ot && !c.mu
+              ? `<div class="mia" style="margin-top:10px"><input class="in" id="cvx" autocomplete="off" aria-label="Otra respuesta" placeholder="Otra respuesta" value="${esc(libre1([...op.map(x => x[0]), ...((T.ia || {})[T.s] || [])]))}"><button class="alt" data-cw>Seguir</button></div>${conIA(c) ? pieIA() : ''}`
               : '');
     return `<div class="top"><button class="ic" ${T.h.length ? 'data-ca' : 'data-atras'} aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${T.modo === 'prac' ? (T.h.length + 1) * 10 : T.s === 'bien' ? 100 : Math.round(96 * (1 - Math.exp(-(T.h.length + 0.6) / 9)))}%"></i></div></div><main>${T.h.length ? '' : `<p class="lab nom">${(EJ[T.modo] || EJ.proc)[0]}</p><p class="lab" style="margin-bottom:10px">${(EJ[T.modo] || EJ.proc)[1]}</p>`}${antes.map(t => `<p class="dice">${esc(t)}</p>`).join('')}<h2${q.length > 75 ? ' style="font-size:22px;line-height:1.3"' : ''}>${esc(q)}</h2><div style="margin-top:18px">${p}</div>${porque(c.pq)}</main><footer style="flex-direction:column;gap:2px">${f}<div class="sal"><button class="txt" data-close>Salir</button>${T.modo === 'sos' ? '<button class="txt ns" data-v="ayuda">No estoy a salvo</button>' : ''}</div></footer>`;
   };
@@ -7294,12 +7255,11 @@ footer:not([style]) .go {
     if (c.k) T.d[c.k] = r;
     if (c.mu) T.d._l = { ...(T.d._l || {}), [c.k]: l };
     delete T.d.zAv;
-    if (/^(plHora|xUno|oUno|kPaso|kTexto)$/.test(antes0)) delete T.r[antes0];
+    if (/^(xUno|oUno|kPaso|kTexto)$/.test(antes0)) delete T.r[antes0];
     let n = c.a(T.d, r, l);
     if (TEC.includes(antes0)) T.d.ult = antes0;
     if (antes0 === 'baja' && T.d.ult) T.d.tec = [...(T.d.tec || []), [T.d.ult, /^(Ha bajado|Estoy más)/.test(r) ? 1 : 0]];
     if (n === 'aire' && T.d.baja === undefined && T.d.paso === undefined && T.modo === 'sos') n = tecnica(T.d);
-    if (T.d.corto) while (CORTO[n]) n = CORTO[n];
     if (n === 'SAL') {
       T.h.pop();
       T.s = antes0 === 'rNo' ? 'rVoy' : antes0;
@@ -7310,34 +7270,21 @@ footer:not([style]) .go {
       return;
     }
     if (/^IR:/.test(n)) {
-      const pl = PILA;
+      const pl = PILA,
+        d0 = T.d,
+        m0 = T.modo;
       finCharla();
       PILA = pl;
       abre(n.slice(3), medias(n.slice(3)) ? 'seguir' : 'nuevo', 1);
+      if (m0 === 'pulso' && T && T.modo === n.slice(3) && T.modo !== 'sos' && !T.h.length)
+        T.d.ctx = [[].concat(d0.siento || d0.chE || []).join(', '), d0.chP].filter(Boolean).join('. Detrás: ');
       return;
     }
-    if (n === 'SIG') {
-      const q = T.d,
-        e = quedan(q).find(x => 'Sí, ' + min(x) === r);
-      const pl = PILA;
-      finCharla();
-      PILA = pl;
-      T = nueva('mensaje');
-      T.d = { tema: q.tema, paso: q.paso, siento: q.siento, foco: e, fuerza: q.fuerza, vistas: [...(q.vistas || []), foco(q), e] };
-      S.v = 'sos';
-      return;
-    }
-    if (n === 'OTRA') {
-      const pl = PILA;
-      finCharla();
-      PILA = pl;
-      T = nueva('tema', 'proc');
-      S.v = 'sos';
-    } else if (n === 'FIN') {
+    if (n === 'FIN') {
       finCharla();
       return;
-    } else T.s = n;
-    if ([].concat(r).some(x => RIESGO.test(x) || x === 'Sí, o no estoy seguro')) {
+    } else T.s = sabido(n);
+    if ([].concat(r).some(x => RIESGO.test(x) || x === 'Sí, o no estoy seguro' || x === 'Necesito ayuda ahora')) {
       AY = 'sos';
       S.v = 'ayuda';
     }
@@ -7681,6 +7628,11 @@ footer:not([style]) .go {
       _l,
       zS,
       zAv,
+      cue: _c,
+      cueO,
+      cueT,
+      cueR,
+      ctx,
       xTy,
       xRe,
       xN,
@@ -7693,10 +7645,9 @@ footer:not([style]) .go {
       kI,
       kR,
       kC,
-      plL,
-      plT,
-      plH,
-      plX,
+      orQ,
+      orH,
+      orP,
       oR,
       oT,
       oN,
@@ -7837,6 +7788,10 @@ footer:not([style]) .go {
     ['fcVeces', 'Cuántas veces me fui'],
     ['fcDonde', 'A dónde se iba la cabeza'],
     ['fcV', 'Cuándo voy a volver a propósito'],
+    ['orN', 'Qué aprendí a hacer'],
+    ['orV', 'Qué noté'],
+    ['orC', 'Cuándo lo uso'],
+    ['orR', 'Lo anterior, ¿lo he usado?'],
     ['plE', 'Mis tres cosas'],
     ['plBien', 'Lo que me doy'],
     ['plLio', 'Qué puede romper el plan'],
@@ -8487,7 +8442,7 @@ footer:not([style]) .go {
       `<h2>Bajo la intensidad</h2><p class="sub">${fuerte() ? 'Fue fuerte, así que primero el cuerpo. Pensar viene después.' : 'Recordarlo lo remueve. Antes de seguir pensando, dejo que baje.'} Aquí no escribo nada.</p><div class="box"><ol><li>Me digo: "${main() ? dijo(main()) : 'esto que siento es normal'}".</li><li>Pongo la atención en ${lugar()}.</li><li>${CAL[rd()]}</li><li>Respiro un minuto. Si me voy a la historia, vuelvo ahí.</li></ol></div>${breath(0)}<button class="alt" data-min>Empezar el minuto</button><div style="margin-top:18px">${range('luego', '¿Con cuánta fuerza lo noto ahora?')}</div><p class="lab" style="margin-top:8px">No tiene que llegar a 0. Si en vez de bajar sube mucho, paro y hago otra cosa.</p>`,
     nece: () => {
       const m = EMO[main()];
-      return `<h2>${QN[rd()]}</h2><p class="sub">Primero me ocupo de lo mío. Luego podré pensar mejor en el otro.</p>${m ? `<div class="box"><p class="lab">${main()}</p><p>${m[0]}</p><p class="lab">Suele ayudar</p><p class="big">${m[1]}</p></div>` : ''}${chips('nece', [...new Set([...NEC[rd()], ...(S.m3 ? NECT : []), ...(S.o.nece || [])])])}${S.m3 ? '' : '<button class="txt" data-m3>Ver más</button>'}<div style="margin-top:14px">${area('nece', EN[rd()][0] + '.', EN[rd()])}</div>`;
+      return `<h2>${QN[rd()]}</h2><p class="sub">Primero me ocupo de lo mío.${(S.o.tema || []).some(x => PERS.includes(x)) ? ' Luego podré pensar mejor en el otro.' : ''}</p>${m ? `<div class="box"><p class="lab">${main()}</p><p>${m[0]}</p><p class="lab">Suele ayudar</p><p class="big">${m[1]}</p></div>` : ''}${chips('nece', [...new Set([...NEC[rd()], ...(S.m3 ? NECT : []), ...(S.o.nece || [])])])}${S.m3 ? '' : '<button class="txt" data-m3>Ver más</button>'}<div style="margin-top:14px">${area('nece', EN[rd()][0] + '.', EN[rd()])}</div>`;
     },
     justo: () =>
       `<h2>¿Qué sería más justo decirme?</h2>${cita() ? `<div class="box"><p class="lab">Pensé</p><p class="big">${esc(cita())}</p></div>` : '<p class="sub">Vuelvo a mi pensamiento, ahora más tranquilo.</p>'}${
@@ -9162,25 +9117,6 @@ footer:not([style]) .go {
   };
   const focoN = () => C.l.filter(x => x.modo === 'foco').length;
   const focoS = () => (focoN() < 4 ? 60 : focoN() < 10 ? 180 : 300);
-  const HORAS = [
-    'Nada más levantarme',
-    'Por la mañana',
-    'Antes de comer',
-    'Después de comer',
-    'Por la tarde',
-    'Al salir del trabajo',
-    'Por la noche'
-  ];
-  // A partir de las cinco de la tarde se planea mañana
-  const planPara = () => (new Date().getHours() >= 17 || new Date().getHours() < 5 ? dia(-1) : dia());
-  const PLR = {
-    'Que me distraiga con otra cosa': 'Si te descubres en otra cosa, no te riñas: haz solo el primer gesto de la que tocaba.',
-    'Que salga algo urgente': 'Si sale algo urgente, salva una sola de las tres. Las otras pasan a mañana, y no pasa nada.',
-    'Que me dé pereza': 'Si no te apetece, dos minutos con el reloj. Después decides.',
-    'Que se me olvide': 'Pon ahora mismo una alarma para la primera. No te fíes de la memoria: para eso está el móvil.',
-    'Que tarde más de lo que creo': 'Casi todo tarda más. Haz la primera y da el día por bueno.',
-    'Que llegue sin fuerzas': 'Si llegas sin fuerzas, cambia la tarea por su versión más pequeña.'
-  };
   // Escuchar: v valida, s soluciona, m quita importancia, d se defiende
   const OYF = {
     v: 'Le demuestras que le has entendido. No le das la razón: le das sitio.',
@@ -9245,19 +9181,79 @@ footer:not([style]) .go {
     }
   ];
   const oye = d => OYE[(C.l.filter(x => x.oH).length * 3 + (d.oN || 0)) % OYE.length];
-  const cajaPlan = () => {
-    const p = P.plan;
-    if (!p || p.k < dia() || !p.l.length) return '';
-    const h = p.l.filter(x => x.ok).length;
-    return `<div class="box"><p class="lab">Mi plan de ${p.k === dia() ? 'hoy' : 'mañana'}${h ? `, ${h} de ${p.l.length}` : ''}</p>${p.l
-      .map(
-        (x, i) =>
-          `<button class="opt" data-plk="${i}" aria-pressed="${!!x.ok}" style="margin-top:8px"><span${x.ok ? ' style="opacity:.55;text-decoration:line-through"' : ''}>${esc(x.t)}<small>${esc(x.h)}${x.g && !x.ok ? `. Empieza por: ${esc(min(x.g))}` : ''}</small></span></button>`
-      )
-      .join(
-        ''
-      )}<p class="lab" style="margin-top:10px">${h === p.l.length ? `Hecho. Ahora, lo tuyo: ${esc(min(p.b))}.` : `Y para ti: ${esc(min(p.b))}.`}</p></div>`;
+  // Qué frena, qué decirle y qué lo pone más fácil
+  const TRU = {
+    'No me apetece': {
+      s: 'Lo dejo para luego una y otra vez',
+      t: 'Las ganas llegan después de empezar, no antes. No las esperes.',
+      f: ['Contar cinco y levantarme', 'Prometerme solo dos minutos', 'Música que me active']
+    },
+    'Es demasiado grande': {
+      s: 'No veo el final',
+      t: 'No tienes que hacerlo entero. Solo tienes que tocarlo.',
+      f: ['Decidir qué parte hago hoy, y nada más', 'Quitar lo que no hace falta que esté perfecto', 'Pedir a alguien que haga una parte']
+    },
+    'No sé por dónde empezar': {
+      s: 'Lo miro y me bloqueo',
+      t: 'No busques el mejor sitio para empezar. Vale cualquiera.',
+      f: ['Escribir los tres primeros pasos', 'Mirar cómo lo ha hecho otro', 'Preguntar a alguien que sepa']
+    },
+    'Me aburre': {
+      s: 'La cabeza se va a otra cosa',
+      t: 'Ponle un final cerca: diez minutos, y se acabó.',
+      f: ['Música o un pódcast mientras', 'Hacerlo contrarreloj', 'Hacerlo en otro sitio, o con alguien al lado']
+    },
+    'Me da miedo hacerlo mal': {
+      s: 'O que no sirva',
+      t: 'Hazlo mal a propósito. Lo malo se arregla; lo que no existe, no.',
+      f: ['Hacer una primera versión fea', 'No enseñárselo a nadie todavía', 'Ponerme un límite de tiempo']
+    },
+    'Se me olvida': {
+      s: 'Me acuerdo cuando ya no puedo',
+      t: 'Entonces que sea ahora, mientras lo tienes delante.',
+      f: ['Dejarlo a la vista', 'Poner una alarma para lo que quede', 'Hacerlo antes de cerrar la app']
+    },
+    'Estoy agotado': {
+      s: 'No me queda batería',
+      t: 'Hoy, lo mínimo. Dos minutos ya rompen el atasco.',
+      f: ['Hacerlo sentado y sin prisa', 'Beber agua antes', 'Parar en cuanto suene el reloj']
+    }
   };
+  // Primer gesto según la tarea de la que se habla
+  const GES = [
+    [/llam|tel[eé]fono/i, ['buscar el número y ponerlo en pantalla', 'escribir en una línea qué quiero decir', 'marcar y dejar que suene']],
+    [
+      /mensaje|correo|mail|contest|respond|escribir a /i,
+      ['abrir el mensaje y poner "hola"', 'contestar solo una frase', 'escribirlo en notas, sin mandarlo']
+    ],
+    [/entren|gimn|correr|deporte|pesas|caminar/i, ['ponerme las zapatillas', 'preparar la bolsa', 'salir a la puerta y ya']],
+    [
+      /lavad|limpi|recog|orden|casa|cocina|plato|ropa|habitaci/i,
+      ['coger una bolsa y tirar tres cosas', 'recoger solo una superficie', 'poner una lavadora']
+    ],
+    [/compra|s[uú]per|mercado/i, ['apuntar tres cosas que hacen falta', 'coger la bolsa y las llaves', 'mirar qué queda en la nevera']],
+    [/cuentas|dinero|factura|pagar|gasto|ahorr/i, ['abrir la app del banco y solo mirar', 'apuntar el primer gasto', 'buscar la última factura']],
+    [
+      /tr[aá]mite|papel|banco|cita|document|seguro|m[eé]dico|renov/i,
+      ['sacar los papeles y ponerlos en la mesa', 'abrir la web y mirar qué piden', 'buscar el teléfono o la dirección']
+    ],
+    [
+      /oferta|curr[ií]c|trabajo|entrevista/i,
+      ['abrir una sola oferta y leerla', 'cambiar una línea del currículum', 'guardar tres ofertas, sin contestar']
+    ],
+    [/estudi|leer|curso|idioma|italiano|ingl[eé]s|examen/i, ['abrirlo por donde lo dejé', 'leer una sola página', 'apuntar tres palabras']],
+    [
+      /proyecto|negocio|plan|escrib|v[ií]deo|contenido|web|dise[ñn]/i,
+      ['abrirlo y leer lo último que hice', 'escribir la primera frase, aunque sea mala', 'apuntar tres ideas sin ordenar']
+    ]
+  ];
+  const gestos = t => [
+    ...(GES.find(x => x[0].test(t || '')) || [
+      0,
+      ['poner delante lo que necesito', 'escribir en una línea qué es lo primero', 'hacer solo los dos primeros minutos']
+    ])[1],
+    'dejarlo abierto delante de mí'
+  ];
   const medP = d => d.kP[Math.min(d.kI || 0, d.kP.length - 1)];
   const albaN = () => {
     const n = C.l.filter(x => x.modo === 'alba').length;
@@ -9540,7 +9536,6 @@ footer:not([style]) .go {
       hace7 = C.l.some(x => x.modo === 'reto' && Date.now() - x.t < 6 * 864e5);
     if (t >= 5 && t < 17 && no('alba'))
       return { m: 'alba', por: 'No hace falta estar mal para entrenar. Es buen momento para empezar el día mirando lo que tienes.' };
-    if (t >= 5 && t < 14 && !(P.plan && P.plan.k >= dia())) return { m: 'plan', por: 'Con tres cosas elegidas y su momento, el día pesa menos.' };
     if ((t >= 20 || t < 5) && no('diario')) return { m: 'diario', por: 'Los días buenos también se cierran. Así recuerdas qué los hizo buenos.' };
     if (!hace7) return { m: 'reto', por: 'Un día normal es el mejor para enfrentarse a algo. Esta semana aún no lo has hecho.' };
     if (no('prac')) return { m: 'prac', por: 'Estando tranquilo se graba mejor cómo quieres reaccionar.' };
@@ -9548,7 +9543,7 @@ footer:not([style]) .go {
   };
   const GANAS = {
     'Guardar lo bueno de hoy': 'diario',
-    'Agradecer y elegir un compromiso': 'alba',
+    'Ver lo bueno y elegir un compromiso': 'alba',
     'Practicar cómo quiero reaccionar': 'prac',
     'Enfrentarme a un miedo': 'reto',
     'Decir algo que tengo pendiente': 'lim',
@@ -9556,7 +9551,7 @@ footer:not([style]) .go {
     'Ponerme con algo que voy dejando': 'arr',
     'Relajarme un rato': 'calma',
     'Entrenar la atención': 'foco',
-    Organizarme: 'plan',
+    'Aprender a organizarme': 'plan',
     'Nada, solo quería mirarlo': ''
   };
   const conviene = d => {
@@ -9571,7 +9566,7 @@ footer:not([style]) .go {
         [/negro/, 'eco', 'Cuando todo es blanco o negro, no es buen momento para decidir.'],
         [/no me pongo/, 'arr', 'Lo pendiente pesa más por no empezarlo que por hacerlo.'],
         [/arrepentiré/, 'fre', 'Ahora lo importante es no hacerlo todavía. Lo demás puede esperar tres minutos.'],
-        [/muchas cosas/, 'plan', 'Todo junto en la cabeza pesa más que por separado. Vamos a sacarlo y ordenarlo.'],
+        [/muchas cosas/, 'plan', 'Todo junto en la cabeza pesa más que por separado. Se aprende a sacarlo, paso a paso.'],
         [/cargado/, 'lleg', 'Vienes cargado de fuera. Primero hay que soltar eso.']
       ].find(x => x[0].test(d.chP || ''));
     if (pa) mas(pa[1], pa[1] === 'fre' ? 12 : 5);
@@ -9639,8 +9634,8 @@ footer:not([style]) .go {
       '<circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/>'
     ],
     plan: [
-      'Plan',
-      'Vacío la cabeza y elijo tres cosas',
+      'Orden',
+      'Aprendo a organizarme, paso a paso',
       '<path d="M10 6h10M10 12h10M10 18h10M4 6l1.200 1.200L7.500 5M4 12l1.200 1.200 2.300-2.200M4 18l1.200 1.200 2.300-2.200"/>'
     ],
     cue: ['Cuéntame', 'Digo qué me pasa y me orienta', '<path d="M4 5h16v11h-9l-4 4v-4H4zM8.500 9h7M8.500 12h4"/>'],
@@ -9712,9 +9707,9 @@ footer:not([style]) .go {
     else if (m === 'prac') {
       const l = practica();
       T = nueva(l.length > 1 ? 'pCual' : 'pDonde', 'prac');
-      T.d = l.length > 1 ? { lista: l } : { p: l[0] };
+      T.d = l.length > 1 ? { lista: l.slice(0, 6) } : { p: l[0] };
     } else if (m === 'sos') T = nueva();
-    else if (m === 'proc') T = nueva('tiempo', 'proc');
+    else if (m === 'proc') T = nueva('tema', 'proc');
     else {
       T = nueva(
         {
@@ -9731,7 +9726,7 @@ footer:not([style]) .go {
           ami: 'mFrase',
           lim: 'lQue',
           foco: 'fcQue',
-          plan: 'plTod',
+          plan: P.org && P.org.p ? 'orSeg' : P.org ? 'orIdea' : 'orDonde',
           calma: 'otraForma',
           tes: 'pIni',
           arr: 'aIni',
@@ -9767,10 +9762,10 @@ footer:not([style]) .go {
     S = { ...structuredClone(VACIO), k: dia(), v: 'sos' };
   };
   const GRU = [
-    ['Cada día', ['alba', 'plan', 'diario']],
+    ['Cada día', ['alba', 'diario']],
     ['Ahora mismo me puede', ['calma', 'fre', 'proc', 'eco', 'ami', 'lleg']],
     ['Con alguien', ['lim', 'tes']],
-    ['Para crecer', ['foco', 'reto', 'prac', 'arr', 'med']]
+    ['Para crecer', ['foco', 'plan', 'arr', 'reto', 'prac', 'med']]
   ];
   const tarjE = (m, ex = '') => {
     const [t, s0, ic] = EJ[m],
@@ -9849,8 +9844,8 @@ footer:not([style]) .go {
       'Khoury, 2013'
     ],
     plan: [
-      'Lo pendiente sigue dando vueltas hasta que tiene un plan concreto. En varios experimentos, decidir cómo y cuándo hacerlo bastó para que dejara de colarse en la cabeza. Añadir algo agradable viene de la activación conductual.',
-      'Masicampo y Baumeister, 2011. Ekers, 2014'
+      'Organizarse se aprende, y ayuda sobre todo a vivir más tranquilo. Lo vio un análisis de 158 estudios con más de 53.000 personas. Y en varios experimentos, decidir cuándo y cómo hacer algo bastó para que dejara de dar vueltas en la cabeza.',
+      'Aeon, 2021. Masicampo y Baumeister, 2011'
     ],
     med: ['Lo prepara la app con una técnica conocida, la que mejor encaja con lo que más se te repite. No sustituye a un psicólogo.', ''],
     fre: [
@@ -9906,7 +9901,7 @@ footer:not([style]) .go {
       'Finkel, 2013. Lewicki, 2016'
     ],
     arr: [
-      'Es activación conductual: primero te mueves y las ganas llegan después. En 26 ensayos con 1.524 personas con depresión, funcionó mejor que no tratarla.',
+      'Es activación conductual: primero empiezas y las ganas llegan después. En 26 ensayos con 1.524 personas con depresión, funcionó mejor que no tratarla.',
       'Ekers, 2014'
     ]
   };
@@ -9924,14 +9919,10 @@ footer:not([style]) .go {
       'De 1 a 5 minutos. Sube solo cuando llevas varios.'
     ],
     plan: [
-      'Para sacar todo de la cabeza y que el día no te lleve por delante.',
-      'Por la mañana para hoy, o desde las cinco de la tarde para mañana.',
-      [
-        'Lo sueltas todo y eliges tres cosas como mucho',
-        'Les pones momento y decides el primer gesto',
-        'Añades algo que te guste y qué harás si se tuerce'
-      ],
-      '4 minutos. Lo tienes en Inicio para ir tachando.'
+      'Para aprender a organizarte poco a poco: siete habilidades, una cada vez, y la siguiente cuando la anterior ya te sale.',
+      'Una o dos veces por semana, cuando puedas salir de la app diez minutos y hacerlo.',
+      ['Ves la idea con un ejemplo', 'Sales y la haces donde tú te organizas', 'Vuelves, cuentas cómo ha ido y decides cuándo usarla'],
+      '3 minutos aquí y unos 10 fuera. Aquí no se guardan tareas.'
     ],
     med: [
       'Para trabajar lo que ahora mismo más te conviene, con situaciones tuyas.',
@@ -9956,12 +9947,12 @@ footer:not([style]) .go {
       '1 minuto.'
     ],
     alba: [
-      'Para entrenar cómo miras el día: ver lo que tienes, cuidarlo y buscar también lo que puede ir bien. Usa lo que has apuntado estos días para proponerte.',
+      'Para entrenar cómo miras el día: ver lo que tienes, cuidarlo y no dejar que un pensamiento lo tuerza. Usa lo que has apuntado estos días para proponerte.',
       'Al despertarte, antes de abrir otras aplicaciones.',
       [
         'Miras algo bueno que tienes y qué lo hizo posible',
         'Decides cómo lo cuidas hoy, y cuándo',
-        'Buscas qué puede ir bien y le preparas respuesta al pensamiento que puede torcerte el día'
+        'Eliges con qué idea lo miras y, más adelante, preparas respuesta a lo que puede torcerlo'
       ],
       '4 o 5 minutos. Sube de nivel a la cuarta y a la undécima vez.'
     ],
@@ -9985,7 +9976,7 @@ footer:not([style]) .go {
       'Para entender qué te pasa por dentro y decidir qué haces con ello, en vez de tragártelo o estallar.',
       'Cuando algo te pesa y no sabes bien qué es.',
       ['Le pones nombre a lo que sientes', 'Miras qué te estás diciendo y lo pones a prueba', 'Sales con una frase, un límite o un paso pequeño'],
-      '3 o 10 minutos. Tú eliges.'
+      'Unos 7 minutos.'
     ],
     prac: [
       'Para que la reacción que quieres te salga cuando haga falta. En caliente haces lo que tienes practicado, no lo que te habías propuesto.',
@@ -10046,11 +10037,11 @@ footer:not([style]) .go {
       '6 minutos.'
     ],
     arr: [
-      'Para moverte cuando estás parado y sabes que hay cosas que hacer. Lo que más cuesta es arrancar, no seguir.',
-      'Cuando lo vas dejando, te bloqueas o tienes mil cosas en la cabeza y no haces ninguna.',
+      'Para empezar eso que estás dejando para luego. Lo que más cuesta es arrancar, no seguir.',
+      'Cuando lo vas dejando, te bloqueas o son tantas cosas que no haces ninguna.',
       [
-        'Te quedas con una sola cosa y miras qué te frena',
-        'Lo haces tan pequeño que dé igual hacerlo mal',
+        'Eliges una sola cosa y miras qué te frena con ella',
+        'Buscas su primer gesto y te lo pones fácil',
         'Le dedicas diez minutos y dejas escrito por dónde sigues otro día'
       ],
       '12 minutos.'
@@ -10331,7 +10322,7 @@ footer:not([style]) .go {
   };
   // Lo que Claude va sabiendo de mí. Lo escribe él, yo lo veo, lo corrijo o lo borro
   const conoce = () =>
-    (P.cuU && Date.now() - P.cuU.f < 864e5 ? `Hoy te ha contado: <datos>${P.cuU.x}</datos>\n` : '') +
+    (!(T && S.v === 'sos' && T.d.cue) && P.cuU && Date.now() - P.cuU.f < 864e5 ? `Hoy te ha contado: <datos>${P.cuU.x}</datos>\n` : '') +
     (P.con && P.con.t ? `Lo que ya sabes de él (escrito por ti y corregido por él):\n${P.con.t}\n` : '');
   let conYa = 0;
   // Lectura de todo: los números los calcula la app y Claude los interpreta
@@ -10424,7 +10415,12 @@ footer:not([style]) .go {
     ['Tratarme bien', x => x.modo === 'ami'],
     ['Atreverme', x => x.modo === 'reto' || x.modo === 'prac', () => 0, x => !!x.rCompara],
     ['Estar atento', x => x.modo === 'foco'],
-    ['Ponerme en marcha', x => x.modo === 'arr' || x.modo === 'plan' || !!x.comp, () => 0, x => cumplio(x) || /terminada/.test(x.est2 || '')],
+    [
+      'Ponerme en marcha',
+      x => x.modo === 'arr' || x.modo === 'plan' || !!x.comp,
+      () => 0,
+      x => cumplio(x) || /terminada/.test(x.est2 || '') || /^Sí/.test(x.orR || '')
+    ],
     ['Cuidar mi cuerpo', () => false, () => 0, null, 1]
   ];
   const TOPE = [0, 4, 12, 26, 48, 80, 125, 185, 260, 350];
@@ -10584,6 +10580,7 @@ footer:not([style]) .go {
   // Cuéntame: escribo lo que me pasa, me orienta y me lleva al ejercicio
   let CU = get('dia.cue', null);
   const cuFin = 4;
+  const cuHoy = () => CU && CU.m.some(x => x.y) && Date.now() - CU.t < 432e5;
   const guardaCu = () => set('dia.cue', CU);
   const cuNueva = () => {
     CU = { t: Date.now(), m: [], b: '' };
@@ -10622,7 +10619,7 @@ footer:not([style]) .go {
       const ok = Object.keys(EJ).filter(x => !['sos', 'cue', 'pulso', 'med'].includes(x)),
         hilo = CU.m.map(x => (x.y ? `Él: ${x.y}` : `Tú: ${[x.e, x.d, x.p, ...(x.h || [])].filter(Boolean).join(' ')}`)).join('\n'),
         j = await clau(
-          `${conoce()}${obA() ? `Objetivo que trabaja: ${OBJ[obA().id][0]}.\n` : ''}<datos>\n${hilo ? hilo + '\n' : ''}Él: ${w}\n</datos>\nTe cuenta algo que le pasa y quiere que le orientes, como lo haría un buen terapeuta que lo conoce: cercano, claro y sin rodeos, de tú. Primero que note que le entiendes; después, una mirada útil, que puede llevarle la contraria con respeto si hace falta. No des por hecho lo que sienten otros ni les eches la culpa. Si pide algo que no va de esto (salud física, dinero, leyes), dile con quién hablarlo. Devuelve {"entiendo":"1 o 2 frases: qué tiene sentido de lo que siente","debajo":"1 o 2 frases: qué puede haber debajo, como posibilidad","pensar":"una frase más justa que pueda decirse, en primera persona","hacer":["2 o 3 cosas concretas y pequeñas, para hoy o estos días, máximo 22 palabras cada una"],"decir":"si hay algo que hablar con alguien, la frase para decirlo, en primera persona y sin reproche; si no, vacío","ej":"id del ejercicio que más le conviene: ${ok.map(x => `${x} (${EJ[x][1]})`).join('; ')}","porque":"por qué ese, 1 frase","pregunta":"una sola pregunta corta para entenderlo mejor, o vacío"}`,
+          `${conoce()}${obA() ? `Objetivo que trabaja: ${OBJ[obA().id][0]}.\n` : ''}<datos>\n${hilo ? hilo + '\n' : ''}Él: ${w}\n</datos>\nTe cuenta algo que le pasa y quiere que le orientes, como lo haría un buen terapeuta que lo conoce: cercano, claro y sin rodeos, de tú. Primero que note que le entiendes; después, una mirada útil, que puede llevarle la contraria con respeto si hace falta. No des por hecho lo que sienten otros ni les eches la culpa. Si pide algo que no va de esto (salud física, dinero, leyes), dile con quién hablarlo. Devuelve {"entiendo":"1 o 2 frases: qué tiene sentido de lo que siente","debajo":"1 o 2 frases: qué puede haber debajo, como posibilidad","pensar":"una frase más justa que pueda decirse, en primera persona","hacer":["2 o 3 cosas concretas y pequeñas, para hoy o estos días, máximo 22 palabras cada una"],"decir":"si hay algo que hablar con alguien, la frase para decirlo, en primera persona y sin reproche; si no, vacío","ej":"id del ejercicio que más le conviene: ${ok.map(x => `${x} (${EJ[x][1]})`).join('; ')}","porque":"por qué ese, 1 frase","tema":"con qué tiene que ver, uno de: Mi pareja, Familia o amigos, El trabajo, Conmigo mismo, El dinero, El futuro, Otra persona; vacío si no está claro","resumen":"la situación en menos de 12 palabras, en primera persona","pregunta":"una sola pregunta corta para entenderlo mejor, o vacío"}`,
           1100,
           'claude-sonnet-5-6'
         );
@@ -10640,7 +10637,9 @@ footer:not([style]) .go {
         f: sanea(j.decir, 360),
         j: ok.includes(j.ej) ? j.ej : '',
         o: sanea(j.porque, 220),
-        q: sanea(j.pregunta, 200)
+        q: sanea(j.pregunta, 200),
+        t: sanea(j.tema, 30),
+        r: sanea(j.resumen, 90)
       };
       if (!r.e && !r.h.length) throw new Error('vacio');
       if (CU !== c0) return;
@@ -10777,6 +10776,10 @@ footer:not([style]) .go {
       c = CH[s],
       t0 = T,
       e = x => {
+        if (T !== t0 || T.s !== s) return;
+        T.no = { ...(T.no || {}), [s]: 1 };
+        const n = document.querySelector('#ian [role=status]');
+        if (n) n.remove();
         if (!b) return;
         b.disabled = false;
         b.textContent = x;
@@ -10786,7 +10789,13 @@ footer:not([style]) .go {
       b.textContent = 'Pensando…';
     }
     try {
-      const hecho = deT(T.d);
+      const hecho = [
+        T.d.cue ? `Acaba de contar esto, y por eso hace el ejercicio: ${T.d.cue}${T.d.cueO ? `\nLo que tú le has respondido: ${T.d.cueO}` : ''}` : '',
+        T.d.ctx ? `En el chequeo de ahora: ${T.d.ctx}` : '',
+        deT(T.d)
+      ]
+        .filter(Boolean)
+        .join('\n');
       if (RIESGO.test(hecho)) {
         if (!b) return;
         AY = 'sos';
@@ -10802,7 +10811,7 @@ footer:not([style]) .go {
         `${conoce()}Ejercicio: ${(EJ[T.modo] || EJ.proc).slice(0, 2).join('. ')}\nPantalla: ${q.join(' ')}\n<datos>\n${hecho || 'Aún no ha contestado nada.'}\n</datos>\n${
           emo
             ? `Elige 3 emociones que podría estar sintiendo y que quizá no vea a primera vista, solo de esta lista y escritas igual: ${Object.keys(EMO).join(', ')}.`
-            : `Respuestas que ya ve: ${ej.slice(0, 14).join(' | ')}\nEscribe ${c.tx !== undefined ? 4 : 3} respuestas posibles a la pregunta de la pantalla, distintas entre sí y de las que ya ve, ajustadas a él y a lo que ha contado, en el mismo formato, persona y longitud (máximo 14 palabras). Que alguna le ayude a mirar más hondo. Todas sanas: ninguna que empeore las cosas. No inventes hechos: si falta información, deja la frase abierta.`
+            : `Respuestas que ya ve: ${ej.slice(0, 14).join(' | ')}\nEscribe ${c.tx !== undefined ? 4 : 3} respuestas posibles a la pregunta de la pantalla, distintas entre sí y de las que ya ve, en el mismo formato, persona y longitud (máximo 16 palabras). ${conMio() ? 'Todas tienen que ser sobre SU situación de ahora: nombra a las personas, el momento o el sitio que ha contado. Nada general que valga para cualquiera.' : 'Ajustadas a él.'}${s === 'pCual' ? ' Formato obligatorio, con una sola coma: "Si [lo que puede pasar en esa situación], [lo que hago yo]".' : ''} Tienen que contestar exactamente a esa pregunta y servir para este ejercicio, no para otro. ${c.mu || (c.va && !c.uno) ? 'Puede marcar varias.' : 'Solo elegirá una.'} Que alguna le ayude a mirar más hondo. Todas sanas: ninguna que empeore las cosas. No inventes hechos: si falta información, deja la frase abierta.`
         } Formato: {"ideas":["..."]}`,
         500,
         'claude-haiku-5-5'
@@ -10814,16 +10823,19 @@ footer:not([style]) .go {
         draw();
         return;
       }
-      const l = lim1(j.ideas, 4, 160).filter(x => sanea(x, 160) && (s === 'puEmo' || !ej.includes(x)) && (!emo || EMO[x]));
+      const l = lim1(j.ideas, 4, 160)
+        .map(x => x.replace(/\.$/, ''))
+        .filter(x => sanea(x, 160) && (s !== 'pCual' || parte(x)[0]) && (s === 'puEmo' || !ej.includes(x)) && (!emo || EMO[x]));
       if (!l.length) return e('No le ha salido nada útil. Probar otra vez');
-      T.ia = { ...(T.ia || {}), [s]: l };
-      const n = document.getElementById('ian'),
-        m = app.querySelector('[data-iap]');
-      if (n) n.outerHTML = iaOpc();
-      if (m) {
-        m.disabled = false;
-        m.textContent = 'Otras ideas';
-      }
+      const fija = [...app.querySelectorAll('#iaz [data-cv][aria-pressed=true]')].map(x => x.dataset.cv);
+      T.ia = { ...(T.ia || {}), [s]: [...new Set([...fija, ...l])] };
+      const n = document.getElementById('iaz'),
+        m = document.getElementById('iap');
+      // Se guarda lo que ya había marcado
+      const mar = [...app.querySelectorAll('#iaz [data-cv][aria-pressed=true]')].map(x => x.dataset.cv);
+      if (n) n.innerHTML = iaOpc();
+      app.querySelectorAll('#iaz [data-cv]').forEach(x => mar.includes(x.dataset.cv) && x.setAttribute('aria-pressed', true));
+      if (m) m.remove();
     } catch (x) {
       e(claErr(x) || 'Ahora no puede. Sigue con los ejemplos');
     }
@@ -10833,14 +10845,17 @@ footer:not([style]) .go {
   const iaSolo = () => {
     clearTimeout(iaR);
     if (!T || S.v !== 'sos' || !iaVa() || !conIA(CH[T.s]) || (T.ia || {})[T.s] || (T.io || {})[T.s]) return;
-    if (!deT(T.d) && !conoce()) return;
+    if (!conMio()) return; // solo si en este ejercicio ya ha contado algo
     const t0 = T,
       s = T.s;
-    iaR = setTimeout(() => {
-      if (T !== t0 || T.s !== s || S.v !== 'sos') return;
-      T.io = { ...(T.io || {}), [s]: 1 };
-      iaPaso(null);
-    }, 900);
+    iaR = setTimeout(
+      () => {
+        if (T !== t0 || T.s !== s || S.v !== 'sos') return;
+        T.io = { ...(T.io || {}), [s]: 1 };
+        iaPaso(null);
+      },
+      T.d.cue ? 150 : 700
+    );
   };
   async function iaSem(b) {
     const m = document.getElementById('iam');
@@ -11060,7 +11075,7 @@ footer:not([style]) .go {
     S.i = Math.min(S.i, L.length - 1);
     let h = '';
     if (S.v === 'home') {
-      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${semLista() ? '<button class="box" data-v="sem" style="width:100%;text-align:left"><p class="big">Tu semana está lista</p><p class="lab">Qué ha ido bien, qué ha pesado y una sola cosa para esta</p></button>' : ''}${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${cajaPlan()}${[
+      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${semLista() ? '<button class="box" data-v="sem" style="width:100%;text-align:left"><p class="big">Tu semana está lista</p><p class="lab">Qué ha ido bien, qué ha pesado y una sola cosa para esta</p></button>' : ''}${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${[
         compH()
       ]
         .filter(Boolean)
@@ -11102,7 +11117,7 @@ footer:not([style]) .go {
         q = medias(m),
         [t, , ic] = EJ[m],
         [pa, cu, pq, du] = INF[m];
-      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main class="pre"><i class="gi">${svg(ic, 28)}</i><h2 style="margin-bottom:0">${t}</h2><p class="lab" style="font-size:16px;margin-bottom:14px">${EJ[m][1]}</p><p class="lead2">${pa}</p>${fund(m)}<p class="fam">Cuándo usarlo</p><p>${cu}</p><p class="fam">Qué vas a hacer</p><ol>${pq.map(x => `<li>${x}</li>`).join('')}</ol><p class="fam">Cuánto dura</p><p>${du}</p></main><footer style="flex-direction:column">${q ? `<p class="note" style="margin:0 auto;padding:0">Lo dejaste a medias${q.t ? ', ' + hace(q.t) : ''}</p><button class="go" data-ex="${m}" data-como="seguir">Seguir donde lo dejé</button><button class="alt" data-ex="${m}" data-como="nuevo" style="min-height:52px">Empezar de nuevo</button>` : m === 'pulso' ? `<button class="go" data-ex="cue">Contarlo con mis palabras</button><button class="alt" data-ex="pulso" data-como="nuevo" style="min-height:52px">Responder preguntas</button>` : `<button class="go" data-ex="${m}" data-como="nuevo">Empezar</button>`}</footer>`;
+      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main class="pre"><i class="gi">${svg(ic, 28)}</i><h2 style="margin-bottom:0">${t}</h2><p class="lab" style="font-size:16px;margin-bottom:14px">${EJ[m][1]}</p><p class="lead2">${pa}</p>${fund(m)}<p class="fam">Cuándo usarlo</p><p>${cu}</p><p class="fam">Qué vas a hacer</p><ol>${pq.map(x => `<li>${x}</li>`).join('')}</ol><p class="fam">Cuánto dura</p><p>${du}</p></main><footer style="flex-direction:column">${q ? `<p class="note" style="margin:0 auto;padding:0">Lo dejaste a medias${q.t ? ', ' + hace(q.t) : ''}</p><button class="go" data-ex="${m}" data-como="seguir">Seguir donde lo dejé</button><button class="alt" data-ex="${m}" data-como="nuevo" style="min-height:52px">Empezar de nuevo</button>` : m === 'pulso' ? `<button class="go" data-ex="cue">Contarlo con mis palabras</button><button class="alt" data-ex="pulso" data-como="nuevo" style="min-height:52px">Responder preguntas</button>` : `<button class="go" data-ex="${m}" data-como="nuevo">Empezar</button>${cuHoy() && !['diario', 'alba', 'calma', 'pulso', 'lleg', 'foco', 'plan'].includes(m) ? `<button class="alt" data-ex="${m}" data-cuel style="min-height:52px">Empezar con lo que he contado antes</button>` : ''}`}</footer>`;
     } else if (S.v === 'sos') h = charla();
     else if (S.v === 'ayuda')
       h = `<div class="top"><button class="p" data-vuelvo>Volver</button></div><main class="sos"><h2>No me quedo solo con esto</h2><p class="lead">Si pienso en hacerme daño, o creo que puedo hacer daño a alguien, pido ayuda ya.</p><div class="box"><p class="lab">Emergencias, gratis en toda Europa</p><p style="font-size:64px;font-weight:700;line-height:1.1">112</p><a class="go rojo tel" href="tel:112">Llamar al 112</a></div>${gente()
@@ -11187,7 +11202,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 304</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 305</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
@@ -11296,6 +11311,16 @@ footer:not([style]) .go {
       const k = d.bk || dia();
       marca(d.ba, !bas(k)[d.ba], k);
       avisosNube();
+    } else if (d.ex && (S.v === 'cue' || d.cuel !== undefined) && CU && CU.m.length && !['diario', 'cue'].includes(d.ex)) {
+      abre(d.ex, 'nuevo', 1);
+      if (S.v === 'sos' && T && T.modo === d.ex && d.ex !== 'sos') {
+        llevaCue(T.d, CU);
+        if (d.ex === 'prac') {
+          T.d = { ...T.d, lista: practica().slice(0, 4) };
+          delete T.d.p;
+          T.s = 'pCual';
+        } else T.s = sabido(T.s);
+      }
     } else if (d.ex) abre(d.ex, d.como, d.como !== undefined);
     else if ('start' in d) {
       const b = get('dia.borrador', null);
@@ -11312,7 +11337,7 @@ footer:not([style]) .go {
       prev = 'home';
       S.v = 'sos';
       T = nueva(l.length > 1 ? 'pCual' : 'pDonde', 'prac');
-      T.d = l.length > 1 ? { lista: l } : { p: l[0] };
+      T.d = l.length > 1 ? { lista: l.slice(0, 6) } : { p: l[0] };
     } else if ('next' in d) {
       const fl = falta();
       if (fl) {
@@ -11356,17 +11381,20 @@ footer:not([style]) .go {
     else if ('cv' in d) {
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
       const nin = x =>
-        /^(No|Nada|Nada de eso|Ninguna de estas|Casi nada|No lo sé|No, no es eso|Nada, solo quería mirarlo|Nada, puedo decirlo|Nada, voy ya)$/.test(
+        /^(No|Nada|Nada de eso|Ninguna de estas|Ninguna en concreto|Casi nada|No lo sé|No lo sé todavía|No lo tengo claro|No, no es eso|Nada, solo quería mirarlo|Nada, puedo decirlo|Nada, voy ya|Nada concreto, estoy así|Nada en especial|Nada, pero puedo descansar antes|Todavía no me creo ninguna|Ahora no sé qué haría|Ahora no se me ocurre nada|A ningún sitio en concreto|No lo pensé, me salió solo|No digo nada, lo hago y ya)$/.test(
           x.dataset.cv
         );
       if (b.getAttribute('aria-pressed') === 'true')
-        app.querySelectorAll('[data-cv][aria-pressed=true]').forEach(x => x !== b && nin(x) !== nin(b) && x.setAttribute('aria-pressed', false));
+        app
+          .querySelectorAll('[data-cv][aria-pressed=true]')
+          .forEach(x => x !== b && x.dataset.cv !== b.dataset.cv && (CH[T.s].uno || nin(x) || nin(b)) && x.setAttribute('aria-pressed', false));
       apaga();
       return;
     } else if ('cm' in d) {
       const l = [...new Set([...app.querySelectorAll('[data-cv][aria-pressed=true]')].map(x => x.dataset.cv))],
         w = (document.getElementById('cvx') || { value: '' }).value.trim();
       if (w) l.push(w[0].toUpperCase() + w.slice(1));
+      if (CH[T.s].uno) l.splice(0, l.length - 1);
       if (!l.length) {
         avisa('Marca una o escribe la tuya. Lo siguiente depende de esto.');
         return;
@@ -11521,13 +11549,6 @@ footer:not([style]) .go {
                 : x || 'Ahora no ha podido. Prueba en un rato.';
       });
       return;
-    } else if (d.plk) {
-      const p = P.plan,
-        l = p.l.map((x, i) => (i === +d.plk ? { ...x, ok: x.ok ? 0 : 1 } : x)),
-        n = { ...(P.dich || {}) };
-      if (l.some(x => x.ok)) n[p.t] = l.every(x => x.ok) ? 'Sí, el plan entero' : 'He avanzado';
-      else delete n[p.t];
-      ajusta({ plan: { ...p, l }, dich: n });
     } else if (d.iah) {
       ajusta({ iaP: null, iaH: [...(P.iaH || []), { x: P.iaP.x, f: Date.now(), v: +d.iah }].slice(-20) });
     } else if ('iano' in d) ajusta({ iaNo: P.iaNo ? 0 : 1 });

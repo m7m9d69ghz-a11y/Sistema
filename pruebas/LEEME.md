@@ -17,3 +17,5 @@ Al publicar: cambiar la versión en `index.html` (dos sitios) y en `sw.js`.
 - `siete.py`: seguimiento, niveles, conversación difícil, Alba por niveles y objetivo del mes.
 - `ia.py`: inteligencia por dentro, con respuestas simuladas, fallos y riesgo.
 - `recarga.py`: botón de recargar con una versión nueva de verdad.
+- `coherencia.py 60 [ia]`: recorre todos los ejercicios respuesta a respuesta y busca repetidos, contradicciones y pantallas sin salida.
+- `cuento.py`: lo que cuento con mis palabras viaja al ejercicio.

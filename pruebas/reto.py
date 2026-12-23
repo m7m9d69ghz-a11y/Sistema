@@ -27,7 +27,7 @@ with sync_playwright() as p:
     c('[data-ex=reto]');c('footer [data-como=nuevo]');co('Regular');co('Aquí');ok('hoy sin fuerte','de los que evitas' not in t().lower() and 'Media' in t() and g.locator('main [data-co]').count()==2);co('Media');c('footer .go');co('Al límite');ok('al limite baja','Parar a tiempo' in t());co('Una más suave');ok('escena suave','cocinando' in t());c('[data-close]')
     c('nav [data-v=reg]');f('hist');ok('tarjeta entreno','Fuerte: 1' in t())
     # alba y compromiso
-    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');cv('Cansado','Tranquilo');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi','Me atreví');ok('cuidar lo agradecido','¿Cómo lo cuidas hoy?' in t());f('acuida');co('Prefiero otro');co('Pedir ayuda');co('Antes de cenar');f('abien');cv('Aprender algo','Entrenar');f('afr');c('main [data-cv] >> nth=0');c('main [data-cv] >> nth=1');c('[data-cm]');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
+    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');cv('Cansado','Tranquilo');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi','Me atreví');ok('cuidar lo agradecido','¿Cómo lo cuidas hoy?' in t());f('acuida');co('Prefiero otro');co('Pedir ayuda');co('Antes de dormir');f('afr');c('main [data-co] >> nth=0');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
     c('[data-ex=diario]');c('footer [data-como=nuevo]');c('[data-rt=corto]')
     for q in ['dorm','ener','tens']: c(f'[data-g={q}] >> nth=1')
     c('[data-next]');c('[data-next]');c('[data-e=Calma] >> nth=0');c('[data-fz=Calma][data-niv=Bastante]');c('[data-next]');ok('diario pregunta compromiso','te comprometiste' in t());f('dcump');c('[data-next]');ok('no avanza','te comprometiste' in t());c('main button:has-text("A medias")');c('[data-next]');ok('avanza','te comprometiste' not in t());c('.top .ic')
@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for asi in ['Contento','Triste']:
         for k in range(10):
             g.goto(U);c('[data-ex=alba]');c('footer [data-como=nuevo]');cv(asi);c(f'main [data-co] >> nth={k}');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');ges.add(t());
-            if k==0: co(g.get_attribute('main [data-co] >> nth=0','data-co'));co('Esta mañana');cv('Aprender algo');c('main [data-cv] >> nth=0');c('[data-cm]');ok('final '+asi,'undefined' not in t() and 'Esta mañana:' in t());f('afin'+asi)
+            if k==0: co(g.get_attribute('main [data-co] >> nth=0','data-co'));co('Ahora mismo');c('main [data-co] >> nth=0');ok('final '+asi,'undefined' not in t() and 'Ahora mismo:' in t());f('afin'+asi)
             c('[data-close]')
     ok('gestos distintos',len(ges)==20)
     # alba personal: usa el diario, lo que ha pesado y lo cumplido
@@ -44,16 +44,16 @@ with sync_playwright() as p:
         g.goto(U);g.evaluate("localStorage.clear()");g.evaluate(js);g.goto(U);c('[data-ex=alba]');c('footer [data-como=nuevo]')
     H="const n=Date.now(),d=x=>{const f=new Date(n-x*864e5-18e6);return f.toISOString().slice(0,10)};"
     alba("()=>{"+H+"localStorage['dia.calmas']=JSON.stringify({upd:1,l:[{t:n-2*864e5,modo:'proc',v:2,siento:['Celos','Me siento rechazado']},{t:n-3*864e5,modo:'proc',v:2,siento:['Celos']},{t:n-864e5,modo:'alba',v:2,wAng:'Mi cuerpo',comp:'Preguntar una vez, y claro',wCu:'Cenando',fin:'Mejor'}]});localStorage['dia.ajustes']=JSON.stringify({upd:1,av:[],gente:[],dich:{[n-864e5]:'Cumplido'}});localStorage['dia.noches']=JSON.stringify({[d(1)]:{n:7,e:['Calma'],o:{bien2:['Escuché']},a:{bien:'Le dije a Ana que la quería'},upd:n-864e5}})}")
-    ok('recuerda lo cumplido','La última vez cumpliste: preguntar una vez' in t());f('per1');cv('Contento');ok('tema segun lo que pesa','Esta semana te ha pesado la distancia' in t() and g.get_attribute('main [data-co] >> nth=0','data-co')=='Mi pareja');f('per2');c('main [data-co] >> nth=0');ok('usa mi diario','Le dije a Ana que la quería' in t());f('per3');c('.ejm >> nth=0');c('[data-ct]');cv('Me atreví');co('Prefiero otro');ok('marca lo que cumplo','Ya lo has cumplido 1 vez' in t());f('per4');c('main [data-co] >> nth=0');ok('mi hora primero',g.get_attribute('main [data-co] >> nth=0','data-co')=='Cenando');co('Cenando');cv('Entrenar');ok('idea segun lo mio','Si no sé qué piensa, pregunto' in t());f('per5');c('main [data-cv] >> nth=0');c('[data-cm]');f('per6');ok('tres lineas','Puede ir bien: entrenar' in t() and 'undefined' not in t())
+    ok('recuerda lo cumplido','La última vez cumpliste: preguntar una vez' in t());f('per1');cv('Contento');ok('tema segun lo que pesa','Esta semana te ha pesado la distancia' in t() and g.get_attribute('main [data-co] >> nth=0','data-co')=='Mi pareja');f('per2');c('main [data-co] >> nth=0');ok('usa mi diario','Le dije a Ana que la quería' in t());f('per3');c('.ejm >> nth=0');c('[data-ct]');cv('Me atreví');co('Prefiero otro');ok('marca lo que cumplo','Ya lo has cumplido 1 vez' in t());f('per4');c('main [data-co] >> nth=0');ok('mi hora primero',g.get_attribute('main [data-co] >> nth=0','data-co')=='Cenando');co('Cenando');ok('idea segun lo mio','Si no sé qué piensa, pregunto' in t());f('per5');c('main [data-co] >> nth=0');f('per6');ok('dos lineas','Miro el día así' in t() and 'undefined' not in t())
     alba("()=>{"+H+"localStorage['dia.calmas']=JSON.stringify({upd:1,l:[{t:n-864e5,modo:'alba',v:2,wAng:'Mi casa',comp:'Cenar sin móvil',wCu:'Cenando',fin:'Mejor'}]})}");cv('Normal');c('main [data-co] >> nth=0');c('.ejm >> nth=0');c('[data-ct]');cv('Me atreví');co('Prefiero otro');ok('retomar pendiente','Se quedó a medias' in t())
     # freno: cambia segun el impulso
     vistos=set()
     for im in ['Escribir','Contestar','Irme','Mirar','Decir','Comprar','Quedarme']:
         g.goto(U);g.wait_for_timeout(60);c('[data-ex=fre]');c('footer [data-como=nuevo]');
         if im=='Escribir': f('freno')
-        co(im);co('Bastante');vistos.add(t());c('main [data-cv] >> nth=0');c('main [data-cv] >> nth=1');c('[data-cm]');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]')
+        co(im);co('Bastantes');vistos.add(t());c('main [data-cv] >> nth=0');c('main [data-cv] >> nth=1');c('[data-cm]');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]')
         if im=='Escribir': f('fola')
-        co('He aguantado');co('Un poco');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]');vistos.add(t());c('main [data-co] >> nth=0');co('Mejor');c('footer .go')
+        co('He aguantado');co('Pocas');vistos.add(t());c('main [data-co] >> nth=0');vistos.add(t());c('main [data-co] >> nth=0');co('Mejor');c('footer .go')
     ok('freno distinto en cada impulso',len(vistos)==28);ok('guarda plan',ult()['prac'].startswith('Si '))
     # balanza: ejemplos que se suman
     g.wait_for_timeout(60);c('[data-ex=eco]');c('footer [data-como=nuevo]');co('Siempre');c('.ejm >> nth=0');c('.ejm >> nth=1');ok('frase extrema, una',g.input_value('#ch').count('\n')==0);c('[data-ct]');c('.ejm >> nth=0');c('.ejm >> nth=2');f('bal');ok('balanza varias',g.input_value('#ch').count('\n')==1);c('[data-close]')
@@ -65,12 +65,12 @@ with sync_playwright() as p:
         elif g.query_selector('main [data-cv]'): c('main [data-cv] >> nth=0');c('[data-cm]')
         elif g.query_selector('main [data-co]'): c('main [data-co] >> nth=0')
         else: c('footer .go')
-    c('main [data-cv] >> nth=0');c('[data-cm]');ok('pregunta si reparar','por reparar' in t());f('prep');co('Sí');ok('va a la disculpa','Qué hiciste' in t());c('[data-close]')
+    c('main [data-co] >> nth=0');ok('pregunta si reparar','por reparar' in t());f('prep');co('Sí');ok('va a la disculpa','Qué hiciste' in t());c('[data-close]')
     # chequeo
     def chq(niv,emo,ten,falta,pasa,des='Desde hoy'):
         g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]') if g.query_selector('footer [data-como=nuevo]') else 0;co(niv)
         if niv=='Muy mal': c('main [data-co="No"]')
-        [g.evaluate("()=>document.querySelectorAll('.gre').forEach(x=>x.open=true)")];cv(*emo);co(ten);cv(*falta);cv(*pasa);co(des)
+        [g.evaluate("()=>document.querySelectorAll('.gre').forEach(x=>x.open=true)")];cv(*emo);co(ten);cv(*pasa);co(des)
         if des[0]=='M': ok('recomienda ayuda','médico o un psicólogo' in t());f('chlargo');co('Lo haré')
         return g.inner_text('main h2')
     P=lambda *l:l

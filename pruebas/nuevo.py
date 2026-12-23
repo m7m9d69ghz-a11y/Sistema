@@ -32,9 +32,8 @@ try:
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
     s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==15)
     ok('pendiente en inicio','Necesito que me avises antes' in t())
-    g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
+    g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Varias"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
     ok('sigue abierta',g.locator('.cat .tar').count()==15)
-    c('[data-ex=arr]');c('footer [data-como=nuevo]');c('[data-co^="No tengo ganas"]');s('cuerpo');c('[data-cv=Ducharme]');c('[data-cm]');c('[data-co="Ya está"]');s('sigo');c('[data-co^="Por hoy"]');ok('final cuerpo','undefined' not in t());print(t()[:160].replace('\n',' / '));g.click('[data-close]') if g.query_selector('[data-close]') else None
     # semana
     g.goto(g.url);c('nav [data-v=reg]');c('[data-v=sem]');s('sem');ok('semana dura','muy duros' in t());ok('sin boton Claude si va mal',not g.query_selector('[data-iasem]'));c('[data-mia1] >> nth=0');ok('guardada','Guardada en Ensayo' in t());c('[data-semok]');ok('vuelve a historial','Historial' in t())
     # diario pregunta pendiente
