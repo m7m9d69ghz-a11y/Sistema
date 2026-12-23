@@ -8,7 +8,7 @@ def ok(n,c):
     print('ok ' if c else 'FALLO',n)
 with sync_playwright() as p:
     for tema in ['light','dark']:
-        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.set_default_timeout(3000)
+        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
         g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
         g.goto('file://'+os.path.abspath('index.html'));t=lambda:g.inner_text('main')
         f=lambda n:F and g.screenshot(path=f'{F}/B{tema}{n}.png')

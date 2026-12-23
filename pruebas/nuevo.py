@@ -23,7 +23,7 @@ def ruta(r):
     return r.fulfill(status=200,json=[],headers=H)
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.set_default_timeout(3000)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
     cx.route('**/x.supabase.co/**',ruta)
     g.goto('http://localhost:8131/index.html');g.evaluate(seed)
@@ -61,7 +61,7 @@ try:
     RESP['v']='{"ayuda":true}';c('[data-iap]');g.wait_for_timeout(500);ok('lleva a ayuda','No me quedo solo' in t());k=len(LL)
     c('[data-vuelvo]');g.goto('http://localhost:8131/index.html');c('[data-ex=sos]');ok('emergencia sin Claude',not g.query_selector('[data-iap]'))
     # semana con Claude, sin dias duros
-    g.evaluate("()=>{const c=JSON.parse(localStorage['dia.calmas']);c.l=c.l.filter(x=>!x.seguro);localStorage['dia.calmas']=JSON.stringify(c);const N=JSON.parse(localStorage['dia.noches']);Object.values(N).forEach(x=>x.n=5);localStorage['dia.noches']=JSON.stringify(N)}");g.goto('http://localhost:8131/index.html');c('nav [data-v=reg]');c('[data-v=sem]');RESP['v']=json.dumps({'resumen':'Parece que el trabajo pesa.','frases':['Si llego cansado, aviso antes de hablar','mal formato'],'retos':[]});c('[data-iasem]');g.wait_for_timeout(700);s('semia');ok('semana Claude','Parece que el trabajo pesa' in t() and 'mal formato' not in t());ok('no manda lo duro','SECRETO' not in json.dumps(LL));c('[data-mia1^="Si llego"]');c('[data-semok]');c('nav [data-v=home]')
+    g.evaluate("()=>{const c=JSON.parse(localStorage['dia.calmas']);const a=JSON.parse(localStorage['dia.ajustes']||'{}');a.iaNo=1;localStorage['dia.ajustes']=JSON.stringify(a);c.l=c.l.filter(x=>!x.seguro);localStorage['dia.calmas']=JSON.stringify(c);const N=JSON.parse(localStorage['dia.noches']);Object.values(N).forEach(x=>x.n=5);localStorage['dia.noches']=JSON.stringify(N)}");g.goto('http://localhost:8131/index.html');c('nav [data-v=reg]');c('[data-v=sem]');RESP['v']=json.dumps({'resumen':'Parece que el trabajo pesa.','frases':['Si llego cansado, aviso antes de hablar','mal formato'],'retos':[]});c('[data-iasem]');g.wait_for_timeout(700);s('semia');ok('semana Claude','Parece que el trabajo pesa' in t() and 'mal formato' not in t());ok('no manda lo duro','SECRETO' not in json.dumps(LL));c('[data-mia1^="Si llego"]');c('[data-semok]');c('nav [data-v=home]')
     print([ (m.get('model'),m.get('max_tokens')) for m in LL])
     print('fallos',mal,'errores',ERR)
 finally: srv.kill()

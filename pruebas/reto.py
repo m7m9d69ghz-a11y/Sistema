@@ -7,7 +7,7 @@ def ok(n,c):
     if not c: mal+=1
     print('ok ' if c else 'FALLO',n)
 with sync_playwright() as p:
-    g=p.chromium.launch().new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome').new_page();g.set_default_timeout(3000)
+    g=p.chromium.launch().new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome').new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)[:300]));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
     U='file://'+os.path.abspath('index.html');g.goto(U);t=lambda:g.inner_text('main');c=g.click;n=0
     def f(x): F and g.screenshot(path=f'{F}/R{x}.png')
@@ -47,17 +47,17 @@ with sync_playwright() as p:
     # freno: cambia segun el impulso
     vistos=set()
     for im in ['Escribir','Contestar','Irme','Mirar','Decir','Comprar','Quedarme']:
-        g.goto(U);g.query_selector('#mas') or c('[data-tod]');c('[data-ex=fre]');c('footer [data-como=nuevo]');
+        g.goto(U);(g.wait_for_timeout(60),g.query_selector('#mas'))[1] or c('[data-tod]');c('[data-ex=fre]');c('footer [data-como=nuevo]');
         if im=='Escribir': f('freno')
         co(im);co('Bastante');vistos.add(t());c('main [data-cv] >> nth=0');c('main [data-cv] >> nth=1');c('[data-cm]');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]')
         if im=='Escribir': f('fola')
         co('He aguantado');co('Un poco');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]');vistos.add(t());c('main [data-co] >> nth=0');co('Mejor');c('footer .go')
     ok('freno distinto en cada impulso',len(vistos)==28);ok('guarda plan',ult()['prac'].startswith('Si '))
     # balanza: ejemplos que se suman
-    g.query_selector('#mas') or c('[data-tod]');c('[data-ex=eco]');c('footer [data-como=nuevo]');co('Siempre');c('.ejm >> nth=0');c('.ejm >> nth=1');ok('frase extrema, una',g.input_value('#ch').count('\n')==0);c('[data-ct]');c('.ejm >> nth=0');c('.ejm >> nth=2');f('bal');ok('balanza varias',g.input_value('#ch').count('\n')==1);c('[data-close]')
+    (g.wait_for_timeout(60),g.query_selector('#mas'))[1] or c('[data-tod]');c('[data-ex=eco]');c('footer [data-como=nuevo]');co('Siempre');c('.ejm >> nth=0');c('.ejm >> nth=1');ok('frase extrema, una',g.input_value('#ch').count('\n')==0);c('[data-ct]');c('.ejm >> nth=0');c('.ejm >> nth=2');f('bal');ok('balanza varias',g.input_value('#ch').count('\n')==1);c('[data-close]')
     # paces: entender y luego reparar
-    g.goto(U);g.query_selector('#mas') or c('[data-tod]');c('[data-ex=tes]');f('paces');c('footer [data-como=nuevo]');co('Entender');co('Mi pareja');n=0
-    while 'La próxima vez' not in t() and n<12:
+    g.goto(U);(g.wait_for_timeout(60),g.query_selector('#mas'))[1] or c('[data-tod]');c('[data-ex=tes]');f('paces');c('footer [data-como=nuevo]');co('Entender');co('Mi pareja');n=0
+    while 'Qué paso cambias' not in t() and n<14:
         n+=1
         if g.query_selector('#ch'): c('.ejm >> nth=0');c('[data-ct]')
         elif g.query_selector('main [data-cv]'): c('main [data-cv] >> nth=0');c('[data-cm]')
@@ -83,7 +83,7 @@ with sync_playwright() as p:
     g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]');co('Tranquilo');cv('Calma');g.query_selector('main [data-co^=Prefiero]') and co('Prefiero');f('bien');cv('Practicar cómo quiero reaccionar','Enfrentarme a un miedo','Relajarme un rato');ok('abre la primera','Reto' not in t() and '¿' in t());ok('sin salir arriba',not g.query_selector('.top [data-close]') and 'salvo' not in g.inner_text('footer'));f('salir');c('[data-close]');ok('siguiente en inicio','También querías hacer' in t() and 'Reto' in t());f('cola');c('[data-colax]');ok('luego la otra','Relajo' in t() or 'Bajo la tensión' in t());c('[data-colai]');ok('abre calma','¿' in t());c('[data-close]');ok('cola vacia','También querías' not in t())
     # estando bien, propone segun la hora
     for hora,esp in [(8,'Alba'),(12,'Alba'),(18,'Reto'),(22,'Diario')]:
-        q=g.context.browser.new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome').new_page();q.set_default_timeout(3000);q.on('pageerror',lambda e:ERR.append(str(e)[:200]))
+        q=g.context.browser.new_context(viewport={'width':396,'height':804},locale='es-ES',timezone_id='Europe/Rome').new_page();q.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");q.set_default_timeout(3000);q.on('pageerror',lambda e:ERR.append(str(e)[:200]))
         q.clock.install(time=f'2026-12-23T{hora:02d}:30:00+01:00');q.goto(U);q.click('[data-ex=pulso]');q.click('footer [data-como=nuevo]');q.click('[data-co=Normal]');q.click('[data-cv=Neutral]');q.click('[data-cm]');ok(f'a las {hora} {esp}','Te propongo '+esp in q.inner_text('main'));F and hora==8 and q.screenshot(path=f'{F}/Rtoca.png');q.click('main [data-co^=Empezar]');ok('se abre '+esp,{'Alba':'¿Cómo empiezas hoy?','Reto':'¿A qué te quieres enfrentar?','Diario':'¿Cuánto tengo hoy?'}[esp] in q.inner_text('main'));q.close()
     # todo tipo de respuestas
     g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]') if g.query_selector('footer [data-como=nuevo]') else 0;f('nivel');co('Ni bien');f('emos');ok('buenas, neutras y malas',all(x in t() for x in ['Bien','Ni bien ni mal','Energía y cuerpo','Enfado','Miedo','Tristeza']));ok('muchas emociones',g.locator('[data-cv]').count()>80);print('   emociones',g.locator('[data-cv]').count());cv('Neutral','Aburrimiento');g.query_selector('main [data-co^=Prefiero]') and (co('Prefiero'));ok('neutro va a opciones','¿Te apetece algo?' in t());c('.top .ic');g.query_selector('main [data-co^=Prefiero]') and c('.top .ic');ok('recuerda',g.locator('[data-cv][aria-pressed=true]').count()==2);c('details:has-text("Enfado") summary');cv('Rabia');ok('si hay algo malo, sigue','tensión' in t());c('[data-close]')
