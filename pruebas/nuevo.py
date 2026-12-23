@@ -23,17 +23,17 @@ def ruta(r):
     return r.fulfill(status=200,json=[],headers=H)
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome');g=cx.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
     cx.route('**/x.supabase.co/**',ruta)
     g.goto('http://localhost:8131/index.html');g.evaluate(seed)
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']);const n=Date.now();c.l.push({t:n-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});const w=new Date(n-18e6);w.setHours(12,0,0,0);w.setDate(w.getDate()-w.getDay());c.l.push({t:+w,modo:'proc',v:2,paso:'SECRETO',siento:['Agobio'],seguro:'Sí, o no estoy seguro',extremo:'Quiero dejar de sentir'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.reload();c=g.click;t=lambda:g.inner_text('main');n=0
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
-    s('inicio');c('[data-tod]');s('todos');ok('desplegado',g.locator('#mas .tar').count()==6 and 'Ver menos' in t());c('[data-tod]');ok('plegado',not g.query_selector('#mas'))
+    s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==15);c('[data-cat="1"]');ok('se pliega',g.locator('.cat .tar').count()==9 and 'Calma, Freno' in t());c('[data-cat="1"]')
     ok('pendiente en inicio','Necesito que me avises antes' in t())
-    c('[data-tod]');c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
-    ok('vuelve desplegado',bool(g.query_selector('#mas')))
+    g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
+    ok('sigue abierta',g.locator('.cat .tar').count()==15)
     c('[data-ex=arr]');c('footer [data-como=nuevo]');c('[data-co^="No tengo ganas"]');s('cuerpo');c('[data-cv=Ducharme]');c('[data-cm]');c('[data-co="Ya está"]');s('sigo');c('[data-co^="Por hoy"]');ok('final cuerpo','undefined' not in t());print(t()[:160].replace('\n',' / '));g.click('[data-close]') if g.query_selector('[data-close]') else None
     # semana
     g.goto(g.url);c('nav [data-v=reg]');c('[data-v=sem]');s('sem');ok('semana dura','muy duros' in t());ok('sin boton Claude si va mal',not g.query_selector('[data-iasem]'));c('[data-mia1] >> nth=0');ok('guardada','Guardada en Ensayo' in t());c('[data-semok]');ok('vuelve a historial','Historial' in t())
@@ -55,7 +55,7 @@ try:
     # Claude
     g.evaluate("()=>{localStorage['sys.sbcfg']=JSON.stringify({url:'https://x.supabase.co',key:'k'});localStorage['sys.sb']=JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Date.now()/1000+9e5,exp:Date.now()+9e8,user:{id:'u'}})}")
     g.goto('http://localhost:8131/index.html');c('.rueda');c('[data-iaon]');g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-iaon]').scrollIntoView({block:'center'})");s('aj');ok('activado',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-atras]')
-    c('[data-tod]') if not g.query_selector('#mas') else 0
+    g.wait_for_timeout(5)
     c('[data-ex=eco]');c('footer [data-como=nuevo]');c('[data-co^="Que me"]');RESP['v']='Aquí: {"ideas":["Llegó tarde y <b>no</b> avisó","Otra idea","Me quiero morir","Una más"]}';c('[data-iap]');g.wait_for_timeout(600);s('ia');x=t();ok('ideas','<b>no</b>' in x and 'Otra idea' in x);ok('filtra riesgo','morir' not in x);c('.ejm >> nth=1');ok('rellena',g.input_value('#ch')=='Otra idea')
     RESP['v']=500;c('[data-iap]');g.wait_for_timeout(500);ok('error suave','Ahora no puede' in t())
     RESP['v']='{"ayuda":true}';c('[data-iap]');g.wait_for_timeout(500);ok('lleva a ayuda','No me quedo solo' in t());k=len(LL)

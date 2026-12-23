@@ -8,7 +8,7 @@ def ok(n,c):
     print('ok ' if c else 'FALLO',n)
 with sync_playwright() as p:
     for tema in ['light','dark']:
-        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
+        g=p.chromium.launch().new_context(viewport={'width':390,'height':760},color_scheme=tema).new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
         g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and 'Error' in m.text and ERR.append(m.text[:300]))
         g.goto('file://'+os.path.abspath('index.html'));t=lambda:g.inner_text('main')
         f=lambda n:F and g.screenshot(path=f'{F}/B{tema}{n}.png')
@@ -18,5 +18,5 @@ with sync_playwright() as p:
         g.click('[data-ba=ducha]');ok('se desmarca','1 de 6' in t());g.click('[data-ex=calma]');g.click('.top .ic');ok('al volver sigue abierto',bool(g.query_selector('#basi')))
         for q in g.query_selector_all('#basi [aria-pressed=false]'): g.click('#basi [aria-pressed=false] >> nth=0')
         f(3);ok('los seis','Los seis' in t() and 'undefined' not in t());[g.click('#basi [aria-pressed=true] >> nth=0') for _ in range(5)]
-        g.click('[data-bab]');ok('se pliega',not g.query_selector('#basi'));g.reload();ok('se guarda','1 de 6' in t())
+        g.click('[data-bab]');ok('se pliega',not g.query_selector('#basi'));g.wait_for_timeout(600);g.reload();ok('se guarda','1 de 6' in t())
 print('fallos',mal,'errores',ERR)

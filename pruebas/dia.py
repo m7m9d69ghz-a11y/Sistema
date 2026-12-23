@@ -9,7 +9,7 @@ def ok(n,c):
     print('ok ' if c else 'FALLO',n)
 try:
  with sync_playwright() as p:
-    g=p.chromium.launch().new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome').new_page();g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
+    g=p.chromium.launch().new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome').new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.add_init_script("setInterval(()=>{const q=document.querySelector('footer [data-opr]');q&&q.click()},15)");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));g.on('console',lambda m:m.type=='error' and ERR.append(m.text[:300]))
     U='http://localhost:8133/index.html';t=lambda:g.inner_text('main');c=g.click
     def foto(n):

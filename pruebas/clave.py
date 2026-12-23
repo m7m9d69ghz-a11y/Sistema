@@ -19,7 +19,7 @@ def api(r):
 SB=[]
 try:
  with sync_playwright() as p:
-    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome',permissions=['clipboard-read','clipboard-write']);g=cx.new_page();g.set_default_timeout(3000)
+    b=p.chromium.launch();cx=b.new_context(viewport={'width':390,'height':760},service_workers='block',locale='es-ES',timezone_id='Europe/Rome',permissions=['clipboard-read','clipboard-write']);g=cx.new_page();g.add_init_script("localStorage['dia.cats']='[0,1,2,3]'");g.set_default_timeout(3000)
     g.on('pageerror',lambda e:ERR.append(str(e)));cx.route('https://api.anthropic.com/**',api)
     cx.route('**/x.supabase.co/**',lambda r:(SB.append((r.request.url,r.request.post_data or '')),r.fulfill(status=200,json=[],headers={'access-control-allow-origin':'*','access-control-allow-headers':'*'})))
     U='http://localhost:8133/index.html';g.goto(U);g.evaluate(seed);g.reload();c=g.click;t=lambda:g.inner_text('main');w=lambda:g.wait_for_timeout(400)
@@ -36,7 +36,7 @@ try:
     # la clave no viaja a la nube
     g.evaluate("()=>{localStorage['sys.sbcfg']=JSON.stringify({url:'https://x.supabase.co',key:'k'});localStorage['sys.sb']=JSON.stringify({access_token:'t',refresh_token:'r',exp:Date.now()+9e8,expires_at:Date.now()/1000+9e5,user:{id:'u'}})}")
     g.goto(U)
-    c('[data-tod]') if not g.query_selector('[data-ex=eco]') else 0
+    g.wait_for_timeout(5) if not g.query_selector('[data-ex=eco]') else 0
     c('[data-ex=eco]')
     if g.query_selector('footer [data-como=nuevo]'): c('footer [data-como=nuevo]')
     c('[data-co^="Que me"]');c('[data-iap]');w();ok('ideas','Una idea clara' in t());ok('pide a la API directa',LL[-1][1]['model'].startswith('claude-haiku'))
@@ -46,7 +46,7 @@ try:
     ok('clave fuera de los datos',K not in g.evaluate("Object.entries(localStorage).filter(x=>x[0]!=='sys.ck').map(x=>x[1]).join()"));ok('clave fuera de la nube',bool(SB) and not any('sk-ant' in x[1] or 'sk-ant' in x[0] for x in SB))
     # diagnóstico
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']),n=Date.now();c.l.push({t:n-1e6,modo:'fre',v:2,fQue:'Mandar un mensaje en caliente',fN1:'8',fN2:'3',fOla:'Sí',fin:'Mejor'},{t:n-9e5,modo:'sos',v:2,paso:'ALGODELICADO',siento:['Agobio']},{t:n-8e5,modo:'proc',v:2,paso:'quiero morir de verdad',fin:'Igual'},{t:n-7e5,modo:'reto',v:2,rTema:'Que me rechacen',rGr:'Media',sN1:'7',sN3:'4',fin:'Mejor'});localStorage['dia.calmas']=JSON.stringify(c)}""")
-    g.goto(U);g.evaluate("0");(c('[data-tod]') if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');g.fill('#buz','me cuesta salir de casa');c('[data-bza]');c('[data-dgv]');s('diag','[data-dgc]');ok('avisa de lo que no incluye','no se incluyen' in t())
+    g.goto(U);g.evaluate("0");(g.wait_for_timeout(5) if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');g.fill('#buz','me cuesta salir de casa');c('[data-bza]');c('[data-dgv]');s('diag','[data-dgc]');ok('avisa de lo que no incluye','no se incluyen' in t())
     c('[data-dgc]');w();x=g.evaluate("navigator.clipboard.readText()");open('/tmp/diag.txt','w').write(x);ok('copiado','Copiado' in t())
     for q in ['QUÉ ME DISPARA','IMPULSOS','Mandar un mensaje en caliente','MIEDOS','Que me rechacen','QUÉ EJERCICIO ME AYUDA','CÓMO USO LA APP','Eco: empezado 1, terminado 0. Salgo en: «¿','me cuesta salir de casa','DETALLE']: ok(q,q in x)
     for q in ['ALGODELICADO','quiero morir','undefined','NaN','[object','sk-ant']: ok('sin '+q,q not in x)
@@ -55,7 +55,7 @@ try:
     # aviso cada dos semanas
     g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.usoP=Date.now()-15*864e5;a.usoN=0;localStorage['dia.ajustes']=JSON.stringify(a);const u=JSON.parse(localStorage['dia.uso']);u.m.eco.ini=9;localStorage['dia.uso']=JSON.stringify(u)}")
     g.goto(U);s('inicio');ok('propone mejorar','¿Mejoramos la app?' in t());c('[data-usox]');ok('ahora no','¿Mejoramos la app?' not in t())
-    g.evaluate("localStorage.clear()");g.goto(U);(c('[data-tod]') if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');c('[data-dgv]');ok('vacío sin fallos','undefined' not in t() and 'NaN' not in t())
+    g.evaluate("localStorage.clear()");g.goto(U);(g.wait_for_timeout(5) if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');c('[data-dgv]');ok('vacío sin fallos','undefined' not in t() and 'NaN' not in t())
     print('errores',ERR);mal+=len(ERR)
 finally: srv.kill()
 print('fallos',mal)
