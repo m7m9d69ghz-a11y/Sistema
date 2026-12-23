@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v295"><title>Kairós</title>
+<meta name="sysver" content="v296"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -3642,15 +3642,18 @@ footer:not([style]) .go {
     // Alba
     wLlego: {
       mu: 1,
-      di: () => ['Antes de mirar nada más en el móvil. Dos respiraciones despacio.', '¿Cómo te levantas?'],
+      di: () => [albaAyer(), '¿Cómo empiezas hoy?'],
       re: 1,
       op: [
         ['Contento'],
         ['Con ganas'],
         ['Tranquilo'],
         ['Descansado'],
+        ['Agradecido'],
+        ['Ilusionado'],
         ['Normal'],
         ['Ni bien ni mal'],
+        ['Pensativo'],
         ['Con sueño'],
         ['Cansado'],
         ['Sin ganas'],
@@ -3667,129 +3670,133 @@ footer:not([style]) .go {
       a: () => 'wAng'
     },
     wAng: {
-      di: d => [
-        /triste|cargada|\bmal\b|preocupad|enfadad/i.test(d.wAsi)
-          ? 'Hoy cuesta, y es normal. Vale algo muy pequeño, con tal de que sea verdad. Elige un tema y en la siguiente pantalla te pregunto.'
-          : 'Elige un tema y en la siguiente pantalla te pregunto algo concreto sobre él. Cada día te propongo uno distinto, para no repetir siempre lo mismo.',
-        '¿Qué quieres agradecer hoy?'
-      ],
+      di: () => [`${albaTema().por} Elige un tema y en la siguiente pantalla lo concretas.`, '¿Qué tienes que valga la pena mirar hoy?'],
       op: () => {
-        const l = Object.keys(ALBA),
-          n = Math.floor(new Date(dia() + 'T12:00') / 864e5) % l.length;
-        return [...l.slice(n), ...l.slice(0, n)].map((x, i) => [x, ALBT[x] + (i ? '' : '. El de hoy')]);
+        const e = albaTema().m;
+        return [e, ...Object.keys(ALBA).filter(x => x !== e)].map((x, i) => [x, ALBT[x] + (i ? '' : '. Te propongo este')]);
       },
       k: 'wAng',
       a: () => 'wGra'
     },
     wGra: {
-      di: d => ['Cuanto más concreto, más se nota. "Mi familia" se queda en nada. "Que mi hermano me llamó el martes" no.', ALBA[d.wAng][0]],
+      di: d => ['Cuanto más concreto, más se nota. Un momento, un gesto, una frase.', ALBA[d.wAng][0]],
       tx: '',
-      ej: d => ALBA[d.wAng].slice(1),
+      ej: d => [...new Set([...albaMio(d.wAng), ...ALBA[d.wAng].slice(1)])],
       k: 'wGra',
       a: () => 'wPor'
     },
     wPor: {
-      di: () => ['Aquí está lo que lo hace de verdad: ver que no salió de la nada.', '¿Por qué fue posible?'],
+      di: () => ['Las cosas buenas también tienen una causa. Verla te enseña que pueden repetirse, y qué parte pones tú.', '¿Qué lo hizo posible?'],
       va: () =>
         [
-          'Alguien se tomó la molestia',
           'Yo puse de mi parte',
+          'Alguien me quiere bien',
+          'Alguien se tomó la molestia',
+          'Me atreví',
           'Lo he cuidado durante tiempo',
           'Aguanté cuando era difícil',
+          'Pedí ayuda',
+          'Paré a tiempo',
+          'He aprendido',
+          'Es algo que elegí',
           'Tuve suerte, y la vi'
-        ].map(x => [x, '']),
+        ].map(x => [x]),
       otra: 'Otra razón',
       k: 'wPor',
-      a: d => {
-        d.cron0 = 0;
-        return 'wQuedo';
-      }
-    },
-    wQuedo: {
-      di: () => ['Cierra los ojos y vuelve a ese momento. Qué veías, qué oías, cómo estaba el cuerpo.', 'Quédate ahí veinte segundos'],
-      caja: d => d.wGra,
-      cron: 20,
-      op: [['Seguir']],
       a: () => 'wCuida'
     },
-    wFr: {
-      di: d => [
-        !pesa(d.wAsi)
-          ? 'Una frase para llevarte puesta. Que te la creas.'
-          : 'Hoy te has levantado así, y no es culpa tuya. Háblate como a alguien que quieres.',
-        '¿Qué te dices hoy?'
-      ],
-      op: d =>
-        [
-          ...(reI()[1] ? [reI()[1]] : []),
-          ...(!pesa(d.wAsi)
-            ? [
-                'Me merezco lo bueno que tengo, y lo cuido',
-                'Puedo con lo de hoy, paso a paso',
-                'No tengo que gustar a todos',
-                'Puedo enfadarme y tratar bien a la gente',
-                'Hoy me escucho antes de decir que sí'
-              ]
-            : ['Hoy voy despacio, y está bien', 'Con lo mínimo me vale', 'Puedo estar mal y tratarme bien', 'Esto que siento va a cambiar'])
-        ].map(x => [x]),
-      ot: 1,
-      k: 'wFr',
-      a: () => 'wFin'
-    },
     wCuida: {
-      di: d => [
-        pesa(d.wAsi)
-          ? 'Lo que valoras se nota en lo que haces. Hoy vale un gesto mínimo.'
-          : 'Agradecer se queda en palabras si no se cuida. Elige un gesto para hoy, que dependa solo de ti.',
-        '¿Cómo lo cuidas hoy?'
-      ],
+      di: () => ['Lo que se cuida, crece. Elige un gesto para hoy que dependa solo de ti.', '¿Cómo lo cuidas hoy?'],
       caja: d => d.wGra,
-      op: d => [...ALBC[d.wAng][pesa(d.wAsi) ? 1 : 0].map(x => [x]), ['Hoy necesito otro compromiso', 'Elegir algo distinto']],
+      op: d => [...albaOrden(ALBC[d.wAng][pesa(d.wAsi) ? 1 : 0]), ['Prefiero otro compromiso', 'Elegir algo distinto']],
       ot: 1,
       k: 'comp',
-      a: (d, r) => (/^Hoy necesito otro/.test(r) ? 'wComp' : 'wCu')
+      a: (d, r) => (/^Prefiero otro/.test(r) ? 'wComp' : 'wCu')
     },
     wComp: {
-      di: d => [
-        !pesa(d.wAsi)
-          ? 'Una sola cosa, que dependa de ti y que esta noche puedas decir si la has hecho.'
-          : 'Una sola cosa, y pequeña. Hoy cumplir poco vale mucho.',
-        '¿A qué te comprometes hoy?'
-      ],
-      op: d =>
-        (!pesa(d.wAsi)
-          ? [
-              'Decir lo que siento antes de que se acumule',
-              'Parar diez minutos al llegar a casa',
-              'Decir que no a una cosa',
-              'Avanzar media hora en algo mío',
-              'Escuchar entero antes de contestar'
-            ]
-          : [
-              'Comer y ducharme con calma',
-              'Avisar de que hoy vengo justo',
-              'No decidir nada importante',
-              'Pedir ayuda con una cosa',
-              'Parar diez minutos al llegar a casa'
-            ]
-        ).map(x => [x]),
+      di: () => ['Una sola cosa, y que esta noche puedas decir si la has hecho.', '¿A qué te comprometes hoy?'],
+      op: d => {
+        const p = albaPend();
+        return [
+          ...(p ? [[p, 'Se quedó a medias. Puedes retomarlo']] : []),
+          ...albaOrden([
+            ...ALBR[albaRuta()].c,
+            ...(pesa(d.wAsi)
+              ? ['Comer y ducharme con calma', 'Pedir ayuda con una cosa', 'Acostarme pronto']
+              : ['Avanzar media hora en algo mío', 'Moverme veinte minutos', 'Cenar sin móvil', 'Dejar preparado mañana'])
+          ]).filter(x => x[0] !== p)
+        ];
+      },
       ot: 1,
       k: 'comp',
       a: () => 'wCu'
     },
     wCu: {
       di: () => ['Con un momento pensado, es mucho más fácil que salga.', '¿Cuándo?'],
-      op: [['Esta mañana'], ['En un descanso del trabajo'], ['Justo al llegar a casa'], ['Antes de cenar'], ['Cuando note la primera señal']],
+      op: () => {
+        const u = {};
+        C.l.filter(x => x.modo === 'alba' && x.wCu).forEach(x => (u[x.wCu] = (u[x.wCu] || 0) + (cumplio(x) ? 2 : 1)));
+        return [
+          'Ahora mismo',
+          'Esta mañana',
+          'De camino al trabajo',
+          'En un descanso del trabajo',
+          'A la hora de comer',
+          'Justo al llegar a casa',
+          'Antes de cenar',
+          'Cenando',
+          'Antes de dormir'
+        ]
+          .sort((a, b) => (u[b] || 0) - (u[a] || 0))
+          .map(x => [x]);
+      },
       ot: 1,
       k: 'wCu',
       a: d => {
         d.prac = `${d.wCu}: ${min(d.comp)}`;
-        return 'wFr';
+        return 'wBien';
       }
     },
+    wBien: {
+      mu: 1,
+      di: () => [
+        'La cabeza prepara sola lo que puede ir mal. Lo que puede ir bien hay que buscarlo a propósito, y también es real.',
+        '¿Qué puede ir bien hoy?'
+      ],
+      op: () =>
+        [
+          'Un rato tranquilo en casa',
+          'Una buena conversación',
+          'Reírme con alguien',
+          'Que el turno vaya fluido',
+          'Aprender algo',
+          'Avanzar en lo mío',
+          'Comer algo rico',
+          'Entrenar',
+          'Hablar con alguien nuevo',
+          'Que me salga algo que me costaba',
+          'Descansar de verdad',
+          'Un gesto de cariño'
+        ].map(x => [x]),
+      ot: 1,
+      k: 'wBien',
+      a: () => 'wFr'
+    },
+    wFr: {
+      mu: 1,
+      di: () => [ALBR[albaRuta()].por, '¿Con qué idea miras el día?'],
+      op: d =>
+        [...new Set([...(reI()[1] ? [reI()[1]] : []), ...ALBR[albaRuta()].f, ...(pesa(d.wAsi) ? ALBF[1] : ALBF[0])])]
+          .slice(0, 8)
+          .map((x, i) => [x, reI()[1] === x ? 'La idea que entrenas en Reto' : '']),
+      ot: 1,
+      pq: 'No es repetirte algo bonito. Es elegir una forma más justa de mirar, que te puedas creer, y usarla hoy cuando toque.',
+      k: 'wFr',
+      a: () => 'wFin'
+    },
     wFin: {
-      di: () => ['Lo tienes en Inicio todo el día. Esta noche el Diario te pregunta cómo ha ido.', '¿Cómo estás ahora?'],
-      caja: d => `${d.wFr}\n\n${d.wCu}: ${min(d.comp)}`,
+      di: () => ['Tu día, en tres líneas. El compromiso se queda en Inicio y esta noche el Diario te pregunta.', '¿Cómo estás ahora?'],
+      caja: d => `Miro el día así: ${min(d.wFr)}\n\n${d.wCu}: ${min(d.comp)}\n\nPuede ir bien: ${min(d.wBien)}`,
       op: FINOP,
       k: 'fin',
       a: (d, r) => (r === 'Peor' ? 'peor' : 'bien')
@@ -7299,31 +7306,246 @@ footer:not([style]) .go {
     `<button class="rueda" data-v="aj" aria-label="Ajustes">${svg('<circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.09a1.650 1.650 0 0 0-2.910-1.080l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.650 1.650 0 0 0 3.090 14H3a2 2 0 0 1 0-4h.09a1.650 1.650 0 0 0 1.170-2.800l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.650 1.650 0 0 0 10 3.090V3a2 2 0 0 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.650 1.650 0 0 0 20.910 10H21a2 2 0 0 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/>')}</button>`;
   // Desde dónde agradecer. Rota cada día
   // Cómo cuidar lo que agradezco: un día normal y un día que pesa
+  // Alba usa lo mío: qué me ha pesado estos días, qué apunté como bueno y qué cumplí
+  const ALBR = {
+    enfado: {
+      t: 'Algo que hice yo',
+      q: 'el enfado',
+      por: 'Estos días ha habido enfado. Hoy entrenas entender antes de contestar.',
+      f: ['Primero entiendo, luego contesto', 'Puedo no estar de acuerdo y tratar bien', 'Digo lo que necesito a tiempo'],
+      c: ['Decir lo que siento antes de que se acumule', 'Escuchar entero antes de contestar', 'Parar diez minutos al llegar a casa']
+    },
+    celos: {
+      t: 'Mi pareja',
+      q: 'la distancia',
+      por: 'Estos días te ha pesado la distancia. Hoy entrenas preguntar en vez de imaginar.',
+      f: ['Si no sé qué piensa, pregunto', 'Un silencio puede ser solo cansancio', 'Estoy bien acompañado y estoy bien conmigo'],
+      c: ['Decirle algo que me gusta, sin esperar nada', 'Hacer un plan mío', 'Preguntar una vez, y claro']
+    },
+    control: {
+      t: 'Algo que hice yo',
+      q: 'que las cosas no salgan',
+      por: 'Estos días algo no salía. Hoy entrenas poner la energía en lo que depende de ti.',
+      f: ['Pongo mi energía en lo que depende de mí', 'Puede salir de otra manera y estar bien', 'Un paso ya cambia algo'],
+      c: ['Hacer una sola parte y darla por buena', 'Soltar una cosa que no depende de mí', 'Pedir ayuda con una cosa']
+    },
+    miedo: {
+      t: 'Algo difícil que ya pasó',
+      q: 'la preocupación',
+      por: 'Estos días ha habido preocupación. Hoy entrenas ver también lo que puede ir bien.',
+      f: ['He podido con cosas más difíciles', 'Lo resuelvo cuando llegue, y no antes', 'Lo que imagino es una posibilidad, no la única'],
+      c: ['Resolver una cosa pequeña que me preocupa', 'Hablar en otro idioma sin pedir perdón', 'Dejar las preocupaciones escritas antes de cenar']
+    },
+    valor: {
+      t: 'Algo que hice yo',
+      q: 'la inseguridad',
+      por: 'Estos días te has juzgado bastante. Hoy entrenas verte entero, también lo que haces bien.',
+      f: ['Tengo cosas que aportar', 'Cada vez me sale mejor', 'Valgo por más cosas que por lo que me sale hoy'],
+      c: ['Aceptar un cumplido con un "gracias"', 'Dar mi opinión una vez', 'Apuntar una cosa que me salga bien']
+    },
+    triste: {
+      t: 'Mi familia o los míos',
+      q: 'la tristeza',
+      por: 'Estos días ha habido tristeza. Hoy entrenas acercarte a lo que te hace bien.',
+      f: ['Hay gente que me quiere cerca', 'Hoy busco un rato bueno', 'Puedo echar de menos y disfrutar de algo'],
+      c: ['Llamar a alguien que me hace bien', 'Hacer un plan sencillo con alguien', 'Salir a que me dé la luz']
+    },
+    culpa: {
+      t: 'Algo que hice yo',
+      q: 'la culpa',
+      por: 'Estos días ha pesado la culpa. Hoy entrenas aprender de ayer sin castigarte.',
+      f: ['Aprendo de ayer y hoy lo hago mejor', 'Reparar vale más que castigarme', 'Soy más que un mal rato'],
+      c: ['Reparar una cosa pequeña', 'Tener un detalle con alguien', 'Hablarme con respeto cuando falle']
+    },
+    carga: {
+      t: 'Mi cuerpo',
+      q: 'el cansancio',
+      por: 'Estos días has ido cargado. Hoy entrenas hacer menos y mejor.',
+      f: ['Una cosa cada vez', 'Descansar también es avanzar', 'No todo es para hoy'],
+      c: ['Parar diez minutos al llegar a casa', 'Quitar una cosa de la lista de hoy', 'Acostarme a mi hora']
+    },
+    vacio: {
+      t: 'Algo pequeño de ayer',
+      q: 'estar apagado',
+      por: 'Estos días has estado algo apagado. Hoy entrenas fijarte en lo pequeño.',
+      f: ['Lo pequeño también cuenta', 'Hoy pruebo algo distinto', 'Las ganas llegan cuando empiezo'],
+      c: ['Hacer algo que antes me gustaba', 'Salir diez minutos', 'Escribir a alguien']
+    },
+    bien: {
+      t: '',
+      q: '',
+      por: 'Una idea justa, que te creas, y que puedas usar hoy cuando toque.',
+      f: ['Me merezco lo bueno que tengo, y lo cuido', 'Hoy digo las cosas a tiempo', 'Hoy pregunto antes de suponer'],
+      c: ['Decir lo que siento antes de que se acumule', 'Escuchar entero antes de contestar', 'Parar diez minutos al llegar a casa']
+    }
+  };
+  const ALBF = [
+    [
+      'Me merezco lo bueno que tengo, y lo cuido',
+      'Puedo con lo de hoy, paso a paso',
+      'Estoy aprendiendo, y se nota',
+      'Hoy me escucho antes de decir que sí',
+      'Hoy disfruto de un rato sin prisa'
+    ],
+    [
+      'Hoy voy a mi ritmo',
+      'Puedo con la siguiente cosa',
+      'He empezado mañanas así y han acabado bien',
+      'Me trato como a alguien que quiero',
+      'Una cosa buena hoy ya cuenta'
+    ]
+  ];
+  const cumplio = x => /^(Sí|Cumplido)/.test((P.dich || {})[x.t] || '');
+  const albas = () => C.l.filter(x => x.modo === 'alba' && x.comp);
+  // Lo que más ha pesado en siete días. Hace falta verlo al menos dos veces
+  const albaRuta = () => {
+    const n = {},
+      t = Date.now() - 7 * 864e5,
+      e = [
+        ...lista()
+          .filter(k => cuando(N[k]) > t)
+          .flatMap(k => N[k].e || []),
+        ...C.l.filter(x => x.t > t).flatMap(x => [].concat(x.siento || []))
+      ];
+    e.forEach(x => RUTA[x] && (n[ruta(x)] = (n[ruta(x)] || 0) + 1));
+    const m = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+    return m && n[m] > 1 && ALBR[m] ? m : 'bien';
+  };
+  const albaTema = () => {
+    const r = ALBR[albaRuta()],
+      u = albas()
+        .filter(x => x.t < Date.now() - 36e5)
+        .slice(-3)
+        .map(x => x.wAng),
+      l = Object.keys(ALBA),
+      n = Math.floor(new Date(dia() + 'T12:00') / 864e5) % l.length,
+      otro = [...l.slice(n), ...l.slice(0, n)].find(x => !u.includes(x)) || l[n];
+    return r.t && !u.includes(r.t)
+      ? { m: r.t, por: `Esta semana te ha pesado ${r.q}. Mirar esto lo equilibra.` }
+      : { m: otro, por: 'Hoy te propongo un tema que hace días que no miras.' };
+  };
+  // Lo bueno que apunté yo en el Diario estos días
+  const albaMio = m => {
+    const g = lista()
+      .slice(0, 10)
+      .flatMap(k => ((N[k].a || {}).bien || '').split('\n'))
+      .map(x => x.trim())
+      .filter(x => x.length > 3 && x.length < 90);
+    const h = lista()
+      .slice(0, 5)
+      .flatMap(k => (N[k].o || {}).bien2 || [])
+      .filter(x => !/costado|ejercicio/.test(x));
+    return [...new Set([...g.slice(0, 3), ...(m === 'Algo que hice yo' ? h.slice(0, 3) : [])])];
+  };
+  const albaPend = () => {
+    const x = albas()
+      .filter(y => Date.now() - y.t < 3 * 864e5 && Date.now() - y.t > 6 * 36e5)
+      .slice(-1)[0];
+    return x && !cumplio(x) ? x.comp : '';
+  };
+  const albaOrden = l => {
+    const v = x => albas().filter(y => y.comp === x && cumplio(y)).length;
+    return l
+      .map((x, i) => [x, v(x), i])
+      .sort((a, b) => b[1] - a[1] || a[2] - b[2])
+      .map(([x, n]) => [x, n ? `Ya lo has cumplido ${n} ${n === 1 ? 'vez' : 'veces'}` : '']);
+  };
+  const albaAyer = () => {
+    const x = albas()
+        .filter(y => Date.now() - y.t < 3 * 864e5 && cumplio(y))
+        .slice(-1)[0],
+      b = albaMio('Algo que hice yo')[0],
+      tot = albas().filter(cumplio).length;
+    return x
+      ? `La última vez cumpliste: ${min(x.comp)}.${tot > 2 ? ` Ya van ${tot}.` : ''} Dos respiraciones y empezamos.`
+      : b
+        ? `Hace poco apuntaste algo bueno: "${b}". Dos respiraciones y empezamos.`
+        : 'Este rato es tuyo, antes de mirar nada más en el móvil. Dos respiraciones y empezamos.';
+  };
   const ALBC = {
     'Una persona': [
       [
         'Darle las gracias, diciendo por qué',
         'Escuchar un rato sin mirar el móvil',
         'Quitarle una tarea sin que me lo pida',
-        'Preguntarle cómo está y esperar la respuesta'
+        'Preguntarle cómo está y esperar la respuesta',
+        'Tener un detalle pequeño',
+        'Hablarle bien aunque venga cansado',
+        'Pasar un rato juntos sin pantallas'
       ],
-      ['Mandarle un mensaje de gracias', 'Darle un abrazo', 'Avisar de que hoy vengo justo, con cariño']
+      [
+        'Mandarle un mensaje de gracias',
+        'Darle un abrazo',
+        'Avisar de que hoy vengo justo, con cariño',
+        'Decirle que lo valoro, aunque hoy hable poco'
+      ]
+    ],
+    'Mi pareja': [
+      [
+        'Decirle una cosa concreta que me gusta de ella',
+        'Llegar y saludar antes que nada',
+        'Proponer un plan sencillo',
+        'Hacer algo de casa que suele hacer ella',
+        'Preguntar qué necesita hoy',
+        'Escuchar entero sin defenderme'
+      ],
+      ['Decirle "gracias por estar"', 'Avisar de cómo vengo antes de hablar', 'Un abrazo sin decir nada', 'No discutir hoy de nada importante']
+    ],
+    'Mi familia o los míos': [
+      [
+        'Llamar diez minutos',
+        'Mandar una foto de mi día',
+        'Preguntar por algo que me contaron',
+        'Cocinar algo de casa',
+        'Poner fecha a la próxima visita'
+      ],
+      ['Mandar un audio corto', 'Mirar una foto nuestra', 'Decirles que hoy estoy flojo']
     ],
     'Algo que hice yo': [
       [
         'Repetirlo hoy, aunque sea en pequeño',
         'Contárselo a alguien sin quitarme mérito',
         'Darme un descanso que me he ganado',
-        'Dejar preparado lo que me ayudó'
+        'Dejar preparado lo que me ayudó',
+        'Apuntarlo para un día malo',
+        'Dar el siguiente paso'
       ],
       ['Reconocérmelo en voz alta', 'Descansar sin sentirme culpable', 'Hacer solo una parte']
     ],
     'Mi cuerpo': [
-      ['Comer algo de verdad, sentado', 'Caminar diez minutos', 'Acostarme a mi hora', 'Estirar la espalda al llegar'],
+      [
+        'Comer algo de verdad, sentado',
+        'Caminar diez minutos',
+        'Acostarme a mi hora',
+        'Estirar la espalda al llegar',
+        'Entrenar, aunque sea corto',
+        'Beber agua en el turno',
+        'Una ducha larga'
+      ],
       ['Beber agua y comer algo', 'Ducharme con calma', 'Tumbarme diez minutos sin pantalla']
     ],
+    'Mi casa': [
+      ['Dejar recogido un rincón', 'Ventilar y hacer la cama', 'Llegar y parar diez minutos', 'Cocinar algo sencillo', 'Arreglar una cosa pequeña'],
+      ['Hacer solo la cama', 'Dejar una cosa recogida', 'Quedarme un rato en mi sitio']
+    ],
+    'Mi trabajo o mi proyecto': [
+      [
+        'Hacer bien una sola cosa',
+        'Ayudar a un compañero',
+        'Dedicar media hora a lo mío',
+        'Dar las gracias a alguien del turno',
+        'Aprender una cosa nueva'
+      ],
+      ['Cumplir y nada más', 'Pedir ayuda en el turno', 'Salir a mi hora']
+    ],
     'Algo pequeño de ayer': [
-      ['Hacerle hueco otra vez hoy', 'Compartirlo con alguien', 'Quitar la prisa a un rato del día', 'Dejar el móvil lejos en ese rato'],
+      [
+        'Hacerle hueco otra vez hoy',
+        'Compartirlo con alguien',
+        'Quitar la prisa a un rato del día',
+        'Dejar el móvil lejos en ese rato',
+        'Hacerle una foto'
+      ],
       ['Buscar un minuto parecido', 'Contárselo a alguien', 'Hacer una cosa despacio']
     ],
     'Algo difícil que ya pasó': [
@@ -7331,19 +7553,30 @@ footer:not([style]) .go {
         'Usar hoy lo que me sirvió entonces',
         'Dar las gracias a quien me ayudó',
         'Hacer algo que antes no podía',
-        'Tener paciencia con lo que me cuesta ahora'
+        'Tener paciencia con lo que me cuesta ahora',
+        'Ayudar a alguien que está empezando'
       ],
       ['Recordarme que ya he salido de otras', 'Pedir ayuda como hice entonces', 'Ir paso a paso, sin mirar el final']
     ],
     'Lo que doy por hecho': [
-      ['Pararme a disfrutarlo un minuto', 'Decírselo a quien lo hace posible', 'Ordenar o cuidar algo de casa', 'Llamar a los míos'],
-      ['Darme cuenta cuando lo use', 'Mandar un mensaje a los míos', 'Dejar una cosa recogida']
+      [
+        'Pararme a disfrutarlo un minuto',
+        'Decírselo a quien lo hace posible',
+        'Usarlo sin prisa',
+        'No quejarme de ello hoy',
+        'Compartirlo con alguien'
+      ],
+      ['Darme cuenta cuando lo use', 'Mandar un mensaje a los míos', 'Dar las gracias por dentro']
     ]
   };
   const ALBT = {
     'Una persona': 'Alguien que hizo algo por ti',
+    'Mi pareja': 'Algo suyo que te hace bien',
+    'Mi familia o los míos': 'Gente que está, aunque sea lejos',
     'Algo que hice yo': 'Un esfuerzo tuyo, aunque nadie lo viera',
     'Mi cuerpo': 'Lo que te deja hacer cada día',
+    'Mi casa': 'Tu sitio, tal como es',
+    'Mi trabajo o mi proyecto': 'Lo que te da, aunque canse',
     'Algo pequeño de ayer': 'Un rato bueno, aunque durase un minuto',
     'Algo difícil que ya pasó': 'Algo que creías que no ibas a superar',
     'Lo que doy por hecho': 'Lo que echarías de menos si faltara'
@@ -7353,32 +7586,99 @@ footer:not([style]) .go {
       '¿Quién ha hecho algo por ti hace poco, y qué hizo?',
       'Que me dejara dormir sin hacer ruido',
       'Que un compañero me cubriera diez minutos',
-      'Que alguien me escuchara sin darme consejos'
+      'Que alguien me escuchara sin darme consejos',
+      'Que me preparara algo de comer',
+      'Que me esperara despierta',
+      'Que me dijera la verdad con cariño',
+      'Que me perdonara',
+      'Que me hiciera reír en un mal día'
     ],
-    'Algo que hice yo': ['¿Qué hiciste ayer que te costó?', 'Paré antes de contestar mal', 'Fui a trabajar sin ganas', 'Dije que no a algo'],
+    'Mi pareja': [
+      '¿Qué tiene o qué hizo que te alegra que esté?',
+      'Cómo me mira cuando llego',
+      'Que me tenga paciencia',
+      'Que cuide la casa y a mí',
+      'Que quiera hablar las cosas',
+      'Que me anime con mis ideas',
+      'Que me haga sentir en casa lejos de casa',
+      'Que siga aquí después de una discusión'
+    ],
+    'Mi familia o los míos': [
+      '¿Quién de los tuyos te viene a la cabeza, y por qué?',
+      'Que mi madre me pregunte si he comido',
+      'Un amigo que contesta siempre',
+      'Lo que me enseñaron de pequeño',
+      'Que pueda volver cuando quiera',
+      'Una llamada larga la semana pasada',
+      'Que me conozcan de verdad'
+    ],
+    'Algo que hice yo': [
+      '¿Qué hiciste ayer que te costó?',
+      'Paré antes de contestar mal',
+      'Fui a trabajar sin ganas',
+      'Dije que no a algo',
+      'Pedí perdón',
+      'Hablé en otro idioma con vergüenza',
+      'Cociné en vez de pedir',
+      'Terminé algo que iba dejando',
+      'Me levanté y ya está'
+    ],
     'Mi cuerpo': [
       '¿Qué te permite hacer hoy tu cuerpo?',
       'Que aguantó un turno largo de pie',
       'Que puedo andar hasta donde quiera',
-      'Que la ducha de ayer me quitó el peso de los hombros'
+      'Que la ducha de ayer me quitó peso de los hombros',
+      'Que he dormido',
+      'Que mis manos saben hacer mi trabajo',
+      'Que puedo entrenar',
+      'Que me avisa cuando me paso'
+    ],
+    'Mi casa': [
+      '¿Qué rincón o qué cosa de tu casa te hace bien?',
+      'Una cama caliente',
+      'La luz de la mañana en la cocina',
+      'Tener dónde volver',
+      'El silencio de esta hora',
+      'Mi rincón del sofá',
+      'Que huela a comida'
+    ],
+    'Mi trabajo o mi proyecto': [
+      '¿Qué te da tu trabajo o tu proyecto que valoras?',
+      'Un compañero con el que me río',
+      'Cobrar y poder pagar mis cosas',
+      'Lo que he aprendido llevando un equipo',
+      'Tener una idea mía',
+      'Un cliente que dio las gracias',
+      'Saber hacer bien algo'
     ],
     'Algo pequeño de ayer': [
       '¿Qué momento de ayer estuvo bien, aunque durase un minuto?',
       'El café solo, antes de que se levantara nadie',
       'Una canción de vuelta a casa',
-      'Que nos reímos con una tontería'
+      'Que nos reímos con una tontería',
+      'El primer bocado con hambre',
+      'Un mensaje que no esperaba',
+      'El sol en la cara',
+      'Quitarme los zapatos al llegar'
     ],
     'Algo difícil que ya pasó': [
       '¿Qué te parecía imposible y ya has pasado?',
       'Llegar a un sitio donde no conocía a nadie',
       'El primer mes en un trabajo nuevo',
-      'Una discusión que acabamos arreglando'
+      'Una discusión que acabamos arreglando',
+      'Un mes sin dinero',
+      'Echar de menos y quedarme',
+      'Aprender a hacerme entender'
     ],
     'Lo que doy por hecho': [
       '¿Qué echarías de menos si mañana no estuviera?',
       'Tener a alguien esperándome en casa',
-      'Una cama caliente',
-      'Poder llamar a mi familia cuando quiera'
+      'Agua caliente',
+      'Poder llamar a mi familia cuando quiera',
+      'Tener para comer',
+      'Poder elegir qué hago con mi día libre',
+      'Estar sano',
+      'Vivir donde quería vivir'
     ]
   };
   // El ejercicio que más conviene, según el Chequeo y lo que ayudó otras veces
@@ -7629,8 +7929,8 @@ footer:not([style]) .go {
       'Kauer, 2012'
     ],
     alba: [
-      'Junta tres cosas que se refuerzan. Agradecer: en 64 ensayos, quienes lo practicaban acabaron con mejor ánimo y menos ansiedad y depresión. Hablarte con respeto: entrenarlo baja la autocrítica. Y decidir cómo lo cuidas, con momento: en 94 estudios, decidir cuándo ayudó bastante a cumplirlo. La fuerza está en repetirlo cada mañana.',
-      'Diniz, 2023. Wakelin, 2022. Gollwitzer y Sheeran, 2006'
+      'Parte de «Tres cosas buenas», de Martin Seligman: apuntar algo bueno y por qué pasó. En un estudio, quienes lo hicieron una semana seguían mejor de ánimo seis meses después. Alba le suma dos técnicas de la TCC: buscar una forma más justa de mirar el día y decidir cuándo harás algo concreto.',
+      'Seligman, 2005. Gollwitzer y Sheeran, 2006'
     ],
     reto: [
       'Es exposición, una de las técnicas de la TCC con más respaldo para la ansiedad. Se empieza en la imaginación y se lleva a la vida real. Lo que enseña al cerebro es comparar lo que temías con lo que pasa. A veces el miedo vuelve: por eso se repite.',
@@ -7693,14 +7993,14 @@ footer:not([style]) .go {
       '1 minuto.'
     ],
     alba: [
-      'Para empezar el día viendo lo que ya tienes y cuidándolo. Agradeces algo concreto, decides cómo lo cuidas hoy y te hablas bien.',
-      'Al despertarte, antes de abrir otras aplicaciones. Si algún día contestas sin pensar, descansa y vuelve al siguiente.',
+      'Para entrenar cómo miras el día: ver lo que tienes, cuidarlo y buscar también lo que puede ir bien. Usa lo que has apuntado estos días para proponerte.',
+      'Al despertarte, antes de abrir otras aplicaciones.',
       [
-        'Respiras y ves cómo te levantas',
-        'Agradeces algo de verdad y miras por qué fue posible',
-        'Eliges cómo lo cuidas hoy, cuándo, y una frase para ti'
+        'Miras algo bueno que tienes y qué lo hizo posible',
+        'Decides cómo lo cuidas hoy, y cuándo',
+        'Eliges qué puede ir bien y con qué idea miras el día'
       ],
-      '3 minutos.'
+      '4 minutos.'
     ],
     reto: [
       'Para dejar de evitar lo que te da miedo o te hace saltar. Te mete en una situación, se va complicando, y entrenas quedarte sin hacer lo de siempre.',
@@ -8326,7 +8626,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 295</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 296</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
