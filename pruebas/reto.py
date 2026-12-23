@@ -25,7 +25,7 @@ with sync_playwright() as p:
     c('[data-ex=reto]');c('footer [data-como=nuevo]');co('Regular');co('Aquí');ok('hoy sin fuerte','de los que evitas' not in t().lower() and 'Media' in t() and g.locator('main [data-co]').count()==2);co('Media');c('footer .go');co('Al límite');ok('al limite baja','Parar a tiempo' in t());co('Una más suave');ok('escena suave','cocinando' in t());c('[data-close]')
     c('nav [data-v=reg]');f('hist');ok('tarjeta entreno','Fuerte: 1' in t())
     # alba y compromiso
-    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');co('Cansado');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');c('footer .go');c('main [data-co] >> nth=0');f('acomp');co('Pedir ayuda');co('Antes de cenar');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
+    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');cv('Cansado','Tranquilo');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');c('footer .go');c('main [data-co] >> nth=0');f('acomp');co('Pedir ayuda');co('Antes de cenar');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
     c('[data-ex=diario]');c('footer [data-como=nuevo]');c('[data-rt=corto]')
     for q in ['dorm','ener','tens']: c(f'[data-g={q}] >> nth=1')
     c('[data-next]');c('[data-next]');c('[data-e=Calma] >> nth=0');c('[data-fz=Calma][data-niv=Bastante]');c('[data-next]');ok('diario pregunta compromiso','te comprometiste' in t());f('dcump');c('[data-next]');ok('no avanza','te comprometiste' in t());c('main button:has-text("A medias")');c('[data-next]');ok('avanza','te comprometiste' not in t());c('.top .ic')
@@ -39,20 +39,34 @@ with sync_playwright() as p:
         co('He aguantado');co('Un poco');vistos.add(t());c('main [data-cv] >> nth=0');c('[data-cm]');vistos.add(t());c('main [data-co] >> nth=0');co('Mejor');c('footer .go')
     ok('freno distinto en cada impulso',len(vistos)==28);ok('guarda plan',ult()['prac'].startswith('Si '))
     # balanza: ejemplos que se suman
-    g.query_selector('#mas') or c('[data-tod]');c('[data-ex=bal]');c('footer [data-como=nuevo]');c('.ejm >> nth=0');c('.ejm >> nth=1');ok('frase extrema, una',g.input_value('#ch').count('\n')==0);c('[data-ct]');c('.ejm >> nth=0');c('.ejm >> nth=2');f('bal');ok('balanza varias',g.input_value('#ch').count('\n')==1);c('[data-close]')
+    g.query_selector('#mas') or c('[data-tod]');c('[data-ex=eco]');c('footer [data-como=nuevo]');co('Siempre');c('.ejm >> nth=0');c('.ejm >> nth=1');ok('frase extrema, una',g.input_value('#ch').count('\n')==0);c('[data-ct]');c('.ejm >> nth=0');c('.ejm >> nth=2');f('bal');ok('balanza varias',g.input_value('#ch').count('\n')==1);c('[data-close]')
+    # paces: entender y luego reparar
+    g.goto(U);g.query_selector('#mas') or c('[data-tod]');c('[data-ex=tes]');f('paces');c('footer [data-como=nuevo]');co('Entender');co('Mi pareja');n=0
+    while 'La próxima vez' not in t() and n<12:
+        n+=1
+        if g.query_selector('#ch'): c('.ejm >> nth=0');c('[data-ct]')
+        elif g.query_selector('main [data-cv]'): c('main [data-cv] >> nth=0');c('[data-cm]')
+        elif g.query_selector('main [data-co]'): c('main [data-co] >> nth=0')
+        else: c('footer .go')
+    c('main [data-cv] >> nth=0');c('[data-cm]');ok('pregunta si reparar','por reparar' in t());f('prep');co('Sí');ok('va a la disculpa','Qué hiciste' in t());c('[data-close]')
     # chequeo
     def chq(niv,emo,ten,falta,pasa,des='Desde hoy'):
         g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]') if g.query_selector('footer [data-como=nuevo]') else 0;co(niv)
         if niv=='Muy mal': c('main [data-co="No"]')
-        cv(*emo);co(ten);cv(*falta);cv(*pasa);co(des)
+        [g.evaluate("()=>document.querySelectorAll('.gre').forEach(x=>x.open=true)")];cv(*emo);co(ten);cv(*falta);cv(*pasa);co(des)
         if des[0]=='M': ok('recomienda ayuda','médico o un psicólogo' in t());f('chlargo');co('Lo haré')
         return g.inner_text('main h2')
     P=lambda *l:l
     ok('eco','Eco' in chq('Mal',P('Celos','Inseguridad'),'Poca',P('Nada'),P('Siento que me rechazan o se alejan')));f('chveo')
-    ok('calma primero','Calma' in chq('Mal',P('Rabia'),'Mucha',P('Nada'),P('Una discusión que me da vueltas')) and 'Testigo' in t())
+    ok('calma primero','Calma' in chq('Mal',P('Rabia'),'Mucha',P('Nada'),P('Una discusión que me da vueltas')) and 'Paces' in t())
     ok('freno','Freno' in chq('Mal',P('Rabia'),'Mucha',P('Nada'),P('Tengo ganas de hacer algo de lo que me arrepentiré')))
-    ok('llegada','Llegada' in chq('Regular',P('Cansancio'),'Poca',P('Comer','Dormir'),P('Vengo cargado del trabajo')))
+    ok('llegada','Calma al llegar' in chq('Regular',P('Cansancio'),'Poca',P('Comer','Dormir'),P('Vengo cargado del trabajo')))
     ok('nudo','Nudo' in chq('Regular',P('Tristeza'),'Poca',P('Nada'),P('No lo sé')))
     ok('amigo','Amigo' in chq('Muy mal',P('Culpa'),'Poca',P('Nada'),P('Me estoy machacando'),'Más'));c('main [data-co^=Empezar]');ok('abre el elegido','Amigo' in t())
     g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]') if g.query_selector('footer [data-como=nuevo]') else 0;co('Muy mal');co('Sí, o no');ok('a salvo','112' in t())
+    # bien: varias a la vez, y la siguiente espera en Inicio
+    g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]');co('Tranquilo');cv('Calma');f('bien');cv('Practicar cómo quiero reaccionar','Enfrentarme a un miedo','Relajarme un rato');ok('abre la primera','Reto' not in t() and '¿' in t());ok('sin salir arriba',not g.query_selector('.top [data-close]') and 'salvo' not in g.inner_text('footer'));f('salir');c('[data-close]');ok('siguiente en inicio','También querías hacer' in t() and 'Reto' in t());f('cola');c('[data-colax]');ok('luego la otra','Relajo' in t() or 'Bajo la tensión' in t());c('[data-colai]');ok('abre calma','¿' in t());c('[data-close]');ok('cola vacia','También querías' not in t())
+    # todo tipo de respuestas
+    g.goto(U);c('[data-ex=pulso]');c('footer [data-como=nuevo]') if g.query_selector('footer [data-como=nuevo]') else 0;f('nivel');co('Ni bien');f('emos');ok('buenas, neutras y malas',all(x in t() for x in ['Bien','Ni bien ni mal','Energía y cuerpo','Enfado','Miedo','Tristeza']));ok('muchas emociones',g.locator('[data-cv]').count()>80);print('   emociones',g.locator('[data-cv]').count());cv('Neutral','Aburrimiento');ok('neutro va a opciones','¿Te apetece algo?' in t());c('.top .ic');ok('recuerda',g.locator('[data-cv][aria-pressed=true]').count()==2);c('details:has-text("Enfado") summary');cv('Rabia');ok('si hay algo malo, sigue','tensión' in t());c('[data-close]')
+    c('nav [data-ex=sos]');ok('emergencia mantiene ayuda','No estoy a salvo' in g.inner_text('footer'));f('sos')
     print('fallos',mal,'errores',ERR)

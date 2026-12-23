@@ -37,7 +37,7 @@ try:
     print([(k[9:],A[k]['fecha'][5:],A[k]['hora']) for k in sorted(A) if k.endswith('diario')][:5])
     g.click('.ic'); g.fill('[data-gn="0"]','Ana'); g.fill('[data-gt="0"]','+34 600 000 000'); g.keyboard.press('Tab'); g.click('.ic')
     g.click('[data-ex=sos]'); g.click('[data-v=ayuda]'); s(); print(g.get_attribute('a.tel >> nth=0','href'),g.locator('a.tel').count()); g.click('[data-vuelvo]'); g.click('[data-close]')
-    g.click('[data-tod]'); g.click('[data-ex=pulso]'); g.click('[data-como=nuevo]'); g.click('[data-co=Tranquilo]'); g.click('[data-cv=Calma]'); g.click('[data-cm]'); g.click('[data-co^=Nada]'); g.click('footer .go'); g.wait_for_timeout(2500)
+    g.click('[data-tod]'); g.click('[data-ex=pulso]'); g.click('[data-como=nuevo]'); g.click('[data-co=Tranquilo]'); g.click('[data-cv=Calma]'); g.click('[data-cm]'); g.click('[data-cv^=Nada]'); g.click('[data-cm]'); g.click('footer .go'); g.wait_for_timeout(2500)
     from datetime import date; h=date.today().isoformat(); print('pulso de hoy quitado:', not any(k.startswith(f'noche-av.{h}') and k.endswith('pulso') for k in nube)); print('ajustes en nube', 'noche-ajustes' in nube)
     g.goto(U+'?open=noche-av.2026-12-22.0.prac'); print('abre desde aviso:',g.inner_text('.nom'))
     print('errores',er)

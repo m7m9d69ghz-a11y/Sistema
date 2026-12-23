@@ -18,17 +18,17 @@ try:
     if abs(top()-y)>2: print('FALLO posicion',top(),y)
     A();ok('guia>inicio',t(),'Kairós')
     # todos > cada ejercicio > atras
-    for m in ['diario','prac','pulso','lleg','eco','ami','bal','fre','alba','lim','per','tes','reto','arr']:
+    for m in ['diario','prac','pulso','eco','ami','fre','alba','lim','tes','reto','arr']:
         T();c(f'main [data-ex={m}]')
         ok(m+' previa',t(),'Cuánto dura');c('[data-como=nuevo]');A();ok(m+'>previa',t(),'Cuánto dura');A();ok(m+'>todos',t(),'Ver menos')
     T();c('main [data-ex=proc]');A();ok('nudo en todos',t(),'Ver menos')
-    T();c('main [data-ex=calma]');c('[data-ex=lleg]');c('[data-como=nuevo]');A();A();ok('llegada>calma',t(),'¿Qué te pasa');A();ok('calma>todos',t(),'Ver menos')
+    T();c('main [data-ex=calma]');c('[data-ex=lleg]');A();ok('llegada>calma',t(),'¿Qué te pasa');A();ok('calma>todos',t(),'Ver menos')
     # buzon desde Nudo, con texto a medias
     c('[data-ex=proc]');c('main [data-v=buz]');g.fill('#buz','a medias');A();ok('buzon>guia',t(),'¿Qué te pasa');c('main [data-v=buz]');ok('texto buzon',g.input_value('#buz'),'a medias');A();A()
     # respuestas dentro de un ejercicio
-    c('[data-ex=proc]');c('[data-ex=eco]');c('[data-como=nuevo]');g.fill('#ch','No me saludó');c('[data-ct]');c('[data-co="Mi pareja"]');c('[data-cv="Que se va a ir"]');c('[data-cv="Que no le importo"]');c('[data-cm]');A();ok('marcada',' '.join(g.locator('[data-cv][aria-pressed=true]').all_inner_texts()),'Que no le importo');ok('marcada',g.inner_text('[data-cv][aria-pressed=true]'),'Que se va a ir');A();A();ok('texto',g.input_value('#ch'),'No me saludó');A();A();ok('al principio>guia',t(),'¿Qué te pasa');A()
+    c('[data-ex=proc]');c('[data-ex=eco]');c('[data-como=nuevo]');c('[data-co^="Que me"]');g.fill('#ch','No me saludó');c('[data-ct]');c('[data-co="Mi pareja"]');c('[data-cv="Que se va a ir"]');c('[data-cv="Que no le importo"]');c('[data-cm]');A();ok('marcada',' '.join(g.locator('[data-cv][aria-pressed=true]').all_inner_texts()),'Que no le importo');ok('marcada',g.inner_text('[data-cv][aria-pressed=true]'),'Que se va a ir');A();A();ok('texto',g.input_value('#ch'),'No me saludó');A();A();A();ok('al principio>guia',t(),'¿Qué te pasa');A()
     # escribir, salir y retomar
-    T();c('[data-ex=eco]');c('[data-como=nuevo]');g.fill('#ch','uno');c('[data-ct]');c('[data-co="Mi pareja"]');g.fill('#cvx','mi miedo raro');c('[data-cm]');A();ok('otra',g.input_value('#cvx'),'Mi miedo raro');c('[data-close]');ok('salir>inicio',t(),'Kairós');T();c('[data-ex=eco]');ok('elige',g.inner_text('footer'),'a medias');A();ok('elige>todos',t(),'Ver menos')
+    T();c('[data-ex=eco]');c('[data-como=nuevo]');c('[data-co^="Que me"]');g.fill('#ch','uno');c('[data-ct]');c('[data-co="Mi pareja"]');g.fill('#cvx','mi miedo raro');c('[data-cm]');A();ok('otra',g.input_value('#cvx'),'Mi miedo raro');c('[data-close]');ok('salir>inicio',t(),'Kairós');T();c('[data-ex=eco]');ok('elige',g.inner_text('footer'),'a medias');A();ok('elige>todos',t(),'Ver menos')
     # diario
     c('[data-ex=diario]');c('[data-como=nuevo]');c('[data-rt=medio]');A();A();A();ok('diario>inicio',t(),'Kairós')
     c('[data-ex=diario]');

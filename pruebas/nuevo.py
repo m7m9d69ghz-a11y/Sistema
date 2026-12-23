@@ -30,7 +30,7 @@ try:
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']);const n=Date.now();c.l.push({t:n-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});c.l.push({t:n-2*864e5,modo:'proc',v:2,paso:'SECRETO',siento:['Agobio'],seguro:'Sí, o no estoy seguro',extremo:'Quiero dejar de sentir'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.reload();c=g.click;t=lambda:g.inner_text('main');n=0
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
-    s('inicio');c('[data-tod]');s('todos');ok('desplegado',g.locator('#mas .tar').count()==9 and 'Ver menos' in t());c('[data-tod]');ok('plegado',not g.query_selector('#mas'))
+    s('inicio');c('[data-tod]');s('todos');ok('desplegado',g.locator('#mas .tar').count()==6 and 'Ver menos' in t());c('[data-tod]');ok('plegado',not g.query_selector('#mas'))
     ok('pendiente en inicio','Necesito que me avises antes' in t())
     c('[data-tod]');c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Tengo mil"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
     ok('vuelve desplegado',bool(g.query_selector('#mas')))
@@ -56,7 +56,7 @@ try:
     g.evaluate("()=>{localStorage['sys.sbcfg']=JSON.stringify({url:'https://x.supabase.co',key:'k'});localStorage['sys.sb']=JSON.stringify({access_token:'t',refresh_token:'r',expires_at:Date.now()/1000+9e5,exp:Date.now()+9e8,user:{id:'u'}})}")
     g.goto('http://localhost:8131/index.html');c('.rueda');c('[data-iaon]');g.wait_for_timeout(500);g.evaluate("document.querySelector('[data-iaon]').scrollIntoView({block:'center'})");s('aj');ok('activado',g.get_attribute('[data-iaon]','aria-checked')=='true');c('[data-atras]')
     c('[data-tod]') if not g.query_selector('#mas') else 0
-    c('[data-ex=eco]');c('footer [data-como=nuevo]');RESP['v']='Aquí: {"ideas":["Llegó tarde y <b>no</b> avisó","Otra idea","Me quiero morir","Una más"]}';c('[data-iap]');g.wait_for_timeout(600);s('ia');x=t();ok('ideas','<b>no</b>' in x and 'Otra idea' in x);ok('filtra riesgo','morir' not in x);c('.ejm >> nth=1');ok('rellena',g.input_value('#ch')=='Otra idea')
+    c('[data-ex=eco]');c('footer [data-como=nuevo]');c('[data-co^="Que me"]');RESP['v']='Aquí: {"ideas":["Llegó tarde y <b>no</b> avisó","Otra idea","Me quiero morir","Una más"]}';c('[data-iap]');g.wait_for_timeout(600);s('ia');x=t();ok('ideas','<b>no</b>' in x and 'Otra idea' in x);ok('filtra riesgo','morir' not in x);c('.ejm >> nth=1');ok('rellena',g.input_value('#ch')=='Otra idea')
     RESP['v']=500;c('[data-iap]');g.wait_for_timeout(500);ok('error suave','Ahora no puede' in t())
     RESP['v']='{"ayuda":true}';c('[data-iap]');g.wait_for_timeout(500);ok('lleva a ayuda','No me quedo solo' in t());k=len(LL)
     c('[data-vuelvo]');g.goto('http://localhost:8131/index.html');c('[data-ex=sos]');ok('emergencia sin Claude',not g.query_selector('[data-iap]'))

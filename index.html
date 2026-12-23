@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v292"><title>Kairós</title>
+<meta name="sysver" content="v293"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -630,6 +630,46 @@ input[type='range'] {
   font-size: 14px;
   margin-left: 4px;
 }
+.sal {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+}
+.sal .txt {
+  margin: 0;
+  width: auto;
+}
+.gre {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+.gre summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.gre summary::-webkit-details-marker {
+  display: none;
+}
+.gre summary::after {
+  content: '+';
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--mut);
+}
+.gre[open] summary::after {
+  content: '−';
+}
+.gre .chips {
+  padding-bottom: 12px;
+}
+.gre + .in {
+  margin-top: 14px;
+}
 .punt {
   display: flex;
   gap: 5px;
@@ -1196,54 +1236,6 @@ footer:not([style]) .go {
     'De mis mejores días'
   ];
   const FAM = {
-    Enfado: {
-      Rabia: [
-        'Algo me parece injusto o ha pasado un límite.',
-        'Bajar primero el cuerpo, respirando o soltando los músculos, y no contestar en caliente.'
-      ],
-      Indignación: ['Veo algo que no está bien, y no quiero dejarlo pasar.', 'Decir qué me parece injusto, sin atacar.'],
-      Hartazgo: ['He aguantado esto demasiadas veces.', 'Poner un límite antes de llegar al tope.'],
-      Irritación: ['Voy pasado de vueltas y todo me molesta.', 'Bajar el ritmo antes de hablar.'],
-      Frustración: ['Algo no sale como quiero.', 'Ver qué parte depende de mí.'],
-      Resentimiento: ['Me guardé algo y sigue ahí.', 'Decirlo ahora, aunque sea tarde.'],
-      Celos: ['Temo perder algo que me importa.', 'Preguntar en vez de imaginar.'],
-      Impotencia: ['Quiero cambiar algo y no puedo.', 'Separar lo que depende de mí de lo que no.'],
-      Rechazo: ['Algo me echa para atrás.', 'Tomar distancia y pensar por qué.']
-    },
-    Miedo: {
-      Miedo: ['Veo un peligro.', 'Comprobar si lo sé o lo supongo.'],
-      Ansiedad: ['El cuerpo está en alerta por lo que puede pasar.', 'Volver a lo que hay ahora.'],
-      Preocupación: ['Le doy vueltas a algo que aún no ha pasado.', 'Escribirlo y elegir un solo paso.'],
-      Nervios: ['Viene algo que me importa.', 'Prepararme un poco y soltar el resto.'],
-      Desconfianza: ['No me siento seguro con alguien o con algo.', 'Preguntar por un hecho concreto.'],
-      Desesperación: ['No veo la salida ahora mismo.', 'Parar, buscar a alguien y no decidir nada hoy.'],
-      Inseguridad: ['Dudo de si valgo o de si me quieren.', 'Hablarme como a un amigo.'],
-      Agobio: ['Llevo demasiado a la vez.', 'Elegir una cosa y dejar el resto para mañana.'],
-      Confusión: ['No sé qué me pasa.', 'Darme tiempo, sin decidir nada.']
-    },
-    Tristeza: {
-      Tristeza: ['He perdido algo o lo echo en falta.', 'Permitirme estar triste y buscar compañía.'],
-      'Me siento dolido': ['Algo me ha hecho daño.', 'Decir qué me dolió, en calma.'],
-      'Me siento ignorado': ['Necesito que me tengan en cuenta.', 'Pedir un rato de atención, sin reproche.'],
-      'Me siento traicionado': ['Alguien en quien confiaba me ha fallado.', 'Contar qué esperaba y qué pasó.'],
-      Apatía: ['Todo me da un poco igual.', 'Hacer algo de cinco minutos, sin esperar a tener ganas.'],
-      Decepción: ['Esperaba otra cosa.', 'Decir lo que esperaba.'],
-      Nostalgia: ['Echo de menos a alguien o algo.', 'Llamar a los míos, aunque sea un rato.'],
-      Soledad: ['Necesito a alguien.', 'Escribir o llamar a una persona.'],
-      Desánimo: ['He perdido las ganas por ahora.', 'Hacer algo pequeño antes de tener ganas.'],
-      Vacío: ['No noto casi nada.', 'Hacer algo pequeño que me cuide.']
-    },
-    'Conmigo mismo': {
-      Vergüenza: ['Me juzgo por cómo soy.', 'Contárselo a alguien de confianza.'],
-      Culpa: ['Creo que hice algo mal.', 'Reparar lo que pueda y soltar el resto.'],
-      Arrepentimiento: ['Me habría gustado hacerlo de otra manera.', 'Decidir qué haré distinto la próxima vez.'],
-      Humillación: ['Me han hecho sentir menos.', 'Contárselo a alguien que me quiera bien.'],
-      'No me siento valorado': ['Necesito que se vea lo que hago.', 'Pedirlo con palabras.'],
-      'Me siento juzgado': ['Temo lo que piensan de mí.', 'Preguntar, o recordar quién me conoce de verdad.'],
-      Envidia: ['Veo en otro algo que yo quiero.', 'Usarlo para saber qué quiero yo.'],
-      Estancamiento: ['Siento que no avanzo.', 'Mirar cuánto he avanzado y dar un paso pequeño.'],
-      Cansancio: ['El cuerpo pide parar.', 'Descansar y no resolver nada ahora.']
-    },
     Bien: {
       Calma: ['Estoy a gusto.', 'Quedarme aquí un momento.'],
       Alegría: ['Algo va bien.', 'Compartirla.'],
@@ -1257,7 +1249,107 @@ footer:not([style]) .go {
       Confianza: ['Siento que puedo con lo que viene.', 'Acordarme de esto en un día malo.'],
       Alivio: ['Algo que pesaba ya no pesa.', 'Notarlo y descansar.'],
       Esperanza: ['Creo que puede ir mejor.', 'Apoyarme en eso para el siguiente paso.'],
-      Ilusión: ['Me apetece lo que viene.', 'Dar un paso hacia ello.']
+      Ilusión: ['Me apetece lo que viene.', 'Dar un paso hacia ello.'],
+      Paz: ['No me falta nada ahora mismo.', 'No hacer nada durante un minuto.'],
+      Satisfacción: ['He terminado algo.', 'Pararme a verlo antes de ir a lo siguiente.'],
+      Entusiasmo: ['Tengo muchas ganas de algo.', 'Contárselo a alguien.'],
+      Diversión: ['Me lo estoy pasando bien.', 'Repetirlo pronto.'],
+      Ternura: ['Algo o alguien me ablanda.', 'Dejar que se note.'],
+      Admiración: ['Veo en alguien algo bueno.', 'Decírselo.'],
+      Seguridad: ['Me siento a salvo.', 'Fijarme en qué me la da.'],
+      Libertad: ['He hecho algo a mi manera.', 'Buscar otro rato así.'],
+      'Me siento comprendido': ['Alguien me ha entendido.', 'Darle las gracias.'],
+      'Me siento fuerte': ['He podido con algo que costaba.', 'Guardarlo para un día malo.'],
+      Inspiración: ['Se me ocurren cosas.', 'Apuntarlas antes de que se vayan.'],
+      Deseo: ['Me atrae alguien o algo.', 'Disfrutarlo sin prisa.']
+    },
+    'Ni bien ni mal': {
+      Normal: ['Un rato cualquiera, sin nada especial.', 'Está bien así. No todo tiene que ser intenso.'],
+      Pensativo: ['Le doy vueltas a algo, sin angustia.', 'Escribir la idea en una frase.'],
+      Neutral: ['No siento nada fuerte, y estoy bien.', 'Dejarlo estar.'],
+      Indiferencia: ['Esto no me mueve ni para bien ni para mal.', 'Ver si es descanso o si me estoy alejando.'],
+      Aburrimiento: ['Me falta algo que me interese.', 'Probar algo distinto diez minutos.'],
+      Sorpresa: ['Ha pasado algo que no esperaba.', 'Darme un rato antes de reaccionar.'],
+      Seriedad: ['Estoy concentrado o callado.', 'Avisar de que no pasa nada malo.'],
+      Sensibilidad: ['Hoy todo me llega más.', 'Ir despacio y elegir con quién estoy.'],
+      Expectación: ['Espero a ver qué pasa.', 'Seguir con lo mío mientras tanto.'],
+      Dudas: ['No lo tengo claro.', 'No decidir todavía.'],
+      'Me siento raro': ['Algo no encaja y no sé qué es.', 'Mirar cómo está el cuerpo.'],
+      'Sentimientos mezclados': ['Siento dos cosas a la vez.', 'Nombrar las dos: ninguna quita la otra.'],
+      'No lo sé': ['Ahora no me sale una palabra.', 'Volver a mirarlo más tarde.']
+    },
+    'Energía y cuerpo': {
+      'Con energía': ['El cuerpo tiene ganas de moverse.', 'Usarla en algo que me importe.'],
+      Descanso: ['He recuperado fuerzas.', 'Recordar qué me ha ayudado.'],
+      Relajación: ['El cuerpo está suelto.', 'Alargarlo un poco.'],
+      Cansancio: ['El cuerpo pide parar.', 'Descansar y no resolver nada ahora.'],
+      Sueño: ['Me falta dormir.', 'Acostarme antes, y no decidir nada hoy.'],
+      Agotamiento: ['No me queda nada.', 'Quitar una cosa de hoy.'],
+      Tensión: ['El cuerpo está apretado.', 'Soltar mandíbula y hombros.'],
+      Aceleración: ['Voy con prisa por dentro.', 'Hacer lo siguiente a la mitad de velocidad.'],
+      Inquietud: ['No consigo estar quieto.', 'Moverme diez minutos.'],
+      'Me encuentro mal': ['Me duele algo o estoy malo.', 'Cuidarme hoy, y pedir ayuda si sigue.']
+    },
+    Enfado: {
+      Rabia: [
+        'Algo me parece injusto o ha pasado un límite.',
+        'Bajar primero el cuerpo, respirando o soltando los músculos, y no contestar en caliente.'
+      ],
+      Indignación: ['Veo algo que no está bien, y no quiero dejarlo pasar.', 'Decir qué me parece injusto, sin atacar.'],
+      Hartazgo: ['He aguantado esto demasiadas veces.', 'Poner un límite antes de llegar al tope.'],
+      Irritación: ['Voy pasado de vueltas y todo me molesta.', 'Bajar el ritmo antes de hablar.'],
+      Frustración: ['Algo no sale como quiero.', 'Ver qué parte depende de mí.'],
+      Resentimiento: ['Me guardé algo y sigue ahí.', 'Decirlo ahora, aunque sea tarde.'],
+      Celos: ['Temo perder algo que me importa.', 'Preguntar en vez de imaginar.'],
+      Impotencia: ['Quiero cambiar algo y no puedo.', 'Separar lo que depende de mí de lo que no.'],
+      Rechazo: ['Algo me echa para atrás.', 'Tomar distancia y pensar por qué.'],
+      'Me siento atacado': ['Noto que van contra mí.', 'Preguntar qué quería decir antes de defenderme.'],
+      'Me siento incomprendido': ['He intentado explicarme y no llega.', 'Decir una sola cosa, la más importante.'],
+      Impaciencia: ['Quiero que pase ya.', 'Hacer otra cosa mientras llega.'],
+      Asco: ['Algo me resulta desagradable.', 'Alejarme de ello.']
+    },
+    Miedo: {
+      Miedo: ['Veo un peligro.', 'Comprobar si lo sé o lo supongo.'],
+      Ansiedad: ['El cuerpo está en alerta por lo que puede pasar.', 'Volver a lo que hay ahora.'],
+      Preocupación: ['Le doy vueltas a algo que aún no ha pasado.', 'Escribirlo y elegir un solo paso.'],
+      Nervios: ['Viene algo que me importa.', 'Prepararme un poco y soltar el resto.'],
+      Desconfianza: ['No me siento seguro con alguien o con algo.', 'Preguntar por un hecho concreto.'],
+      Desesperación: ['No veo la salida ahora mismo.', 'Parar, buscar a alguien y no decidir nada hoy.'],
+      Inseguridad: ['Dudo de si valgo o de si me quieren.', 'Hablarme como a un amigo.'],
+      Agobio: ['Llevo demasiado a la vez.', 'Elegir una cosa y dejar el resto para mañana.'],
+      Confusión: ['No sé qué me pasa.', 'Darme tiempo, sin decidir nada.'],
+      Pánico: ['El miedo ha subido de golpe.', 'Soltar el aire despacio: sube, y también baja.'],
+      'Me siento atrapado': ['No veo salida a algo.', 'Buscar una sola cosa que sí puedo mover.'],
+      Indecisión: ['Hay dos opciones y las dos cuestan.', 'Ponerle fecha a la decisión y descansar hasta entonces.']
+    },
+    Tristeza: {
+      Tristeza: ['He perdido algo o lo echo en falta.', 'Permitirme estar triste y buscar compañía.'],
+      'Me siento dolido': ['Algo me ha hecho daño.', 'Decir qué me dolió, en calma.'],
+      'Me siento ignorado': ['Necesito que me tengan en cuenta.', 'Pedir un rato de atención, sin reproche.'],
+      'Me siento traicionado': ['Alguien en quien confiaba me ha fallado.', 'Contar qué esperaba y qué pasó.'],
+      Apatía: ['Todo me da un poco igual.', 'Hacer algo de cinco minutos, sin esperar a tener ganas.'],
+      Decepción: ['Esperaba otra cosa.', 'Decir lo que esperaba.'],
+      Nostalgia: ['Echo de menos a alguien o algo.', 'Llamar a los míos, aunque sea un rato.'],
+      Soledad: ['Necesito a alguien.', 'Escribir o llamar a una persona.'],
+      Desánimo: ['He perdido las ganas por ahora.', 'Hacer algo pequeño antes de tener ganas.'],
+      Vacío: ['No noto casi nada.', 'Hacer algo pequeño que me cuide.'],
+      'Me siento rechazado': ['Algo me ha sonado a que no me quieren cerca.', 'Separar lo que sé de lo que supongo.'],
+      'Me siento abandonado': ['Alguien no estaba cuando lo necesitaba.', 'Decir que lo necesitaba, sin reproche.'],
+      Desesperanza: ['Creo que nada va a cambiar.', 'No quedarme solo con esto: contárselo hoy a alguien.'],
+      Pena: ['Me duele algo mío o de otro.', 'Dejarla estar un rato.']
+    },
+    'Conmigo mismo': {
+      Vergüenza: ['Me juzgo por cómo soy.', 'Contárselo a alguien de confianza.'],
+      Culpa: ['Creo que hice algo mal.', 'Reparar lo que pueda y soltar el resto.'],
+      Arrepentimiento: ['Me habría gustado hacerlo de otra manera.', 'Decidir qué haré distinto la próxima vez.'],
+      Humillación: ['Me han hecho sentir menos.', 'Contárselo a alguien que me quiera bien.'],
+      'No me siento valorado': ['Necesito que se vea lo que hago.', 'Pedirlo con palabras.'],
+      'Me siento juzgado': ['Temo lo que piensan de mí.', 'Preguntar, o recordar quién me conoce de verdad.'],
+      Envidia: ['Veo en otro algo que yo quiero.', 'Usarlo para saber qué quiero yo.'],
+      Estancamiento: ['Siento que no avanzo.', 'Mirar cuánto he avanzado y dar un paso pequeño.'],
+      'Me siento torpe': ['Me ha salido mal algo.', 'Recordar que estoy aprendiendo.'],
+      'Me siento insuficiente': ['Siento que no llego a lo que esperan.', 'Preguntar quién lo espera de verdad.'],
+      'Decepción conmigo': ['Esperaba más de mí.', 'Ver qué me faltaba ese día.']
     }
   };
   const EMO = Object.assign({}, ...Object.values(FAM));
@@ -1299,7 +1391,25 @@ footer:not([style]) .go {
     Agobio: 'carga',
     Cansancio: 'carga',
     Vacío: 'vacio',
-    Confusión: 'vacio'
+    Confusión: 'vacio',
+    'Me siento atacado': 'enfado',
+    'Me siento incomprendido': 'triste',
+    Impaciencia: 'control',
+    Asco: 'enfado',
+    Pánico: 'miedo',
+    'Me siento atrapado': 'control',
+    Indecisión: 'miedo',
+    'Me siento rechazado': 'celos',
+    'Me siento abandonado': 'celos',
+    Desesperanza: 'triste',
+    Pena: 'triste',
+    'Me siento torpe': 'valor',
+    'Me siento insuficiente': 'valor',
+    'Decepción conmigo': 'valor',
+    Agotamiento: 'carga',
+    Tensión: 'carga',
+    Aceleración: 'carga',
+    Inquietud: 'miedo'
   };
   const COMUN = [
     'Rabia',
@@ -1324,7 +1434,20 @@ footer:not([style]) .go {
     'Alegría',
     'Gratitud',
     'Orgullo',
-    'Cariño'
+    'Cariño',
+    'Motivación',
+    'Satisfacción',
+    'Normal',
+    'Pensativo',
+    'Neutral',
+    'Aburrimiento',
+    'Me siento raro',
+    'Sentimientos mezclados',
+    'Con energía',
+    'Descanso',
+    'Sueño',
+    'Tensión',
+    'Aceleración'
   ];
   const ruta = e => RUTA[e] || 'vacio';
   const AV = {
@@ -2032,15 +2155,55 @@ footer:not([style]) .go {
   const GR = {
     'Estoy enfadado': [
       'Algo me ha dolido, me parece injusto o me supera',
-      ['Rabia', 'Irritación', 'Frustración', 'Indignación', 'Hartazgo', 'Resentimiento', 'Impotencia', 'Celos', 'Desconfianza', 'Rechazo']
+      [
+        'Rabia',
+        'Irritación',
+        'Frustración',
+        'Indignación',
+        'Hartazgo',
+        'Resentimiento',
+        'Impotencia',
+        'Celos',
+        'Desconfianza',
+        'Rechazo',
+        'Me siento atacado',
+        'Me siento incomprendido',
+        'Impaciencia'
+      ]
     ],
     'Tengo miedo o estoy preocupado': [
       'Le doy vueltas, me adelanto o temo perder algo',
-      ['Miedo', 'Ansiedad', 'Preocupación', 'Nervios', 'Inseguridad', 'Desconfianza', 'Desesperación', 'Confusión']
+      [
+        'Miedo',
+        'Ansiedad',
+        'Preocupación',
+        'Nervios',
+        'Inseguridad',
+        'Desconfianza',
+        'Desesperación',
+        'Confusión',
+        'Pánico',
+        'Me siento atrapado',
+        'Indecisión',
+        'Inquietud'
+      ]
     ],
     'Estoy triste o dolido': [
       'Me falta algo, o alguien me ha hecho daño',
-      ['Tristeza', 'Me siento dolido', 'Me siento ignorado', 'Me siento traicionado', 'Decepción', 'Soledad', 'Nostalgia', 'Desánimo']
+      [
+        'Tristeza',
+        'Me siento dolido',
+        'Me siento ignorado',
+        'Me siento traicionado',
+        'Decepción',
+        'Soledad',
+        'Nostalgia',
+        'Desánimo',
+        'Me siento rechazado',
+        'Me siento abandonado',
+        'Desesperanza',
+        'Pena'
+      ]
     ],
     'Me siento mal conmigo mismo': [
       'Me juzgo, me comparo o siento que no llego',
@@ -2053,10 +2216,16 @@ footer:not([style]) .go {
         'Inseguridad',
         'Me siento juzgado',
         'Envidia',
-        'Estancamiento'
+        'Estancamiento',
+        'Me siento insuficiente',
+        'Me siento torpe',
+        'Decepción conmigo'
       ]
     ],
-    'Estoy saturado o agotado': ['Es demasiado, y ya no me queda fuerza', ['Agobio', 'Cansancio', 'Irritación', 'Impotencia']],
+    'Estoy saturado o agotado': [
+      'Es demasiado, y ya no me queda fuerza',
+      ['Agobio', 'Cansancio', 'Agotamiento', 'Tensión', 'Aceleración', 'Irritación', 'Impotencia']
+    ],
     'Estoy apagado': ['No siento casi nada, o me da todo igual', ['Vacío', 'Apatía', 'Desánimo', 'Cansancio', 'Tristeza']],
     'No lo sé': ['Solo sé que estoy mal', []]
   };
@@ -2335,17 +2504,14 @@ footer:not([style]) .go {
     eco: [
       'Si siento que se aleja, pregunto una vez en vez de comprobar',
       'Si me entra miedo a que me dejen, espero a mañana antes de decidir nada',
-      'Si noto un tono raro, busco otra explicación antes de contestar'
+      'Si noto un tono raro, busco otra explicación antes de contestar',
+      'Si pienso "siempre" o "nunca", busco una vez que no fue así',
+      'Si quiero dejarlo todo, espero 48 horas antes de decidir'
     ],
     ami: [
       'Si me insulto por dentro, lo cambio por lo que ha pasado de verdad',
       'Si fallo en algo, me digo lo que le diría a un amigo',
       'Si pienso en quitarme algo como castigo, me lo devuelvo'
-    ],
-    bal: [
-      'Si pienso "siempre" o "nunca", busco una vez que no fue así',
-      'Si lo veo todo negro, añado un "y también"',
-      'Si quiero dejarlo todo, espero 48 horas antes de decidir'
     ],
     tes: [
       'Si empezamos a discutir, pienso qué diría alguien que nos quiere a los dos',
@@ -2360,12 +2526,11 @@ footer:not([style]) .go {
   };
   const BIEN = {
     reto: 'Hoy le has enseñado algo nuevo a tu miedo.',
-    eco: 'Has comprobado antes de reaccionar. Es justo lo que quieres entrenar.',
+    eco: 'Has comprobado el pensamiento antes de obedecerlo. Es justo lo que quieres entrenar.',
     ami: 'Te has hablado con respeto. Al principio suena raro, y es normal.',
     fre: 'Has tenido un impulso y lo has mirado de frente. Cada vez cuesta un poco menos.',
     alba: 'Has empezado el día eligiendo tú. Repetirlo es lo que lo hace fuerte.',
-    bal: 'Has pasado de una frase a dos. Ahí hay más sitio para decidir.',
-    tes: 'Has mirado la discusión sin ponerte de un lado. Es de lo más difícil.',
+    tes: 'Has vuelto a la discusión para entender o reparar, y no para ganar. Es de lo más difícil.',
     arr: 'Lo has mirado de frente en vez de dejarlo otra vez.'
   };
   const quedan = d => (d.siento || []).filter(x => x !== foco(d) && !(d.vistas || []).includes(x) && RUTA[x] && ruta(x) !== rt(d)).slice(0, 2);
@@ -3313,7 +3478,19 @@ footer:not([style]) .go {
     // Chequeo: seis preguntas y el ejercicio que más conviene
     puNivel: {
       di: () => ['Un minuto. No es un test médico, es para saber por dónde empezar.', '¿Cómo estás ahora mismo?'],
-      op: [['Muy bien'], ['Tranquilo'], ['Regular'], ['Mal'], ['Muy mal']],
+      op: [
+        ['Genial'],
+        ['Muy bien'],
+        ['Bien'],
+        ['Tranquilo'],
+        ['Normal'],
+        ['Ni bien ni mal'],
+        ['Raro, no sé decirlo'],
+        ['Regular'],
+        ['Bajo de ánimo'],
+        ['Mal'],
+        ['Muy mal']
+      ],
       k: 'nivel',
       a: (d, r) => (r === 'Muy mal' ? 'puSeg' : 'puEmo')
     },
@@ -3328,42 +3505,42 @@ footer:not([style]) .go {
     },
     puEmo: {
       mu: 1,
-      di: () => ['¿Qué se parece más a lo que sientes?'],
-      op: d =>
-        (/bien|Tranquilo/.test(d.nivel)
-          ? ['Calma', 'Alegría', 'Cariño', 'Motivación', 'Orgullo', 'Cansancio']
-          : [
-              'Rabia',
-              'Agobio',
-              'Irritación',
-              'Tristeza',
-              'Ansiedad',
-              'Inseguridad',
-              'Me siento ignorado',
-              'Celos',
-              'Culpa',
-              'Vergüenza',
-              'Cansancio',
-              'Vacío'
-            ]
-        ).map(x => [x]),
+      di: () => ['Puede haber cosas buenas y malas a la vez. Abre los grupos y marca las que haya.', '¿Qué sientes?'],
+      op: () => Object.keys(EMO).map(x => [x]),
+      gru: d => {
+        const B = ['Bien', 'Ni bien ni mal', 'Energía y cuerpo'],
+          M = Object.keys(FAM).filter(x => !B.includes(x)),
+          ab = bueno(d)
+            ? B
+            : /Regular|Bajo|Mal|mal$/.test(d.nivel) && !/^Ni/.test(d.nivel)
+              ? [...M, 'Energía y cuerpo']
+              : ['Ni bien ni mal', 'Energía y cuerpo'];
+        return [...new Set([...ab, ...B, ...M])].map(x => [x, Object.keys(FAM[x]), ab.includes(x)]);
+      },
       ot: 1,
       k: 'foco',
       a: (d, r, l) => {
         d.siento = [].concat(l || r);
-        d.foco = d.siento[0];
-        return /bien|Tranquilo/.test(d.nivel) ? 'puBien' : 'puCuerpo';
+        d.foco = d.siento.find(x => RUTA[x]) || d.siento[0];
+        return d.siento.some(x => RUTA[x]) || /Regular|Bajo|^Mal|^Muy mal/.test(d.nivel) ? 'puCuerpo' : 'puBien';
       }
     },
     puBien: {
-      di: () => ['Quédate un momento con esto. Los días buenos son los mejores para entrenar.', '¿Te apetece algo?'],
-      op: [
-        ['Practicar cómo quiero reaccionar', 'Ensayo'],
-        ['Enfrentarme a un miedo', 'Reto'],
-        ['Agradecer y elegir un compromiso', 'Alba'],
-        ['Nada, solo quería mirarlo', 'Queda apuntado']
+      mu: 1,
+      di: () => [
+        'Los días buenos o normales son los mejores para entrenar. Si marcas varias, empiezas por la primera y las demás te esperan en Inicio.',
+        '¿Te apetece algo?'
       ],
-      a: (d, r) => (/^Prac/.test(r) ? 'IR:prac' : /^Enf/.test(r) ? 'IR:reto' : /^Agr/.test(r) ? 'IR:alba' : 'puFin')
+      op: () => Object.entries(GANAS).map(([x, m]) => [x, m ? EJ[m][0] : 'Queda apuntado']),
+      k: 'chB',
+      a: (d, r, l) => {
+        const v = []
+          .concat(l || r)
+          .map(x => GANAS[x])
+          .filter(Boolean);
+        ajusta({ cola: v.slice(1) });
+        return v.length ? 'IR:' + v[0] : 'puFin';
+      }
     },
     puCuerpo: {
       di: () => ['El cuerpo suele enterarse antes que la cabeza.', '¿Cuánta tensión tienes?'],
@@ -3378,7 +3555,23 @@ footer:not([style]) .go {
     },
     puFalta: {
       di: () => ['Con el depósito vacío, todo parece peor de lo que es.', '¿Qué te ha faltado hoy?'],
-      va: () => ['Dormir', 'Comer', 'Parar un rato', 'Moverme', 'Estar a solas', 'Estar con alguien', 'Nada'].map(x => [x, '']),
+      va: () =>
+        [
+          'Dormir',
+          'Comer',
+          'Beber agua',
+          'Parar un rato',
+          'Moverme',
+          'Aire libre',
+          'Estar a solas',
+          'Estar con alguien',
+          'Hablar de lo mío',
+          'Un poco de cariño',
+          'Reírme',
+          'Tiempo para lo mío',
+          'Nada'
+        ].map(x => [x]),
+      otra: 'Otra cosa',
       k: 'chF',
       a: () => 'puPasa'
     },
@@ -3395,8 +3588,15 @@ footer:not([style]) .go {
         ['Tengo cosas que hacer y no me pongo', ''],
         ['Vengo cargado del trabajo', ''],
         ['Tengo ganas de hacer algo de lo que me arrepentiré', ''],
+        ['Me preocupa el dinero, el trabajo o el futuro', ''],
+        ['Echo de menos a los míos', ''],
+        ['Me siento solo', ''],
+        ['Algo de salud o del cuerpo', ''],
+        ['Han sido muchas cosas pequeñas', ''],
+        ['Nada concreto, estoy así', ''],
         ['No lo sé', '']
       ],
+      ot: 1,
       k: 'chP',
       a: () => 'puDesde'
     },
@@ -3435,32 +3635,48 @@ footer:not([style]) .go {
       }
     },
     puFin: {
-      di: d => [
-        /bien|Tranquilo/.test(d.nivel) ? 'También cuenta mirar los ratos buenos.' : 'Darte cuenta ya es parte del cambio. Cuando puedas, vuelve.',
-        'Apuntado'
-      ],
+      di: d => [bueno(d) ? 'También cuenta mirar los ratos buenos.' : 'Darte cuenta ya es parte del cambio. Cuando puedas, vuelve.', 'Apuntado'],
       op: ['Cerrar'],
       a: () => 'FIN'
     },
     // Alba
     wLlego: {
+      mu: 1,
       di: () => ['Antes de mirar nada más en el móvil. Dos respiraciones despacio.', '¿Cómo te levantas?'],
       re: 1,
-      op: [['Con ganas'], ['Normal'], ['Cansado'], ['Con la cabeza cargada'], ['Triste o mal']],
+      op: [
+        ['Contento'],
+        ['Con ganas'],
+        ['Tranquilo'],
+        ['Descansado'],
+        ['Normal'],
+        ['Ni bien ni mal'],
+        ['Con sueño'],
+        ['Cansado'],
+        ['Sin ganas'],
+        ['Acelerado'],
+        ['Con la cabeza cargada'],
+        ['Preocupado'],
+        ['Enfadado'],
+        ['Triste'],
+        ['Mal'],
+        ['No lo sé']
+      ],
+      ot: 1,
       k: 'wAsi',
       a: () => 'wAng'
     },
     wAng: {
       di: d => [
-        /Triste|cargada/.test(d.wAsi)
-          ? 'No tienes que sentirte agradecido ni ver el lado bueno. Vale algo pequeño, con tal de que sea verdad.'
-          : 'Agradecer siempre lo mismo deja de hacer efecto. Por eso cada día empieza por un sitio distinto.',
-        '¿Por dónde miras hoy?'
+        /triste|cargada|\bmal\b|preocupad|enfadad/i.test(d.wAsi)
+          ? 'Hoy cuesta, y es normal. Vale algo muy pequeño, con tal de que sea verdad. Elige un tema y en la siguiente pantalla te pregunto.'
+          : 'Elige un tema y en la siguiente pantalla te pregunto algo concreto sobre él. Cada día te propongo uno distinto, para no repetir siempre lo mismo.',
+        '¿Qué quieres agradecer hoy?'
       ],
       op: () => {
         const l = Object.keys(ALBA),
           n = Math.floor(new Date(dia() + 'T12:00') / 864e5) % l.length;
-        return [...l.slice(n), ...l.slice(0, n)].slice(0, 4).map((x, i) => [x, i ? '' : 'Hoy toca esta']);
+        return [...l.slice(n), ...l.slice(0, n)].map((x, i) => [x, ALBT[x] + (i ? '' : '. El de hoy')]);
       },
       k: 'wAng',
       a: () => 'wGra'
@@ -3498,7 +3714,7 @@ footer:not([style]) .go {
     },
     wFr: {
       di: d => [
-        /Con ganas|Normal/.test(d.wAsi)
+        !pesa(d.wAsi)
           ? 'Una frase para llevarte puesta. Que te la creas.'
           : 'Hoy te has levantado así, y no es culpa tuya. Háblate como a alguien que quieres.',
         '¿Qué te dices hoy?'
@@ -3506,7 +3722,7 @@ footer:not([style]) .go {
       op: d =>
         [
           ...(reI()[1] ? [reI()[1]] : []),
-          ...(/Con ganas|Normal/.test(d.wAsi)
+          ...(!pesa(d.wAsi)
             ? [
                 'Puedo con lo de hoy, paso a paso',
                 'No tengo que gustar a todos',
@@ -3521,13 +3737,13 @@ footer:not([style]) .go {
     },
     wComp: {
       di: d => [
-        /Con ganas|Normal/.test(d.wAsi)
+        !pesa(d.wAsi)
           ? 'Una sola cosa, que dependa de ti y que esta noche puedas decir si la has hecho.'
           : 'Una sola cosa, y pequeña. Hoy cumplir poco vale mucho.',
         '¿A qué te comprometes hoy?'
       ],
       op: d =>
-        (/Con ganas|Normal/.test(d.wAsi)
+        (!pesa(d.wAsi)
           ? [
               'Decir lo que siento antes de que se acumule',
               'Parar diez minutos al llegar a casa',
@@ -3680,14 +3896,19 @@ footer:not([style]) .go {
     lComo: {
       di: () => ['Entre la calle y tu casa falta un escalón. Este es.', '¿Cómo llegas?'],
       op: [
-        ['Bien', ''],
+        ['Bien', 'Contento o tranquilo'],
+        ['Normal', 'Ni bien ni mal'],
         ['Cansado', 'Sin batería'],
         ['Acelerado', 'Vengo con prisa por dentro'],
         ['Quemado', 'Cualquier cosa me haría saltar'],
-        ['Triste o apagado', '']
+        ['Agobiado o preocupado', 'Traigo algo en la cabeza'],
+        ['Enfadado', 'Ha pasado algo fuera'],
+        ['Triste o apagado', ''],
+        ['Con ganas de estar solo', 'Y no es contra nadie']
       ],
+      ot: 1,
       k: 'nivel',
-      a: (d, r) => (r === 'Bien' ? 'lFalta' : 'lAviso')
+      a: (d, r) => (/^(Bien|Normal)$/.test(r) ? 'lFalta' : 'lAviso')
     },
     lAviso: {
       di: d => [
@@ -3769,6 +3990,18 @@ footer:not([style]) .go {
       a: () => 'FIN'
     },
     // Eco
+    eIni: {
+      di: () => ['Un pensamiento fuerte parece un hecho. Vamos a mirarlo antes de hacerle caso.', '¿Qué te está diciendo la cabeza?'],
+      op: [
+        ['Que me rechazan o se alejan', 'Algo me ha sonado a que ya no importo'],
+        ['Siempre, nunca, todo o nada', 'Lo veo entero negro, o quiero dejarlo todo']
+      ],
+      k: 'eTipo',
+      a: (d, r) => {
+        d.ruta = /^Que/.test(r) ? 'celos' : 'control';
+        return /^Que/.test(r) ? 'eQue' : 'bNegro';
+      }
+    },
     eQue: {
       di: () => ['Cuando algo suena a rechazo, el cuerpo reacciona como si ya fuera seguro. Vamos a mirarlo antes de actuar.', '¿Qué ha pasado?'],
       tx: 'Me contestó con una palabra y siguió con lo suyo',
@@ -4050,6 +4283,34 @@ footer:not([style]) .go {
     },
     bFin: { di: () => ['Desde aquí se decide mejor que desde un extremo.', '¿Cómo estás ahora?'], op: FINOP, k: 'fin', a: aFin },
     // Testigo
+    pIni: {
+      di: () => ['Esto es para después, con los dos más tranquilos. Si sigues en caliente, primero Calma.', '¿Qué necesitas ahora?'],
+      op: [
+        ['Entender qué pasó', 'Le doy vueltas y no lo veo claro'],
+        ['Reparar algo que hice', 'Quiero pedir perdón bien']
+      ],
+      k: 'pTipo',
+      a: (d, r) => {
+        if (/^Ent/.test(r)) return 'quienT';
+        d.ruta = 'culpa';
+        d.hacer = 'Reparar';
+        return 'quienP';
+      }
+    },
+    tRep: {
+      di: () => ['Desde fuera se ve también lo tuyo. Verlo no te hace el malo.', '¿Queda algo tuyo por reparar?'],
+      op: [
+        ['Sí, y quiero hacerlo bien', 'Preparamos la disculpa'],
+        ['No, o ya lo hice', '']
+      ],
+      k: 'pRep',
+      a: (d, r) => {
+        if (/^No/.test(r)) return 'tFin';
+        d.ruta = 'culpa';
+        d.hacer = 'Reparar';
+        return 'quehice';
+      }
+    },
     quienT: {
       di: () => ['Sirve para una discusión que ya ha pasado, no en pleno enfado.', '¿Con quién fue?'],
       op: [['Mi pareja'], ['Familia o amigos'], ['El trabajo'], ['Otra persona']],
@@ -4121,7 +4382,7 @@ footer:not([style]) .go {
       ],
       ot: 1,
       k: 'cambio',
-      a: () => 'tFin'
+      a: () => 'tRep'
     },
     tFin: {
       di: () => ['Si te sale, cuéntale también lo que has visto del otro lado. Suele abrir más que cualquier explicación.', '¿Cómo estás ahora?'],
@@ -5726,7 +5987,16 @@ footer:not([style]) .go {
         p += `${((T.ia || {})[T.s] || []).map(x => `<button class="opt" data-cv="${esc(x)}" aria-pressed="${es1(x)}"><span>${esc(x)}<small class="yo">Para lo que has contado</small></span></button>`).join('')}`;
       const fi = or(VA(T.d)),
         ch = fi.length > 8 && !fi.some(x => x[1]);
-      p += `${ch ? '<div class="chips" style="margin-bottom:10px">' : ''}${fi
+      const boton = x => `<button class="chip" data-cv="${esc(x)}" aria-pressed="${es1(x)}">${esc(x)}</button>`;
+      if (c.gru)
+        p += c
+          .gru(T.d)
+          .map(
+            ([t, l, a]) =>
+              `<details class="gre"${a || l.some(es1) ? ' open' : ''}><summary>${t}</summary><div class="chips">${l.map(boton).join('')}</div></details>`
+          )
+          .join('');
+      p += `${c.gru ? '' : ch ? '<div class="chips" style="margin-bottom:10px">' : ''}${(c.gru ? [] : fi)
         .map(([x, s]) =>
           ch
             ? `<button class="chip" data-cv="${esc(x)}" aria-pressed="${es1(x)}">${esc(x)}</button>`
@@ -5734,7 +6004,7 @@ footer:not([style]) .go {
         )
         .join(
           ''
-        )}${ch ? '</div>' : ''}${OT ? `<input class="in" id="cvx" autocomplete="off" aria-label="${OT}" placeholder="${OT}" value="${esc(libre1([...VA(T.d).map(x => x[0]), ...((T.ia || {})[T.s] || [])]))}" style="background:var(--cd);min-height:54px">` : ''}`;
+        )}${ch && !c.gru ? '</div>' : ''}${OT ? `<input class="in" id="cvx" autocomplete="off" aria-label="${OT}" placeholder="${OT}" value="${esc(libre1([...VA(T.d).map(x => x[0]), ...((T.ia || {})[T.s] || [])]))}" style="background:var(--cd);min-height:54px">` : ''}`;
       if (conIA(c)) p += btIA();
       f = '<p class="falta" role="status"></p><button class="go" data-cm>Seguir</button>';
     }
@@ -5752,7 +6022,7 @@ footer:not([style]) .go {
             (c.ot
               ? `<div class="mia" style="margin-top:10px"><input class="in" id="cvx" autocomplete="off" aria-label="Otra respuesta" placeholder="Otra respuesta" value="${esc(libre1(op.map(x => x[0])))}"><button class="alt" data-cw>Seguir</button></div>`
               : '');
-    return `<div class="top"><button class="ic" ${T.h.length ? 'data-ca' : 'data-atras'} aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${T.modo === 'prac' ? (T.h.length + 1) * 10 : T.s === 'bien' ? 100 : Math.round(96 * (1 - Math.exp(-(T.h.length + 0.6) / 9)))}%"></i></div><button class="p" data-close>Salir</button></div><main>${T.h.length ? '' : `<p class="lab nom">${(EJ[T.modo] || EJ.proc)[0]}</p><p class="lab" style="margin-bottom:10px">${(EJ[T.modo] || EJ.proc)[1]}</p>`}${antes.map(t => `<p class="dice">${esc(t)}</p>`).join('')}<h2${q.length > 75 ? ' style="font-size:22px;line-height:1.3"' : ''}>${esc(q)}</h2><div style="margin-top:18px">${p}</div>${porque(c.pq)}</main><footer style="flex-direction:column;gap:2px">${f}${T.modo === 'prac' ? '' : '<button class="txt ns" data-v="ayuda" style="margin:0 auto">No estoy a salvo</button>'}</footer>`;
+    return `<div class="top"><button class="ic" ${T.h.length ? 'data-ca' : 'data-atras'} aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${T.modo === 'prac' ? (T.h.length + 1) * 10 : T.s === 'bien' ? 100 : Math.round(96 * (1 - Math.exp(-(T.h.length + 0.6) / 9)))}%"></i></div></div><main>${T.h.length ? '' : `<p class="lab nom">${(EJ[T.modo] || EJ.proc)[0]}</p><p class="lab" style="margin-bottom:10px">${(EJ[T.modo] || EJ.proc)[1]}</p>`}${antes.map(t => `<p class="dice">${esc(t)}</p>`).join('')}<h2${q.length > 75 ? ' style="font-size:22px;line-height:1.3"' : ''}>${esc(q)}</h2><div style="margin-top:18px">${p}</div>${porque(c.pq)}</main><footer style="flex-direction:column;gap:2px">${f}<div class="sal"><button class="txt" data-close>Salir</button>${T.modo === 'sos' ? '<button class="txt ns" data-v="ayuda">No estoy a salvo</button>' : ''}</div></footer>`;
   };
   const paso1 = (r, muestra, l) => {
     const c = CH[T.s];
@@ -5892,6 +6162,8 @@ footer:not([style]) .go {
     ['gesto', 'El primer gesto'],
     ['entorno', 'Cómo me lo puse fácil'],
     ['diez', 'Los diez minutos'],
+    ['eTipo', 'Qué me decía la cabeza'],
+    ['pTipo', 'Qué necesitaba'],
     ['fQue', 'Qué estaba a punto de hacer'],
     ['fN1', 'Cuántas ganas tenía'],
     ['fGana', 'Qué me daba'],
@@ -5905,6 +6177,7 @@ footer:not([style]) .go {
     ['chP', 'Qué había detrás'],
     ['chD', 'Desde cuándo'],
     ['chR', 'Qué elegí hacer'],
+    ['chB', 'Qué me apetecía hacer'],
     ['wAsi', 'Cómo me levanté'],
     ['wGra', 'Lo que agradecí'],
     ['wPor', 'Por qué fue posible'],
@@ -5974,6 +6247,13 @@ footer:not([style]) .go {
   };
   let TT = get('dia.TT', {});
   delete TT.giro;
+  [
+    ['bal', 'eco'],
+    ['per', 'tes']
+  ].forEach(([a, b]) => {
+    if (TT[a] && !TT[b]) TT[b] = { ...TT[a], modo: b };
+    delete TT[a];
+  });
   if (TT.reto && !(TT.reto.d || {}).rHoy) delete TT.reto;
   if (TT.pulso) delete TT.pulso;
   {
@@ -6488,7 +6768,7 @@ footer:not([style]) .go {
       `<h2>Lo que quería practicar hoy</h2><div class="box"><p class="lab">Lo que escribí la última vez</p><p class="big">${esc(ayer())}</p></div><div style="margin-bottom:14px">${chips('ayer1', ['Lo hice', 'Lo intenté', 'Se me olvidó', 'No hizo falta'], 1)}</div>${{ 'Lo hice': '<p class="sub">Bien. ¿Qué me ayudó a hacerlo? Eso es lo que quiero repetir.</p>', 'Lo intenté': '<p class="sub">Intentarlo ya es cambiar. ¿Hasta dónde llegué y qué me frenó?</p>', 'Se me olvidó': '<p class="sub">Es normal al principio. ¿Qué me lo habría recordado?</p>' }[(S.o.ayer1 || [])[0]] || ''}${area('ayer', 'Le pregunté, y solo estaba cansada.', { 'Se me olvidó': ['Leerlo por la mañana antes de salir', 'Pensarlo al abrir la puerta de casa'], 'Lo intenté': ['Empecé bien, y al enfadarse me callé', 'Me di cuenta tarde, pero me di cuenta'] }[(S.o.ayer1 || [])[0]] || ['Paré un momento antes de contestar', 'Lo dije esa misma noche'])}`,
     tipo: () =>
       `<h2>¿Qué día ha sido?</h2><p class="sub">${S.n <= 3 || S.e.some(x => RUTA[x] && (S.r.f || {})[x] === 'Mucho') ? (S.n <= 3 ? `Has puesto un ${S.n}` : `Has marcado "${S.e.find(x => RUTA[x] && (S.r.f || {})[x] === 'Mucho').toLowerCase()}" con mucha fuerza`) + '. Puede que hoy encaje mejor difícil.' : 'Si dudo, elijo tranquilo.'}</p>${[
-        ['calm', 'Tranquilo', 'Sin picos. Saco lo pequeño para que no se acumule.'],
+        ['calm', 'Bueno, normal o tranquilo', 'Sin picos. Saco lo pequeño para que no se acumule.'],
         ['hard', 'Difícil', 'Hubo un pico, me sentó algo mal o reaccioné mal.']
       ]
         .map(([k, t, s]) => `<button class="opt" data-t="${k}" aria-pressed="${S.tipo === k}"><span>${t}<small>${s}</small></span></button>`)
@@ -6770,7 +7050,7 @@ footer:not([style]) .go {
     }
     const gd = L.filter(k => /^Sí/.test((O(k).guar || [])[0] || '')).length;
     if (gd > 2) r.push(['Lo que te guardas', `${gd} días te has guardado algo.`, 'Si me guardo algo, lo digo antes de dormir en una frase']);
-    const NV = { 'Muy bien': 5, Tranquilo: 4, Regular: 3, Mal: 2, 'Muy mal': 1 },
+    const NV = { Genial: 5, 'Muy bien': 5, Bien: 4, Tranquilo: 4, Normal: 3, Regular: 2.5, 'Bajo de ánimo': 2, Mal: 2, 'Muy mal': 1 },
       pf = {};
     C.l
       .filter(x => x.modo === 'pulso')
@@ -6904,7 +7184,7 @@ footer:not([style]) .go {
       b = S.d2 || dia();
     return dias().filter(k => k >= (a < b ? a : b) && k <= (a < b ? b : a));
   };
-  const tit = x => (x.modo === 'giro' ? 'Giro' : 0) || (EJ[x.modo === 'sos' && x.paso ? 'sos' : x.modo] || EJ.proc)[0];
+  const tit = x => ({ giro: 'Giro', bal: 'Balanza', per: 'Perdón' })[x.modo] || 0 || (EJ[x.modo === 'sos' && x.paso ? 'sos' : x.modo] || EJ.proc)[0];
   const titL = x => {
     const e = EJ[x.modo === 'sos' && x.paso ? 'sos' : x.modo] || EJ.proc;
     return `${e[0]} (${e[1].toLowerCase()})`;
@@ -7004,6 +7284,14 @@ footer:not([style]) .go {
   const rueda = () =>
     `<button class="rueda" data-v="aj" aria-label="Ajustes">${svg('<circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.09a1.650 1.650 0 0 0-2.910-1.080l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.650 1.650 0 0 0 3.090 14H3a2 2 0 0 1 0-4h.09a1.650 1.650 0 0 0 1.170-2.800l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.650 1.650 0 0 0 10 3.090V3a2 2 0 0 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.650 1.650 0 0 0 20.910 10H21a2 2 0 0 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/>')}</button>`;
   // Desde dónde agradecer. Rota cada día
+  const ALBT = {
+    'Una persona': 'Alguien que hizo algo por ti',
+    'Algo que hice yo': 'Un esfuerzo tuyo, aunque nadie lo viera',
+    'Mi cuerpo': 'Lo que te deja hacer cada día',
+    'Algo pequeño de ayer': 'Un rato bueno, aunque durase un minuto',
+    'Algo difícil que ya pasó': 'Algo que creías que no ibas a superar',
+    'Lo que doy por hecho': 'Lo que echarías de menos si faltara'
+  };
   const ALBA = {
     'Una persona': [
       '¿Quién ha hecho algo por ti hace poco, y qué hizo?',
@@ -7038,16 +7326,30 @@ footer:not([style]) .go {
     ]
   };
   // El ejercicio que más conviene, según el Chequeo y lo que ayudó otras veces
+  const bueno = d => /^(Genial|Muy bien|Bien|Tranquilo|Normal|Ni bien ni mal)$/.test(d.nivel || '');
+  // Cómo me levanto o llego: solo cuenta como bien si no hay nada que pese
+  const pesa = s => /sueño|cansad|acelerad|cargad|preocupad|enfadad|triste|quemad|agobiad|sin ganas|solo\b|\bmal\b|no lo sé|regular/i.test(s || '');
+  const GANAS = {
+    'Guardar lo bueno de hoy': 'diario',
+    'Agradecer y elegir un compromiso': 'alba',
+    'Practicar cómo quiero reaccionar': 'prac',
+    'Enfrentarme a un miedo': 'reto',
+    'Decir algo que tengo pendiente': 'lim',
+    'Cerrar bien una discusión': 'tes',
+    'Ponerme con algo que voy dejando': 'arr',
+    'Relajarme un rato': 'calma',
+    'Nada, solo quería mirarlo': ''
+  };
   const conviene = d => {
-    const v = Object.fromEntries(['calma', 'lleg', 'eco', 'tes', 'per', 'lim', 'ami', 'bal', 'arr', 'proc', 'fre'].map(m => [m, 0])),
+    const v = Object.fromEntries(['calma', 'lleg', 'eco', 'tes', 'lim', 'ami', 'arr', 'proc', 'fre'].map(m => [m, 0])),
       mas = (m, n) => (v[m] += n),
       pa = [
         [/rechazan/, 'eco', 'Cuando duele el rechazo, lo primero es separar lo que sabes de lo que temes.'],
         [/discusión/, 'tes', 'Le das vueltas porque solo la ves desde tu sitio. Mirarla desde fuera la afloja.'],
-        [/daño/, 'per', 'Lo que pesa es algo que hiciste. Eso se alivia reparando, no castigándote.'],
+        [/daño/, 'tes', 'Lo que pesa es algo que hiciste. Eso se alivia reparando, no castigándote.'],
         [/dicho que sí/, 'lim', 'Has cedido en algo tuyo. Todavía puedes decirlo bien.'],
         [/machacando/, 'ami', 'Ahora mismo lo que más daño te hace es cómo te hablas.'],
-        [/negro/, 'bal', 'Cuando todo es blanco o negro, no es buen momento para decidir.'],
+        [/negro/, 'eco', 'Cuando todo es blanco o negro, no es buen momento para decidir.'],
         [/no me pongo/, 'arr', 'Lo pendiente pesa más por no empezarlo que por hacerlo.'],
         [/arrepentiré/, 'fre', 'Ahora lo importante es no hacerlo todavía. Lo demás puede esperar tres minutos.'],
         [/cargado/, 'lleg', 'Vienes cargado de fuera. Primero hay que soltar eso.']
@@ -7089,30 +7391,24 @@ footer:not([style]) .go {
     prac: ['Ensayo', 'Practico cómo quiero reaccionar', '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>'],
     fre: ['Freno', 'Aguanto un impulso sin obedecerlo', '<path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.500 9v6M14.500 9v6"/>'],
     lim: ['Límite', 'Preparo un no, sin atacar ni ceder', '<path d="M12 3.500l7 2.500v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/>'],
-    per: ['Perdón', 'Reparo cuando he hecho daño', '<path d="M4 5h16v11h-9l-4 4v-4H4zM8.500 10.500h7"/>'],
+    tes: ['Paces', 'Entiendo y reparo después de discutir', '<path d="M4 5h16v11h-9l-4 4v-4H4zM8.500 10.500h7"/>'],
     calma: [
       'Calma',
       'Bajo la tensión del cuerpo',
       '<path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h7a2 2 0 1 1-2 2"/>'
     ],
-    lleg: ['Llegada', 'Descargo el día antes de entrar en casa', '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'],
+    lleg: ['Calma al llegar', 'Descargo el día antes de entrar en casa', '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>'],
     pulso: ['Chequeo', 'Miro cómo estoy y qué me conviene', '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>'],
     alba: [
       'Alba',
       'Agradezco y elijo mi compromiso de hoy',
       '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 4v4M4.500 9.500l2 1.500M19.500 9.500l-2 1.500"/>'
     ],
-    eco: ['Eco', 'Compruebo si me rechazan o es mi miedo', '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'],
+    eco: ['Eco', 'Compruebo un pensamiento que me duele', '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'],
     ami: [
       'Amigo',
       'Dejo de machacarme',
       '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19c0-3.300 2.700-6 6-6s6 2.700 6 6M16 5.500a3.500 3.500 0 0 1 0 6M18 14c1.800.8 3 2.700 3 5"/>'
-    ],
-    bal: ['Balanza', 'Salgo del todo o nada', '<path d="M12 4v16M7 20h10M5 7h14M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/>'],
-    tes: [
-      'Testigo',
-      'Entiendo una discusión que ya pasó',
-      '<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'
     ],
     reto: ['Reto', 'Me enfrento a lo que me cuesta', '<path d="M3 20h5v-4h4v-4h4V8h5M17 4l4 4-4 4"/>'],
     arr: ['Arranque', 'Empiezo lo que estoy dejando para luego', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'],
@@ -7187,13 +7483,11 @@ footer:not([style]) .go {
           pulso: 'puNivel',
           fre: 'fQue',
           alba: 'wLlego',
-          eco: 'eQue',
+          eco: 'eIni',
           ami: 'mFrase',
           lim: 'quienL',
-          per: 'quienP',
           calma: 'otraForma',
-          bal: 'bNegro',
-          tes: 'quienT',
+          tes: 'pIni',
           arr: 'aIni'
         }[m],
         m
@@ -7202,7 +7496,6 @@ footer:not([style]) .go {
         directo: 1,
         ...{
           lim: { ruta: 'enfado', hacer: 'Poner un límite' },
-          per: { ruta: 'culpa', hacer: 'Reparar' },
           calma: {},
           pulso: {},
           fre: {},
@@ -7211,7 +7504,6 @@ footer:not([style]) .go {
           lleg: { ruta: 'carga' },
           eco: { ruta: 'celos' },
           ami: { ruta: 'valor' },
-          bal: { ruta: 'control' },
           tes: { ruta: 'enfado' },
           arr: { ruta: 'control' }
         }[m]
@@ -7221,9 +7513,9 @@ footer:not([style]) .go {
   };
   const FIJOS = ['pulso', 'diario', 'proc', 'alba', 'prac', 'calma', 'reto'];
   const GRU = [
-    ['Cada día', ['diario', 'alba', 'prac', 'pulso', 'lleg']],
-    ['Cuando siento algo fuerte', ['proc', 'calma', 'fre', 'eco', 'ami', 'bal']],
-    ['Con otra persona', ['lim', 'per', 'tes']],
+    ['Cada día', ['diario', 'alba', 'prac', 'pulso']],
+    ['Cuando siento algo fuerte', ['proc', 'calma', 'fre', 'eco', 'ami']],
+    ['Con otra persona', ['lim', 'tes']],
     ['Para entrenarme', ['reto', 'arr']]
   ];
   const tarjE = (m, ex = '') => {
@@ -7235,7 +7527,7 @@ footer:not([style]) .go {
   const panel = () =>
     `<div class="panel">${tarjE('pulso', ' ancha')}${FIJOS.slice(1)
       .map(m => tarjE(m))
-      .join('')}</div>${['fre', 'alba', 'lleg', 'eco', 'ami', 'bal', 'lim', 'per', 'tes', 'arr']
+      .join('')}</div>${['fre', 'alba', 'lleg', 'eco', 'ami', 'lim', 'tes', 'arr']
       .filter(medias)
       .map(m => `<button class="alt" data-ex="${m}" style="min-height:50px;margin-bottom:8px">Seguir con ${EJ[m][0]}</button>`)
       .join(
@@ -7309,28 +7601,20 @@ footer:not([style]) .go {
       'Wendsche y Lohmann-Haislah, 2017'
     ],
     eco: [
-      'Cuando esperas un rechazo, es más fácil verlo donde no está claro que lo haya. Se comprobó en experimentos y en parejas. Revisar las pruebas antes de reaccionar es una técnica básica de la TCC.',
-      'Downey y Feldman, 1996'
+      'Es una técnica básica de la TCC: revisar las pruebas de un pensamiento antes de actuar. Cuando esperas un rechazo es más fácil verlo donde no está claro, y el "todo o nada" engaña igual. En 26 ensayos con 2.002 personas con depresión, la TCC redujo este tipo de pensamientos.',
+      'Downey y Feldman, 1996. Cristea, 2015'
     ],
     ami: [
       'Se llama autocompasión, y no es darse pena ni quitarse responsabilidad. En 19 ensayos con 1.350 personas, entrenarla redujo la autocrítica.',
       'Wakelin, 2022'
     ],
-    bal: [
-      'El «todo o nada» es una de las trampas del pensamiento que trabaja la TCC. En 26 ensayos con 2.002 personas con depresión, la TCC redujo este tipo de pensamientos.',
-      'Cristea, 2015'
-    ],
     lim: [
       'Es entrenamiento en asertividad, una técnica clásica de la terapia de conducta. Los estudios la relacionan con menos ansiedad, más autoestima y más satisfacción en las relaciones.',
       'Speed, Goldstein y Goldfried, 2018'
     ],
-    per: [
-      'En dos estudios con 755 personas, lo que más convencía de una disculpa era reconocer la responsabilidad, y después ofrecerse a reparar. Pedir que te perdonen era lo que menos.',
-      'Lewicki, 2016'
-    ],
     tes: [
-      'Está basado en un estudio con 120 matrimonios. Quienes escribían 7 minutos sobre su discusión, mirándola como alguien de fuera que os quiere bien a los dos, dejaron de perder calidad en la relación. Los demás siguieron bajando.',
-      'Finkel, 2013'
+      'En un estudio con 120 matrimonios, quienes escribían sobre sus discusiones como alguien de fuera que os quiere bien a los dos dejaron de perder calidad en la relación. Y en otros dos, con 755 personas, lo que más convencía de una disculpa era reconocer la responsabilidad.',
+      'Finkel, 2013. Lewicki, 2016'
     ],
     arr: [
       'Es activación conductual: primero te mueves y las ganas llegan después. En 26 ensayos con 1.524 personas con depresión, funcionó mejor que no tratarla.',
@@ -7399,13 +7683,9 @@ footer:not([style]) .go {
       'De 5 a 30 minutos, según lo que necesites.'
     ],
     eco: [
-      'Para separar lo que ha pasado de lo que teme tu cabeza, y no contestar al miedo como si fuera un hecho.',
-      'Cuando sientes que te rechazan, se alejan o ya no les importas.',
-      [
-        'Miras qué sabes seguro y qué estás suponiendo',
-        'Buscas otras explicaciones posibles',
-        'Decides si preguntarlo una vez, esperar o cuidarte tú'
-      ],
+      'Para no tratar un pensamiento como si fuera un hecho: que te rechazan, que siempre es igual, que ya no hay nada que hacer.',
+      'Cuando sientes que se alejan, o piensas "siempre", "nunca" o "me voy".',
+      ['Dices qué te está diciendo la cabeza', 'Miras qué sabes seguro y qué más puede ser verdad', 'Decides qué haces, sin prisa'],
       '5 minutos.'
     ],
     ami: [
@@ -7414,28 +7694,20 @@ footer:not([style]) .go {
       ['Oyes lo que te estás diciendo', 'Lo cambias por lo que ha pasado de verdad', 'Te hablas como a alguien que quieres'],
       '5 minutos.'
     ],
-    bal: [
-      'Para salir del todo o nada. Casi siempre hay dos cosas ciertas a la vez, y verlas juntas quita prisa.',
-      'Cuando piensas "siempre", "nunca", "ya no aguanto más" o "me voy".',
-      ['Escribes la frase extrema', 'Buscas qué tiene de verdad y qué más es verdad', 'Las juntas en una sola frase que te creas'],
-      '4 minutos.'
-    ],
     lim: [
       'Para decir que no, o hasta dónde llegas, sin atacar y sin tragártelo.',
       'Cuando vas a hacer algo que no quieres por no decepcionar o no discutir.',
       ['Ves qué temes que pase si lo dices', 'Eliges qué límite necesitas', 'Sales con la frase preparada'],
       '5 minutos.'
     ],
-    per: [
-      'Para reparar de verdad cuando has hecho daño, sin excusas y sin castigarte.',
-      'Después de una discusión, cuando ya estás tranquilo.',
-      ['Dices qué hiciste, sin "pero"', 'Piensas cómo le sentó a la otra persona', 'Preparas la disculpa y qué harás distinto'],
-      '4 minutos.'
-    ],
     tes: [
-      'Para ver la discusión entera, y no solo desde tu sitio. Ayuda a entender qué intentaba cada uno.',
-      'Cuando ya ha pasado y le sigues dando vueltas.',
-      ['Cuentas qué pasó, solo los hechos', 'Lo miras como alguien que os quiere bien a los dos', 'Eliges qué harás distinto la próxima vez'],
+      'Para cerrar bien una discusión: ver qué le pasaba a cada uno y, si hiciste daño, repararlo sin excusas y sin castigarte.',
+      'Cuando ya ha pasado y sigues dándole vueltas, o quieres pedir perdón.',
+      [
+        'Eliges si quieres entender o reparar',
+        'Lo miras como alguien que os quiere bien a los dos',
+        'Preparas la disculpa, si hace falta, y qué harás distinto'
+      ],
       '6 minutos.'
     ],
     arr: [
@@ -7488,13 +7760,11 @@ footer:not([style]) .go {
       .join('');
   const GUIA = [
     ['Algo me pesa y no sé qué es', 'proc'],
-    ['Siento que me rechazan o se alejan', 'eco'],
+    ['Me duele un pensamiento: me rechazan, siempre igual, nunca cambia', 'eco'],
     ['Voy a hacer algo que no quiero, por no decepcionar', 'lim'],
     ['Me estoy machacando', 'ami'],
-    ['Lo veo todo blanco o negro', 'bal'],
     ['Quiero hacer algo de lo que me voy a arrepentir', 'fre'],
-    ['Hemos discutido y le doy vueltas', 'tes'],
-    ['He hecho daño a alguien', 'per'],
+    ['Hemos discutido, o he hecho daño a alguien', 'tes'],
     ['Me da miedo o vergüenza hacer algo', 'reto'],
     ['No consigo ponerme con algo', 'arr']
   ];
@@ -7887,6 +8157,13 @@ footer:not([style]) .go {
           x =>
             `<div class="box"><p class="lab">Mi compromiso de hoy</p><p class="big">${esc(may(x.comp))}</p><p class="lab">${esc(x.wCu)}</p><div class="dos"><button class="alt" data-pd="${x.t}" data-pr2="Sí">Cumplido</button><button class="alt" data-pd="${x.t}" data-pr2="Hoy no">Hoy no</button></div></div>`
         )
+        .join('')}${(P.cola || [])
+        .filter(m => EJ[m])
+        .slice(0, 1)
+        .map(
+          m =>
+            `<div class="box"><p class="lab">También querías hacer</p><p class="big">${EJ[m][0]}</p><p class="lab">${EJ[m][1]}</p><div class="dos"><button class="alt" data-colai="${m}">Empezar</button><button class="alt" data-colax>Ahora no</button></div></div>`
+        )
         .join('')}${panel()}${pend()
         .slice(0, 1)
         .map(
@@ -7903,7 +8180,7 @@ footer:not([style]) .go {
     else if (S.v === 'buz') h = vistaBuz();
     else if (S.v === 'guia') {
       const [t, s] = EJ[S.gm || 'proc'];
-      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><h2 style="margin:4px 0 0;font-size:32px">${t}</h2><p class="lab" style="font-size:16px">${s}</p><p style="margin:12px 0 0;font-size:18px;line-height:1.42">${INF[S.gm || 'proc'][0]}</p><p class="lab" style="margin-top:8px">${S.gm === 'calma' ? 'Elige cómo estás, y dura entre 2 y 30 minutos.' : 'Según lo que elijas te lleva a un ejercicio distinto. Entre 3 y 12 minutos.'}</p>${fund(S.gm || 'proc')}<h2 style="margin-top:20px">¿Qué te pasa ahora?</h2><p class="sub">Toca la que más se parezca.</p>${(S.gm === 'calma' ? GCAL : GUIA).map(([t, m, pr]) => `<button class="opt" ${pr ? `data-pr="${esc(pr)}"` : `data-ex="${m}" data-como="${medias(m) || (m !== 'proc' && m !== 'calma') ? '' : 'nuevo'}"`}><span>${t}${medias(m) && !pr ? '<small class="yo">Lo dejaste a medias</small>' : ''}</span></button>`).join('')}${S.gm === 'calma' ? '' : '<button class="txt" data-v="buz">Lo mío no está aquí. Apuntarlo en el Buzón</button>'}</main>`;
+      h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><h2 style="margin:4px 0 0;font-size:32px">${t}</h2><p class="lab" style="font-size:16px">${s}</p><p style="margin:12px 0 0;font-size:18px;line-height:1.42">${INF[S.gm || 'proc'][0]}</p><p class="lab" style="margin-top:8px">${S.gm === 'calma' ? 'Elige cómo estás, y dura entre 2 y 30 minutos.' : 'Según lo que elijas te lleva a un ejercicio distinto. Entre 3 y 12 minutos.'}</p>${fund(S.gm || 'proc')}<h2 style="margin-top:20px">¿Qué te pasa ahora?</h2><p class="sub">Toca la que más se parezca.</p>${(S.gm === 'calma' ? GCAL : GUIA).map(([t, m, pr]) => `<button class="opt" ${pr ? `data-pr="${esc(pr)}"` : `data-ex="${m}" data-como="${medias(m) || (m !== 'proc' && m !== 'calma' && m !== 'lleg') ? '' : 'nuevo'}"`}><span>${t}${medias(m) && !pr ? '<small class="yo">Lo dejaste a medias</small>' : ''}</span></button>`).join('')}${S.gm === 'calma' ? '' : '<button class="txt" data-v="buz">Lo mío no está aquí. Apuntarlo en el Buzón</button>'}</main>`;
     } else if (S.v === 'elige') {
       const m = S.el,
         q = medias(m),
@@ -7989,7 +8266,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 292</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 293</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
@@ -8155,7 +8432,9 @@ footer:not([style]) .go {
     else if ('cv' in d) {
       b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
       const nin = x =>
-        /^(No|Nada|Nada de eso|Ninguna de estas|Casi nada|No lo sé|No, no es eso|Nada, puedo decirlo|Nada, voy ya)$/.test(x.dataset.cv);
+        /^(No|Nada|Nada de eso|Ninguna de estas|Casi nada|No lo sé|No, no es eso|Nada, solo quería mirarlo|Nada, puedo decirlo|Nada, voy ya)$/.test(
+          x.dataset.cv
+        );
       if (b.getAttribute('aria-pressed') === 'true')
         app.querySelectorAll('[data-cv][aria-pressed=true]').forEach(x => x !== b && nin(x) !== nin(b) && x.setAttribute('aria-pressed', false));
       apaga();
@@ -8371,6 +8650,9 @@ footer:not([style]) .go {
         return;
       }
       paso1(may(w));
+    } else if (d.colai || 'colax' in d) {
+      ajusta({ cola: (P.cola || []).slice(1) });
+      if (d.colai) abre(d.colai, medias(d.colai) ? 'seguir' : 'nuevo', 1);
     } else if ('bab' in d) {
       S.bab = !S.bab;
       desplB = S.bab;
