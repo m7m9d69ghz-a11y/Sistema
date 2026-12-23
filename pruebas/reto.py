@@ -25,10 +25,18 @@ with sync_playwright() as p:
     c('[data-ex=reto]');c('footer [data-como=nuevo]');co('Regular');co('Aquí');ok('hoy sin fuerte','de los que evitas' not in t().lower() and 'Media' in t() and g.locator('main [data-co]').count()==2);co('Media');c('footer .go');co('Al límite');ok('al limite baja','Parar a tiempo' in t());co('Una más suave');ok('escena suave','cocinando' in t());c('[data-close]')
     c('nav [data-v=reg]');f('hist');ok('tarjeta entreno','Fuerte: 1' in t())
     # alba y compromiso
-    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');cv('Cansado','Tranquilo');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');c('footer .go');c('main [data-co] >> nth=0');f('acomp');co('Pedir ayuda');co('Antes de cenar');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
+    c('nav [data-v=home]');c('[data-ex=alba]');f('aprev');c('footer [data-como=nuevo]');f('alba');cv('Cansado','Tranquilo');f('aang');c('main [data-co] >> nth=0');f('agra');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');c('footer .go');ok('cuidar lo agradecido','¿Cómo lo cuidas hoy?' in t());f('acuida');co('Hoy necesito otro');co('Pedir ayuda');co('Antes de cenar');f('afr');c('main [data-co] >> nth=0');f('afin');co('Mejor');c('footer .go');ok('compromiso en inicio','Pedir ayuda con una cosa' in t());f('acasa')
     c('[data-ex=diario]');c('footer [data-como=nuevo]');c('[data-rt=corto]')
     for q in ['dorm','ener','tens']: c(f'[data-g={q}] >> nth=1')
     c('[data-next]');c('[data-next]');c('[data-e=Calma] >> nth=0');c('[data-fz=Calma][data-niv=Bastante]');c('[data-next]');ok('diario pregunta compromiso','te comprometiste' in t());f('dcump');c('[data-next]');ok('no avanza','te comprometiste' in t());c('main button:has-text("A medias")');c('[data-next]');ok('avanza','te comprometiste' not in t());c('.top .ic')
+    # alba: cada tema tiene sus gestos, y cambian si el dia pesa
+    ges=set()
+    for asi in ['Contento','Triste']:
+        for k in range(6):
+            g.goto(U);c('[data-ex=alba]');c('footer [data-como=nuevo]');cv(asi);c(f'main [data-co] >> nth={k}');c('.ejm >> nth=0');c('[data-ct]');cv('Tuve suerte, y la vi');c('footer .go');ges.add(t());
+            if k==0: co(g.get_attribute('main [data-co] >> nth=0','data-co'));co('Esta mañana');c('main [data-co] >> nth=0');ok('final '+asi,'undefined' not in t() and 'Esta mañana:' in t());f('afin'+asi)
+            c('[data-close]')
+    ok('gestos distintos',len(ges)==12)
     # freno: cambia segun el impulso
     vistos=set()
     for im in ['Escribir','Contestar','Irme','Mirar','Decir','Comprar','Quedarme']:

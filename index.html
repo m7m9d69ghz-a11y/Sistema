@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v294"><title>Kairós</title>
+<meta name="sysver" content="v295"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -3710,7 +3710,7 @@ footer:not([style]) .go {
       caja: d => d.wGra,
       cron: 20,
       op: [['Seguir']],
-      a: () => 'wFr'
+      a: () => 'wCuida'
     },
     wFr: {
       di: d => [
@@ -3724,6 +3724,7 @@ footer:not([style]) .go {
           ...(reI()[1] ? [reI()[1]] : []),
           ...(!pesa(d.wAsi)
             ? [
+                'Me merezco lo bueno que tengo, y lo cuido',
                 'Puedo con lo de hoy, paso a paso',
                 'No tengo que gustar a todos',
                 'Puedo enfadarme y tratar bien a la gente',
@@ -3733,7 +3734,20 @@ footer:not([style]) .go {
         ].map(x => [x]),
       ot: 1,
       k: 'wFr',
-      a: () => 'wComp'
+      a: () => 'wFin'
+    },
+    wCuida: {
+      di: d => [
+        pesa(d.wAsi)
+          ? 'Lo que valoras se nota en lo que haces. Hoy vale un gesto mínimo.'
+          : 'Agradecer se queda en palabras si no se cuida. Elige un gesto para hoy, que dependa solo de ti.',
+        '¿Cómo lo cuidas hoy?'
+      ],
+      caja: d => d.wGra,
+      op: d => [...ALBC[d.wAng][pesa(d.wAsi) ? 1 : 0].map(x => [x]), ['Hoy necesito otro compromiso', 'Elegir algo distinto']],
+      ot: 1,
+      k: 'comp',
+      a: (d, r) => (/^Hoy necesito otro/.test(r) ? 'wComp' : 'wCu')
     },
     wComp: {
       di: d => [
@@ -3770,7 +3784,7 @@ footer:not([style]) .go {
       k: 'wCu',
       a: d => {
         d.prac = `${d.wCu}: ${min(d.comp)}`;
-        return 'wFin';
+        return 'wFr';
       }
     },
     wFin: {
@@ -7284,6 +7298,48 @@ footer:not([style]) .go {
   const rueda = () =>
     `<button class="rueda" data-v="aj" aria-label="Ajustes">${svg('<circle cx="12" cy="12" r="3.200"/><path d="M19.400 15a1.650 1.650 0 0 0 .33 1.820l.06.06a2 2 0 1 1-2.830 2.830l-.06-.06a1.650 1.650 0 0 0-2.800 1.170V21a2 2 0 0 1-4 0v-.09a1.650 1.650 0 0 0-2.910-1.080l-.06.06a2 2 0 1 1-2.830-2.830l.06-.06A1.650 1.650 0 0 0 3.090 14H3a2 2 0 0 1 0-4h.09a1.650 1.650 0 0 0 1.170-2.800l-.06-.06a2 2 0 1 1 2.830-2.830l.06.06A1.650 1.650 0 0 0 10 3.090V3a2 2 0 0 1 4 0v.09a1.650 1.650 0 0 0 2.800 1.170l.06-.06a2 2 0 1 1 2.830 2.830l-.06.06A1.650 1.650 0 0 0 20.910 10H21a2 2 0 0 1 0 4h-.09a1.650 1.650 0 0 0-1.510 1z"/>')}</button>`;
   // Desde dónde agradecer. Rota cada día
+  // Cómo cuidar lo que agradezco: un día normal y un día que pesa
+  const ALBC = {
+    'Una persona': [
+      [
+        'Darle las gracias, diciendo por qué',
+        'Escuchar un rato sin mirar el móvil',
+        'Quitarle una tarea sin que me lo pida',
+        'Preguntarle cómo está y esperar la respuesta'
+      ],
+      ['Mandarle un mensaje de gracias', 'Darle un abrazo', 'Avisar de que hoy vengo justo, con cariño']
+    ],
+    'Algo que hice yo': [
+      [
+        'Repetirlo hoy, aunque sea en pequeño',
+        'Contárselo a alguien sin quitarme mérito',
+        'Darme un descanso que me he ganado',
+        'Dejar preparado lo que me ayudó'
+      ],
+      ['Reconocérmelo en voz alta', 'Descansar sin sentirme culpable', 'Hacer solo una parte']
+    ],
+    'Mi cuerpo': [
+      ['Comer algo de verdad, sentado', 'Caminar diez minutos', 'Acostarme a mi hora', 'Estirar la espalda al llegar'],
+      ['Beber agua y comer algo', 'Ducharme con calma', 'Tumbarme diez minutos sin pantalla']
+    ],
+    'Algo pequeño de ayer': [
+      ['Hacerle hueco otra vez hoy', 'Compartirlo con alguien', 'Quitar la prisa a un rato del día', 'Dejar el móvil lejos en ese rato'],
+      ['Buscar un minuto parecido', 'Contárselo a alguien', 'Hacer una cosa despacio']
+    ],
+    'Algo difícil que ya pasó': [
+      [
+        'Usar hoy lo que me sirvió entonces',
+        'Dar las gracias a quien me ayudó',
+        'Hacer algo que antes no podía',
+        'Tener paciencia con lo que me cuesta ahora'
+      ],
+      ['Recordarme que ya he salido de otras', 'Pedir ayuda como hice entonces', 'Ir paso a paso, sin mirar el final']
+    ],
+    'Lo que doy por hecho': [
+      ['Pararme a disfrutarlo un minuto', 'Decírselo a quien lo hace posible', 'Ordenar o cuidar algo de casa', 'Llamar a los míos'],
+      ['Darme cuenta cuando lo use', 'Mandar un mensaje a los míos', 'Dejar una cosa recogida']
+    ]
+  };
   const ALBT = {
     'Una persona': 'Alguien que hizo algo por ti',
     'Algo que hice yo': 'Un esfuerzo tuyo, aunque nadie lo viera',
@@ -7401,7 +7457,7 @@ footer:not([style]) .go {
     pulso: ['Chequeo', 'Miro cómo estoy y qué me conviene', '<path d="M3 12h4l2.500-6 4 12 2.500-6h5"/>'],
     alba: [
       'Alba',
-      'Agradezco y elijo mi compromiso de hoy',
+      'Agradezco lo que tengo y lo cuido',
       '<path d="M3 18h18M6.500 18a5.500 5.500 0 0 1 11 0M12 4v4M4.500 9.500l2 1.500M19.500 9.500l-2 1.500"/>'
     ],
     eco: ['Eco', 'Compruebo un pensamiento que me duele', '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>'],
@@ -7573,7 +7629,7 @@ footer:not([style]) .go {
       'Kauer, 2012'
     ],
     alba: [
-      'Junta tres cosas que se refuerzan. Agradecer: en 64 ensayos, quienes lo practicaban acabaron con mejor ánimo y menos ansiedad y depresión. Hablarte con respeto: entrenarlo baja la autocrítica. Y un compromiso con momento: en 94 estudios, decidir cuándo ayudó bastante a cumplirlo. La fuerza está en repetirlo cada mañana.',
+      'Junta tres cosas que se refuerzan. Agradecer: en 64 ensayos, quienes lo practicaban acabaron con mejor ánimo y menos ansiedad y depresión. Hablarte con respeto: entrenarlo baja la autocrítica. Y decidir cómo lo cuidas, con momento: en 94 estudios, decidir cuándo ayudó bastante a cumplirlo. La fuerza está en repetirlo cada mañana.',
       'Diniz, 2023. Wakelin, 2022. Gollwitzer y Sheeran, 2006'
     ],
     reto: [
@@ -7637,9 +7693,13 @@ footer:not([style]) .go {
       '1 minuto.'
     ],
     alba: [
-      'Para empezar el día eligiendo tú dónde miras. Agradeces algo concreto, te hablas bien y te comprometes a una sola cosa.',
-      'Al despertarte, antes de abrir otras aplicaciones.',
-      ['Respiras y ves cómo te levantas', 'Agradeces algo de verdad y miras por qué fue posible', 'Eliges una frase y un compromiso para hoy'],
+      'Para empezar el día viendo lo que ya tienes y cuidándolo. Agradeces algo concreto, decides cómo lo cuidas hoy y te hablas bien.',
+      'Al despertarte, antes de abrir otras aplicaciones. Si algún día contestas sin pensar, descansa y vuelve al siguiente.',
+      [
+        'Respiras y ves cómo te levantas',
+        'Agradeces algo de verdad y miras por qué fue posible',
+        'Eliges cómo lo cuidas hoy, cuándo, y una frase para ti'
+      ],
       '3 minutos.'
     ],
     reto: [
@@ -8266,7 +8326,7 @@ footer:not([style]) .go {
               )
               .join('')}</div>`
           : ''
-      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 294</p></main>`;
+      }${nube() ? '' : `<div class="box"><p class="big">Conectar mi nube</p><p class="lab" style="margin-bottom:10px">Para no perder el diario si cambias de móvil.</p>${cfg() ? '' : '<input class="in" id="su" type="url" autocapitalize="off" placeholder="Project URL"><input class="in" id="sk" autocapitalize="off" placeholder="Publishable key">'}<input class="in" id="se" type="email" autocapitalize="off" autocomplete="username" placeholder="Email"><input class="in" id="sp" type="password" autocomplete="current-password" placeholder="Contraseña"><button class="alt" data-entra>Entrar</button></div>`}${nube() ? '<p class="note" id="viejo">Datos de la Kairós antigua en la nube. <button data-viejo style="min-height:0;padding:6px;text-decoration:underline">Borrar</button></p>' : ''}<p class="note">Versión 295</p></main>`;
     else
       h = `<main><div class="hola"><h1>Hecho por hoy</h1><p>Mañana lo tienes en Ensayo para practicarlo</p></div>${ficha(plan(S), 'Mañana practico')}<button class="alt" data-edit style="margin-bottom:12px">Cambiarlo</button><div class="box"><p class="lab">Hoy</p><p class="big">${S.n} de 10. ${NIV[S.n]}</p>${S.e.length ? `<p>${S.e.join(', ')}</p>` : ''}${main() && !nada() && S.r.tantes && S.r.tluego && S.r.luego < S.r.antes ? `<p>${main()}: bajó de ${S.r.antes} a ${S.r.luego}</p>` : ''}</div>${S.n < 3 ? '<div class="box"><p>Hoy ha sido muy duro. No me lo quedo solo: se lo cuento a alguien.</p></div>' : ''}${lleno ? '<p class="hint">No he podido guardar: el móvil no tiene espacio.</p>' : '<p class="note">Guardado</p>'}</main><footer><button class="go" data-reset>Volver al inicio</button></footer>`;
     app.innerHTML = h;
