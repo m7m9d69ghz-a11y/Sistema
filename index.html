@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v312"><title>Kairós</title>
+<meta name="sysver" content="v313"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -180,6 +180,28 @@ main {
 }
 .rueda.rec {
   right: 34px;
+}
+.rueda.que {
+  right: 78px;
+}
+.cat .tar,
+.obl .tar {
+  min-height: 0;
+}
+.qes {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.qes strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--okt);
+  margin-top: 3px;
+}
+.qes small {
+  font-size: 15px;
 }
 .rueda.gira svg {
   animation: gira 0.9s linear infinite;
@@ -10049,8 +10071,7 @@ footer:not([style]) .go {
     ['Para crecer', ['foco', 'plan', 'arr', 'reto', 'prac', 'med']]
   ];
   const tarjE = (m, ex = '') => {
-    const [t, s0, ic] = EJ[m],
-      s = s0,
+    const [t, , ic] = EJ[m],
       av = medias(m)
         ? 'A medias'
         : m === 'reto' && reA()
@@ -10060,7 +10081,7 @@ footer:not([style]) .go {
             : m === 'arr' && zPend('arr')
               ? 'Sigues con: ' + min(zPend('arr').v.slice(0, 40))
               : '';
-    return `<button class="tar${ex}" data-ex="${m}"><i>${svg(ic, 22)}</i><span><b>${t}</b><small>${s}</small>${av ? `<em>${av}</em>` : ''}</span></button>`;
+    return `<button class="tar${ex}" data-ex="${m}"><i>${svg(ic, 22)}</i><span><b>${t}</b>${av ? `<em>${av}</em>` : ''}</span></button>`;
   };
   const vistaObj = () => {
     const o = obA(),
@@ -10082,6 +10103,37 @@ footer:not([style]) .go {
  ${o.todos ? `<div class="box"><p class="lab">Las próximas semanas</p>${[1, 2, 3].map(i => `<p style="margin-top:6px">${OBJ[obVuelta()[(obSem() + i) % obVuelta().length]][0]}</p>`).join('')}</div>` : ''}<p class="fam">Lo entrenas con</p>${OBJ[o.id][1].map(m => `<button class="opt" data-ex="${m}"><span>${EJ[m][0]}<small>${EJ[m][1]}</small></span></button>`).join('')}
  <details class="pq" style="margin-top:14px"${!o.todos && obSem() > 3 ? ' open' : ''}><summary>${!o.todos && obSem() > 3 ? 'Ha pasado un mes. Puedes seguir con este o cambiar' : 'Cambiar de objetivo'}</summary><div>${!o.todos && obSem() > 3 ? `<button class="opt" data-obj="${o.id}"><span>Otro mes con el mismo<small>Si aún te cuesta, es buena idea</small></span></button>` : ''}${o.todos ? '' : tod}${lis}</div></details></main>`;
   };
+  // Qué es cada ejercicio, en dos líneas: cuándo usarlo y para qué
+  const QES = {
+    alba: ['Al despertarme', 'Empiezo el día viendo lo bueno que tengo.'],
+    diario: ['Por la noche', 'Saco lo del día para no acumularlo.'],
+    calma: ['Estoy tenso o acelerado', 'Relajo el cuerpo en dos minutos.'],
+    fre: ['Voy a hacer algo de lo que me arrepentiré', 'Espero tres minutos y elijo mejor.'],
+    proc: ['Algo me pesa y no sé qué es', 'Le pongo nombre y decido qué hacer.'],
+    eco: ['Doy algo malo por hecho', 'Compruebo si es verdad o lo imagino.'],
+    ami: ['Me machaco por dentro', 'Me hablo como a alguien que quiero.'],
+    esp: ['Me critican y me siento un monstruo', 'Separo lo que he hecho de lo que soy.'],
+    lleg: ['Vuelvo cargado a casa', 'Suelto el día antes de entrar.'],
+    lim: ['Quiero decir que no o pedir algo', 'Preparo cómo decirlo sin atacar.'],
+    tes: ['He discutido con alguien', 'Entiendo qué pasó y lo arreglo.'],
+    foco: ['Se me va la cabeza', 'Entreno la atención unos minutos.'],
+    plan: ['No sé por dónde empezar con todo', 'Aprendo a organizarme, paso a paso.'],
+    arr: ['Lo dejo todo para luego', 'Empiezo una sola cosa, diez minutos.'],
+    reto: ['Evito algo por miedo', 'Me enfrento poco a poco.'],
+    prac: ['Quiero reaccionar mejor', 'Practico antes de que pase.'],
+    med: ['Quiero trabajar lo mío', 'Un ejercicio hecho con lo que más se me repite.'],
+    sos: ['Voy a estallar, o ya ha pasado', 'Paro, bajo y reparo. Es el botón rojo.']
+  };
+  const vistaQes = () =>
+    `${oAt}<main><h2 style="margin-top:0">Qué es cada ejercicio</h2><p class="sub">Busca lo que te pasa y tócalo para abrirlo.</p>${[...GRU, ['Si no puedo más', ['sos']]]
+      .map(
+        ([t, l]) =>
+          `<p class="fam">${t}</p>${l
+            .filter(m => m !== 'med' || P.med)
+            .map(m => `<button class="tar ancha qes" ${m === 'sos' ? 'data-v="sos"' : `data-ex="${m}"`}><i>${svg(EJ[m][2], 22)}</i><span><b>${EJ[m][0]}</b><strong>${QES[m][0]}</strong><small>${QES[m][1]}</small></span></button>`)
+            .join('')}`
+      )
+      .join('')}</main>`;
   const panel = () =>
     `${portO()}${GRU.map(([t, l0]) => {
       const l = l0.filter(m => m !== 'med' || P.med);
@@ -10177,7 +10229,7 @@ footer:not([style]) .go {
   // En Inicio, una tarjeta como las de los ejercicios; la lista tiene su propia página
   const portO = () => {
     const n = obs().length;
-    return `<div class="panel obl"><button class="tar ancha" data-v="${n ? 'objs' : 'olis'}"><i>${svg(DIANA, 22)}</i><span><b>${n ? esc(P.obl.t || 'Mis objetivos') : 'Mis objetivos del año'}</b><small>${n ? `${n} ${n === 1 ? 'objetivo' : 'objetivos'}` : 'Elígelos y los tendrás aquí'}</small></span></button></div>`;
+    return `<div class="panel obl"><button class="tar ancha" data-v="${n ? 'objs' : 'olis'}"><i>${svg(DIANA, 22)}</i><span><b>${n ? esc(P.obl.t || 'Mis objetivos') : 'Mis objetivos del año'}</b></span></button></div>`;
   };
   // Dentro de cada objetivo: resultados clave (cómo sabré que lo he conseguido) y proyectos (qué haré)
   const OBK = {
@@ -11490,7 +11542,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     S.i = Math.min(S.i, L.length - 1);
     let h = '';
     if (S.v === 'home') {
-      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${[
+      h = `<main><div class="hola"><button class="rueda que" data-v="qes" aria-label="Qué es cada ejercicio">${svg('<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.800h.01"/>')}</button>${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${[
         compH()
       ]
         .filter(Boolean)
@@ -11519,6 +11571,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main>${basicos()}</main>`;
     else if (S.v === 'buz') h = vistaBuz();
     else if (S.v === 'obj') h = vistaObj();
+    else if (S.v === 'qes') h = vistaQes();
     else if (S.v === 'objs') h = vistaObjs();
     else if (S.v === 'olis') h = vistaOlis();
     else if (S.v === 'ob') h = vistaOb();
@@ -11683,7 +11736,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const PANT = ['elige', 'home', 'guia', 'buz', 'obj', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
+  const PANT = ['elige', 'home', 'guia', 'buz', 'obj', 'qes', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
     bab: S.bab,
