@@ -18,7 +18,7 @@ try:
     if abs(top()-y)>2: print('FALLO posicion',top(),y)
     A();ok('guia>inicio',t(),'Kairós')
     # todos > cada ejercicio > atras
-    for m in ['diario','prac','pulso','eco','ami','fre','alba','lim','tes','reto','arr']:
+    for m in ['diario','prac','pulso','eco','ami','esp','fre','alba','lim','tes','reto','arr']:
         T();c(f'main [data-ex={m}]')
         ok(m+' previa',t(),'Cuánto dura');c('[data-como=nuevo]');A();ok(m+'>previa',t(),'Cuánto dura');A();ok(m+'>todos',t(),'Para crecer')
     T();c('main [data-ex=proc]');A();ok('nudo en todos',t(),'Para crecer')

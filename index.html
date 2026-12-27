@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v305"><title>Kairós</title>
+<meta name="sysver" content="v306"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -2518,6 +2518,11 @@ footer:not([style]) .go {
       'Si fallo en algo, me digo lo que le diría a un amigo',
       'Si pienso en quitarme algo como castigo, me lo devuelvo'
     ],
+    esp: [
+      'Si pienso "soy lo peor", me pregunto qué ha pasado de verdad',
+      'Si me critican, me quedo solo con mi parte',
+      'Si quiero esconderme, digo "necesito un rato y vuelvo"'
+    ],
     tes: [
       'Si empezamos a discutir, pienso qué diría alguien que nos quiere a los dos',
       'Si creo que tengo toda la razón, pregunto antes de contestar',
@@ -2534,6 +2539,7 @@ footer:not([style]) .go {
     reto: 'Hoy le has enseñado algo nuevo a tu miedo.',
     eco: 'Has comprobado el pensamiento antes de obedecerlo. Es justo lo que quieres entrenar.',
     ami: 'Te has hablado con respeto. Al principio suena raro, y es normal.',
+    esp: 'Has separado lo que haces de lo que eres. Cada vez que lo repites, la vergüenza manda un poco menos.',
     fre: 'Has tenido un impulso y lo has mirado de frente. Cada vez cuesta un poco menos.',
     alba: 'Has empezado el día eligiendo tú. Repetirlo es lo que lo hace fuerte.',
     tes: 'Has vuelto a la discusión para entender o reparar, y no para ganar. Es de lo más difícil.',
@@ -3166,6 +3172,7 @@ footer:not([style]) .go {
     },
     tes: { v: x => x.cambio, t: 'La próxima vez ibas a hacer esto', q: '¿Has podido hacerlo?' },
     ami: { v: x => x.mHaz, t: 'En vez de castigarte, ibas a hacer esto', q: '¿Qué pasó?' },
+    esp: { v: x => x.mHaz, t: 'En vez de esconderte, ibas a hacer esto', q: '¿Qué pasó?' },
     prac: { v: x => x.facil || x.p, t: 'Practicaste esto', q: '¿Te ha tocado usarlo?' },
     eco: { v: x => (/^Lo sé, me/.test(x.hecho || '') ? '' : x.absoluto), t: 'Tu cabeza te decía esto', q: '¿Ha sido así?' },
     arr: {
@@ -3368,7 +3375,7 @@ footer:not([style]) .go {
     antes: ['Decir lo que siento antes de explotar', ['lim', 'prac', 'tes'], 'Lo que no se dice a tiempo sale después, y más fuerte.'],
     freno: ['Parar antes de actuar en caliente', ['fre', 'calma', 'prac'], 'Entre las ganas y lo que haces cabe una decisión.'],
     miedo: ['No tratar mis miedos como hechos', ['eco', 'reto', 'proc'], 'Primero compruebas y luego actúas.'],
-    trato: ['Hablarme con respeto', ['ami', 'eco', 'alba'], 'Quien se trata bien se levanta antes de un fallo.'],
+    trato: ['Hablarme con respeto', ['ami', 'esp', 'eco', 'alba'], 'Quien se trata bien se levanta antes de un fallo.'],
     no: ['Decir que no a tiempo', ['lim', 'reto', 'prac'], 'Un no pequeño hoy evita un enfado grande mañana.'],
     atrevo: ['Atreverme con lo que evito', ['reto', 'prac', 'eco'], 'El miedo baja cuando te quedas, no cuando te vas.'],
     atento: ['Estar más atento y menos disperso', ['foco', 'plan', 'arr'], 'La atención se entrena volviendo, no aguantando.'],
@@ -3561,6 +3568,21 @@ footer:not([style]) .go {
   const orI = () => Math.min(ORG.length - 1, (P.org || {}).i || 0);
   const orD = () => (P.org || {}).d || '';
   const orG = o => ajusta({ org: { ...(P.org || {}), ...o } });
+  // Espejo: palabras para el paso que elijo
+  const vgDi = (d, r) =>
+    /^Pedir perdón/.test(r)
+      ? `Perdona por esto: ${min(d.parte)}. Es mi parte y quiero cuidarla. ¿Cómo estás tú?`
+      : /^Volver a escuchar/.test(r)
+        ? 'Antes me he puesto a la defensiva y no te he escuchado bien. Cuéntamelo otra vez, quiero entenderlo.'
+        : /^Decir cómo/.test(r)
+        ? 'Antes me he sentido muy mal conmigo mismo. No busco tener razón, solo quería que lo supieras.'
+        : /^Pedir un rato/.test(r)
+          ? 'Necesito un rato para calmarme. No me voy: luego vuelvo y lo hablamos.'
+          : /^Pedir que/.test(r)
+            ? 'Quiero escuchar lo que te molesta. Me ayuda que me digas qué he hecho, y no cómo soy.'
+            : /^Contárselo/.test(r)
+              ? '¿Tienes un rato? Hoy me he sentido muy mal conmigo mismo y me vendría bien contárselo a alguien. No hace falta que lo arregles.'
+              : '';
   const CH = {
     // Seguimiento de la última vez
     zIni: {
@@ -4130,6 +4152,7 @@ footer:not([style]) .go {
         ['Una discusión que me da vueltas', ''],
         ['He hecho daño a alguien', ''],
         ['He dicho que sí a algo que no quería', ''],
+        ['Me siento mala persona', ''],
         ['Me estoy machacando', ''],
         ['Lo veo todo negro o todo blanco', ''],
         ['Tengo cosas que hacer y no me pongo', ''],
@@ -5421,6 +5444,205 @@ footer:not([style]) .go {
       }
     },
     mFin: { di: () => ['Con esto, el fallo pesa lo que pesa, y no más.', '¿Cómo estás ahora?'], op: FINOP, k: 'fin', a: aFin },
+    // Espejo: cuando una crítica o un fallo se convierte en «soy malo»
+    vgIni: {
+      di: () => ['Lo que sientes es muy fuerte, y pasa. No es una prueba de quién eres.', '¿Cuánto te aplasta ahora?'],
+      op: [
+        ['Mucho', 'Me cuesta pensar'],
+        ['Bastante', ''],
+        ['Un poco', 'Ya está bajando']
+      ],
+      k: 'vgN',
+      a: (d, r) => (r === 'Mucho' ? 'vgCuerpo' : 'vgQue')
+    },
+    vgCuerpo: {
+      di: () => ['La vergüenza encoge: baja la cabeza y dan ganas de esconderse.', 'Levanta la mirada, suelta los hombros y respira despacio'],
+      re: 1,
+      op: ['Ya puedo seguir'],
+      pq: 'Con el cuerpo encendido cuesta pensar con justicia. Primero baja, y luego se mira.',
+      a: () => 'vgQue'
+    },
+    vgQue: {
+      di: () => ['Algo la ha encendido.', '¿Qué ha sido?'],
+      op: [
+        ['Me han dicho algo de mí', 'De mi tono, de cómo soy o de lo que hago'],
+        ['He hecho algo que no me gusta', ''],
+        ['Me he sentido juzgado', 'Nadie ha dicho nada claro'],
+        ['Ha venido sola', 'Un recuerdo, o sin motivo']
+      ],
+      k: 'vgQue',
+      a: () => 'vgReal'
+    },
+    vgReal: {
+      solo: 1,
+      di: d =>
+        /^Me han/.test(d.vgQue)
+          ? ['Sin lo que tú has añadido por dentro.', '¿Qué te han dicho? Palabra por palabra']
+          : /^He hecho/.test(d.vgQue)
+            ? ['Un acto, sin insultos. "He gritado" es un hecho. "Soy lo peor", no.', '¿Qué has hecho?']
+            : /^Me he/.test(d.vgQue)
+              ? ['Solo lo que habría grabado una cámara.', '¿Qué has visto u oído?']
+              : ['A veces llega sin avisar.', '¿Qué estabas haciendo o recordando?'],
+      tx: '',
+      ej: d =>
+        /^Me han/.test(d.vgQue)
+          ? ['"Mira cómo me hablas"', '"Siempre te pones así"', '"Eso lo has hecho mal"', '"No me escuchas"']
+          : /^He hecho/.test(d.vgQue)
+            ? ['He levantado el tono', 'He contestado mal', 'Se me ha olvidado algo importante', 'He dicho algo de lo que me arrepiento']
+            : /^Me he/.test(d.vgQue)
+              ? ['Se ha quedado callado', 'Ha puesto mala cara', 'Se han reído y no sé de qué', 'No me ha contestado']
+              : ['Me he acordado de algo que hice', 'Estaba solo, sin hacer nada', 'He visto algo de otra persona', 'Estaba en la cama, dándole vueltas'],
+      k: 'paso',
+      a: () => 'vgOi'
+    },
+    vgOi: {
+      di: () => ['Eso es lo de fuera. Ahora lo de dentro.', '¿Qué te has dicho tú de ti?'],
+      op: [
+        ['Soy un monstruo'],
+        ['Soy mala persona'],
+        ['Hay algo mal en mí'],
+        ['Siempre lo estropeo todo'],
+        ['No merezco que me quieran'],
+        ['No valgo']
+      ],
+      ot: 1,
+      k: 'vgOi',
+      a: () => 'vgCree'
+    },
+    vgCree: {
+      di: d => {
+        const l = mismo('vgOi', d.vgOi).filter(x => x.modo === 'esp');
+        return [
+          l.length
+            ? `Ya te lo dijiste ${l.length === 1 ? 'otra vez' : `otras ${l.length} veces`}, con motivos distintos. Una frase que sirve para todo es una costumbre, no una conclusión.`
+            : 'Lo primero es algo que ha pasado. Lo segundo es una sentencia sobre toda tu persona. Entre las dos hay un salto, y lo ha dado la vergüenza.',
+          'Ahora mismo, ¿cuánto te crees lo de dentro?'
+        ];
+      },
+      caja: d => `Fuera: ${d.paso}\n\nDentro: ${d.vgOi}`,
+      op: Object.keys(CRE).map(x => [x]),
+      k: 'cr1',
+      pq: 'La culpa dice "he hecho algo mal", y se puede arreglar. La vergüenza dice "soy malo", y solo deja esconderse o defenderse. Volver al acto te devuelve algo que hacer.',
+      a: d => (/^He hecho/.test(d.vgQue) ? 'vgMia' : /^Ha venido/.test(d.vgQue) ? 'vgFrase' : 'vgPar')
+    },
+    vgPar: {
+      di: () => ['Ni tragártelo todo ni rechazarlo todo.', 'De lo de fuera, ¿hay algo que sea verdad?'],
+      caja: d => d.paso,
+      op: [
+        ['Sí, una parte', 'Puedo reconocerla sin hundirme'],
+        ['Todavía no lo sé', 'No hace falta decidirlo ahora'],
+        ['No, no me parece justo', 'También puedo decirlo']
+      ],
+      k: 'vgPar',
+      a: (d, r) => (/^Sí/.test(r) ? 'vgMia' : 'vgFrase')
+    },
+    vgMia: {
+      di: () => ['Un acto, no un adjetivo sobre ti. Solo lo que es tuyo.', '¿Cuál es tu parte?'],
+      op: [
+        ['Levanté el tono'],
+        ['Contesté seco o con ironía'],
+        ['Me cerré o me fui'],
+        ['No escuché'],
+        ['Fallé en algo que había dicho'],
+        ['Dije algo que duele']
+      ],
+      ot: 1,
+      k: 'parte',
+      a: () => 'vgFrase'
+    },
+    vgFrase: {
+      di: () => ['Esta es la versión justa: cabe lo que ha pasado, y cabes tú.', 'Cámbiala hasta que te la creas un poco'],
+      tx: '',
+      pre: d =>
+        d.parte
+          ? `Mi parte es esta: ${min(d.parte)}. Puedo cuidarlo y repararlo. Eso es algo que hice, no lo que soy.`
+          : /^No,/.test(d.vgPar || '')
+            ? 'No estoy de acuerdo con lo que me han dicho, y puedo decirlo con calma. Que alguien se moleste conmigo no me hace mala persona.'
+            : /^Todavía/.test(d.vgPar || '')
+              ? 'Puedo escuchar lo que me dicen y pensarlo mañana. No tengo que decidir hoy qué clase de persona soy.'
+              : 'Esto es vergüenza, y la conozco. Es algo que siento, no lo que soy.',
+      k: 'justo',
+      a: d => {
+        d.justo = [].concat(d.justo);
+        return 'vgVoz';
+      }
+    },
+    vgVoz: {
+      di: () => ['Ahora dítela como se la dirías a alguien a quien quieres.', 'Léela en voz alta, con tu nombre delante'],
+      caja: d => [].concat(d.justo).join(', '),
+      re: 1,
+      op: ['Ya la he leído'],
+      a: () => 'vgCree2'
+    },
+    vgCree2: {
+      di: () => ['Vuelve a lo que te dijiste.', '¿Cuánto te lo crees ahora?'],
+      caja: d => d.vgOi,
+      op: Object.keys(CRE).map(x => [x]),
+      k: 'cr2',
+      a: (d, r) => {
+        d.zAv =
+          CRE[r] < CRE[d.cr1]
+            ? 'Pesa menos, y fuera no ha cambiado nada. Era la vergüenza hablando.'
+            : CRE[r] < 4
+              ? 'Pesa poco. Buen sitio para decidir qué haces.'
+              : 'Sigue pesando, y es normal. Esto se afloja repitiéndolo, no a la primera.';
+        return /^Ha venido/.test(d.vgQue) ? 'vgHaz' : 'vgSale';
+      }
+    },
+    vgSale: {
+      di: () => ['Cuando algo suena a "eres malo", el cuerpo se protege. Le pasa a todo el mundo.', '¿Qué te ha salido hacer?'],
+      op: [
+        ['Defenderme', 'Justificarme, explicar por qué lo hice'],
+        ['Atacar', 'Sacar lo que ha hecho la otra persona'],
+        ['Callarme o irme', ''],
+        ['Pedir perdón por todo', 'Para que pare cuanto antes'],
+        ['Nada, me lo he guardado', '']
+      ],
+      ot: 1,
+      k: 'vgSale',
+      pq: 'Defenderse protege de la vergüenza un momento, pero la otra persona siente que no la escuchas y aprieta más. Verlo a tiempo rompe la rueda.',
+      a: () => 'vgHaz'
+    },
+    vgHaz: {
+      di: d => [
+        /^(Defenderme|Atacar)/.test(d.vgSale || '')
+          ? 'Te estabas defendiendo de "soy malo", no de lo que ha pasado. Si eso ya no está en juego, puedes escuchar sin perder.'
+          : /^Pedir perdón/.test(d.vgSale || '')
+            ? 'Pedir perdón por todo no repara nada: borra lo tuyo. Basta con tu parte.'
+            : 'La vergüenza te pide esconderte. Lo que la baja es lo contrario, aunque sea un paso pequeño.',
+        '¿Qué vas a hacer?'
+      ],
+      op: d => [
+        ...(/^(Defenderme|Atacar)/.test(d.vgSale || '') ? [['Volver a escuchar, sin justificarme', 'Primero entender, luego contar lo mío']] : []),
+        ...(d.parte ? [['Pedir perdón solo por mi parte', 'Una vez, sin insultarme']] : []),
+        ...(/^Ha venido/.test(d.vgQue)
+          ? []
+          : [
+              ['Decir cómo me he sentido', 'Sin acusar'],
+              ['Pedir un rato y volver', 'Avisar no es huir']
+            ]),
+        ...(/^Me han/.test(d.vgQue) ? [['Pedir que me lo digan con más cuidado', '']] : []),
+        ['Contárselo a alguien de confianza', 'Pierde fuerza cuando alguien te escucha'],
+        ['Hacer algo que me cuide', 'Ducha, paseo, comer o dormir']
+      ],
+      ot: 1,
+      k: 'mHaz',
+      pq: 'Esconderse alivia un momento y deja la frase intacta. Quedarte cerca de alguien, o reparar, le enseña a tu cabeza que podías fallar y seguir teniendo sitio.',
+      a: (d, r) => (vgDi(d, r) ? 'vgDigo' : 'vgFin')
+    },
+    vgDigo: {
+      di: () => ['Con palabras preparadas cuesta menos.', 'Cámbialo para que suene a ti'],
+      tx: '',
+      pre: d => vgDi(d, d.mHaz),
+      k: 'frase',
+      a: () => 'vgFin'
+    },
+    vgFin: {
+      di: () => ['Has mirado la vergüenza de frente, y sigues aquí.', '¿Cómo estás ahora?'],
+      op: FINOP,
+      k: 'fin',
+      a: aFin
+    },
     // Balanza
     bNegro: {
       solo: 1,
@@ -6889,7 +7111,7 @@ footer:not([style]) .go {
       ],
       op: d => [
         ['Terminar'],
-        ...(/^(proc|eco|ami|tes|lim)$/.test(T.modo) && !d.prac ? [['Llevarme algo para la próxima vez', 'Lo practicas en Ensayo']] : [])
+        ...(/^(proc|eco|ami|esp|tes|lim)$/.test(T.modo) && !d.prac ? [['Llevarme algo para la próxima vez', 'Lo practicas en Ensayo']] : [])
       ],
       a: (d, r) => (/^Llevarme/.test(r) ? 'guardo' : 'FIN')
     },
@@ -7489,7 +7711,7 @@ footer:not([style]) .go {
         `${P.med.n}. ${P.med.w} Técnica: ${P.med.b || 'sin decir'}. Hecho ${C.l.filter(x => x.modo === 'med' && x.kN === P.med.n).length} veces`
       ]);
     pon('Qué pasa después, en la vida real', [
-      ...['lim', 'prac', 'tes', 'ami', 'arr'].map(q => {
+      ...['lim', 'prac', 'tes', 'ami', 'esp', 'arr'].map(q => {
         const l = K.filter(x => x.modo === q && (P.dich || {})[x.t]);
         return l.length && `${EJ[q][0]}, nivel ${nivE(q) + 1} de 3: ${top(l.map(x => P.dich[x.t]))}`;
       }),
@@ -7746,6 +7968,11 @@ footer:not([style]) .go {
     ['cicYo', 'Qué hago yo cuando sube la tensión'],
     ['cicEl', 'Qué hace la otra persona'],
     ['cr1', 'Cuánto me lo creía'],
+    ['vgN', 'Cuánto me aplastaba'],
+    ['vgQue', 'Qué la encendió'],
+    ['vgOi', 'Lo que me dije de mí'],
+    ['vgPar', 'Si había algo de verdad'],
+    ['vgSale', 'Lo que me salió hacer'],
     ['mHaz', 'Qué hago con ello'],
     ['cr2', 'Cuánto me lo creo después'],
     ['nCree', 'Me creo el pensamiento'],
@@ -9555,13 +9782,14 @@ footer:not([style]) .go {
     'Nada, solo quería mirarlo': ''
   };
   const conviene = d => {
-    const v = Object.fromEntries(['calma', 'lleg', 'eco', 'tes', 'lim', 'ami', 'arr', 'proc', 'fre', 'plan', 'foco'].map(m => [m, 0])),
+    const v = Object.fromEntries(['calma', 'lleg', 'eco', 'tes', 'lim', 'ami', 'esp', 'arr', 'proc', 'fre', 'plan', 'foco'].map(m => [m, 0])),
       mas = (m, n) => (v[m] += n),
       pa = [
         [/rechazan/, 'eco', 'Cuando duele el rechazo, lo primero es separar lo que sabes de lo que temes.'],
         [/discusión/, 'tes', 'Le das vueltas porque solo la ves desde tu sitio. Mirarla desde fuera la afloja.'],
         [/daño/, 'tes', 'Lo que pesa es algo que hiciste. Eso se alivia reparando, no castigándote.'],
         [/dicho que sí/, 'lim', 'Has cedido en algo tuyo. Todavía puedes decirlo bien.'],
+        [/mala persona/, 'esp', 'Has pasado de algo que ocurrió a una sentencia sobre ti. Vamos a deshacer ese salto.'],
         [/machacando/, 'ami', 'Ahora mismo lo que más daño te hace es cómo te hablas.'],
         [/negro/, 'eco', 'Cuando todo es blanco o negro, no es buen momento para decidir.'],
         [/no me pongo/, 'arr', 'Lo pendiente pesa más por no empezarlo que por hacerlo.'],
@@ -9574,7 +9802,8 @@ footer:not([style]) .go {
     if (obA()) OBJ[obA().id][1].forEach(m => v[m] !== undefined && mas(m, 0.8));
     const f = foco(d);
     if (/ignorado|Celos|Inseguridad/.test(f)) mas('eco', 2);
-    if (/Culpa|Vergüenza|Vacío/.test(f)) mas('ami', 2);
+    if (/Culpa|Vacío/.test(f)) mas('ami', 2);
+    if (/Vergüenza/.test(f)) mas('esp', 3);
     if (/Rabia|Irritación|Ansiedad|Agobio/.test(f)) mas('calma', 2);
     if (/Tristeza/.test(f)) mas('proc', 2);
     if (/Cansancio/.test(f)) mas('lleg', 2);
@@ -9626,6 +9855,7 @@ footer:not([style]) .go {
       'Dejo de machacarme',
       '<circle cx="9" cy="8.500" r="3.500"/><path d="M3 19c0-3.300 2.700-6 6-6s6 2.700 6 6M16 5.500a3.500 3.500 0 0 1 0 6M18 14c1.800.8 3 2.700 3 5"/>'
     ],
+    esp: ['Espejo', 'Cuando siento que soy mala persona', '<circle cx="12" cy="9.500" r="6.500"/><path d="M12 16v5M8.500 21h7M9.500 8.500a3 3 0 0 1 2.500-2"/>'],
     reto: ['Reto', 'Me enfrento a lo que me cuesta', '<path d="M3 20h5v-4h4v-4h4V8h5M17 4l4 4-4 4"/>'],
     arr: ['Arranque', 'Empiezo lo que estoy dejando para luego', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'],
     foco: [
@@ -9724,6 +9954,7 @@ footer:not([style]) .go {
           alba: albaVer() ? 'wVer' : 'wLlego',
           eco: 'eIni',
           ami: 'mFrase',
+          esp: 'vgIni',
           lim: 'lQue',
           foco: 'fcQue',
           plan: P.org && P.org.p ? 'orSeg' : P.org ? 'orIdea' : 'orDonde',
@@ -9746,6 +9977,7 @@ footer:not([style]) .go {
           lleg: { ruta: 'carga' },
           eco: { ruta: 'celos' },
           ami: { ruta: 'valor' },
+          esp: { ruta: 'valor' },
           tes: { ruta: 'enfado' },
           arr: { ruta: 'control' },
           foco: {},
@@ -9763,7 +9995,7 @@ footer:not([style]) .go {
   };
   const GRU = [
     ['Cada día', ['alba', 'diario']],
-    ['Ahora mismo me puede', ['calma', 'fre', 'proc', 'eco', 'ami', 'lleg']],
+    ['Ahora mismo me puede', ['calma', 'fre', 'proc', 'eco', 'ami', 'esp', 'lleg']],
     ['Con alguien', ['lim', 'tes']],
     ['Para crecer', ['foco', 'plan', 'arr', 'reto', 'prac', 'med']]
   ];
@@ -9891,6 +10123,10 @@ footer:not([style]) .go {
     ami: [
       'Se llama autocompasión, y no es darse pena ni quitarse responsabilidad. En 19 ensayos con 1.350 personas, entrenarla redujo la autocrítica.',
       'Wakelin, 2022'
+    ],
+    esp: [
+      'La vergüenza juzga a toda la persona y la culpa, solo lo que hiciste. Quien se queda en la culpa tiende más a reparar, y quien cae en la vergüenza, a esconderse o a defenderse. En un estudio con 68 estudiantes con mucha vergüenza, quienes se escribieron con compasión durante 16 días la bajaron, y un mes después seguía más baja.',
+      'Tangney, 2007. Swee, 2023'
     ],
     lim: [
       'Es entrenamiento en asertividad, una técnica clásica de la terapia de conducta. Los estudios la relacionan con menos ansiedad, más autoestima y más satisfacción en las relaciones. Escuchar también cuenta: en un experimento, a quienes les quitaban importancia a lo que sentían les subían el malestar y el pulso más que a quienes se sentían entendidos.',
@@ -10020,6 +10256,16 @@ footer:not([style]) .go {
       ],
       '6 minutos.'
     ],
+    esp: [
+      'Para no pasar de "he hecho algo" a "soy malo". Sirve en el momento en que la vergüenza te aplasta.',
+      'Cuando te critican, fallas en algo o discutes, y acabas sintiéndote un monstruo o a la defensiva.',
+      [
+        'Bajas el cuerpo si aprieta mucho',
+        'Separas lo que ha pasado de lo que te has dicho de ti',
+        'Te quedas solo con tu parte y eliges un paso, en vez de esconderte'
+      ],
+      '4 minutos. Casi todo es tocar.'
+    ],
     lim: [
       'Para decir que no, pedir lo que necesitas o escuchar bien, sin atacar y sin tragártelo.',
       'Cuando vas a ceder por no discutir, quieres pedir algo o alguien te necesita.',
@@ -10079,6 +10325,7 @@ footer:not([style]) .go {
     ['Algo me pesa y no sé qué es', 'proc'],
     ['Me duele un pensamiento: me rechazan, siempre igual, nunca cambia', 'eco'],
     ['Voy a hacer algo que no quiero, por no decepcionar', 'lim'],
+    ['Me siento mala persona, o un monstruo', 'esp'],
     ['Me estoy machacando', 'ami'],
     ['Quiero hacer algo de lo que me voy a arrepentir', 'fre'],
     ['Hemos discutido, o he hecho daño a alguien', 'tes'],
@@ -10412,7 +10659,7 @@ footer:not([style]) .go {
       () => 0,
       x => /contesté/.test((P.albV || {})[x.t] || '') || /^No, no era/.test((P.dich || {})[x.t] || '') || (CRE[x.cr2] || 0) < (CRE[x.cr1] || 0)
     ],
-    ['Tratarme bien', x => x.modo === 'ami'],
+    ['Tratarme bien', x => x.modo === 'ami' || x.modo === 'esp'],
     ['Atreverme', x => x.modo === 'reto' || x.modo === 'prac', () => 0, x => !!x.rCompara],
     ['Estar atento', x => x.modo === 'foco'],
     [
@@ -10725,7 +10972,7 @@ footer:not([style]) .go {
         if (j.ayuda) v = 'ayuda';
         else if (sanea(j.pregunta, 240)) v = { t: sanea(j.pregunta, 240) };
       } else if (k === 'cheq') {
-        const ok = ['calma', 'lleg', 'eco', 'tes', 'lim', 'ami', 'arr', 'proc', 'fre', 'plan', 'foco'],
+        const ok = ['calma', 'lleg', 'eco', 'tes', 'lim', 'ami', 'esp', 'arr', 'proc', 'fre', 'plan', 'foco'],
           j = await clau(
             `${cab}Últimos días:\n${C.l
               .filter(x => x.v === 2 && sano(x) && Date.now() - x.t < 7 * 864e5)

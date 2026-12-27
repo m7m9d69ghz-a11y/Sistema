@@ -108,7 +108,7 @@ with sync_playwright() as p:
     ini();c('[data-v=obj]');f('ob0');c('[data-obj=todos]');f('ob1');ok('rota','Las próximas semanas' in t());ok('esta semana','Todos mis objetivos. Esta semana' in t())
     a=g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.obj.f-=8*864e5;localStorage['dia.ajustes']=JSON.stringify(a);return 1}");g.goto(U);c('[data-v=obj]');ok('a la semana cambia','Parar antes de actuar' in t() and 'undefined' not in t())
     # inicio
-    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==15 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
+    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==16 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
     # alba por niveles
     A0=dict(modo='alba',wAng='Mi casa',wGra='x',comp='Cenar sin móvil',wCu='Cenando',wFr='Una cosa cada vez',fin='Mejor')
     def al():
