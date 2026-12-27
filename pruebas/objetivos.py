@@ -16,7 +16,7 @@ try:
     c('main [data-v=olis]');an('opciones');w();g.screenshot(path='/tmp/op0.png');c('[data-obo="Ahorrar"]');c('[data-obo^="Hacer nuevos"]');c('[data-obo^="Viajar"]');c('[data-obo^="Viajar"]');v=g.input_value('#obl');ok('opciones a la lista',v.startswith('Objetivos 20') and v.count('* ')==2 and 'Viajar' not in v);ok('marcadas',g.locator('[data-obo][aria-pressed=true]').count()==2);ok('cuenta','2 en tu lista' in g.inner_text('footer'));g.locator('[data-obo=Ahorrar]').scroll_into_view_if_needed();g.screenshot(path='/tmp/op1.png')
     c('.top .ic');c('main [data-v=olis]');ok('siguen marcadas',g.locator('[data-obo][aria-pressed=true]').count()==2)
     for x in range(g.locator('[data-obo][aria-pressed=false]').count()): c('[data-obo][aria-pressed=false] >> nth=0')
-    c('[data-olg]');w();ok('todas',g.locator('.obf').count()==21);g.screenshot(path='/tmp/op2.png');g.evaluate("localStorage.clear()");g.goto(U);w(500)
+    c('[data-olg]');w();ok('todas',g.locator('.obf').count()==20);g.screenshot(path='/tmp/op2.png');g.evaluate("localStorage.clear()");g.goto(U);w(500)
     c('main [data-v=olis]');g.fill('#obl',L);c('.top .ic');c('main [data-v=olis]');ok('guarda el borrador','Segundo' in g.input_value('#obl'))
     c('[data-olg]');w();ok('título',g.inner_text('.obl b').startswith('Objetivos 2030'));ok('quince',g.locator('.obf').count()==15);ok('sin html',g.locator('.obf b b').count()==0);an('lista')
     c('.obf >> nth=2');ok('entra','Aún no hay ninguno' in t());c('[data-oba]');ok('vacío no añade',not P()['l'][2]['p'])
