@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v306"><title>Kairós</title>
+<meta name="sysver" content="v307"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -683,6 +683,58 @@ input[type='range'] {
 }
 .gre + .in {
   margin-top: 14px;
+}
+.obl .obf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 11px 16px;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-align: left;
+  line-height: 1.4;
+}
+.obl .obf > span {
+  flex: 1;
+  min-width: 0;
+}
+.obl .obf svg {
+  flex: none;
+  color: var(--mut);
+}
+.ob textarea {
+  min-height: 54px;
+}
+.ob .obt {
+  min-height: 44px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.obp {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.obp textarea {
+  flex: 1;
+  min-width: 0;
+}
+.obp button {
+  flex: none;
+  min-width: 44px;
+  color: var(--mut);
+  font-size: 15px;
+}
+.obl .txt {
+  width: 100%;
 }
 .punt {
   display: flex;
@@ -8167,11 +8219,18 @@ footer:not([style]) .go {
   };
   const AV0 = [
     { m: 'prac', h: '08:00', d: [1, 2, 3, 4, 5, 6, 0], on: 1 },
-    { m: 'pulso', h: '16:00', d: [1, 2, 3, 4, 5, 6, 0], on: 1 },
     { m: 'lleg', h: '19:00', d: [1, 2, 3, 4, 5, 6, 0], on: 0 },
     { m: 'diario', h: '23:00', d: [1, 2, 3, 4, 5, 6, 0], on: 1 }
   ];
   let P = get('dia.ajustes', { upd: 0, av: AV0, corto: 1, gente: [] });
+  // Chequeo ya no está en Inicio: sus avisos tampoco
+  const sinCheq = () => {
+    if (!(P.av || []).some(a => a.m === 'pulso')) return;
+    P = { ...P, av: P.av.filter(a => a.m !== 'pulso') };
+    set('dia.ajustes', P);
+    set('dia.avdia', '');
+  };
+  sinCheq();
   // Frase que se entendía mal fuera de Reto
   if (((P.rt || {}).ideas || {}).idioma && /^Hablar mal es la única/.test(P.rt.ideas.idioma[1]))
     P = {
@@ -10034,7 +10093,7 @@ footer:not([style]) .go {
  <details class="pq" style="margin-top:14px"${!o.todos && obSem() > 3 ? ' open' : ''}><summary>${!o.todos && obSem() > 3 ? 'Ha pasado un mes. Puedes seguir con este o cambiar' : 'Cambiar de objetivo'}</summary><div>${!o.todos && obSem() > 3 ? `<button class="opt" data-obj="${o.id}"><span>Otro mes con el mismo<small>Si aún te cuesta, es buena idea</small></span></button>` : ''}${o.todos ? '' : tod}${lis}</div></details></main>`;
   };
   const panel = () =>
-    `<div class="panel">${tarjE('pulso', ' ancha')}</div>${GRU.map(([t, l0]) => {
+    `${portO()}${GRU.map(([t, l0]) => {
       const l = l0.filter(m => m !== 'med' || P.med);
       return `<section class="cat"><h2>${t}</h2><div class="panel">${l.map((m, j) => tarjE(m, l.length % 2 && j === l.length - 1 ? ' ancha' : '')).join('')}</div></section>`;
     }).join(
@@ -10053,6 +10112,83 @@ footer:not([style]) .go {
               ? ['paron', 'ducha', 'mover', 'comer']
               : ['listo', 'ducha', 'comer'];
     return l.find(x => !bas()[x]);
+  };
+  // Mis objetivos del año, cada uno con sus proyectos. Solo viven en mis ajustes, nunca en el código
+  const oId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const oVin = /^\s*(?:[*•·–-]|\d+[.)])\s*/;
+  const oLin = t =>
+    t
+      .split('\n')
+      .map(x => x.replace(oVin, '').trim())
+      .filter(Boolean);
+  // La lista pegada: si cambio el nombre o el orden de un objetivo, conserva sus proyectos
+  const leeO = t => {
+    const l = t
+      .split('\n')
+      .map(x => x.trim())
+      .filter(x => x.replace(oVin, ''));
+    const tit = l.length > 1 && !oVin.test(l[0]) && (oVin.test(l[1]) || /^(mis )?objetivos/i.test(l[0])) ? l.shift() : '';
+    const n = l.map(x => ({ t: x.replace(oVin, '') })),
+      an = obs(),
+      q = an.slice();
+    n.forEach(x => {
+      const k = q.findIndex(y => y && y.t === x.t);
+      if (k >= 0) {
+        x.de = q[k];
+        q[k] = null;
+      }
+    });
+    // Los que han cambiado de nombre, por orden
+    if (n.length === an.length) {
+      const f = q.map((x, k) => k).filter(k => q[k]);
+      n.filter(x => !x.de).forEach(x => {
+        const k = f.shift();
+        x.de = q[k];
+        q[k] = null;
+      });
+    }
+    return {
+      t: tit && tit === tit.toUpperCase() ? may(tit.toLowerCase()) : tit,
+      l: n.map(x => ({ id: x.de ? x.de.id : oId(), t: x.t, p: x.de ? x.de.p : [] })),
+      pierde: q.filter(x => x && x.p.length).length
+    };
+  };
+  const obs = () => (P.obl || {}).l || [];
+  const obY = () => obs().find(x => x.id === S.ob);
+  const obG = l => ajusta({ obl: { ...(P.obl || {}), l } });
+  const obC = f => obG(obs().map(x => (x.id === S.ob ? { ...x, ...f(x) } : x)));
+  const txO = () => (obs().length ? `${P.obl.t ? P.obl.t + '\n' : ''}${obs().map(x => '* ' + x.t).join('\n')}` : '');
+  const oAt = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div>`;
+  const portO = () => {
+    if (!obs().length)
+      return '<div class="box bas portb obl"><button data-v="olis"><span><b>Mis objetivos del año</b><small>Pega tu lista y la tendrás aquí, plegada</small></span></button></div>';
+    return `<div class="box bas portb obl"><button data-obab aria-expanded="${!!S.oab}" aria-controls="oblis"><span><b>${esc(P.obl.t || 'Mis objetivos')}</b></span>${svg(S.oab ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', 20)}</button>${
+      S.oab
+        ? `<div id="oblis">${obs()
+            .map(x => {
+              const p = x.p.filter(y => y.t.trim());
+              return `<button class="obf" data-obv="${x.id}"><span>${esc(x.t)}${p.length ? `<small>${esc(p.map(y => y.t).join(' · '))}</small>` : ''}</span>${svg('<path d="M9 6l6 6-6 6"/>', 18)}</button>`;
+            })
+            .join('')}<button class="txt" data-v="olis">Editar la lista</button></div>`
+        : ''
+    }</div>`;
+  };
+  const vistaOlis = () =>
+    `${oAt}<main><h2 style="margin-top:0">Mis objetivos</h2><p class="sub">Uno por línea. La primera línea, sin asterisco, es el nombre de la lista.</p><textarea id="obl" aria-label="Mis objetivos" placeholder="Objetivos del año&#10;* El primero&#10;* El segundo" style="min-height:260px">${esc(get('dia.oblb', '') || txO())}</textarea><p class="hint" id="oblm" role="status"></p><button class="go" data-olg style="width:100%">Guardar</button></main>`;
+  const vistaOb = () => {
+    const x = obY();
+    if (!x) return `${oAt}<main><p class="lead">Este objetivo ya no está.</p></main>`;
+    return `${oAt}<main class="ob"><p class="lab">${esc(P.obl.t || 'Mis objetivos')}</p><textarea class="obt" id="obt" data-mn="44" rows="1" aria-label="Nombre del objetivo">${esc(x.t)}</textarea>
+ <p class="fam">Proyectos para conseguirlo</p>${
+   x.p.length
+     ? x.p
+         .map(
+           y =>
+             `<div class="obp"><textarea data-obp="${y.id}" data-mn="54" rows="1" aria-label="Proyecto">${esc(y.t)}</textarea><button data-obx="${y.id}" aria-label="Borrar proyecto">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>`
+         )
+         .join('')
+     : '<p class="lab" style="margin-bottom:12px">Aún no hay ninguno. ¿Qué tendría que ponerse en marcha para que esto pase?</p>'
+ }<textarea id="obn" data-mn="54" rows="1" aria-label="Nuevo proyecto" placeholder="Nuevo proyecto" style="margin-top:14px"></textarea><button class="alt" data-oba style="margin-top:10px;min-height:52px">Añadir proyecto</button><button class="txt" data-obd style="width:100%;margin-top:18px">Borrar este objetivo</button></main>`;
   };
   const portB = () =>
     `<div class="box bas portb"><button data-bab aria-expanded="${!!S.bab}" aria-controls="basi"><span><b>Mis básicos</b> <span class="cu">${nB(dia())} de 6</span><small>${nB(dia()) === 6 ? 'Los seis de hoy' : tocaB() ? `Ahora: ${min(BA[tocaB()][0])}` : 'Toca para marcarlos'}</small></span><span class="punt" aria-hidden="true">${Object.keys(
@@ -10385,10 +10521,6 @@ footer:not([style]) .go {
     const D = semD();
     return { D, E: lista().filter(k => D.includes(DD(k))), c: C.l.filter(x => D.includes(clave(new Date(x.t - 5 * 36e5)))) };
   };
-  const semLista = () => {
-    const { E, c } = semL();
-    return (P.sem || {}).k !== semK() && E.length + c.length >= 3 && new Date(Date.now() - 5 * 36e5).getDay() < 3;
-  };
   const RSG = /Quiero dejar de sentir|Pienso en hacerme daño|Sí, o no estoy seguro/;
   const semana = () => {
     const { D, E, c } = semL(),
@@ -10433,24 +10565,6 @@ footer:not([style]) .go {
       una: PLANRE[re] || (e && PLANR[ruta(e)][0]) || IDEAS['Otra cosa'][0],
       mal: c.some(x => RSG.test([x.extremo, x.seguro].join())) || E.some(k => +N[k].n <= 1)
     };
-  };
-  const vistaSem = () => {
-    const s = semana(),
-      D = semD(),
-      ia = (P.sem || {}).k === semK() ? P.sem.ia : null;
-    return `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><h2 style="margin-top:0">Mi semana</h2><p class="sub">Del ${fecha(D[6], { day: 'numeric', month: 'long' }).toLowerCase()} al ${fecha(D[0], { day: 'numeric', month: 'long' }).toLowerCase()}.</p>
- ${s.mal ? `<div class="box"><p class="big">Ha habido momentos muy duros</p><p>No es para llevarlo solo ni para dejarlo en una app. Cuéntaselo esta semana a alguien, y si puedes, a un psicólogo.</p><button class="alt" data-v="ayuda">Ver con quién hablar ahora</button></div>` : ''}
- <div class="box"><p class="lab">Lo que has hecho bien</p>${s.bi.map(x => `<p style="margin-top:8px">${esc(x)}</p>`).join('')}</div>
- <div class="box"><p class="lab">Lo que más ha pesado</p><p class="big">${
-   s.t || s.e
-     ? [s.t, s.e]
-         .filter(Boolean)
-         .map((x, i) => (i ? min(x) : x))
-         .join(', y sobre todo ')
-     : 'Nada se ha repetido'
- }</p>${s.e ? `<p>${EMO[s.e][0]}</p>` : ''}</div>
- <div class="box"><p class="lab">Una sola cosa para esta semana</p><p class="big">${esc(s.una)}</p><button class="alt" data-mia1="${esc(s.una)}">${(P.mias || []).includes(s.una) ? 'Guardada en Ensayo' : 'Me la quedo'}</button></div>
- ${P.ia ? (ia ? `<div class="box"><p class="lab">Lo que se ve esta semana</p><p>${esc(ia.resumen || '')}</p></div>${(ia.frases || []).length ? `<p class="fam">Hechas para ti. Quédate con las que te sirvan</p>${ia.frases.map(x => `<div class="box"><p>${esc(x)}</p><button class="alt" data-mia1="${esc(x)}">${(P.mias || []).includes(x) ? 'Guardada en Ensayo' : 'Me la quedo'}</button></div>`).join('')}` : ''}${(ia.retos || []).length && reA() ? `<p class="fam">Retos para ${min(RE[reA().id].t)}</p>${ia.retos.map(x => `<div class="box"><p>${esc(x)}</p><button class="alt" data-mret="${esc(x)}">${((P.mret || {})[reA().id] || []).includes(x) ? 'Guardado en Reto' : 'Me lo quedo'}</button></div>`).join('')}` : ''}<p class="note">Puede equivocarse. Si algo no encaja contigo, no le hagas caso.</p>` : s.mal ? '' : `<button class="alt" data-iasem style="min-height:52px">Leer mi semana a fondo</button><p class="falta" id="iam" role="status" style="margin-top:8px"></p>`) : ''}</main><footer><button class="go" data-semok>Listo</button></footer>`;
   };
   // ---------- Claude: solo si se activa, nunca en Emergencia ----------
   const REGLAS =
@@ -10741,8 +10855,7 @@ footer:not([style]) .go {
   const vistaOpi = () =>
     `<div class="top"><button class="ic" data-opr="" aria-label="Saltar">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main><p class="lab">Sobre ${EJ[S.op.m][0]}. Un toque y listo</p><h2>${OPI[S.op.q][0]}</h2><div style="margin-top:18px">${OPI[S.op.q][1].map(x => `<button class="opt" data-opr="${x}"><span>${x}</span></button>`).join('')}</div></main><footer style="flex-direction:column;gap:2px"><button class="txt" data-opr="">Saltar</button><button class="txt" data-opx>No me preguntes más</button></footer>`;
   // Una vez por semana, al abrir, sin que tenga que pedirlo
-  let leeYa = 0,
-    semYa = '';
+  let leeYa = 0;
   const iaFondo = () => {
     if (!iaVa()) return;
     if (
@@ -10754,11 +10867,6 @@ footer:not([style]) .go {
     ) {
       leeYa = 1;
       iaLee(null);
-    }
-    const b = S.v === 'sem' && app.querySelector('[data-iasem]');
-    if (b && semYa !== semK()) {
-      semYa = semK();
-      iaSem(b);
     }
   };
   const vistaLee = () => {
@@ -10855,7 +10963,7 @@ footer:not([style]) .go {
       return;
     }
     if (!P.ia || !(clk() || nube())) {
-      m.textContent = 'Para responderte hace falta activar la inteligencia, en Ajustes. Mientras tanto, Chequeo te orienta.';
+      m.textContent = 'Para responderte hace falta activar la inteligencia, en Ajustes. Mientras tanto, elige un ejercicio en Inicio.';
       return;
     }
     const c0 = CU;
@@ -11104,61 +11212,6 @@ footer:not([style]) .go {
       T.d.cue ? 150 : 700
     );
   };
-  async function iaSem(b) {
-    const m = document.getElementById('iam');
-    b.disabled = true;
-    b.textContent = 'Leyendo tu semana…';
-    const K0 = semK();
-    try {
-      const { E, c } = semL(),
-        a = reA(),
-        dt = [
-          ...E.map(
-            k =>
-              `${fecha(k)}. ${N[k].n} de 10. ${(N[k].e || []).join(', ')}\n` +
-              leer(N[k])
-                .map(x => x.join(': '))
-                .join('\n')
-          ).filter(x => !RIESGO.test(x)),
-          ...c.filter(sano).map(
-            x =>
-              `${tit(x)}\n` +
-              leerC(x)
-                .map(y => y.join(': '))
-                .join('\n')
-          )
-        ]
-          .join('\n\n')
-          .slice(0, 24000);
-      const j = await clau(
-        `${conoce()}Es el registro de una semana.\n<datos>\n${dt}\n</datos>\n${a ? `Está entrenando: ${RE[a.id].t}. Grado que le toca: ${GRD[reS()]} (suave, media o fuerte). Ejemplos de ese grado: ${MIS[a.id][reS()].join('; ')}. Idea nueva: ${reI()[1]}.` : ''}\nDevuelve {"resumen":"de 3 a 5 frases: qué patrón ves (qué suele venir antes de sus malos momentos), algo concreto que ha hecho bien y una pregunta para pensar. Habla de tú, con prudencia: parece, puede que","frases":["3 planes con el formato exacto: Si pasa X, hago Y. Muy concretos y con situaciones de esta semana"],"retos":[${a ? '"2 retos pequeños para lo que entrena, algo más fáciles o iguales que su paso actual, ajustados a su vida"' : ''}]}`,
-        1500,
-        'claude-sonnet-5-6'
-      );
-      if (j.ayuda) {
-        ajusta({ sem: { ...(P.sem || {}), ayuda: 1 } });
-        AY = 'sem';
-        S.v = 'ayuda';
-        draw();
-        return;
-      }
-      ajusta({
-        sem: {
-          k: K0,
-          ia: {
-            resumen: String(j.resumen || '').slice(0, 1200),
-            frases: lim1(j.frases, 3, 180).filter(x => /^Si /.test(x)),
-            retos: lim1(j.retos, 2, 160)
-          }
-        }
-      });
-      if (S.v === 'sem') draw();
-    } catch (x) {
-      b.disabled = false;
-      b.textContent = 'Probar otra vez';
-      if (m) m.textContent = claErr(x) || 'Ahora no puede: ' + String(x.message || '').slice(0, 120);
-    }
-  }
   async function iaClave(b) {
     const m = document.getElementById('iaj'),
       q = document.getElementById('ck'),
@@ -11279,7 +11332,7 @@ footer:not([style]) .go {
     if (!l.length) return '';
     const d = (Date.now() - Math.max(...l)) / 864e5;
     return d > 2.5
-      ? `<div class="box"><p class="big">Qué bien que vuelvas</p><p class="lab">No hay nada que recuperar. Con un Chequeo de un minuto ya estás dentro.</p></div>`
+      ? `<div class="box"><p class="big">Qué bien que vuelvas</p><p class="lab">No hay nada que recuperar. Con un ejercicio ya estás dentro.</p></div>`
       : '';
   };
   const nav = () =>
@@ -11292,7 +11345,7 @@ footer:not([style]) .go {
   let donde = '';
   const crece = t => {
     t.style.height = 'auto';
-    t.style.height = Math.max(150, t.scrollHeight + 2) + 'px';
+    t.style.height = Math.max(+(t.dataset.mn || 150), t.scrollHeight + 2) + 'px';
   };
   // Red de seguridad: si una pantalla falla, se puede salir y no se pierde nada
   let cae = 0;
@@ -11322,7 +11375,7 @@ footer:not([style]) .go {
     S.i = Math.min(S.i, L.length - 1);
     let h = '';
     if (S.v === 'home') {
-      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${semLista() ? '<button class="box" data-v="sem" style="width:100%;text-align:left"><p class="big">Tu semana está lista</p><p class="lab">Qué ha ido bien, qué ha pesado y una sola cosa para esta</p></button>' : ''}${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${[
+      h = `<main><div class="hola">${rueda()}<h1>Kairós</h1><p>${hoy()}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${usoToca() ? '<div class="box"><p class="big">¿Mejoramos la app?</p><p class="lab">Ha pasado una semana. Copia tu diagnóstico y pégalo en el chat donde la hacemos.</p><div class="dos"><button class="alt" data-v="buz">Ver</button><button class="alt" data-usox>Ahora no</button></div></div>' : ''}${vuelve()}${[
         compH()
       ]
         .filter(Boolean)
@@ -11349,9 +11402,10 @@ footer:not([style]) .go {
       h = `<div class="top"><button class="ic" data-back aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${((S.i + 1) / L.length) * 100}%"></i></div><button class="p rojo" data-v="sos">Emergencia</button></div><main>${V[s.k](s)}</main><footer class="pie"><p class="falta" role="status"></p><button class="go" data-next>${s.k === 'plan' ? 'Terminar' : 'Seguir'}</button></footer>`;
     } else if (S.v === 'bas')
       h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main>${basicos()}</main>`;
-    else if (S.v === 'sem') h = vistaSem();
     else if (S.v === 'buz') h = vistaBuz();
     else if (S.v === 'obj') h = vistaObj();
+    else if (S.v === 'olis') h = vistaOlis();
+    else if (S.v === 'ob') h = vistaOb();
     else if (S.v === 'con') h = vistaCon();
     else if (S.v === 'lee') h = vistaLee();
     else if (S.v === 'cue') h = vistaCue();
@@ -11393,7 +11447,7 @@ footer:not([style]) .go {
             metas() +
             veo()
           : '<div class="box"><p class="big">Aún no hay ninguno</p><p class="lab">Empieza hoy con uno.</p></div>'
-      }${L.length > 2 && em.length ? `<div class="box"><p class="lab">Lo que más he sentido</p>${em.map(([e, n]) => `<div class="emo"><span>${esc(e)}</span><i style="width:${(n / mx) * 100}%"></i><b>${n}</b></div>`).join('')}</div>` : ''}${semL().E.length + semL().c.length >= 3 ? '<button class="alt" data-v="sem" style="margin-bottom:8px">Mi semana</button>' : ''}${Dd.length ? '<button class="alt" data-v="inf" style="margin-bottom:14px">Exportar informe</button>' : ''}${Dd.slice(
+      }${L.length > 2 && em.length ? `<div class="box"><p class="lab">Lo que más he sentido</p>${em.map(([e, n]) => `<div class="emo"><span>${esc(e)}</span><i style="width:${(n / mx) * 100}%"></i><b>${n}</b></div>`).join('')}</div>` : ''}${Dd.length ? '<button class="alt" data-v="inf" style="margin-bottom:14px">Exportar informe</button>' : ''}${Dd.slice(
         0,
         S.x > 1 ? 9999 : 14
       )
@@ -11457,8 +11511,9 @@ footer:not([style]) .go {
     apaga();
     if (y0) app.querySelector('main').scrollTop = y0;
     if (desplB) {
+      const sel = desplB;
       desplB = false;
-      const q = app.querySelector('.portb');
+      const q = app.querySelector(sel);
       if (q) q.scrollIntoView({ block: 'nearest', behavior: 'auto' });
     }
     if (S.v === 'flow' && !S.edit) borrador();
@@ -11511,10 +11566,12 @@ footer:not([style]) .go {
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const PANT = ['elige', 'sem', 'home', 'guia', 'buz', 'obj', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
+  const PANT = ['elige', 'home', 'guia', 'buz', 'obj', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
     bab: S.bab,
+    oab: S.oab,
+    ob: S.ob,
     ver: S.ver,
     gm: S.gm,
     el: S.el,
@@ -11716,7 +11773,7 @@ footer:not([style]) .go {
       ajusta({ av: P.av.filter((_, i) => i !== +d.avx) });
       avisosNube();
     } else if ('avn' in d) {
-      ajusta({ av: [...P.av, { m: 'pulso', h: '12:00', d: [1, 2, 3, 4, 5, 6, 0], on: 1 }] });
+      ajusta({ av: [...P.av, { m: 'diario', h: '12:00', d: [1, 2, 3, 4, 5, 6, 0], on: 1 }] });
       avisosNube();
     } else if ('avc' in d) {
       ajusta({ corto: P.corto ? 0 : 1 });
@@ -11728,9 +11785,6 @@ footer:not([style]) .go {
       ajusta({ push: 0 });
       rest('nodes?id=like.noche-av.*', { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(() => {});
       rest('push_subs?endpoint=not.is.null', { method: 'DELETE', headers: { Prefer: 'return=minimal' } }).catch(() => {});
-    } else if ('semok' in d) {
-      ajusta({ sem: { ...((P.sem || {}).k === semK() ? P.sem : {}), k: semK() } });
-      atras();
     } else if (d.mia1) {
       const l = P.mias || [];
       ajusta({ mias: l.includes(d.mia1) ? l.filter(x => x !== d.mia1) : [...l, d.mia1].slice(-12) });
@@ -11740,9 +11794,6 @@ footer:not([style]) .go {
       ajusta({ mret: { ...(P.mret || {}), [id]: l.includes(d.mret) ? l.filter(x => x !== d.mret) : [...l, d.mret].slice(-8) } });
     } else if ('iap' in d) {
       iaPaso(b);
-      return;
-    } else if ('iasem' in d) {
-      iaSem(b);
       return;
     } else if ('opr' in d || 'opx' in d) {
       const o = S.op;
@@ -11918,7 +11969,52 @@ footer:not([style]) .go {
       if (d.colai) abre(d.colai, medias(d.colai) ? 'seguir' : 'nuevo', 1);
     } else if ('bab' in d) {
       S.bab = !S.bab;
-      desplB = S.bab;
+      desplB = S.bab && '.portb';
+    } else if ('obab' in d) {
+      S.oab = !S.oab;
+      desplB = S.oab && '.obl';
+    } else if ('olg' in d) {
+      const t = document.getElementById('obl').value,
+        { pierde, ...o } = leeO(t);
+      if (!o.l.length && !obs().length) {
+        document.getElementById('oblm').textContent = 'Escribe al menos un objetivo.';
+        return;
+      }
+      if ((pierde || !o.l.length) && b.textContent !== '¿Seguro?') {
+        document.getElementById('oblm').textContent = o.l.length ? 'Has quitado un objetivo que tenía proyectos. Se borrarán con él.' : 'Se borrará toda la lista.';
+        b.textContent = '¿Seguro?';
+        return;
+      }
+      set('dia.oblb', '');
+      ajusta({ obl: o });
+      atras();
+      S.oab = true;
+      desplB = '.obl';
+    } else if (d.obv) {
+      S.ob = d.obv;
+      S.v = 'ob';
+    } else if ('oba' in d) {
+      const n = document.getElementById('obn'),
+        l = oLin(n.value);
+      if (!l.length) {
+        n.focus();
+        return;
+      }
+      obC(x => ({ p: [...x.p, ...l.map(t => ({ id: oId(), t }))] }));
+    } else if (d.obx) {
+      if (!b.dataset.si && (obY().p.find(y => y.id === d.obx) || { t: '' }).t.trim()) {
+        b.dataset.si = 1;
+        b.textContent = 'Borrar';
+        return;
+      }
+      obC(x => ({ p: x.p.filter(y => y.id !== d.obx) }));
+    } else if ('obd' in d) {
+      if (b.textContent !== '¿Seguro?') {
+        b.textContent = '¿Seguro?';
+        return;
+      }
+      obG(obs().filter(x => x.id !== S.ob));
+      atras();
     } else if (d.pd) {
       ajusta({ dich: { ...(P.dich || {}), [d.pd]: d.pr2 } });
     } else if (d.rt) {
@@ -11942,7 +12038,7 @@ footer:not([style]) .go {
         return;
     } else return;
     if (S.v === 'home' || S.v === 'reg') PILA = [];
-    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d) && !('semok' in d)) PILA.push(de);
+    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d)) PILA.push(de);
     draw();
     if (ySig) {
       app.querySelector('main').scrollTop = ySig;
@@ -12006,6 +12102,10 @@ footer:not([style]) .go {
   app.addEventListener('input', ev => {
     const t = ev.target;
     if (t.id === 'buz') set('dia.buzb', t.value);
+    if (t.id === 'obl') set('dia.oblb', t.value);
+    // Un nombre vacío no se guarda: se queda el que había
+    if (t.id === 'obt' && t.value.trim()) obC(() => ({ t: t.value.replace(/\s*\n\s*/g, ' ').trim() }));
+    if (t.dataset.obp) obC(x => ({ p: x.p.map(y => (y.id === t.dataset.obp ? { ...y, t: t.value.replace(/\s*\n\s*/g, ' ') } : y)) }));
     if (t.id === 'cue' && CU) {
       CU.b = t.value;
       guardaCu();
@@ -12122,6 +12222,7 @@ footer:not([style]) .go {
             if ((x.upd || 0) > P.upd) {
               P = x;
               set('dia.ajustes', P);
+              sinCheq();
             }
           } else if (k === 'calmas') {
             if ((x.upd || 0) > C.upd) {
@@ -12334,7 +12435,7 @@ footer:not([style]) .go {
    .map(
      (a, i) =>
        `<div class="box avi${a.on ? '' : ' no'}"><div class="avf"><select data-avm="${i}" aria-label="Ejercicio">${[
-         ['Ejercicios', Object.keys(EJ).filter(m => m !== 'sos')],
+         ['Ejercicios', Object.keys(EJ).filter(m => !['sos', 'pulso', 'cue'].includes(m))],
          ['Básicos', Object.keys(BA)]
        ]
          .map(

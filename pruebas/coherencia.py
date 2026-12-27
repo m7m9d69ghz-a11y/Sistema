@@ -1,5 +1,6 @@
 # python3 pruebas/coherencia.py 60 [ia]
 # Recorre todos los ejercicios eligiendo siempre lo menos visto y vigila que todo tenga sentido
+import puerta
 from playwright.sync_api import sync_playwright
 import subprocess,time,json,sys,re,os,shutil
 D='/tmp/coh';shutil.rmtree(D,ignore_errors=True);os.mkdir(D)
@@ -8,7 +9,7 @@ open(D+'/index.html','w').write(h.replace(a,"  window.__c = () => ({ CH, T, S, v
 srv=subprocess.Popen(['python3','-m','http.server','8142','-d',D],stdout=-3,stderr=-3);time.sleep(1)
 RONDAS=int(sys.argv[1]) if len(sys.argv)>1 else 260
 JS="""async ([R,IA])=>{const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],V={},mal={},G={},sleep=()=>new Promise(r=>setTimeout(r,0));let sem=7;const rnd=()=>(sem=(sem*16807)%2147483647)/2147483647;
-const M=['proc','eco','lim','ami','esp','tes','arr','prac','fre','calma','lleg','pulso','alba','foco','plan','med','reto','sos'];const apunta=(k,t)=>{mal[k]=mal[k]||t};
+const M=['proc','eco','lim','ami','esp','tes','arr','prac','fre','calma','lleg','alba','foco','plan','med','reto','sos'];const apunta=(k,t)=>{mal[k]=mal[k]||t};
 for(const m of M)for(let n=0;n<R;n++){
  if(n%9===0)await sleep();if(n%3===0){const {C,P}=window.__c();C.l.forEach(x=>x.t-=108e6);if(P.alb0!==1){if(m==="plan"&&n%6===0)P.org=undefined;P.med={n:'Prueba',w:'x',b:'y',c:'Cierre',f:Date.now(),p:[{t:'a',q:'b',o:['c','d'],e:0,h:0},{t:'a',q:'b',o:['c','d'],e:1,h:0},{t:'a',q:'b',o:[],e:0,h:1}]}}}
  if($('footer [data-opr]'))$('footer [data-opr]').click();while($('.top .ic'))$('.top .ic').click();if($('nav [data-v=home]'))$('nav [data-v=home]').click();

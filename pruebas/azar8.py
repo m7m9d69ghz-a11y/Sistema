@@ -1,3 +1,4 @@
+import puerta
 from playwright.sync_api import sync_playwright
 ERR=[]
 from PIL import Image

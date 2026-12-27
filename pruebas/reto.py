@@ -1,4 +1,5 @@
 # Reto (escenas y misiones), Alba, Freno, Chequeo y respuestas multiples
+import puerta
 from playwright.sync_api import sync_playwright
 import os,json
 F=os.environ.get('FOTOS');mal=0;ERR=[]

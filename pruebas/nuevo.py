@@ -34,8 +34,7 @@ try:
     ok('pendiente en inicio','Necesito que me avises antes' in t())
     g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Varias"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
     ok('sigue abierta',g.locator('.cat .tar').count()==16)
-    # semana
-    g.goto(g.url);c('nav [data-v=reg]');c('[data-v=sem]');s('sem');ok('semana dura','muy duros' in t());ok('sin boton Claude si va mal',not g.query_selector('[data-iasem]'));c('[data-mia1] >> nth=0');ok('guardada','Guardada en Ensayo' in t());c('[data-semok]');ok('vuelve a historial','Historial' in t())
+    g.goto(g.url);c('nav [data-v=reg]');ok('sin Mi semana',not g.query_selector('[data-v=sem]') and 'semana está lista' not in t())
     # diario pregunta pendiente
     c('nav [data-v=home]');c('[data-ex=diario]');c('[data-como=nuevo]');c('[data-rt=corto]');vio=False
     for _ in range(16):
@@ -59,8 +58,6 @@ try:
     RESP['v']=500;c('[data-iap]');g.wait_for_timeout(500);ok('error suave','Ahora no puede' in t())
     RESP['v']='{"ayuda":true}';c('[data-iap]');g.wait_for_timeout(500);ok('lleva a ayuda','No me quedo solo' in t());k=len(LL)
     c('[data-vuelvo]');g.goto('http://localhost:8131/index.html');c('[data-ex=sos]');ok('emergencia sin Claude',not g.query_selector('[data-iap]'))
-    # semana con Claude, sin dias duros
-    g.evaluate("()=>{const c=JSON.parse(localStorage['dia.calmas']);const a=JSON.parse(localStorage['dia.ajustes']||'{}');a.iaNo=1;localStorage['dia.ajustes']=JSON.stringify(a);c.l=c.l.filter(x=>!x.seguro);localStorage['dia.calmas']=JSON.stringify(c);const N=JSON.parse(localStorage['dia.noches']);Object.values(N).forEach(x=>x.n=5);localStorage['dia.noches']=JSON.stringify(N)}");g.goto('http://localhost:8131/index.html');c('nav [data-v=reg]');c('[data-v=sem]');RESP['v']=json.dumps({'resumen':'Parece que el trabajo pesa.','frases':['Si llego cansado, aviso antes de hablar','mal formato'],'retos':[]});c('[data-iasem]');g.wait_for_timeout(700);s('semia');ok('semana Claude','Parece que el trabajo pesa' in t() and 'mal formato' not in t());ok('no manda lo duro','SECRETO' not in json.dumps(LL));c('[data-mia1^="Si llego"]');c('[data-semok]');c('nav [data-v=home]')
     print([ (m.get('model'),m.get('max_tokens')) for m in LL])
     print('fallos',mal,'errores',ERR)
 finally: srv.kill()

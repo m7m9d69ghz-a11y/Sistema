@@ -19,3 +19,4 @@ Al publicar: cambiar la versión en `index.html` (dos sitios) y en `sw.js`.
 - `recarga.py`: botón de recargar con una versión nueva de verdad.
 - `coherencia.py 60 [ia]`: recorre todos los ejercicios respuesta a respuesta y busca repetidos, contradicciones y pantallas sin salida.
 - `cuento.py`: lo que cuento con mis palabras viaja al ejercicio.
+- `objetivos.py`: la lista de objetivos del año, plegada en Inicio.

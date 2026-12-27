@@ -1,3 +1,4 @@
+import puerta
 from playwright.sync_api import sync_playwright
 from PIL import Image
 import json,subprocess,time
@@ -32,7 +33,7 @@ try:
     s(); g.click('[data-v=aj]'); s(); g.click('[data-v=av]'); s(); g.click('[data-avon]'); g.wait_for_timeout(1200); print('estado',g.inner_text('main .box >> nth=0')); s()
     A={k:v['data'] for k,v in nube.items() if k.startswith('noche-av')}
     print(len(A),'avisos'); [print(k,A[k]['fecha'],A[k]['hora'],A[k]['text'],'|',A[k].get('lugar')) for k in sorted(A)[:3]]
-    g.fill('[data-avh="3"]','00:00'); g.click('[data-avt="120"]'); g.wait_for_timeout(2500)
+    g.fill('[data-avh="2"]','00:00'); g.click('[data-avt="120"]'); g.wait_for_timeout(2500)
     A={k:v['data'] for k,v in nube.items() if k.startswith('noche-av')};
     print([(k[9:],A[k]['fecha'][5:],A[k]['hora']) for k in sorted(A) if k.endswith('diario')][:5])
     g.click('.ic'); g.fill('[data-gn="0"]','Ana'); g.fill('[data-gt="0"]','+34 600 000 000'); g.keyboard.press('Tab'); g.click('.ic')

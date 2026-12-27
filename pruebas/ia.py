@@ -1,4 +1,5 @@
 # Claude por dentro (respuestas simuladas): opciones, conversación, contraria, cierre, chequeo, memoria, saludo y fallos
+import puerta
 from playwright.sync_api import sync_playwright
 import os,json,subprocess,time
 F=os.environ.get('FOTOS');mal=0;ERR=[];Q=[];M={'v':200,'ayuda':0,'lento':0}

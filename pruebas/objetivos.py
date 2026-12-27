@@ -1,0 +1,33 @@
+# python3 pruebas/objetivos.py: objetivos del año en Inicio, cada uno con sus proyectos
+from playwright.sync_api import sync_playwright
+import subprocess,time,json
+s=subprocess.Popen(['python3','-m','http.server','8198'],stdout=-3,stderr=-3);time.sleep(1);F=0;E=[]
+def ok(n,b):
+    global F
+    if not b:F+=1;print('FALLO',n)
+L='OBJETIVOS 2030\n\n* Primero, con coma.\n\n* Segundo <b>raro</b>\n\n* Ahorrar 1k-2k\n'+''.join(f'\n* Objetivo de ejemplo número {i}, algo más largo para ocupar dos líneas\n' for i in range(12))
+try:
+ with sync_playwright() as p:
+    g=p.chromium.launch().new_context(viewport={'width':390,'height':800},locale='es-ES',has_touch=True).new_page();g.set_default_timeout(6000);g.on('pageerror',lambda e:E.append(str(e)))
+    U='http://localhost:8198/';c=g.click;w=lambda n=300:g.wait_for_timeout(n);t=lambda:g.inner_text('main')
+    P=lambda:json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']
+    an=lambda n:ok('ancho '+n,g.evaluate("()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth}"))
+    g.goto(U);w(700);ok('sin Chequeo',not g.query_selector('[data-ex=pulso]'));ok('arriba',g.evaluate("()=>document.querySelector('.obl').getBoundingClientRect().top<document.querySelector('.tar').getBoundingClientRect().top"))
+    c('.obl [data-v=olis]');g.fill('#obl',L);c('.top .ic');c('.obl [data-v=olis]');ok('guarda el borrador','Segundo' in g.input_value('#obl'))
+    c('[data-olg]');w();ok('título',g.inner_text('.obl b').startswith('Objetivos 2030'));ok('quince',g.locator('.obf').count()==15);ok('sin html',g.locator('.obf b').count()==0);an('lista')
+    c('.obf >> nth=2');ok('entra','Aún no hay ninguno' in t());c('[data-oba]');ok('vacío no añade',not P()['l'][2]['p'])
+    g.fill('#obn','Abrir una cuenta de ahorro');c('[data-oba]');g.fill('#obn','* Uno\n* Dos con un nombre bastante largo para ver si ocupa dos líneas enteras');c('[data-oba]');ok('añade tres',g.locator('[data-obp]').count()==3);an('proyectos');w();g.screenshot(path='/tmp/ob2.png')
+    g.fill('[data-obp] >> nth=0','Cuenta nueva');g.fill('#obt','Ahorrar 3k');c('.top .ic');w();ok('cambia',"Ahorrar 3k" in t() and 'Cuenta nueva · Uno' in t());g.screenshot(path='/tmp/ob1.png')
+    g.goto(U);w(600);ok('empieza plegada',g.locator('.obf').count()==0);g.screenshot(path='/tmp/ob0.png');c('[data-obab]');c('.obf >> nth=2');ok('se queda guardado',g.input_value('[data-obp] >> nth=0')=='Cuenta nueva')
+    c('[data-obx] >> nth=1');ok('pide confirmar',g.locator('[data-obp]').count()==3);c('[data-obx] >> nth=1');ok('borra',[x['t'][:3] for x in P()['l'][2]['p']]==['Cue','Dos'])
+    g.fill('#obt','');c('.top .ic');ok('no pierde el nombre',P()['l'][2]['t']=='Ahorrar 3k')
+    # la lista: renombrar y ordenar conserva los proyectos; quitar uno con proyectos avisa
+    c('.obl [data-v=olis]');v=g.input_value('#obl').split('\n');g.fill('#obl','\n'.join([v[0],v[3].replace('3k','4k')]+[v[1],v[2]]+v[4:]));c('[data-olg]');w();ok('renombrar conserva',[y['t'] for y in P()['l'] if y['p']]==['Ahorrar 4k'])
+    c('.obl [data-v=olis]')
+    v=g.input_value('#obl').split('\n');k=[i for i,y in enumerate(P()['l']) if y['p']][0]+1;g.fill('#obl','\n'.join([v[0]]+[v[k]]+[y for i,y in enumerate(v[1:],1) if i!=k]));c('[data-olg]');w();ok('ordenar conserva',len(P()['l'][0]['p'])==2)
+    c('.obl [data-v=olis]');v=g.input_value('#obl').split('\n');g.fill('#obl','\n'.join([v[0]]+v[2:]));c('[data-olg]');ok('avisa antes','Se borrarán con él' in t() and len(P()['l'])==15);c('[data-olg]');w();ok('lo quita',len(P()['l'])==14)
+    c('.obf >> nth=0');c('[data-obd]');ok('objetivo: confirma',len(P()['l'])==14);c('[data-obd]');w();ok('objetivo borrado',len(P()['l'])==13 and g.locator('.obf').count()==13)
+    # un aviso antiguo de Chequeo desaparece y los demás se quedan
+    g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.av=[{m:'pulso',h:'16:00',d:[1],on:1},{m:'diario',h:'22:00',d:[1],on:1}];localStorage['dia.ajustes']=JSON.stringify(a)}");g.goto(U);w(500);ok('aviso fuera',[a['m'] for a in json.loads(g.evaluate("localStorage['dia.ajustes']"))['av']]==['diario']);ok('objetivos intactos',len(P()['l'])==13)
+finally:s.kill()
+print('fallos',F,'errores',E)
