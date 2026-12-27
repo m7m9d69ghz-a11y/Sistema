@@ -60,7 +60,7 @@ with sync_playwright() as p:
         if z==0: g.wait_for_timeout(400);g.screenshot(path='/tmp/s3.png')
         uno();vm.add(g.inner_text('main h2'));ok('1 de 5','1 de 5' in t())
         if z==0: g.wait_for_timeout(500);g.screenshot(path='/tmp/s4.png')
-    ok('nueve objetivos vistos en tres días',len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['norte'])==9);ok('proyectos guardados',sum(len(x['p']) for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']['l'])==3)
+    ok('nueve objetivos vistos en tres días',len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['norte'])==9);ok('proyectos guardados',sum(len(x['p']) for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']['l'])==9)
     # a medias: se retoma donde estaba
     g.evaluate('localStorage.clear()');g.goto(U);c('[data-ses="4"]');uno();c('[data-rx]');c('[data-ses="4"]');ok('retoma en el segundo',g.inner_text('.nom')=='Nudo')
 print('fallos',mal,'errores',ERR)

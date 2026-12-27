@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v315"><title>Kairós</title>
+<meta name="sysver" content="v316"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -10145,7 +10145,7 @@ footer:not([style]) .go {
     alba: ['Al despertarme', 'Empiezo el día viendo lo bueno que tengo.'],
     diario: ['Por la noche', 'Saco lo del día para no acumularlo.'],
     ref: ['Un minuto al día', 'Me grabo qué hacer cuando no tengo la app delante.'],
-    norte: ['Se me olvida lo que quería', 'Tres objetivos cada vez, y un paso.'],
+    norte: ['Se me olvida lo que quería', 'Tres objetivos cada vez, y un paso en cada uno.'],
     voz: ['Quiero liderar y creérmelo', 'Tomo una decisión y la digo.'],
     calma: ['Estoy tenso o acelerado', 'Relajo el cuerpo en dos minutos.'],
     fre: ['Voy a hacer algo de lo que me arrepentiré', 'Espero tres minutos y elijo mejor.'],
@@ -10458,22 +10458,30 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   };
   const norX = d => obs().find(x => x.id === d.o) || { t: '', p: [], r: [] };
   const norL = (x, k) => (x[k] || []).map(y => y.t.trim()).filter(Boolean);
-  const norPaso = d => {
-    const x = norX(d),
+  // Un paso para cada uno de los tres
+  const norPaso = n => d => {
+    const o = (d.v3 || [])[n];
+    if (!o) return null;
+    const x = norX({ o }),
       b = norL(x, 'p'),
       g = SUG.find(y => y[0].test(x.t));
     return b.length
-      ? { k: 'tap', c: 'fin', q: '¿Cuál es el siguiente paso?', o: [...b.slice(0, 5), 'Hoy no toca, solo recordarlo'] }
-      : { k: 'tap', c: 'nuevo', q: 'Elige cómo empezar. Lo guardo en tu objetivo', o: [...(g ? g[2] : ['Dedicarle diez minutos', 'Hablarlo con alguien', 'Buscar cómo se hace']), 'Ahora no'] };
+      ? { k: 'tap', c: 'p' + n, a: x.t, q: '¿Cuál es el siguiente paso?', o: [...b.slice(0, 5), 'Hoy solo recordarlo'] }
+      : { k: 'tap', c: 'g' + n, a: x.t, q: 'Elige cómo empezar. Lo guardo en tu objetivo', o: [...(g ? g[2] : ['Dedicarle diez minutos', 'Hablarlo con alguien', 'Buscar cómo se hace']), 'Hoy solo recordarlo'] };
   };
-  const norFin = d => ({ k: 'fin', t: norX(d).t || 'Mis objetivos', s: d.nuevo ? (d.nuevo === 'Ahora no' ? 'Con recordarlo ya vale por hoy.' : `Guardado como proyecto: ${min(d.nuevo)}.`) : /^Hoy no toca/.test(d.fin || '') ? 'Con recordarlo ya vale por hoy.' : `Siguiente paso: ${min(d.fin || '')}. Ponle hora donde te organizas.` });
+  const norEl = d => (d.v3 || []).map((o, n) => [o, d['p' + n] || d['g' + n], !!d['g' + n]]).filter(x => x[1] && !/^Hoy solo/.test(x[1]));
+  const norFin = d => {
+    const l = norEl(d);
+    return { k: 'fin', t: l.length ? `${l.length} ${l.length === 1 ? 'paso elegido' : 'pasos elegidos'}` : 'Recordados', s: l.length ? '' : 'Con recordarlos ya vale por hoy.', li: l.map(([o, x]) => [norX({ o }).t, x]) };
+  };
   const NADA = { k: 'fin', t: 'Aún no has elegido objetivos', s: 'Tócalos en Inicio, en Mis objetivos del año, y aquí los irás recordando.' };
   const RAP = {
     norte: [
       () => (obs().length ? { k: 'tres', q: 'Tres de tus objetivos', l: norToca() } : null),
-      d => (d.v3 ? { k: 'tap', c: 'on', q: '¿Con cuál das un paso?', o: d.v3.map(o => norX({ o }).t) } : null),
-      d => (d.on ? ((d.o = d.v3.find(o => norX({ o }).t === d.on)), norPaso(d)) : null),
-      d => (d.o ? norFin(d) : NADA)
+      norPaso(0),
+      norPaso(1),
+      norPaso(2),
+      d => (d.v3 ? norFin(d) : NADA)
     ],
     alba: [
       { k: 'tap', c: 'b', q: 'Elige una cosa buena que tienes hoy', l: ['Alguien que me quiere', 'Un cuerpo que funciona', 'Un sitio donde dormir', 'Trabajo', 'Algo rico para comer', 'Algo que me hace ilusión', 'Lo que he aprendido', 'Un rato para mí'], n: 6 },
@@ -10890,9 +10898,10 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       X.f = 1;
       if (X.d.v3) {
         ajusta({ norte: { ...(P.norte || {}), ...Object.fromEntries(X.d.v3.map(o => [o, Date.now()])) } });
-        if (X.d.nuevo && X.d.nuevo !== 'Ahora no') obG(obs().map(x => (x.id === X.d.o ? { ...x, p: [...x.p, { id: oId(), t: X.d.nuevo }] } : x)));
+const nu = norEl(X.d).filter(x => x[2]);
+        if (nu.length) obG(obs().map(x => (nu.some(y => y[0] === x.id) ? { ...x, p: [...x.p, { id: oId(), t: nu.find(y => y[0] === x.id)[1] }] } : x)));
       }
-      ajusta({ ex: [...(P.ex || []), { m: X.m, t: Date.now(), r: `${p.t}`.slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}) }].slice(-400) });
+      ajusta({ ex: [...(P.ex || []), { m: X.m, t: Date.now(), r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}) }].slice(-400) });
       if (ZS !== null && !sesQ(ZS).length && !sesH().includes(ZS)) ajusta({ ses: { w: lunes(), d: [...sesH(), ZS] } });
       avisosNube();
     }
@@ -10968,7 +10977,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       const sem = Array.from({ length: 7 }, (_, i) => dia(6 - i)),
         hay = k => rapL().some(x => clave(new Date(x.t - 5 * 36e5)) === k),
         n = rapL().filter(x => sem.includes(clave(new Date(x.t - 5 * 36e5)))).length;
-      c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div><h2 class="cent">${esc(p.t)}</h2><p class="rapa cent">${esc(p.s)}</p><div class="punt cen">${sem.map(k => `<i class="${hay(k) ? 'si' : ''}"></i>`).join('')}</div><p class="lab cent">${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} en siete días</p><!--ses-->${INF[X.m] ? '<button class="txt" data-rl>Hacer la versión larga</button>' : ''}${fund(X.m)}`;
+      c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div><h2 class="cent">${esc(p.t)}</h2>${p.s ? `<p class="rapa cent">${esc(p.s)}</p>` : ''}${(p.li || []).map(([t, x]) => `<div class="tres vu"><b>${esc(x)}</b><span><em>${esc(t)}</em></span></div>`).join('')}<div class="punt cen">${sem.map(k => `<i class="${hay(k) ? 'si' : ''}"></i>`).join('')}</div><p class="lab cent">${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} en siete días</p><!--ses-->${INF[X.m] ? '<button class="txt" data-rl>Hacer la versión larga</button>' : ''}${fund(X.m)}`;
       const sg = sesSig(),
         k = ZS === null ? 0 : sesM(ZS).indexOf(X.m) + 1;
       c = c.replace('<!--ses-->', !k ? '' : `<p class="rapm" style="min-height:0;margin:14px 0 4px">${sg ? `${k} de ${sesM(ZS).length} en la sesión` : `Sesión del ${DIAS[ZS]}, completa`}</p>`);
