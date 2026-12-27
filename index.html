@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v309"><title>Kairós</title>
+<meta name="sysver" content="v310"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -10178,20 +10178,20 @@ footer:not([style]) .go {
     [/mudar|casa|piso/i, '<path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/>']
   ];
   const oIc = t => svg((OIC.find(x => x[0].test(t)) || [0, '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/>'])[1], 22);
+  const DIANA = '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r="1"/>';
+  // En Inicio, una tarjeta como las de los ejercicios; la lista tiene su propia página
   const portO = () => {
-    if (!obs().length)
-      return '<div class="box bas portb obl"><button data-v="olis"><span><b>Mis objetivos del año</b><small>Elígelos y los tendrás aquí, plegados</small></span></button></div>';
+    const n = obs().length;
+    return `<div class="panel obl"><button class="tar ancha" data-v="${n ? 'objs' : 'olis'}"><i>${svg(DIANA, 22)}</i><span><b>${n ? esc(P.obl.t || 'Mis objetivos') : 'Mis objetivos del año'}</b><small>${n ? `${n} ${n === 1 ? 'objetivo' : 'objetivos'}` : 'Elígelos y los tendrás aquí'}</small></span></button></div>`;
+  };
+  const vistaObjs = () => {
     const l = obs();
-    return `<div class="box bas portb obl"><button data-obab aria-expanded="${!!S.oab}" aria-controls="oblis"><span><b>${esc(P.obl.t || 'Mis objetivos')}</b></span>${svg(S.oab ? '<path d="M6 15l6-6 6 6"/>' : '<path d="M6 9l6 6 6-6"/>', 20)}</button></div>${
-      S.oab
-        ? `<div id="oblis"><div class="panel">${l
-            .map((x, i) => {
-              const n = x.p.filter(y => y.t.trim()).length;
-              return `<button class="tar obf${l.length % 2 && i === l.length - 1 ? ' ancha' : ''}" data-obv="${x.id}"><i>${oIc(x.t)}</i><span><b>${esc(x.t)}</b>${n ? `<em>${n} ${n === 1 ? 'proyecto' : 'proyectos'}</em>` : ''}</span></button>`;
-            })
-            .join('')}</div><button class="txt" data-v="olis" style="width:100%;margin-bottom:8px">Editar la lista</button></div>`
-        : ''
-    }`;
+    return `${oAt}<main><h2 style="margin:0 0 16px">${esc((P.obl || {}).t || 'Mis objetivos')}</h2><div class="panel">${l
+      .map((x, i) => {
+        const n = x.p.filter(y => y.t.trim()).length;
+        return `<button class="tar obf${l.length % 2 && i === l.length - 1 ? ' ancha' : ''}" data-obv="${x.id}"><i>${oIc(x.t)}</i><span><b>${esc(x.t)}</b>${n ? `<em>${n} ${n === 1 ? 'proyecto' : 'proyectos'}</em>` : ''}</span></button>`;
+      })
+      .join('')}</div><button class="alt" data-v="olis" style="min-height:52px">Editar la lista</button></main>`;
   };
   // Objetivos para elegir tocando. Son generales: los detalles los pone cada uno después
   const OBLS = [
@@ -11469,6 +11469,7 @@ footer:not([style]) .go {
       h = `<div class="top"><button class="ic" data-atras aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button></div><main>${basicos()}</main>`;
     else if (S.v === 'buz') h = vistaBuz();
     else if (S.v === 'obj') h = vistaObj();
+    else if (S.v === 'objs') h = vistaObjs();
     else if (S.v === 'olis') h = vistaOlis();
     else if (S.v === 'ob') h = vistaOb();
     else if (S.v === 'con') h = vistaCon();
@@ -11631,11 +11632,10 @@ footer:not([style]) .go {
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const PANT = ['elige', 'home', 'guia', 'buz', 'obj', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
+  const PANT = ['elige', 'home', 'guia', 'buz', 'obj', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
     bab: S.bab,
-    oab: S.oab,
     ob: S.ob,
     ver: S.ver,
     gm: S.gm,
@@ -11657,6 +11657,11 @@ footer:not([style]) .go {
       return;
     }
     pon(PILA.pop());
+  };
+  // Sin objetivos no hay página que enseñar
+  const salirO = () => {
+    PILA = [];
+    pon();
   };
   const salir = () => {
     if (prev === 'flow') {
@@ -12035,9 +12040,6 @@ footer:not([style]) .go {
     } else if ('bab' in d) {
       S.bab = !S.bab;
       desplB = S.bab && '.portb';
-    } else if ('obab' in d) {
-      S.oab = !S.oab;
-      desplB = S.oab && '.obl';
     } else if ('olg' in d) {
       const t = document.getElementById('obl').value,
         { pierde, ...o } = leeO(t);
@@ -12053,8 +12055,11 @@ footer:not([style]) .go {
       set('dia.oblb', '');
       ajusta({ obl: o });
       atras();
-      S.oab = true;
-      desplB = '.obl';
+      if (!o.l.length) salirO();
+      else if (S.v !== 'objs') {
+        PILA = [{ v: 'home' }];
+        pon({ v: 'objs' });
+      }
     } else if (d.obo) {
       const t = document.getElementById('obl'),
         l = t.value.split('\n').filter(x => x.trim()),
@@ -12096,6 +12101,7 @@ footer:not([style]) .go {
       }
       obG(obs().filter(x => x.id !== S.ob));
       atras();
+      if (!obs().length) salirO();
     } else if (d.pd) {
       ajusta({ dich: { ...(P.dich || {}), [d.pd]: d.pr2 } });
     } else if (d.rt) {
@@ -12119,7 +12125,7 @@ footer:not([style]) .go {
         return;
     } else return;
     if (S.v === 'home' || S.v === 'reg') PILA = [];
-    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d)) PILA.push(de);
+    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d || 'olg' in d || 'obd' in d)) PILA.push(de);
     draw();
     if (ySig) {
       app.querySelector('main').scrollTop = ySig;

@@ -12,17 +12,17 @@ try:
     U='http://localhost:8198/';c=g.click;w=lambda n=300:g.wait_for_timeout(n);t=lambda:g.inner_text('main')
     P=lambda:json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']
     an=lambda n:ok('ancho '+n,g.evaluate("()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth}"))
-    g.goto(U);w(700);ok('sin Chequeo',not g.query_selector('[data-ex=pulso]'));ok('arriba',g.evaluate("()=>document.querySelector('.obl').getBoundingClientRect().top<document.querySelector('.tar').getBoundingClientRect().top"))
+    g.goto(U);w(700);ok('sin Chequeo',not g.query_selector('[data-ex=pulso]'));ok('arriba',g.evaluate("()=>document.querySelector('.obl').getBoundingClientRect().top<document.querySelector('.cat .tar').getBoundingClientRect().top"))
     c('main [data-v=olis]');an('opciones');w();g.screenshot(path='/tmp/op0.png');c('[data-obo="Ahorrar"]');c('[data-obo^="Hacer nuevos"]');c('[data-obo^="Viajar"]');c('[data-obo^="Viajar"]');v=g.input_value('#obl');ok('opciones a la lista',v.startswith('Objetivos 20') and v.count('* ')==2 and 'Viajar' not in v);ok('marcadas',g.locator('[data-obo][aria-pressed=true]').count()==2);ok('cuenta','2 en tu lista' in g.inner_text('footer'));g.locator('[data-obo=Ahorrar]').scroll_into_view_if_needed();g.screenshot(path='/tmp/op1.png')
     c('.top .ic');c('main [data-v=olis]');ok('siguen marcadas',g.locator('[data-obo][aria-pressed=true]').count()==2)
     for x in range(g.locator('[data-obo][aria-pressed=false]').count()): c('[data-obo][aria-pressed=false] >> nth=0')
     c('[data-olg]');w();ok('todas',g.locator('.obf').count()==20);g.screenshot(path='/tmp/op2.png');g.evaluate("localStorage.clear()");g.goto(U);w(500)
     c('main [data-v=olis]');g.fill('#obl',L);c('.top .ic');c('main [data-v=olis]');ok('guarda el borrador','Segundo' in g.input_value('#obl'))
-    c('[data-olg]');w();ok('título',g.inner_text('.obl b').startswith('Objetivos 2030'));ok('quince',g.locator('.obf').count()==15);ok('sin html',g.locator('.obf b b').count()==0);an('lista')
+    c('[data-olg]');w();ok('título',g.inner_text('main h2').startswith('Objetivos 2030'));ok('quince',g.locator('.obf').count()==15);ok('sin html',g.locator('.obf b b').count()==0);an('lista')
     c('.obf >> nth=2');ok('entra','Aún no hay ninguno' in t());c('[data-oba]');ok('vacío no añade',not P()['l'][2]['p'])
     g.fill('#obn','Abrir una cuenta de ahorro');c('[data-oba]');g.fill('#obn','* Uno\n* Dos con un nombre bastante largo para ver si ocupa dos líneas enteras');c('[data-oba]');ok('añade tres',g.locator('[data-obp]').count()==3);an('proyectos');w();g.screenshot(path='/tmp/ob2.png')
     g.fill('[data-obp] >> nth=0','Cuenta nueva');g.fill('#obt','Ahorrar 3k');c('.top .ic');w();ok('cambia',"Ahorrar 3k" in t() and '3 proyectos' in t());g.screenshot(path='/tmp/ob1.png')
-    g.goto(U);w(600);ok('empieza plegada',g.locator('.obf').count()==0);g.screenshot(path='/tmp/ob0.png');c('[data-obab]');c('.obf >> nth=2');ok('se queda guardado',g.input_value('[data-obp] >> nth=0')=='Cuenta nueva')
+    g.goto(U);w(600);ok('en Inicio, solo la tarjeta',g.locator('.obf').count()==0 and '15 objetivos' in g.inner_text('.obl') and g.locator('.obl i svg').count()==1);g.screenshot(path='/tmp/ob0.png');c('[data-v=objs]');w();g.screenshot(path='/tmp/ob3.png');c('.obf >> nth=2');ok('se queda guardado',g.input_value('[data-obp] >> nth=0')=='Cuenta nueva')
     c('[data-obx] >> nth=1');ok('pide confirmar',g.locator('[data-obp]').count()==3);c('[data-obx] >> nth=1');ok('borra',[x['t'][:3] for x in P()['l'][2]['p']]==['Cue','Dos'])
     g.fill('#obt','');c('.top .ic');ok('no pierde el nombre',P()['l'][2]['t']=='Ahorrar 3k')
     # la lista: renombrar y ordenar conserva los proyectos; quitar uno con proyectos avisa
@@ -30,8 +30,10 @@ try:
     c('main [data-v=olis]')
     v=g.input_value('#obl').split('\n');k=[i for i,y in enumerate(P()['l']) if y['p']][0]+1;g.fill('#obl','\n'.join([v[0]]+[v[k]]+[y for i,y in enumerate(v[1:],1) if i!=k]));c('[data-olg]');w();ok('ordenar conserva',len(P()['l'][0]['p'])==2)
     c('main [data-v=olis]');v=g.input_value('#obl').split('\n');g.fill('#obl','\n'.join([v[0]]+v[2:]));c('[data-olg]');ok('avisa antes','Se borrarán con él' in g.inner_text('footer') and len(P()['l'])==15);c('[data-olg]');w();ok('lo quita',len(P()['l'])==14)
-    c('.obf >> nth=0');c('[data-obd]');ok('objetivo: confirma',len(P()['l'])==14);c('[data-obd]');w();ok('objetivo borrado',len(P()['l'])==13 and g.locator('.obf').count()==13)
+    c('.obf >> nth=0');c('[data-obd]');ok('objetivo: confirma',len(P()['l'])==14);c('[data-obd]');w();ok('objetivo borrado',len(P()['l'])==13 and g.locator('.obf').count()==13);c('.top .ic');w();ok('atrás lleva a Inicio',g.locator('.cat').count()>0)
     # un aviso antiguo de Chequeo desaparece y los demás se quedan
     g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.av=[{m:'pulso',h:'16:00',d:[1],on:1},{m:'diario',h:'22:00',d:[1],on:1}];localStorage['dia.ajustes']=JSON.stringify(a)}");g.goto(U);w(500);ok('aviso fuera',[a['m'] for a in json.loads(g.evaluate("localStorage['dia.ajustes']"))['av']]==['diario']);ok('objetivos intactos',len(P()['l'])==13)
+    # sin objetivos, vuelve a Inicio
+    c('[data-v=objs]');c('main [data-v=olis]');g.fill('#obl','');c('[data-olg]');c('[data-olg]');w();ok('vacía vuelve a Inicio',g.locator('.cat').count()>0 and 'Elígelos' in g.inner_text('.obl'))
 finally:s.kill()
 print('fallos',F,'errores',E)
