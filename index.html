@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v311"><title>Kairós</title>
+<meta name="sysver" content="v312"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -722,6 +722,8 @@ input[type='range'] {
       .obk > button { position: absolute; top: 8px; right: 6px; min-width: 44px; display: grid; place-items: center; color: var(--mut); font-size: 15px; font-weight: 600; }
       .obm { border-style: dashed; background: none; color: inherit; }
       .obm b { font-size: 16px; }
+      .obs { margin: -6px 0 4px; padding: 0 4px; font-weight: 600; }
+      .ob .ejm { min-height: 48px; font-size: 16px; }
       .ob .fam + .lab { margin: -4px 0 10px; }
       .obf em { margin-right: 4px; }
 .punt {
@@ -10196,6 +10198,37 @@ footer:not([style]) .go {
       ic: '<path d="M12 4l8.500 4.500L12 13 3.500 8.500zM3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500"/>'
     }
   };
+  // Ideas para cada objetivo, según sus palabras. Son generales y solo se guardan si las toco
+  const SUG = [
+    [/ahorr|dinero|gast/i, ['Tener 5.000 € ahorrados el 31 de diciembre', 'Ahorrar todos los meses del año', 'Tener tres meses de gastos guardados'], ['Abrir una cuenta solo para ahorrar', 'Transferencia automática el día que cobro', 'Saber en qué se me va el dinero', 'Quitar los gastos que no uso']],
+    [/carnet|coche|conducir/i, ['Teórico aprobado', 'Práctico aprobado', 'Hacer diez test seguidos sin suspender'], ['Elegir autoescuela y apuntarme', 'Preparar el teórico con test', 'Hacer las clases prácticas']],
+    [/negocio|abrir|empresa/i, ['Plan de negocio terminado', 'Financiación aprobada', 'Contrato del local firmado', 'Primer día abierto al público'], ['Escribir el plan de negocio', 'Calcular los costes y los precios', 'Buscar financiación', 'Buscar local', 'Probar el producto con gente']],
+    [/idioma|italiano|ingl[eé]s|euskera/i, ['Mantener una conversación de media hora sin cambiar de idioma', 'Aprobar un examen de nivel', 'Ver una película sin subtítulos'], ['Clases o intercambio cada semana', 'Practicar cada día con quien tengo cerca', 'Leer y escuchar algo en ese idioma']],
+    [/l[ií]mite|conversaci/i, ['Decir que no sin arrepentirme después', 'Tener al mes una conversación que antes evitaba', 'Decir lo que me molesta el mismo día'], ['Hacer una lista de mis límites', 'Preparar las conversaciones que tengo pendientes', 'Practicar primero con cosas pequeñas']],
+    [/escuchar/i, ['Que los míos me digan que se sienten escuchados', 'Dejar terminar al otro antes de contestar', 'Recordar lo que me contaron la semana pasada'], ['Hablar sin el móvil delante', 'Repetir con mis palabras lo que he entendido', 'Preguntar antes de dar consejos']],
+    [/cuidar a|familia|pareja/i, ['Un rato a solas con mi pareja cada semana', 'Hablar con mi familia todas las semanas', 'Ver a los míos varias veces en el año'], ['Noche fija para los dos', 'Llamada semanal a casa', 'Organizar las visitas del año', 'Apuntar cumpleaños y fechas importantes']],
+    [/amigo|gente/i, ['Tener dos o tres amigos nuevos con los que quedo', 'Hacer un plan con gente cada dos semanas', 'Que alguien nuevo me escriba para quedar'], ['Apuntarme a una actividad en grupo', 'Proponer yo el primer plan', 'Retomar el contacto con alguien que me cayó bien']],
+    [/verg[üu]enza/i, ['Recibir una crítica sin defenderme ni hundirme', 'Preguntar cuando no entiendo algo', 'Hacer cada mes algo que me dé vergüenza'], ['Separar la crítica de lo que valgo', 'Pedir opinión a alguien de confianza', 'Exponerme poco a poco, de menos a más']],
+    [/miedo/i, ['Hacer cada semana una cosa que me dé miedo', 'Decir lo que pienso aunque no guste', 'Dejar de evitar algo que hoy evito'], ['Escribir mis miedos, de menor a mayor', 'Afrontar uno cada mes', 'Apuntar qué temía y qué pasó de verdad']],
+    [/calma|emocional|estr[eé]s/i, ['Parar antes de contestar en caliente', 'Un mes sin subir la voz en una discusión', 'Volver a la calma el mismo día'], ['Reconocer mis señales antes de estallar', 'Acordar una pausa para las discusiones', 'Hacer el Diario cada noche', 'Buscar un psicólogo si lo necesito']],
+    [/respeto|quererme/i, ['Hablarme como le hablaría a un amigo', 'Aceptar un cumplido sin quitarle importancia', 'No castigarme cuando fallo'], ['Cambiar las frases duras que me digo', 'Apuntar cada semana algo que hice bien', 'Reservar tiempo para lo que me gusta']],
+    [/agradec/i, ['Anotar algo bueno cada semana del año', 'Dar las gracias en persona a quien me ha ayudado', 'Tener una lista de todo lo que he conseguido'], ['Hacer Alba por las mañanas', 'Escribir la lista de lo que ya he logrado', 'Guardar fotos y recuerdos del año']],
+    [/dormir|entrenar|comer|deporte/i, ['Dormir siete horas la mayoría de las noches', 'Entrenar tres días por semana todo el año', 'Comer en casa casi todos los días'], ['Hora fija para acostarme', 'Rutina de entrenamiento', 'Preparar la comida de la semana', 'Ducha caliente antes de dormir']],
+    [/organiz|productiv|enfoc/i, ['Empezar cada semana con un plan', 'Terminar lo más importante del día', 'Pasar un mes sin olvidar nada importante'], ['Usar una sola herramienta para mi día', 'Revisión semanal los domingos', 'Ratos sin móvil para concentrarme']],
+    [/cumplir|empiezo/i, ['Terminar tres cosas que tengo a medias', 'No fallar dos días seguidos en lo que me propongo', 'Cumplir un compromiso durante tres meses'], ['Elegir qué termino y qué suelto', 'Tener un mínimo para los días sin ganas', 'No empezar nada nuevo sin acabar algo']],
+    [/leer|formarme|estudi|libro/i, ['Leer doce libros en el año', 'Terminar un curso', 'Leer o estudiar todas las semanas'], ['Elegir los libros del año', 'Un rato fijo de lectura', 'Buscar un curso que me sirva para lo que quiero hacer']],
+    [/m[oó]vil|pantalla/i, ['Bajar de dos horas al día', 'No mirar el móvil la primera media hora', 'Dormir con el móvil fuera de la habitación'], ['Quitar avisos y apps que me distraen', 'Poner límite de tiempo a las redes', 'Comprar un despertador']],
+    [/trabajo/i, ['Firmar un contrato mejor', 'Cobrar más que ahora', 'Tener un puesto con más responsabilidad'], ['Poner al día el currículum', 'Buscar ofertas y enviar candidaturas', 'Preparar entrevistas', 'Hablar con mi jefe de mis opciones']],
+    [/viaj/i, ['Hacer tres viajes en el año', 'Conocer un país nuevo', 'Hacer una escapada cada dos meses'], ['Lista de sitios a los que quiero ir', 'Apartar dinero para viajes', 'Reservar los días libres con tiempo']]
+  ];
+  const obI = (x, k) => {
+    const g = SUG.find(y => y[0].test(x.t)),
+      ya = (x[k] || []).map(y => y.t.trim()),
+      l = g ? g[k === 'r' ? 1 : 2].filter(y => !ya.includes(y)) : [];
+    if (!l.length) return '';
+    const ab = (S.sg || {})[k];
+    return `<button class="txt obs" data-obs="${k}" aria-expanded="${!!ab}">${ab ? 'Ocultar ideas' : 'Ver ideas'}</button>${ab ? l.map(y => `<button class="ejm" data-obi="${esc(y)}" data-k="${k}">${esc(y)}</button>`).join('') : ''}`;
+  };
   const obK = (x, k) => {
     const c = OBK[k],
       l = x[k] || [];
@@ -10204,7 +10237,7 @@ footer:not([style]) .go {
         y =>
           `<div class="tar obk"><i>${svg(c.ic, 22)}</i><textarea data-obp="${y.id}" data-k="${k}" data-mn="54" rows="1" aria-label="${may(c.n[0])}" placeholder="${c.h}">${esc(y.t)}</textarea><button data-obx="${y.id}" data-k="${k}" aria-label="Borrar ${c.n[0]}">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>`
       )
-      .join('')}<button class="tar obm${l.length % 2 ? '' : ' ancha'}" data-oba="${k}"><i>${svg('<path d="M12 5v14M5 12h14"/>', 22)}</i><b>${c.a}</b></button></div>`;
+      .join('')}<button class="tar obm${l.length % 2 ? '' : ' ancha'}" data-oba="${k}"><i>${svg('<path d="M12 5v14M5 12h14"/>', 22)}</i><b>${c.a}</b></button></div>${obI(x, k)}`;
   };
   const vistaObjs = () => {
     const l = obs();
@@ -12096,6 +12129,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       return;
     } else if (d.obv) {
       S.ob = d.obv;
+      // Las ideas salen abiertas solo donde aún no hay nada escrito
+      S.sg = Object.fromEntries(['r', 'p'].map(k => [k, !(obY()[k] || []).some(y => y.t.trim())]));
       // Las tarjetas que se quedaron en blanco no se guardan
       if (['r', 'p'].some(k => (obY()[k] || []).some(y => !y.t.trim()))) obC(x => ({ r: (x.r || []).filter(y => y.t.trim()), p: x.p.filter(y => y.t.trim()) }));
       S.v = 'ob';
@@ -12104,6 +12139,15 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       const v = (obY()[d.oba] || []).find(y => !y.t.trim());
       focoO = v ? v.id : oId();
       if (!v) obC(x => ({ [d.oba]: [...(x[d.oba] || []), { id: focoO, t: '' }] }));
+    } else if (d.obs) {
+      S.sg = { ...S.sg, [d.obs]: !(S.sg || {})[d.obs] };
+    } else if (d.obi) {
+      // Ocupa la tarjeta en blanco, si la hay
+      obC(x => {
+        const l = x[d.k] || [],
+          v = l.findIndex(y => !y.t.trim());
+        return { [d.k]: v < 0 ? [...l, { id: oId(), t: d.obi }] : l.map((y, i) => (i === v ? { ...y, t: d.obi } : y)) };
+      });
     } else if (d.obx) {
       if (!b.dataset.si && ((obY()[d.k] || []).find(y => y.id === d.obx) || { t: '' }).t.trim()) {
         b.dataset.si = 1;
