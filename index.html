@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v310"><title>Kairós</title>
+<meta name="sysver" content="v311"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -715,22 +715,15 @@ input[type='range'] {
   font-weight: 700;
   line-height: 1.25;
 }
-.obp {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.obp textarea {
-  flex: 1;
-  min-width: 0;
-}
-.obp button {
-  flex: none;
-  min-width: 44px;
-  color: var(--mut);
-  font-size: 15px;
-}
+      .obk { position: relative; padding-bottom: 8px; }
+      .obk:active { transform: none; }
+      .obk:focus-within { border-color: var(--ok); }
+      .ob .obk textarea { min-height: 54px; margin-top: 8px; padding: 0; border: 0; border-radius: 0; background: none; outline: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+      .obk > button { position: absolute; top: 8px; right: 6px; min-width: 44px; display: grid; place-items: center; color: var(--mut); font-size: 15px; font-weight: 600; }
+      .obm { border-style: dashed; background: none; color: inherit; }
+      .obm b { font-size: 16px; }
+      .ob .fam + .lab { margin: -4px 0 10px; }
+      .obf em { margin-right: 4px; }
 .punt {
   display: flex;
   gap: 5px;
@@ -10108,7 +10101,7 @@ footer:not([style]) .go {
               : ['listo', 'ducha', 'comer'];
     return l.find(x => !bas()[x]);
   };
-  // Mis objetivos del año, cada uno con sus proyectos. Solo viven en mis ajustes, nunca en el código
+  // Mis objetivos del año, cada uno con sus resultados clave y sus proyectos. Solo viven en mis ajustes, nunca en el código
   const oId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const oVin = /^\s*(?:[*•·–-]|\d+[.)])\s*/;
   const oLin = t =>
@@ -10144,8 +10137,8 @@ footer:not([style]) .go {
     }
     return {
       t: tit && tit === tit.toUpperCase() ? may(tit.toLowerCase()) : tit,
-      l: n.map(x => ({ id: x.de ? x.de.id : oId(), t: x.t, p: x.de ? x.de.p : [] })),
-      pierde: q.filter(x => x && x.p.length).length
+      l: n.map(x => ({ id: x.de ? x.de.id : oId(), t: x.t, r: x.de ? x.de.r || [] : [], p: x.de ? x.de.p : [] })),
+      pierde: q.filter(x => x && (x.p.length || (x.r || []).length)).length
     };
   };
   const obs = () => (P.obl || {}).l || [];
@@ -10184,12 +10177,45 @@ footer:not([style]) .go {
     const n = obs().length;
     return `<div class="panel obl"><button class="tar ancha" data-v="${n ? 'objs' : 'olis'}"><i>${svg(DIANA, 22)}</i><span><b>${n ? esc(P.obl.t || 'Mis objetivos') : 'Mis objetivos del año'}</b><small>${n ? `${n} ${n === 1 ? 'objetivo' : 'objetivos'}` : 'Elígelos y los tendrás aquí'}</small></span></button></div>`;
   };
+  // Dentro de cada objetivo: resultados clave (cómo sabré que lo he conseguido) y proyectos (qué haré)
+  const OBK = {
+    r: {
+      t: 'Resultados clave',
+      s: 'Cómo sabré que lo he conseguido',
+      n: ['resultado', 'resultados'],
+      a: 'Añadir resultado',
+      h: 'Qué habré logrado',
+      ic: '<path d="M6 21V4M6 5h11l-2.500 4L17 13H6"/>'
+    },
+    p: {
+      t: 'Proyectos',
+      s: 'Qué voy a hacer para lograrlo',
+      n: ['proyecto', 'proyectos'],
+      a: 'Añadir proyecto',
+      h: 'Qué voy a hacer',
+      ic: '<path d="M12 4l8.500 4.500L12 13 3.500 8.500zM3.500 12.500L12 17l8.500-4.500M3.500 16.500L12 21l8.500-4.500"/>'
+    }
+  };
+  const obK = (x, k) => {
+    const c = OBK[k],
+      l = x[k] || [];
+    return `<p class="fam">${c.t}</p><p class="lab">${c.s}</p><div class="panel">${l
+      .map(
+        y =>
+          `<div class="tar obk"><i>${svg(c.ic, 22)}</i><textarea data-obp="${y.id}" data-k="${k}" data-mn="54" rows="1" aria-label="${may(c.n[0])}" placeholder="${c.h}">${esc(y.t)}</textarea><button data-obx="${y.id}" data-k="${k}" aria-label="Borrar ${c.n[0]}">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>`
+      )
+      .join('')}<button class="tar obm${l.length % 2 ? '' : ' ancha'}" data-oba="${k}"><i>${svg('<path d="M12 5v14M5 12h14"/>', 22)}</i><b>${c.a}</b></button></div>`;
+  };
   const vistaObjs = () => {
     const l = obs();
     return `${oAt}<main><h2 style="margin:0 0 16px">${esc((P.obl || {}).t || 'Mis objetivos')}</h2><div class="panel">${l
       .map((x, i) => {
-        const n = x.p.filter(y => y.t.trim()).length;
-        return `<button class="tar obf${l.length % 2 && i === l.length - 1 ? ' ancha' : ''}" data-obv="${x.id}"><i>${oIc(x.t)}</i><span><b>${esc(x.t)}</b>${n ? `<em>${n} ${n === 1 ? 'proyecto' : 'proyectos'}</em>` : ''}</span></button>`;
+        const n = k => (x[k] || []).filter(y => y.t.trim()).length;
+        const cu = Object.keys(OBK)
+          .filter(k => n(k))
+          .map(k => `<em>${n(k)} ${OBK[k].n[n(k) === 1 ? 0 : 1]}</em>`)
+          .join('');
+        return `<button class="tar obf${l.length % 2 && i === l.length - 1 ? ' ancha' : ''}" data-obv="${x.id}"><i>${oIc(x.t)}</i><span><b>${esc(x.t)}</b>${cu}</span></button>`;
       })
       .join('')}</div><button class="alt" data-v="olis" style="min-height:52px">Editar la lista</button></main>`;
   };
@@ -10244,16 +10270,7 @@ footer:not([style]) .go {
     const x = obY();
     if (!x) return `${oAt}<main><p class="lead">Este objetivo ya no está.</p></main>`;
     return `${oAt}<main class="ob"><p class="lab">${esc(P.obl.t || 'Mis objetivos')}</p><textarea class="obt" id="obt" data-mn="44" rows="1" aria-label="Nombre del objetivo">${esc(x.t)}</textarea>
- <p class="fam">Proyectos para conseguirlo</p>${
-   x.p.length
-     ? x.p
-         .map(
-           y =>
-             `<div class="obp"><textarea data-obp="${y.id}" data-mn="54" rows="1" aria-label="Proyecto">${esc(y.t)}</textarea><button data-obx="${y.id}" aria-label="Borrar proyecto">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 18)}</button></div>`
-         )
-         .join('')
-     : '<p class="lab" style="margin-bottom:12px">Aún no hay ninguno. ¿Qué tendría que ponerse en marcha para que esto pase?</p>'
- }<textarea id="obn" data-mn="54" rows="1" aria-label="Nuevo proyecto" placeholder="Nuevo proyecto" style="margin-top:14px"></textarea><button class="alt" data-oba style="margin-top:10px;min-height:52px">Añadir proyecto</button><button class="txt" data-obd style="width:100%;margin-top:18px">Borrar este objetivo</button></main>`;
+${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margin-top:18px">Borrar este objetivo</button></main>`;
   };
   const portB = () =>
     `<div class="box bas portb"><button data-bab aria-expanded="${!!S.bab}" aria-controls="basi"><span><b>Mis básicos</b> <span class="cu">${nB(dia())} de 6</span><small>${nB(dia()) === 6 ? 'Los seis de hoy' : tocaB() ? `Ahora: ${min(BA[tocaB()][0])}` : 'Toca para marcarlos'}</small></span><span class="punt" aria-hidden="true">${Object.keys(
@@ -11626,7 +11643,8 @@ footer:not([style]) .go {
     f();
     tic = setInterval(f, 1000);
   }
-  let desplB = false;
+  let desplB = false,
+    focoO = '';
   let prev = 'home',
     AY = 'home',
     PILA = [],
@@ -12048,7 +12066,7 @@ footer:not([style]) .go {
         return;
       }
       if ((pierde || !o.l.length) && b.textContent !== '¿Seguro?') {
-        document.getElementById('oblm').textContent = o.l.length ? 'Has quitado un objetivo que tenía proyectos. Se borrarán con él.' : 'Se borrará toda la lista.';
+        document.getElementById('oblm').textContent = o.l.length ? 'Has quitado un objetivo que tenía resultados o proyectos. Se borrarán con él.' : 'Se borrará toda la lista.';
         b.textContent = '¿Seguro?';
         return;
       }
@@ -12078,22 +12096,21 @@ footer:not([style]) .go {
       return;
     } else if (d.obv) {
       S.ob = d.obv;
+      // Las tarjetas que se quedaron en blanco no se guardan
+      if (['r', 'p'].some(k => (obY()[k] || []).some(y => !y.t.trim()))) obC(x => ({ r: (x.r || []).filter(y => y.t.trim()), p: x.p.filter(y => y.t.trim()) }));
       S.v = 'ob';
     } else if ('oba' in d) {
-      const n = document.getElementById('obn'),
-        l = oLin(n.value);
-      if (!l.length) {
-        n.focus();
-        return;
-      }
-      obC(x => ({ p: [...x.p, ...l.map(t => ({ id: oId(), t }))] }));
+      // Si ya hay una en blanco, se escribe en esa
+      const v = (obY()[d.oba] || []).find(y => !y.t.trim());
+      focoO = v ? v.id : oId();
+      if (!v) obC(x => ({ [d.oba]: [...(x[d.oba] || []), { id: focoO, t: '' }] }));
     } else if (d.obx) {
-      if (!b.dataset.si && (obY().p.find(y => y.id === d.obx) || { t: '' }).t.trim()) {
+      if (!b.dataset.si && ((obY()[d.k] || []).find(y => y.id === d.obx) || { t: '' }).t.trim()) {
         b.dataset.si = 1;
         b.textContent = 'Borrar';
         return;
       }
-      obC(x => ({ p: x.p.filter(y => y.id !== d.obx) }));
+      obC(x => ({ [d.k]: x[d.k].filter(y => y.id !== d.obx) }));
     } else if ('obd' in d) {
       if (b.textContent !== '¿Seguro?') {
         b.textContent = '¿Seguro?';
@@ -12127,6 +12144,11 @@ footer:not([style]) .go {
     if (S.v === 'home' || S.v === 'reg') PILA = [];
     else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d || 'olg' in d || 'obd' in d)) PILA.push(de);
     draw();
+    if (focoO) {
+      const q = app.querySelector(`[data-obp="${focoO}"]`);
+      focoO = '';
+      if (q) q.focus();
+    }
     if (ySig) {
       app.querySelector('main').scrollTop = ySig;
       ySig = 0;
@@ -12192,7 +12214,21 @@ footer:not([style]) .go {
     if (t.id === 'obl') set('dia.oblb', t.value);
     // Un nombre vacío no se guarda: se queda el que había
     if (t.id === 'obt' && t.value.trim()) obC(() => ({ t: t.value.replace(/\s*\n\s*/g, ' ').trim() }));
-    if (t.dataset.obp) obC(x => ({ p: x.p.map(y => (y.id === t.dataset.obp ? { ...y, t: t.value.replace(/\s*\n\s*/g, ' ') } : y)) }));
+    if (t.dataset.obp) {
+      // Si pego varias líneas, cada una es una tarjeta
+      const k = t.dataset.k,
+        l = oLin(t.value),
+        va = l.length > 1;
+      obC(x => ({
+        [k]: x[k].flatMap(y =>
+          y.id !== t.dataset.obp ? [y] : va ? l.map((z, i) => ({ id: i ? oId() : y.id, t: z })) : [{ ...y, t: t.value.replace(/\s*\n\s*/g, ' ') }]
+        )
+      }));
+      if (va) {
+        draw();
+        return;
+      }
+    }
     if (t.id === 'cue' && CU) {
       CU.b = t.value;
       guardaCu();
