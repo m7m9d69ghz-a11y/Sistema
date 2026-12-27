@@ -1,5 +1,6 @@
 # Lo que cuento con mis palabras viaja al ejercicio, a todos
 import puerta
+import largo
 from playwright.sync_api import sync_playwright
 import os,json,subprocess,time
 F=os.environ.get('FOTOS');mal=0;ERR=[];Q=[];EJ={'v':'prac'}

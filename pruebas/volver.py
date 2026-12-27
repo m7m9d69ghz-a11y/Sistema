@@ -1,4 +1,5 @@
 import puerta
+import largo
 from playwright.sync_api import sync_playwright
 ERR=[]
 import subprocess,time,json
@@ -21,15 +22,15 @@ try:
     # todos > cada ejercicio > atras
     for m in ['diario','prac','pulso','eco','ami','esp','fre','alba','lim','tes','reto','arr']:
         T();c(f'main [data-ex={m}]')
-        ok(m+' previa',t(),'Cuánto dura');c('[data-como=nuevo]');A();ok(m+'>previa',t(),'Cuánto dura');A();ok(m+'>todos',t(),'Para crecer')
-    T();c('main [data-ex=proc]');A();ok('nudo en todos',t(),'Para crecer')
-    T();c('main [data-ex=calma]');c('[data-ex=lleg]');A();ok('llegada>calma',t(),'¿Qué te pasa');A();ok('calma>todos',t(),'Para crecer')
-    # buzon desde Nudo, con texto a medias
-    c('[data-ex=proc]');c('main [data-v=buz]');g.fill('#buz','a medias');A();ok('buzon>guia',t(),'¿Qué te pasa');c('main [data-v=buz]');ok('texto buzon',g.input_value('#buz'),'a medias');A();A()
+        ok(m+' previa',t(),'Cuánto dura');c('[data-como=nuevo]');A();ok(m+'>previa',t(),'Cuánto dura');A();ok(m+'>todos',t(),'Para avanzar')
+    T();c('main [data-ex=proc]');A();ok('nudo en todos',t(),'Para avanzar')
+    T();c('main [data-ex=calma]');c('[data-ex=lleg]');A();ok('llegada>calma',t(),'¿Qué te pasa');A();ok('calma>todos',t(),'Para avanzar')
+    # diagnóstico desde Historial
+    c('nav [data-v=reg]');c('main [data-v=dgn]');ok('diagnóstico',t(),'Mi diagnóstico');A();ok('diagnóstico>historial',t(),'Historial');c('nav [data-v=home]')
     # respuestas dentro de un ejercicio
     c('[data-ex=proc]');c('[data-ex=eco]');c('[data-como=nuevo]');c('[data-co^="Que me"]');g.fill('#ch','No me saludó');c('[data-ct]');c('[data-co="Mi pareja"]');c('[data-cv="Que se va a ir"]');c('[data-cv="Que no le importo"]');c('[data-cm]');A();ok('marcada',' '.join(g.locator('[data-cv][aria-pressed=true]').all_inner_texts()),'Que no le importo');ok('marcada',g.inner_text('[data-cv][aria-pressed=true]'),'Que se va a ir');A();A();ok('texto',g.input_value('#ch'),'No me saludó');A();A();A();ok('al principio>guia',t(),'¿Qué te pasa');A()
     # escribir, salir y retomar
-    T();c('[data-ex=eco]');c('[data-como=nuevo]');c('[data-co^="Que me"]');g.fill('#ch','uno');c('[data-ct]');c('[data-co="Mi pareja"]');g.fill('#cvx','mi miedo raro');c('[data-cm]');A();ok('otra',g.input_value('#cvx'),'Mi miedo raro');c('[data-close]');ok('salir>inicio',t(),'Kairós');T();c('[data-ex=eco]');ok('elige',g.inner_text('footer'),'a medias');A();ok('elige>todos',t(),'Para crecer')
+    T();c('[data-ex=eco]');c('[data-como=nuevo]');c('[data-co^="Que me"]');g.fill('#ch','uno');c('[data-ct]');c('[data-co="Mi pareja"]');g.fill('#cvx','mi miedo raro');c('[data-cm]');A();ok('otra',g.input_value('#cvx'),'Mi miedo raro');c('[data-close]');ok('salir>inicio',t(),'Kairós');T();c('[data-ex=eco]');ok('elige',g.inner_text('footer'),'a medias');A();ok('elige>todos',t(),'Para avanzar')
     # diario
     c('[data-ex=diario]');c('[data-como=nuevo]');c('[data-rt=medio]');A();A();A();ok('diario>inicio',t(),'Kairós')
     c('[data-ex=diario]');
@@ -41,8 +42,6 @@ try:
     g.evaluate("document.querySelectorAll('.row')[3].click()");c('[data-corr]');c('[data-next]');A();A();ok('corregir>dia',t(),'Diario de las');A();ok('>historial',t(),'Historial')
     c('[data-v=inf]');A();ok('informe',t(),'Historial');c('[data-pr] >> nth=0');A();ok('practicarlo>historial',t(),'Historial')
     c('[data-v=aj]');c('[data-v=av]');A();ok('avisos>ajustes',t(),'Ajustes');A();ok('ajustes>historial',t(),'Historial');c('nav [data-v=home]');c('[data-v=aj]');A();ok('ajustes>inicio',t(),'Kairós')
-    # ayuda desde el buzon tras dejar otro ejercicio
-    c('[data-v=buz]');g.fill('#buz','a veces quiero morir');c('[data-bza]');c('[data-vuelvo]');ok('ayuda>buzon',t(),'Buzón');A()
     # deslizar
     c('[data-ex=proc]');c('[data-ex=ami]');g.evaluate("""()=>{const m=document.querySelector('main'),f=(n,x)=>{const t=new Touch({identifier:1,target:m,clientX:x,clientY:300});m.dispatchEvent(new TouchEvent(n,{bubbles:true,touches:n==='touchend'?[]:[t],changedTouches:[t]}))};f('touchstart',5);f('touchend',160)}""");ok('deslizar',t(),'¿Qué te pasa')
     print('fallos',mal,'errores',e)

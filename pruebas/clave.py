@@ -1,4 +1,5 @@
 # Clave de Claude en el móvil (respuestas simuladas) y diagnóstico para copiar
+import largo
 from playwright.sync_api import sync_playwright
 import subprocess,time,json
 seed=open('pruebas/azar.py').read().split('SEED="""')[1].split('"""')[0]
@@ -46,16 +47,16 @@ try:
     ok('clave fuera de los datos',K not in g.evaluate("Object.entries(localStorage).filter(x=>x[0]!=='sys.ck').map(x=>x[1]).join()"));ok('clave fuera de la nube',bool(SB) and not any('sk-ant' in x[1] or 'sk-ant' in x[0] for x in SB))
     # diagnóstico
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']),n=Date.now();c.l.push({t:n-1e6,modo:'fre',v:2,fQue:'Mandar un mensaje en caliente',fN1:'8',fN2:'3',fOla:'Sí',fin:'Mejor'},{t:n-9e5,modo:'sos',v:2,paso:'ALGODELICADO',siento:['Agobio']},{t:n-8e5,modo:'proc',v:2,paso:'quiero morir de verdad',fin:'Igual'},{t:n-7e5,modo:'reto',v:2,rTema:'Que me rechacen',rGr:'Media',sN1:'7',sN3:'4',fin:'Mejor'});localStorage['dia.calmas']=JSON.stringify(c)}""")
-    g.goto(U);g.evaluate("0");(g.wait_for_timeout(5) if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');g.fill('#buz','me cuesta salir de casa');c('[data-bza]');c('[data-dgv]');s('diag','[data-dgc]');ok('avisa de lo que no incluye','no se incluyen' in t())
+    g.goto(U);g.evaluate("0");c('nav [data-v=reg]');c('main [data-v=dgn]');c('[data-dgv]');s('diag','[data-dgc]');ok('avisa de lo que no incluye','no se incluyen' in t())
     c('[data-dgc]');w();x=g.evaluate("navigator.clipboard.readText()");open('/tmp/diag.txt','w').write(x);ok('copiado','Copiado' in t())
-    for q in ['QUÉ ME DISPARA','IMPULSOS','Mandar un mensaje en caliente','MIEDOS','Que me rechacen','QUÉ EJERCICIO ME AYUDA','CÓMO USO LA APP','Eco: empezado 1, terminado 0. Salgo en: «¿','me cuesta salir de casa','DETALLE']: ok(q,q in x)
+    for q in ['QUÉ ME DISPARA','IMPULSOS','Mandar un mensaje en caliente','MIEDOS','Que me rechacen','QUÉ EJERCICIO ME AYUDA','CÓMO USO LA APP','Eco: empezado 1, terminado 0. Salgo en: «¿','DETALLE']: ok(q,q in x)
     for q in ['ALGODELICADO','quiero morir','undefined','NaN','[object','sk-ant']: ok('sin '+q,q not in x)
-    ok('nota marcada como pasada','Ya pasado' in t());c('[data-dgs]');c('[data-dgc]');w();y=g.evaluate("navigator.clipboard.readText()");ok('sin detalle','DETALLE' not in y and len(y)<len(x))
-    g.goto(U);c('nav [data-v=reg]');s('hist');c('main [data-v=buz]');ok('desde Historial','Mi diagnóstico' in t())
+    c('[data-dgs]');c('[data-dgc]');w();y=g.evaluate("navigator.clipboard.readText()");ok('sin detalle','DETALLE' not in y and len(y)<len(x))
+    g.goto(U);c('nav [data-v=reg]');s('hist');c('main [data-v=dgn]');ok('desde Historial','Mi diagnóstico' in t())
     # aviso cada dos semanas
     g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.usoP=Date.now()-15*864e5;a.usoN=0;localStorage['dia.ajustes']=JSON.stringify(a);const u=JSON.parse(localStorage['dia.uso']);u.m.eco.ini=9;localStorage['dia.uso']=JSON.stringify(u)}")
     g.goto(U);s('inicio');ok('propone mejorar','¿Mejoramos la app?' in t());c('[data-usox]');ok('ahora no','¿Mejoramos la app?' not in t())
-    g.evaluate("localStorage.clear()");g.goto(U);(g.wait_for_timeout(5) if not g.query_selector('[data-v=buz]') else 0);c('[data-v=buz]');c('[data-dgv]');ok('vacío sin fallos','undefined' not in t() and 'NaN' not in t())
+    g.evaluate("localStorage.clear()");g.goto(U);s('vacio');ok('sin Mi objetivo ni Buzón','Buzón' not in t() and not g.query_selector('main [data-v=obj],main [data-v=buz]'));ok('vacío sin fallos','undefined' not in t() and 'NaN' not in t())
     print('errores',ERR);mal+=len(ERR)
 finally: srv.kill()
 print('fallos',mal)

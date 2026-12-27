@@ -1,4 +1,5 @@
 # Lo de la 287: Arranque, conversaciones pendientes, semana, Claude (simulado) y Todos desplegable
+import largo
 from playwright.sync_api import sync_playwright
 import subprocess,time,json
 seed=open('pruebas/azar.py').read().split('SEED="""')[1].split('"""')[0]
@@ -30,10 +31,10 @@ try:
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']);const n=Date.now();c.l.push({t:n-864e5,modo:'proc',v:2,paso:'x',siento:['Agobio'],hacer:'Decirlo',cuando:'Esta noche',frase:'Necesito que me avises antes',fin:'Mejor'});const w=new Date(n-18e6);w.setHours(12,0,0,0);w.setDate(w.getDate()-w.getDay());c.l.push({t:+w,modo:'proc',v:2,paso:'SECRETO',siento:['Agobio'],seguro:'Sí, o no estoy seguro',extremo:'Quiero dejar de sentir'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.reload();c=g.click;t=lambda:g.inner_text('main');n=0
     def s(x): g.wait_for_timeout(350);g.screenshot(path=f'pruebas/N{x}.png')
-    s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==16)
-    ok('pendiente en inicio','Necesito que me avises antes' in t())
+    s('inicio');g.wait_for_timeout(5);s('todos');ok('todas a la vista',g.locator('.cat .tar').count()==19)
+    ok('nada pendiente en inicio','Necesito que me avises antes' not in t())
     g.wait_for_timeout(5);c('[data-ex=arr]');c('[data-como=nuevo]');c('[data-co^="Varias"]');g.fill('#ch','recoger la casa, contestar a Ana\nplan del negocio');c('[data-ct]');s('una');ok('tres cosas',g.locator('[data-co]').count()>=4);c('[data-co="Plan del negocio"]');ok('sigue a freno','frena' in t());g.click('[data-close]')
-    ok('sigue abierta',g.locator('.cat .tar').count()==16)
+    ok('sigue abierta',g.locator('.cat .tar').count()==19)
     g.goto(g.url);c('nav [data-v=reg]');ok('sin Mi semana',not g.query_selector('[data-v=sem]') and 'semana está lista' not in t())
     # diario pregunta pendiente
     c('nav [data-v=home]');c('[data-ex=diario]');c('[data-como=nuevo]');c('[data-rt=corto]');vio=False

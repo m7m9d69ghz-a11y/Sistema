@@ -1,5 +1,6 @@
 # Claude por dentro (respuestas simuladas): opciones, conversación, contraria, cierre, chequeo, memoria, saludo y fallos
 import puerta
+import largo
 from playwright.sync_api import sync_playwright
 import os,json,subprocess,time
 F=os.environ.get('FOTOS');mal=0;ERR=[];Q=[];M={'v':200,'ayuda':0,'lento':0}
@@ -72,7 +73,7 @@ try:
         elif g.query_selector('main [data-cv]'): c('main [data-cv] >> nth=0');c('[data-cm]')
         elif g.query_selector('main [data-co]'): c('main [data-co] >> nth=0')
         else: c('footer .go')
-    f('opi');ok('pregunta','Sobre Amigo' in t());c('main [data-opr=Poco]');ok('vuelve a Inicio',bool(g.query_selector('.hola')) and aj()['opi'][0]['r']=='Poco' and aj()['opiN']==0);c('[data-v=buz]');c('[data-dgv]');ok('va al diagnóstico','Amigo: Poco (1)' in t())
+    f('opi');ok('pregunta','Sobre Amigo' in t());c('main [data-opr=Poco]');ok('vuelve a Inicio',bool(g.query_selector('.hola')) and aj()['opi'][0]['r']=='Poco' and aj()['opiN']==0);c('nav [data-v=reg]');c('main [data-v=dgn]');c('[data-dgv]');ok('va al diagnóstico','Amigo: Poco (1)' in t())
     # fallos: todo sigue
     M['v']=529;ini(P3);w();ok('sin saludo si falla','Pensando' not in t());ab('ami');tx('Soy un desastre');w(1500);ok('sigue sin Claude','Preparando' not in t() and '¿cuánto te la crees' in t());co('Bastante');w(1500);tx('He fallado');w(1200);ok('no se queda preparando','Preparando' not in t());tx('Ya está');c('footer .go');co('Un poco');co('Dormir');w();ok('la caja desaparece',not g.query_selector('#iaf') and '¿Cómo estás ahora?' in t());M['v']=200
     # riesgo

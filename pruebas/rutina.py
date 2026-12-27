@@ -1,0 +1,66 @@
+# La rutina: qué toca según la hora, lo hecho, el aviso único y el plan que pregunta el Diario
+from playwright.sync_api import sync_playwright
+import subprocess,time,atexit,json
+mal=0;ERR=[]
+def ok(n,c):
+    global mal
+    if not c: mal+=1;print('FALLO',n)
+srv=subprocess.Popen(['python3','-m','http.server','8141','-d','.'],stdout=-3,stderr=-3);atexit.register(srv.kill);time.sleep(1)
+with sync_playwright() as p:
+    for h,m in [(9,'alba'),(14,'ref'),(19,'lleg'),(23,'diario'),(2,'diario')]:
+        g=p.chromium.launch().new_context(viewport={'width':390,'height':800},timezone_id='Europe/Rome',locale='es-ES').new_page();g.set_default_timeout(3000);g.on('pageerror',lambda e:ERR.append(str(e)))
+        g.clock.install(time=f'2027-01-05T{h:02}:00:00+01:00');g.goto('http://localhost:8141/index.html');c=g.click;t=lambda:g.inner_text('main')
+        ok(f'{h}: toca {m}',g.eval_on_selector_all('.rato.es','l=>l.map(x=>x.closest("[data-ex]").dataset.ex)')==[m])
+        if h!=14: continue
+        c('main [data-ex=ref]');n=0
+        while g.query_selector('[data-rg]'): c('[data-rg] >> nth=0');c('[data-rk]');n+=1
+        ok('cuatro situaciones',n==4);c('main [data-rp] >> nth=0');c('[data-rz="1"]');fr=g.inner_text('main h2');ok('sale con un plan',fr.startswith('Si '));ok('sin versión larga',not g.query_selector('[data-rl]'));c('[data-rx]');ok('hecho',g.inner_text('.rato.ya')=='Hecho')
+        c('main [data-ex=diario]');ok('el Diario pregunta por el plan',fr in t());c('[data-rp="Me acordé tarde"]');ok('sin reproche','ya es acordarte' in t());c('[data-ra]');c('[data-ra]')
+        c('.rutav');c('[data-avr]');a=json.loads(g.evaluate("localStorage['dia.ajustes']"))['av'];ok('un solo aviso',[x['m'] for x in a if x['on']]==['ref'] and len(a)==4);g.screenshot(path='/tmp/r1.png')
+    # la semana: siete sesiones, y entre todas pasan los 18 ejercicios
+    g=p.chromium.launch().new_context(viewport={'width':390,'height':800},timezone_id='Europe/Rome',locale='es-ES').new_page();g.set_default_timeout(3000);g.on('pageerror',lambda e:ERR.append(str(e)))
+    g.add_init_script("(()=>{const r=Date.now.bind(Date);let b=r(),a=b;window.VEL=1;Date.now=()=>{const n=r();a+=(n-b)*window.VEL;b=n;return Math.floor(a)}})()")
+    U='http://localhost:8141/index.html';c=g.click;t=lambda:g.inner_text('main');vistos=set();tot=0
+    def uno():
+        for _ in range(60):
+            if g.query_selector('.hecho'): return
+            ok('sin undefined','undefined' not in g.inner_text('#app') and 'NaN' not in t())
+            if g.query_selector('[data-rt3]:not(.vu)'): g.click('[data-rt3]:not(.vu)')
+            elif g.query_selector('[data-rv3]'): g.click('[data-rv3]')
+            elif g.query_selector('[data-rg]:not([disabled])'): c('[data-rg] >> nth=0')
+            elif g.query_selector('[data-rs]'): c('[data-rs="0"]')
+            elif g.query_selector('[data-rk]'): c('[data-rk]')
+            elif g.query_selector('[data-rq]'): c('[data-rq]')
+            elif g.query_selector('[data-ro],[data-rn]'): g.evaluate('window.VEL=60');g.wait_for_selector('[data-ro],[data-rn]',state='detached');g.evaluate('window.VEL=1')
+            elif g.query_selector('[data-rf]'): c('[data-rf]')
+            elif g.query_selector('[data-rc]'):
+                for r in range(g.locator('.rapc').count()): g.locator('.rapc').nth(r).locator('button').first.click()
+                c('[data-rc]')
+            elif g.query_selector('[data-rz]'): c('[data-rz="1"]')
+            elif g.query_selector('[data-rp]'): c('[data-rp] >> nth=0')
+        ok('sin salida',False)
+    for d in [1,2,3,4,5,6,0]:
+        g.goto(U);g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']||'{}');if(a.ex){a.ex.forEach(x=>x.t-=864e5);localStorage['dia.ajustes']=JSON.stringify(a)}}");g.goto(U)
+        c(f'[data-ses="{d}"]')
+        for k in range(4):
+            uno();vistos.add(g.inner_text('.nom'));tot+=1
+            if k<3: ok(f'{d}: {k+1} de 4',f'{k+1} de 4' in t());c('[data-rs2]')
+        ok(f'{d}: completa','completa' in t());
+        if d==1: g.wait_for_timeout(500);g.screenshot(path='/tmp/s1.png')
+        c('[data-rx]');ok(f'{d}: marcado',g.locator('.semd .ya').count()>=1)
+        if d==3: g.wait_for_timeout(300);g.screenshot(path='/tmp/s2.png')
+    ok('los 18 en una semana',len(vistos)==18 and tot==28);print(len(vistos),'ejercicios distintos,',g.locator('.semd .ya').count(),'días hechos')
+    # con objetivos, cada sesión empieza por uno distinto y guarda el proyecto elegido
+    g.evaluate('localStorage.clear()');g.goto(U);c('main [data-v=olis]')
+    for x in range(20): c('[data-obo][aria-pressed=false] >> nth=0')
+    c('[data-olg]');vm=set()
+    for z in range(3):
+        g.goto(U);g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']||'{}');if(a.ex){a.ex.forEach(x=>x.t-=864e5);localStorage['dia.ajustes']=JSON.stringify(a)}}");g.goto(U)
+        c(f'[data-ses="{z+1}"]');ok('empieza por Norte',g.inner_text('.nom')=='Norte')
+        if z==0: g.wait_for_timeout(400);g.screenshot(path='/tmp/s3.png')
+        uno();vm.add(g.inner_text('main h2'));ok('1 de 5','1 de 5' in t())
+        if z==0: g.wait_for_timeout(500);g.screenshot(path='/tmp/s4.png')
+    ok('nueve objetivos vistos en tres días',len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['norte'])==9);ok('proyectos guardados',sum(len(x['p']) for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']['l'])==3)
+    # a medias: se retoma donde estaba
+    g.evaluate('localStorage.clear()');g.goto(U);c('[data-ses="4"]');uno();c('[data-rx]');c('[data-ses="4"]');ok('retoma en el segundo',g.inner_text('.nom')=='Nudo')
+print('fallos',mal,'errores',ERR)

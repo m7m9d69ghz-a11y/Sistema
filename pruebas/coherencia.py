@@ -1,6 +1,7 @@
 # python3 pruebas/coherencia.py 60 [ia]
 # Recorre todos los ejercicios eligiendo siempre lo menos visto y vigila que todo tenga sentido
 import puerta
+import largo
 from playwright.sync_api import sync_playwright
 import subprocess,time,json,sys,re,os,shutil
 D='/tmp/coh';shutil.rmtree(D,ignore_errors=True);os.mkdir(D)

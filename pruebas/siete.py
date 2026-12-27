@@ -1,4 +1,5 @@
 # Seguimiento, niveles, conversación difícil, ciclo, objetivo del mes (v300)
+import largo
 from playwright.sync_api import sync_playwright
 import os,json
 F=os.environ.get('FOTOS');mal=0;ERR=[]
@@ -38,7 +39,7 @@ with sync_playwright() as p:
     # limite, nivel 1
     ini();ab('lim');ok('sin nada pendiente empieza normal','¿Qué necesitas?' in t());co('Decir que no');co('Mi pareja');c('main [data-co] >> nth=0')
     for _ in range(2): c('.ejm >> nth=0');c('[data-ct]')
-    c('[data-ct]');co('Que se enfade');f('xuno');ok('te contestan','¿En serio? Siempre igual contigo.' in t() and 'Nivel 1' in t());co('Mira quién habla');f('xve');ok('explica el ataque','se ha perdido por el camino' in t());co('Probar');co('Entiendo que te moleste');c('footer .go');ok('nivel 1, una ronda','¿Cuándo se lo dices?' in t());co('Mañana');co('Mejor');fin();x=ult();ok('guardado',x['modo']=='lim' and 'Mira quién habla' in x['xH'] and 'zS' not in x and 'xTy' not in x and not x.get('xOk'));ok('en Inicio','Quería decir esto' in t())
+    c('[data-ct]');co('Que se enfade');f('xuno');ok('te contestan','¿En serio? Siempre igual contigo.' in t() and 'Nivel 1' in t());co('Mira quién habla');f('xve');ok('explica el ataque','se ha perdido por el camino' in t());co('Probar');co('Entiendo que te moleste');c('footer .go');ok('nivel 1, una ronda','¿Cuándo se lo dices?' in t());co('Mañana');co('Mejor');fin();x=ult();ok('guardado',x['modo']=='lim' and 'Mira quién habla' in x['xH'] and 'zS' not in x and 'xTy' not in x and not x.get('xOk'));ok('nada en Inicio','Quería decir esto' not in t())
     # seguimiento
     L=dict(modo='lim',tema='Mi pareja',frase='Esta semana no puedo ayudarte',hacer='Poner un límite',fin='Mejor')
     ini([dict(L,h=30)]);ab('lim');f('zini');ok('pregunta que paso','¿Qué pasó?' in t() and 'Esta semana no puedo' in t());co('Todavía no');co('Me dio miedo');ok('ajusta','practicamos también su respuesta' in t() and '¿Qué necesitas?' in t());ok('apuntado',dich()==['Todavía no']);co('Decir que no');co('Mi pareja');ok('el aviso se va','practicamos también' not in t())
@@ -90,7 +91,7 @@ with sync_playwright() as p:
     R1=dict(modo='arr',tarea='Llamar al banco',fin='Igual')
     ini([dict(R1,h=60),dict(R1,h=30)],{'dn':['No la he tocado',None]});ab('arr');co('No la he');f('decide');ok('a la segunda, decide','Decide de verdad' in t());co('Soltarla');co('Mejor');fin();ini([dict(R1,h=30,est2='Soltada')]);ab('arr');ok('soltada no vuelve','¿Qué tienes pendiente?' in t())
     # objetivo
-    ini([dict(modo='lim',h=3,frase='x')]);ok('objetivo escondido','Mi objetivo' in t() and 'Elige un objetivo' not in t());f('ini1');c('[data-v=obj]');f('obj1');c('[data-obj=antes]');f('obj2');c('[data-obn="2"]');ok('semana','Semana 1: a medias' in t());c('[data-atras]');f('ini2');ok('no sale en Inicio','Decir lo que siento antes' not in t());c('[data-v=obj]');ok('se ve dentro','Decir lo que siento antes' in t())
+    ini([dict(modo='lim',h=3,frase='x')]);ok('sin Mi objetivo ni Buzón','Mi objetivo' not in t() and 'Buzón' not in t());f('ini1')
     # foco
     ini();ab('foco');f('fc1');co('Con los sonidos');ok('un minuto','0:5' in t() or '1:00' in t());f('fc2');co('Ya está');co('Muchas');ok('volver cuenta','repetición bien hecha' in t());cv('Cosas pendientes');ok('manda a Plan','En Orden aprendes' in t());co('Al empezar');co('Mejor');fin();ok('foco guardado',ult()['fcV']=='Al empezar una tarea' and 'fcR' not in ult())
     ini([dict(modo='foco',fcV='Al comer',h=30+i) for i in range(5)]);ab('foco');ok('seguimiento','¿Te acordaste?' in t());co('Sí, y fue');cv('Lo dije corto');ok('sube a tres','3 minutos' in t());co('Caminando');co('Me ha');ok('si agobia, cambia','ojos abiertos' in t())
@@ -99,16 +100,13 @@ with sync_playwright() as p:
     ab('plan');ok('pregunta si lo usé','¿Lo has usado?' in t());f('or4');co('Sí');ok('pasa a la segunda','2 de 7' in t());c('[data-ca]');co('Se me ha');ok('engancha','un enganche' in t());c('[data-close]')
     g.goto(U);g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.org={d:'Motion, Notion',i:6,p:1,f:Date.now()-9e8};localStorage['dia.ajustes']=JSON.stringify(a);delete localStorage['nada']}");g.goto(U);ab('plan');co('Sí');ok('al acabar, reforzar','¿Cuál quieres reforzar?' in t());c('main [data-co] >> nth=3');ok('refuerza','doble de duración' in t())
     # pedir y escuchar
-    ini();ab('lim');co('Pedir');co('Mi pareja');tx('avisarme si llegas tarde');tx('llegas tarde y no lo sé');co('preocupado');ok('frase','Cuando llegas tarde y no lo sé, me siento preocupado. ¿Podrías avisarme si llegas tarde?' in g.input_value('#ch'));f('pide');c('[data-ct]');co('Pedir algo');co('Hoy');co('Mejor');fin();ok('queda pendiente','Quería decir esto' in t())
+    ini();ab('lim');co('Pedir');co('Mi pareja');tx('avisarme si llegas tarde');tx('llegas tarde y no lo sé');co('preocupado');ok('frase','Cuando llegas tarde y no lo sé, me siento preocupado. ¿Podrías avisarme si llegas tarde?' in g.input_value('#ch'));f('pide');c('[data-ct]');co('Pedir algo');co('Hoy');co('Mejor');fin();ok('nada en Inicio','Quería decir esto' not in t())
     ini();ab('lim');co('Escuchar');f('oye');co('Pues busca');ok('explica','llega pronto' in t());co('Probar');co('Uf, vienes');c('footer .go');co('Te has sentido');c('footer .go');c('main [data-co] >> nth=0');n=0
     while 'Con quién lo vas a usar' not in t() and n<4:
         n+=1;c('main [data-co^=Seguir]') if g.query_selector('main [data-co^=Seguir]') else c('footer .go')
     co('Con mi pareja');co('Mejor');fin();ok('escuchar guardado','Pues busca' in ult()['oH'] and 'oN' not in ult())
-    # todos los objetivos
-    ini();c('[data-v=obj]');f('ob0');c('[data-obj=todos]');f('ob1');ok('rota','Las próximas semanas' in t());ok('esta semana','Todos mis objetivos. Esta semana' in t())
-    a=g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']);a.obj.f-=8*864e5;localStorage['dia.ajustes']=JSON.stringify(a);return 1}");g.goto(U);c('[data-v=obj]');ok('a la semana cambia','Parar antes de actuar' in t() and 'undefined' not in t())
     # inicio
-    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==16 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
+    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==19 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
     # alba por niveles
     A0=dict(modo='alba',wAng='Mi casa',wGra='x',comp='Cenar sin móvil',wCu='Cenando',wFr='Una cosa cada vez',fin='Mejor')
     def al():
@@ -121,5 +119,5 @@ with sync_playwright() as p:
     ini([dict(modo='alba',wAsi='Vacío, no siento nada',comp='x',wCu='y',h=30+24*i) for i in range(2)]);ab('alba');cv('Vacío, no siento nada');ok('si se repite, ayuda','a un médico o a un psicólogo' in t())
     ini();ab('alba');cv('Sin ganas');ok('elige','¿Qué te vendría mejor hoy?' in t());co('Entender');ok('lleva a Nudo','¿Con qué tiene que ver' in t())
     # diagnostico
-    ini([dict(L,h=30,cicYo=''),dict(E1,h=60)],{'dn':['Sí, y fue bien','No, no era para tanto'],'obj':{'id':'antes','f':0}});c('[data-v=buz]');c('[data-dgv]');x=t();ok('diagnóstico nuevo',all(y in x for y in ['MI OBJETIVO DEL MES','EN LA VIDA REAL','Límite, nivel 1 de 3','de 1 comprobados, fue así en 0']) and 'undefined' not in x and 'NaN' not in x)
+    ini([dict(L,h=30,cicYo=''),dict(E1,h=60)],{'dn':['Sí, y fue bien','No, no era para tanto'],'obj':{'id':'antes','f':0}});c('nav [data-v=reg]');c('main [data-v=dgn]');c('[data-dgv]');x=t();ok('diagnóstico nuevo',all(y in x for y in ['EN LA VIDA REAL','Límite, nivel 1 de 3','de 1 comprobados, fue así en 0']) and 'MI OBJETIVO DEL MES' not in x and 'undefined' not in x and 'NaN' not in x)
     print('errores',ERR);print('fallos',mal+len(ERR))

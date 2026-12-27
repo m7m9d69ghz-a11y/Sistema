@@ -1,4 +1,5 @@
 # El Diario aprovecha los ejercicios del día
+import largo
 from playwright.sync_api import sync_playwright
 import subprocess,time,os
 srv=subprocess.Popen(['python3','-m','http.server','8133','-d','.'],stdout=-3,stderr=-3);time.sleep(1)
