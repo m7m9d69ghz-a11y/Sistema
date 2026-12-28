@@ -22,10 +22,15 @@ with sync_playwright() as p:
             if pasos>70: ok(m+' sin salida',False);return
             for b in ['undefined','NaN','[object','null']: ok(f'{m}: {b}',b not in g.inner_text('#app'))
             ok(m+' ancho',g.evaluate("()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth}"))
-            if g.query_selector('[data-rt3]:not(.vu)'): g.click('[data-rt3]:not(.vu)')
+            if g.query_selector('[data-rj]'): foto('ayuda');g.click('[data-rj]')
+            elif g.query_selector('[data-rt3]:not(.vu)'): g.click('[data-rt3]:not(.vu)')
             elif g.query_selector('[data-rv3]'): foto('tres');g.click('[data-rv3]')
             elif g.query_selector('[data-rs]'): foto('sort');g.click(f'[data-rs="{random.randint(0,1)}"]');foto('sort2')
             elif g.query_selector('[data-rg]:not([disabled])'): foto('cual');q=g.locator('[data-rg]');q.nth(random.randrange(3)).click();foto('cual2')
+            elif g.query_selector('[data-rmk]'):
+                if vuelta==2: g.click('[data-rmt]')
+                else: q=g.locator('[data-rm]');q.nth(random.randrange(q.count())).click()
+                foto('varias');foto('var_'+m);g.click('[data-rmk]')
             elif g.query_selector('[data-rk]'): g.click('[data-rk]')
             elif g.query_selector('[data-rh]'):
                 foto('hold');b=g.query_selector('[data-rh]').bounding_box();g.mouse.move(b['x']+99,b['y']+99);g.evaluate("window.VEL=8");n0=x
@@ -34,6 +39,7 @@ with sync_playwright() as p:
                     g.mouse.down();g.wait_for_timeout(950);g.mouse.up();g.wait_for_timeout(650)
                 g.evaluate("window.VEL=1");ok(m+' respiración acaba',not g.query_selector('[data-rh]') or g.inner_text('main')!=n0)
             elif g.query_selector('[data-ro]'):
+                g.click('[data-rj2]');ok('ayuda a un toque','Cómo se juega' in t());g.wait_for_timeout(300);g.click('[data-rj]')
                 g.click('[data-ro="1"]');g.evaluate("window.VEL=15");g.wait_for_timeout(1500);g.click('[data-ro="-1"]');g.evaluate("window.VEL=1");foto('wave');g.evaluate("window.VEL=30");g.wait_for_selector('[data-ro]',state='detached');g.evaluate("window.VEL=1")
             elif g.query_selector('[data-rn]'):
                 for _ in range(2):
@@ -68,6 +74,6 @@ with sync_playwright() as p:
     g.click('main [data-ex=lim]');g.click('[data-v=sos]');ok('emergencia','Emergencia' in t());g.click('[data-atras]');print('tras emergencia:',g.inner_text('#app')[:50].replace('\n',' '))
     g.goto(U);g.click('main [data-ex=esp]');hace('esp',1);g.click('[data-rl]');ok('versión larga','Cuánto dura' in t());g.click('.top .ic');ok('de la larga a Inicio',bool(g.query_selector('.hola')))
     # un reto aceptado se retoma al volver a abrir la app
-    g.click('main [data-ex=reto]');q=g.inner_text('.carta b');g.click('footer [data-rp]');g.click('main [data-rp] >> nth=0');g.wait_for_timeout(300);g.goto(U);g.click('main [data-ex=reto]');ok('retoma el reto',g.query_selector('.carta b') and g.inner_text('.carta b')==q)
+    g.click('main [data-ex=reto]');q=g.inner_text('.carta b');g.click('footer [data-rp]');g.click('[data-rm] >> nth=0');g.click('[data-rmk]');g.wait_for_timeout(300);g.goto(U);g.click('main [data-ex=reto]');ok('retoma el reto',g.query_selector('.carta b') and g.inner_text('.carta b')==q)
     g.goto(U);g.click('nav [data-v=reg]');ok('en Historial','Mis últimos ejercicios cortos' in t());g.click('main [data-v=dgn]');g.click('[data-dgv]');ok('en el diagnóstico','EJERCICIOS CORTOS' in t())
 print('fallos',mal,'errores',ERR[:4])

@@ -12,9 +12,9 @@ with sync_playwright() as p:
         g.clock.install(time=f'2027-01-05T{h:02}:00:00+01:00');g.goto('http://localhost:8141/index.html');c=g.click;t=lambda:g.inner_text('main')
         ok(f'{h}: toca {m}',g.eval_on_selector_all('.rato.es','l=>l.map(x=>x.closest("[data-ex]").dataset.ex)')==[m])
         if h!=14: continue
-        c('main [data-ex=ref]');n=0
+        c('main [data-ex=ref]');ok('explica cómo se juega','Cómo se juega' in t());c('[data-rj]');n=0
         while g.query_selector('[data-rg]'): c('[data-rg] >> nth=0');c('[data-rk]');n+=1
-        ok('cuatro situaciones',n==4);c('main [data-rp] >> nth=0');c('[data-rz="1"]');fr=g.inner_text('main h2');ok('sale con un plan',fr.startswith('Si '));ok('sin versión larga',not g.query_selector('[data-rl]'));c('[data-rx]');ok('hecho',g.inner_text('.rato.ya')=='Hecho')
+        ok('cuatro situaciones',n==4);c('[data-rm] >> nth=0');c('[data-rmk]');c('[data-rz="1"]');fr=g.inner_text('main h2');ok('sale con un plan',fr.startswith('Si '));ok('sin versión larga',not g.query_selector('[data-rl]'));c('[data-rx]');ok('hecho',g.inner_text('.rato.ya')=='Hecho')
         c('main [data-ex=diario]');ok('el Diario pregunta por el plan',fr in t());c('[data-rp="Me acordé tarde"]');ok('sin reproche','ya es acordarte' in t());c('[data-ra]');c('[data-ra]')
         c('.rutav');c('[data-avr]');a=json.loads(g.evaluate("localStorage['dia.ajustes']"))['av'];ok('un solo aviso',[x['m'] for x in a if x['on']]==['ref'] and len(a)==4);g.screenshot(path='/tmp/r1.png')
     # la semana: siete sesiones, y entre todas pasan los 18 ejercicios
@@ -25,10 +25,12 @@ with sync_playwright() as p:
         for _ in range(60):
             if g.query_selector('.hecho'): return
             ok('sin undefined','undefined' not in g.inner_text('#app') and 'NaN' not in t())
-            if g.query_selector('[data-rt3]:not(.vu)'): g.click('[data-rt3]:not(.vu)')
+            if g.query_selector('[data-rj]'): c('[data-rj]')
+            elif g.query_selector('[data-rt3]:not(.vu)'): g.click('[data-rt3]:not(.vu)')
             elif g.query_selector('[data-rv3]'): g.click('[data-rv3]')
             elif g.query_selector('[data-rg]:not([disabled])'): c('[data-rg] >> nth=0')
             elif g.query_selector('[data-rs]'): c('[data-rs="0"]')
+            elif g.query_selector('[data-rmk]'): c('[data-rm] >> nth=0');c('[data-rmk]')
             elif g.query_selector('[data-rk]'): c('[data-rk]')
             elif g.query_selector('[data-rq]'): c('[data-rq]')
             elif g.query_selector('[data-ro],[data-rn]'): g.evaluate('window.VEL=60');g.wait_for_selector('[data-ro],[data-rn]',state='detached');g.evaluate('window.VEL=1')
@@ -61,6 +63,10 @@ with sync_playwright() as p:
         uno();vm.add(g.inner_text('main h2'));ok('1 de 5','1 de 5' in t())
         if z==0: g.wait_for_timeout(500);g.screenshot(path='/tmp/s4.png')
     ok('nueve objetivos vistos en tres días',len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['norte'])==9);ok('proyectos guardados',sum(len(x['p']) for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']['l'])==9)
+    # atrás dentro de la sesión: paso a paso, y al ejercicio anterior, sin duplicar lo guardado
+    J=lambda:json.loads(g.evaluate("localStorage['dia.ajustes']"));n0=len(J()['ex']);p0=sum(len(x['p']) for x in J()['obl']['l'])
+    c('[data-rs2]');seg=g.inner_text('.nom');c('[data-ra]');ok('vuelve al ejercicio anterior',g.inner_text('.nom')=='Norte' and bool(g.query_selector('.hecho')));c('[data-ra]');ok('y al paso anterior',bool(g.query_selector('[data-rmk]')));c('[data-rm] >> nth=1');c('[data-rmk]');ok('no duplica',len(J()['ex'])==n0 and sum(len(x['p']) for x in J()['obl']['l'])==p0+1);c('[data-rs2]');ok('sigue la sesión',g.inner_text('.nom')==seg)
     # a medias: se retoma donde estaba
     g.evaluate('localStorage.clear()');g.goto(U);c('[data-ses="4"]');uno();c('[data-rx]');c('[data-ses="4"]');ok('retoma en el segundo',g.inner_text('.nom')=='Nudo')
+    g.goto(U);c('main [data-ex=lleg][data-rap]');c('[data-rp] >> nth=0');c('[data-rq]');c('[data-rmt]');c('[data-rmk]');print(g.inner_text('main h2'));c('[data-ra]');ok('conserva lo marcado',g.locator('[data-rm][aria-pressed=true]').count()==4);c('[data-ra]');g.wait_for_timeout(400);ok('el tiempo empieza de nuevo',bool(g.query_selector('[data-rq]')))
 print('fallos',mal,'errores',ERR)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v316"><title>Kairós</title>
+<meta name="sysver" content="v317"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -241,6 +241,14 @@ main {
 .semt { position: static; margin: 9px 4px 0; }
 .nli p { margin-top: 5px; font-size: 17px; font-weight: 600; }
 .nli .lab { font-size: 14px; font-weight: 400; }
+.rapg button[aria-pressed='true'] { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 16%, var(--cd)); box-shadow: inset 0 0 0 1px var(--ok); }
+.puntr { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -12px; }
+.puntr i { width: 14px; height: 14px; border-radius: 50%; background: #d32a1e; }
+.cabr { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.cabr button { min-height: 32px; padding: 0 0 0 14px; font-size: 14px; color: var(--mut); }
+.ayu { padding-left: 0; list-style: none; counter-reset: a; margin: 18px 0; }
+.ayu li { counter-increment: a; display: flex; gap: 14px; font-size: 19px; line-height: 1.35; font-weight: 600; margin-bottom: 16px; }
+.ayu li::before { content: counter(a); flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 15%, var(--cd)); color: var(--okt); font-size: 16px; }
 .tres { display: block; width: 100%; min-height: 84px; margin-bottom: 10px; padding: 16px 18px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--cd); text-align: left; }
 .tres b { display: block; font-size: 19px; line-height: 1.25; }
 .tres.vu { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--cd)); }
@@ -10396,7 +10404,14 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     }
     return q.slice(0, n);
   };
-  const rTr = d => TR[PN[d.pens] || 'otro'];
+  // Lo marcado en un paso, como lista
+  const rL = (d, c) => (d._ && d._[c]) || (d[c] ? [d[c]] : []);
+  const rJ = l => l.map((x, i) => (i ? min(x) : x)).join(', ');
+  const rU = l => [...new Set(l.flat())];
+  const rTr = d => TR[PN[rL(d, 'pens')[0]] || 'otro'];
+  const rRes = d => rU(rL(d, 'pens').map(x => TR[PN[x] || 'otro'][2])).slice(0, 8);
+  const rRut = d => ruta(rL(d, 'e')[0]);
+  const rEn = d => rU(rL(d, 'e').map(x => EN[ruta(x)])).slice(0, 8);
   // De menos a más: se abren los siguientes según los que ya he hecho
   const RETOS = [
     [
@@ -10427,18 +10442,18 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   ];
   // Situación, gesto sin app y ejercicio que lo entrena
   const REF = {
-    critica: ['Te critican y te sientes un monstruo', 'Suelto el aire: es algo que hice, no lo que soy', 'Si me critican, suelto el aire: es algo que hice, no lo que soy'],
-    salto: ['Notas que vas a contestar mal', 'Digo: dame diez minutos, y vuelvo', 'Si voy a contestar mal, digo: dame diez minutos, y vuelvo'],
-    frio: ['Te quieren abrazar y tú te cierras', 'Digo: te quiero, necesito un rato', 'Si me cierro, digo: te quiero, necesito un rato'],
-    peli: ['No te contestan y te montas una película', 'Me pregunto: ¿lo sé o lo imagino?', 'Si me monto una película, me pregunto: ¿lo sé o lo imagino?'],
-    si: ['Vas a decir que sí sin ganas', 'Digo: déjame pensarlo', 'Si voy a ceder, digo: déjame pensarlo'],
-    expo: ['Te toca hablar y te da vergüenza', 'Una frase corta, aunque salga mal', 'Si me da vergüenza hablar, digo una frase corta aunque salga mal'],
-    duda: ['Dudas y esperas a que decida otro', 'Digo: yo propongo esto', 'Si dudo, digo: yo propongo esto'],
-    casa: ['Llegas a casa cargado', 'Paro en la puerta y suelto el aire tres veces', 'Si llego cargado, paro en la puerta y suelto el aire tres veces'],
-    malo: ['Te insultas por dentro', 'Me hablo como a un amigo', 'Si me insulto por dentro, me hablo como a un amigo'],
-    luego: ['Llevas días dejando algo', 'Dos minutos. Solo empezar', 'Si lo estoy dejando, hago dos minutos'],
-    todo: ['Se te junta todo', 'Elijo una cosa y suelto el resto', 'Si se me junta todo, elijo una cosa'],
-    palabra: ['No te sale la palabra', 'Lo digo sencillo y sigo', 'Si no me sale la palabra, lo digo sencillo y sigo']
+    critica: ['Te critican y te sientes un monstruo', 'Suelto el aire: es algo que hice, no lo que soy', 'Si me critican, suelto el aire: es algo que hice, no lo que soy', 'Una crítica habla de un acto. La vergüenza lo convierte en toda tu persona.'],
+    salto: ['Notas que vas a contestar mal', 'Digo: dame diez minutos, y vuelvo', 'Si voy a contestar mal, digo: dame diez minutos, y vuelvo', 'En caliente dices lo que luego hay que reparar. Diez minutos bajan el cuerpo.'],
+    frio: ['Te quieren abrazar y tú te cierras', 'Digo: te quiero, necesito un rato', 'Si me cierro, digo: te quiero, necesito un rato', 'Así sabe que no es rechazo, y tú tienes tu espacio.'],
+    peli: ['No te contestan y te montas una película', 'Me pregunto: ¿lo sé o lo imagino?', 'Si me monto una película, me pregunto: ¿lo sé o lo imagino?', 'Casi siempre lo imaginas. Preguntártelo frena la película.'],
+    si: ['Vas a decir que sí sin ganas', 'Digo: déjame pensarlo', 'Si voy a ceder, digo: déjame pensarlo', 'Ganas tiempo sin ceder y sin pelear.'],
+    expo: ['Te toca hablar y te da vergüenza', 'Una frase corta, aunque salga mal', 'Si me da vergüenza hablar, digo una frase corta aunque salga mal', 'El miedo baja cuando hablas, no cuando esperas a que se vaya.'],
+    duda: ['Dudas y esperas a que decida otro', 'Digo: yo propongo esto', 'Si dudo, digo: yo propongo esto', 'Proponer ya es liderar. No hace falta estar seguro.'],
+    casa: ['Llegas a casa cargado', 'Paro en la puerta y suelto el aire tres veces', 'Si llego cargado, paro en la puerta y suelto el aire tres veces', 'Lo de fuera se queda fuera antes de abrir la puerta.'],
+    malo: ['Te insultas por dentro', 'Me hablo como a un amigo', 'Si me insulto por dentro, me hablo como a un amigo', 'Machacarte te quita fuerza. A un amigo le ayudarías.'],
+    luego: ['Llevas días dejando algo', 'Dos minutos. Solo empezar', 'Si lo estoy dejando, hago dos minutos', 'Lo difícil es arrancar. Con dos minutos ya has arrancado.'],
+    todo: ['Se te junta todo', 'Elijo una cosa y suelto el resto', 'Si se me junta todo, elijo una cosa', 'Todo a la vez no se puede. Una cosa, sí.'],
+    palabra: ['No te sale la palabra', 'Lo digo sencillo y sigo', 'Si no me sale la palabra, lo digo sencillo y sigo', 'Te entienden igual, y no te quedas callado.']
   };
   // Primero las que fallo o no he visto, y al final las que ya me sé
   const refToca = n => {
@@ -10447,6 +10462,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       .sort((a, b) => (q[a] || 0) - (q[b] || 0))
       .slice(0, n);
   };
+  const refSel = d => rL(d, 'fin').map(z => Object.values(REF).find(x => x[0] === z)[2]);
   const refHoy = () => rapL('ref').filter(x => clave(new Date(x.t - 5 * 36e5)) === clave(new Date(Date.now() - 5 * 36e5))).pop();
   // Los tres que hace más que no veo: en una semana pasan los veinte
   const norToca = () => {
@@ -10469,7 +10485,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       ? { k: 'tap', c: 'p' + n, a: x.t, q: '¿Cuál es el siguiente paso?', o: [...b.slice(0, 5), 'Hoy solo recordarlo'] }
       : { k: 'tap', c: 'g' + n, a: x.t, q: 'Elige cómo empezar. Lo guardo en tu objetivo', o: [...(g ? g[2] : ['Dedicarle diez minutos', 'Hablarlo con alguien', 'Buscar cómo se hace']), 'Hoy solo recordarlo'] };
   };
-  const norEl = d => (d.v3 || []).map((o, n) => [o, d['p' + n] || d['g' + n], !!d['g' + n]]).filter(x => x[1] && !/^Hoy solo/.test(x[1]));
+  const norEl = d => (d.v3 || []).flatMap((o, n) => [...rL(d, 'p' + n).map(x => [o, x, false]), ...rL(d, 'g' + n).map(x => [o, x, true])]).filter(x => !/^Hoy solo/.test(x[1]));
   const norFin = d => {
     const l = norEl(d);
     return { k: 'fin', t: l.length ? `${l.length} ${l.length === 1 ? 'paso elegido' : 'pasos elegidos'}` : 'Recordados', s: l.length ? '' : 'Con recordarlos ya vale por hoy.', li: l.map(([o, x]) => [norX({ o }).t, x]) };
@@ -10492,8 +10508,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     ref: [
       () => ({ k: 'cual', l: refToca(4).map(k => [k, azar(Object.keys(REF).filter(x => x !== k), 2)]).map(([k, o]) => [k, azar([k, ...o], 3)]) }),
       d => ({ k: 'tap', c: 'fin', a: 'Puedes hacerlo sin móvil', q: '¿Cuál te puede hacer falta hoy?', o: d.vi.map(k => REF[k][0]) }),
-      d => ({ k: 'haz', q: () => `Dilo una vez: «${Object.values(REF).find(x => x[0] === d.fin)[2]}»`, si: 'Dicho' }),
-      d => ({ k: 'fin', t: Object.values(REF).find(x => x[0] === d.fin)[2], s: 'Es lo único que te llevas hoy. Esta noche el Diario te pregunta.' })
+      d => ({ k: 'haz', q: () => 'Dilo una vez en voz alta', li: [['', refSel(d)]], si: 'Dicho' }),
+      d => ({ k: 'fin', t: refSel(d).join('. '), s: 'Es lo que te llevas hoy. Esta noche el Diario te pregunta.' })
     ],
     voz: [
       { k: 'tap', c: 'p', q: 'Algo que ya has hecho de verdad', l: ['Llevar un equipo', 'Empezar de cero en otro sitio', 'Aprender un idioma', 'Resolver un problema gordo', 'Cuidar de alguien', 'Atreverme a algo por amor', 'Aguantar una época dura'], n: 6 },
@@ -10519,7 +10535,15 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     ],
     calma: [
       { k: 'tap', c: 'c', q: '¿Qué te pide el cuerpo?', o: ['Respirar', 'Apretar y soltar', 'Mirar alrededor'] },
-      d => (d.c === 'Respirar' ? { k: 'hold', q: 'Suelta el aire con el dedo', n: 5 } : d.c === 'Mirar alrededor' ? { k: 'find', q: azar(['Encuentra 5 cosas verdes', 'Encuentra 5 cosas redondas', 'Encuentra 5 cosas blancas', 'Encuentra 5 cosas de madera o metal'], 1)[0], n: 5 } : { k: 'timer', s: 60, q: 'Aprieta y suelta', l: ['Aprieta los puños', 'Suelta', 'Sube los hombros', 'Suelta', 'Aprieta la cara', 'Suelta'] }),
+...['Respirar', 'Apretar y soltar', 'Mirar alrededor'].map(z => d =>
+        !rL(d, 'c').includes(z)
+          ? null
+          : z === 'Respirar'
+            ? { k: 'hold', q: 'Suelta el aire con el dedo', n: 5 }
+            : z === 'Mirar alrededor'
+              ? { k: 'find', q: azar(['Encuentra 5 cosas verdes', 'Encuentra 5 cosas redondas', 'Encuentra 5 cosas blancas', 'Encuentra 5 cosas de madera o metal'], 1)[0], n: 5 }
+              : { k: 'timer', s: 60, q: 'Aprieta y suelta', l: ['Aprieta los puños', 'Suelta', 'Sube los hombros', 'Suelta', 'Aprieta la cara', 'Suelta'] }
+      ),
       { k: 'tap', c: 'f', q: '¿Cómo estás ahora?', o: ['Más suelto', 'Igual', 'Peor'] },
       d => (d.f === 'Más suelto' ? { k: 'fin', t: 'El cuerpo ha bajado', s: `Te ha servido: ${min(d.c)}` } : { k: 'fin', t: 'Prueba otra de las tres', s: d.f === 'Peor' ? 'No todas le van bien a todo el mundo. Si vas a estallar, usa el botón rojo.' : 'A veces hace falta una segunda vuelta.' })
     ],
@@ -10531,9 +10555,9 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     ],
     proc: [
       { k: 'tap', c: 'e', q: '¿Qué sientes más?', o: ['Rabia', 'Tristeza', 'Miedo', 'Vergüenza', 'Celos', 'Culpa', 'Agobio', 'No lo sé'] },
-      d => ({ k: 'tap', c: 'pens', a: AV[ruta(d.e)], q: '¿Qué te estás diciendo?', l: PR[ruta(d.e)], n: 5 }),
-      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: '¿Qué le contestas?', o: rTr(d)[2] }),
-      d => ({ k: 'tap', c: 'fin', q: '¿Qué te vendría bien?', o: EN[ruta(d.e)] }),
+      d => ({ k: 'tap', c: 'pens', a: AV[rRut(d)], q: '¿Qué te estás diciendo?', l: rU(rL(d, 'e').map(x => PR[ruta(x)])), n: 6 }),
+      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: '¿Qué le contestas?', o: rRes(d) }),
+      d => ({ k: 'tap', c: 'fin', q: '¿Qué te vendría bien?', o: rEn(d) }),
       d => ({ k: 'fin', t: d.fin, s: d.r })
     ],
     eco: [
@@ -10557,7 +10581,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         ]
       },
       { k: 'tap', c: 'pens', q: 'Ahora la tuya. ¿Cuál suena hoy?', l: ['No me valoran', 'Me va a dejar', 'Van a pensar que soy tonto', 'Todo me sale mal', 'Siempre me pasa lo mismo', 'No valgo lo suficiente', 'Los demás van por delante', 'Lo ha hecho a propósito'], n: 6 },
-      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: '¿Qué más puede ser verdad?', o: rTr(d)[2] }),
+      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: '¿Qué más puede ser verdad?', o: rRes(d) }),
       d => ({ k: 'fin', t: d.r, s: `En vez de: «${min(d.pens)}»` })
     ],
     ami: [
@@ -10590,7 +10614,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         k: 'tap',
         c: 'fin',
         q: 'Un paso, en vez de esconderte',
-        o: { 'He contestado mal': ['Pedir perdón por eso, sin más', 'Decirlo otra vez, mejor', 'Esperar a estar tranquilo y volver'], 'Me han criticado': ['Quedarme solo con lo que me sirve', 'Decir: lo pienso y te digo', 'Preguntar qué quería decir'], 'He fallado en algo': ['Arreglar lo que se pueda', 'Contárselo a alguien', 'Probar otra vez mañana'], 'Me he enfriado': ['Decir: te quiero, necesito un rato', 'Sentarme a su lado', 'Avisar de cuándo vuelvo'] }[d.q]
+        o: (z => rU(rL(d, 'q').map(x => z[x])).slice(0, 8))({ 'He contestado mal': ['Pedir perdón por eso, sin más', 'Decirlo otra vez, mejor', 'Esperar a estar tranquilo y volver'], 'Me han criticado': ['Quedarme solo con lo que me sirve', 'Decir: lo pienso y te digo', 'Preguntar qué quería decir'], 'He fallado en algo': ['Arreglar lo que se pueda', 'Contárselo a alguien', 'Probar otra vez mañana'], 'Me he enfriado': ['Decir: te quiero, necesito un rato', 'Sentarme a su lado', 'Avisar de cuándo vuelvo'] })
       }),
       d => ({ k: 'fin', t: d.fin, s: `${d.q}. Eso es lo que ha pasado, no lo que eres.` })
     ],
@@ -10598,7 +10622,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       { k: 'tap', c: 'b', q: '¿Cuánta batería te queda?', o: ['Llena', 'A medias', 'Poca', 'Nada'] },
       { k: 'timer', s: 40, q: 'Deja el día fuera', l: ['Quieto. Aún no entres', 'Suelta los hombros', 'Afloja la mandíbula', 'Suelta el aire, largo'] },
       { k: 'tap', c: 'n', q: '¿Qué necesitas al entrar?', o: ['Comer algo', 'Una ducha', 'Diez minutos solo', 'Un abrazo'] },
-      d => ({ k: 'fin', t: { 'Comer algo': 'Vengo cansado. Como algo y estoy contigo.', 'Una ducha': 'Vengo cargado. Me ducho y estoy contigo.', 'Diez minutos solo': 'Vengo cargado. Dame diez minutos y estoy contigo.', 'Un abrazo': 'He tenido un día largo. ¿Me das un abrazo?' }[d.n], s: 'Díselo al entrar, antes de hablar de nada más.' })
+      d => ({ k: 'fin', t: (l => `Vengo cargado. ${l.length ? `Necesito ${l.join(' y ')}, y estoy contigo.` : ''}${rL(d, 'n').includes('Un abrazo') ? ' ¿Me das un abrazo?' : ''}`.trim())(rL(d, 'n').map(x => ({ 'Comer algo': 'comer algo', 'Una ducha': 'una ducha', 'Diez minutos solo': 'diez minutos solo' })[x]).filter(Boolean)), s: 'Díselo al entrar, antes de hablar de nada más.' })
     ],
     lim: [
       {
@@ -10644,9 +10668,9 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         /^Volver/.test(d.v)
           ? {
               k: 'frase',
-              a: { Vergüenza: 'La vergüenza pide esconderse. Lo que la baja es acercarse un poco.', 'Sigo dolido': 'Puedes estar dolido y cerca a la vez.', 'Me siento presionado': 'No tienes que dar un beso si no te sale. Sí puedes decir qué te sale.', 'Necesito espacio': 'El espacio va mejor si dices cuándo vuelves.' }[d.h],
+              a: { Vergüenza: 'La vergüenza pide esconderse. Lo que la baja es acercarse un poco.', 'Sigo dolido': 'Puedes estar dolido y cerca a la vez.', 'Me siento presionado': 'No tienes que dar un beso si no te sale. Sí puedes decir qué te sale.', 'Necesito espacio': 'El espacio va mejor si dices cuándo vuelves.' }[rL(d, 'h')[0]],
               q: 'Dile dónde estás',
-              p: [['Te quiero.', 'No te estoy rechazando.', 'Estoy removido.'], { Vergüenza: ['Me ha dado vergüenza y me he cerrado.', 'Me cuesta mirarte ahora.'], 'Sigo dolido': ['Me ha dolido y aún lo noto.', 'Necesito que me escuches un momento.'], 'Me siento presionado': ['Ahora me sale un abrazo, nada más.', 'Prefiero estar a tu lado sin hablar.'], 'Necesito espacio': ['Necesito un rato solo.', 'Me voy a dar una vuelta.'] }[d.h], ['En media hora te busco yo.', '¿Nos sentamos juntos?', 'Luego lo hablamos con calma.']]
+              p: [['Te quiero.', 'No te estoy rechazando.', 'Estoy removido.'], (z => rU(rL(d, 'h').map(x => z[x])))({ Vergüenza: ['Me ha dado vergüenza y me he cerrado.', 'Me cuesta mirarte ahora.'], 'Sigo dolido': ['Me ha dolido y aún lo noto.', 'Necesito que me escuches un momento.'], 'Me siento presionado': ['Ahora me sale un abrazo, nada más.', 'Prefiero estar a tu lado sin hablar.'], 'Necesito espacio': ['Necesito un rato solo.', 'Me voy a dar una vuelta.'] }), ['En media hora te busco yo.', '¿Nos sentamos juntos?', 'Luego lo hablamos con calma.']]
             }
           : { k: 'frase', q: 'Monta la tuya', p: [['Perdona por levantar la voz.', 'Perdona por irme.', 'Perdona por no escucharte.', 'Perdona por enfriarme.'], ['Te dolió, y lo entiendo.', 'No te lo merecías.'], ['La próxima vez paro antes.', 'La próxima vez te aviso.', '¿Qué necesitas de mí?']] },
       d => ({ k: 'tap', c: 'c', q: /^Volver/.test(d.v) ? '¿Y qué gesto te sale?' : '¿Cuándo se lo dices?', o: /^Volver/.test(d.v) ? ['Sentarme a su lado', 'Cogerle la mano', 'Mandarle un mensaje', 'Solo decírselo'] : ['Ahora', 'Hoy, con calma', 'Mañana'] }),
@@ -10714,14 +10738,14 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       { k: 'tap', c: 'cu', q: '¿Dónde lo notas?', o: ['Pecho', 'Garganta', 'Barriga', 'Mandíbula', 'Cabeza', 'En ningún sitio'] },
       { k: 'tap', c: 'e', q: '¿A qué se parece?', o: ['Rabia', 'Tristeza', 'Miedo', 'Vergüenza', 'Celos', 'Culpa', 'Agobio', 'Vacío'] },
       { k: 'tap', c: 'pi', q: '¿Qué te pide hacer?', o: ['Esconderme', 'Atacar', 'Huir', 'Llorar', 'Controlar', 'Nada'] },
-      d => ({ k: 'tap', c: 'fin', a: AV[ruta(d.e)], q: QN[ruta(d.e)], o: EN[ruta(d.e)] }),
+      d => ({ k: 'tap', c: 'fin', a: AV[rRut(d)], q: QN[rRut(d)], o: rEn(d) }),
       d => ({ k: 'fin', t: d.fin, s: `${d.e}. Te pide ${min(d.pi)}, y tú eliges otra cosa.` })
     ],
     eco: [
       { k: 'tap', c: 'pens', q: '¿Qué pensamiento te ronda?', l: ['No me valoran', 'Me va a dejar', 'Voy a hacer el ridículo', 'Todo me sale mal', 'Se va a enfadar', 'No valgo lo suficiente', 'No avanzo', 'No me entienden'], n: 6 },
       { k: 'tap', c: 'pr', q: '¿Qué prueba tienes?', o: ['Me lo han dicho', 'Lo he visto yo', 'Lo supongo', 'Ninguna'] },
-      d => ({ k: 'tap', c: 'am', a: /dicho|visto/.test(d.pr) ? 'Entonces hay algo real. Falta saber qué significa.' : 'Entonces es una idea, y las ideas se comprueban.', q: '¿Cómo lo sabrías seguro?', o: ['Preguntando', 'Esperando un día', 'Mirando otras veces', 'No se puede saber'] }),
-      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: 'Quédate con una', o: rTr(d)[2] }),
+      d => ({ k: 'tap', c: 'am', a: /dicho|visto/.test(d.pr || '') ? 'Entonces hay algo real. Falta saber qué significa.' : 'Entonces es una idea, y las ideas se comprueban.', q: '¿Cómo lo sabrías seguro?', o: ['Preguntando', 'Esperando un día', 'Mirando otras veces', 'No se puede saber'] }),
+      d => ({ k: 'tap', c: 'r', a: rTr(d)[1], q: 'Quédate con una', o: rRes(d) }),
       d => ({ k: 'fin', t: d.r, s: `Y para saberlo: ${min(d.am)}.` })
     ],
     ami: [
@@ -10762,7 +10786,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       { k: 'tap', c: 'q', q: '¿Dónde te cuesta más?', o: ['Con mi pareja', 'En el trabajo', 'Con la familia', 'Con amigos'] },
       { k: 'frase', q: 'Pide lo que necesitas', p: [['Cuando pasa esto,', 'Cuando me hablas así,', 'Cuando me lo pides tarde,'], ['me agobio.', 'me siento poco valorado.', 'me cierro.'], ['Necesito que me avises antes.', 'Necesito que bajemos el tono.', 'Necesito un rato y luego hablamos.']] },
       { k: 'tap', c: 'm', q: '¿Qué te frena para decirlo?', o: ['Que se enfade', 'Decepcionar', 'Quedar como un egoísta', 'Tener una discusión'] },
-      d => ({ k: 'haz', q: () => `Dilo en voz alta: «${d.frase}»`, sub: TEM[d.m], si: 'Dicho', no: 'Lo digo por dentro' }),
+      d => ({ k: 'haz', q: () => `Dilo en voz alta: «${d.frase}»`, sub: TEM[rL(d, 'm')[0]], si: 'Dicho', no: 'Lo digo por dentro' }),
       d => ({ k: 'fin', t: d.frase, s: `${d.q}. Primero algo pequeño, y en un momento tranquilo.` })
     ],
     foco: [
@@ -10874,9 +10898,32 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       f = X.c[X.i] || (typeof p === 'function' ? p(X.d) : p);
     if (!f) return null;
     // Lo que sale al azar se queda fijo mientras dura el paso
-    if (!X.c[X.i]) X.c[X.i] = f.l && f.n ? { ...f, l: azar(f.l, f.n) } : { ...f };
+    if (!X.c[X.i]) {
+      X.c[X.i] = f.l && f.n ? { ...f, l: azar(f.l, f.n) } : { ...f };
+      if (f.k === 'tap' && (VARIAS[X.m] || []).includes(f.c) && !/Cuándo/.test(f.q)) X.c[X.i].e = [];
+    }
     return X.c[X.i];
   };
+  // Preguntas en las que caben varias respuestas a la vez. Las demás piden una porque de ella depende lo siguiente
+  const VARIAS = {
+    norte: ['p0', 'p1', 'p2', 'g0', 'g1', 'g2'],
+    ref: ['fin'],
+    voz: ['p', 'c', 'f'],
+    alba: ['b', 'p', 'fin'],
+    diario: ['e', 'p', 'b', 'fin'],
+    calma: ['c'],
+    fre: ['q', 'fin'],
+    proc: ['cu', 'e', 'pi', 'pens', 'r', 'fin'],
+    eco: ['pens', 'pr', 'am', 'r'],
+    ami: ['p', 'r'],
+    esp: ['q', 'fin', 'c'],
+    lleg: ['n'],
+    lim: ['q', 'm'],
+    tes: ['h', 'c'],
+    reto: ['t'],
+    prac: ['r']
+  };
+  const SOLA = /^(Hoy solo|Hoy, nada|Nada|Ya no me hace|Ninguna|No lo sé|En ningún|De momento, a mí|No se puede saber|Solo decírselo)/;
   const rapGuarda = () => set('dia.rap', X);
   const rapAbre = m => {
     const g = get('dia.rap', null);
@@ -10894,14 +10941,20 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     do X.i++;
     while (!rapPaso());
     const p = rapPaso();
-    if (p.k === 'fin' && !X.f) {
-      X.f = 1;
+    if (p.k === 'fin') {
+      // Si vuelvo atrás y cambio algo, se corrige lo guardado en vez de repetirse
+      const t = X.f || Date.now();
       if (X.d.v3) {
-        ajusta({ norte: { ...(P.norte || {}), ...Object.fromEntries(X.d.v3.map(o => [o, Date.now()])) } });
-const nu = norEl(X.d).filter(x => x[2]);
-        if (nu.length) obG(obs().map(x => (nu.some(y => y[0] === x.id) ? { ...x, p: [...x.p, { id: oId(), t: nu.find(y => y[0] === x.id)[1] }] } : x)));
+        const nu = norEl(X.d)
+            .filter(x => x[2])
+            .map(([o, x]) => ({ o, id: oId(), t: x })),
+          qu = (X.nu || []).map(x => x.id);
+        if (nu.length || qu.length) obG(obs().map(x => ({ ...x, p: [...x.p.filter(y => !qu.includes(y.id)), ...nu.filter(y => y.o === x.id).map(({ id, t }) => ({ id, t }))] })));
+        X.nu = nu;
+        ajusta({ norte: { ...(P.norte || {}), ...Object.fromEntries(X.d.v3.map(o => [o, t])) } });
       }
-      ajusta({ ex: [...(P.ex || []), { m: X.m, t: Date.now(), r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}) }].slice(-400) });
+      X.f = t;
+      ajusta({ ex: [...(P.ex || []).filter(x => x.t !== t), { m: X.m, t, r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}) }].slice(-400) });
       if (ZS !== null && !sesQ(ZS).length && !sesH().includes(ZS)) ajusta({ ses: { w: lunes(), d: [...sesH(), ZS] } });
       avisosNube();
     }
@@ -10909,21 +10962,47 @@ const nu = norEl(X.d).filter(x => x[2]);
   };
   const rapAtras = () => {
     clearInterval(rapR);
-    if (!X.h.length || X.f) return false;
+    if (!X.h.length) {
+      if (!X.prev) return false;
+      X = X.prev;
+      return true;
+    }
     [X.i, X.d] = JSON.parse(X.h.pop());
     Object.keys(X.c).forEach(k => +k > X.i && delete X.c[k]);
-    if (X.c[X.i]) delete X.c[X.i].j;
+    // Lo que lleva tiempo o cuenta empieza de nuevo; lo marcado se conserva
+    if (X.c[X.i] && !['tap', 'frase', 'dado', 'tres'].includes(X.c[X.i].k)) delete X.c[X.i];
     return true;
   };
   const aro = (id, tx) =>
     `<div class="aro" id="${id}"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="v" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b>${tx}</b></div>`;
+  // Cómo se juega: sale la primera vez de cada juego, y luego queda a un toque
+  const AYU = {
+    cual: ['Te saldrá una situación y tres respuestas.', 'Elige la que mejor te vendría en la vida real.', 'Repetirlo hace que te salga sola, sin abrir la app.'],
+    sort: ['Te saldrá una frase.', 'Decide de qué tipo es con los dos botones de abajo.', 'Algunas engañan: tu cabeza hace esa trampa a diario.'],
+    hold: ['Pon el dedo en el círculo y suelta el aire mientras se llena.', 'Cuando se llene, levanta el dedo y coge aire.', 'Soltar el aire despacio baja el cuerpo.'],
+    wave: ['La ola son tus ganas de hacerlo.', 'Toca Suben o Bajan cuando lo notes.', 'Solo tienes que aguantar un minuto. Todas las olas bajan.'],
+    count: ['Toca el círculo cada vez que sueltes el aire: 1, 2, 3 y 4.', 'En la quinta, toca el botón 5 de abajo, y vuelve a empezar.', 'Si te pierdes, vuelves al 1. Volver es lo que entrena.'],
+    find: ['Mira o escucha a tu alrededor, no la pantalla.', 'Cada vez que encuentres una, toca el círculo.', 'Así la cabeza vuelve a donde estás.'],
+    tres: ['Te salen tres de tus objetivos.', 'Piensa qué ibas a hacer en cada uno, y tócalo para comprobarlo.', 'Recordar antes de mirar lo graba mejor.'],
+    dado: ['Te toca algo al azar.', 'Si no te va, toca Otro. Si te va, toca Este.', 'Que dé un poco de respeto es buena señal.'],
+    frase: ['Toca una opción de cada grupo y se irá montando tu frase.', 'Quédate con una que dirías de verdad.', 'Tenerla preparada hace que salga cuando haga falta.']
+  };
+  const rapAyu = p => !!AYU[p.k] && (!!p.ay || !(P.ayu || {})[p.k]);
   const vistaRap = () => {
     const p = rapPaso(),
       tot = rapL0().length - 1;
     let c = '',
       f = '';
     const bs = l => `<div class="rapg${l.every(x => x.length < 27) ? ' dosc' : ''}">${l.map(x => `<button data-rp="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-    if (p.k === 'tap') c = `${p.a ? `<p class="rapa">${esc(p.a)}</p>` : ''}<h2>${esc(p.q)}</h2>${bs(p.l || p.o)}`;
+    if (rapAyu(p)) {
+      c = `<h2 class="chi">Cómo se juega</h2><ol class="ayu">${AYU[p.k].slice(0, 2).map(x => `<li>${x}</li>`).join('')}</ol><p class="rapa">${AYU[p.k][2]}</p>`;
+      f = '<button class="go" data-rj>Empezar</button>';
+    } else if (p.k === 'tap' && p.e) {
+      const l = p.l || p.o,
+        t = l.filter(x => !SOLA.test(x));
+      c = `${p.a ? `<p class="rapa">${esc(p.a)}</p>` : ''}<h2>${esc(p.q)}</h2><div class="rapg${l.every(x => x.length < 27) ? ' dosc' : ''}">${l.map((x, i) => `<button data-rm="${i}" aria-pressed="${p.e.includes(x)}">${esc(x)}</button>`).join('')}</div><button class="txt" data-rmt style="margin-top:12px">${t.every(x => p.e.includes(x)) ? 'Quitar todas' : 'Marcar todas'}</button>`;
+      f = `<button class="go${p.e.length ? '' : ' off'}" data-rmk>Seguir</button>`;
+    } else if (p.k === 'tap') c = `${p.a ? `<p class="rapa">${esc(p.a)}</p>` : ''}<h2>${esc(p.q)}</h2>${bs(p.l || p.o)}`;
     else if (p.k === 'tres') {
       const e = p.e || (p.e = []);
       c = `<h2 class="chi">${p.l.length === 3 ? p.q : 'Tus objetivos'}</h2><p class="rapa" style="margin:-10px 0 12px">¿Qué ibas a hacer en cada uno? Piénsalo y dale la vuelta.</p>${p.l
@@ -10939,7 +11018,7 @@ const nu = norEl(X.d).filter(x => x[2]);
       const j = p.j || 0,
         [k, o] = p.l[j],
         e = p.r;
-      c = `<h2 class="chi">¿Qué haces?</h2><div class="punt">${p.l.map((_, i) => `<i class="${i < j || (i === j && e) ? 'si' : ''}"></i>`).join('')}</div><div class="carta cual"><b>${esc(REF[k][0])}</b></div><div class="rapg cua">${o.map(x => `<button data-rg="${x}"${e ? ` disabled class="${x === k ? 'bien' : x === e ? 'casi' : 'no'}"` : ''}>${esc(REF[x][1])}</button>`).join('')}</div>${e ? `<p class="rapm" role="status">${e === k ? 'Eso es. Hazlo una vez ahora' : 'Es la verde. Hazlo una vez ahora'}</p>` : ''}`;
+      c = `<h2 class="chi">¿Qué haces?</h2><div class="punt">${p.l.map((_, i) => `<i class="${i < j || (i === j && e) ? 'si' : ''}"></i>`).join('')}</div><div class="carta cual"><b>${esc(REF[k][0])}</b></div><div class="rapg cua">${o.map(x => `<button data-rg="${x}"${e ? ` disabled class="${x === k ? 'bien' : x === e ? 'casi' : 'no'}"` : ''}>${esc(REF[x][1])}</button>`).join('')}</div>${e ? `<p class="rapa" style="margin-top:16px;color:var(--ink)" role="status"><strong>${e === k ? 'Eso es.' : 'Mejor la verde.'}</strong> ${esc(REF[k][3])}</p>` : ''}`;
       f = e ? '<button class="go" data-rk>Siguiente</button>' : '';
     } else if (p.k === 'sort') {
       const j = p.j || 0,
@@ -10963,15 +11042,15 @@ const nu = norEl(X.d).filter(x => x[2]);
       const j = p.j || 0;
       c = `<h2 class="chi">${esc(p.q)}</h2><p class="rapa">${esc(p.s || 'Levanta la vista. Un toque por cada una.')}</p><button class="bola" data-rf aria-label="Encontrada"><span class="cuen">${p.n - j}</span></button><div class="punt cen">${Array.from({ length: p.n }, (_, i) => `<i class="${i < j ? 'si' : ''}"></i>`).join('')}</div>`;
     } else if (p.k === 'frase') {
-      const e = p.e || (p.e = p.p.map(() => -1));
-      c = `<h2 class="chi">${esc(p.q)}</h2>${p.a ? `<p class="rapa" style="margin:-10px 0 0">${esc(p.a)}</p>` : ''}<div class="carta fr"><b>${p.p.map((l, i) => (e[i] < 0 ? '<span class="hue"></span>' : esc(l[e[i]]))).join(' ')}</b></div>${p.p.map((l, i) => `<div class="chips rapc">${l.map((x, k) => `<button class="chip" data-re="${i}.${k}" aria-pressed="${e[i] === k}">${esc(x)}</button>`).join('')}</div>`).join('')}`;
-      f = `<button class="go${e.includes(-1) ? ' off' : ''}" data-rc>Esa es</button>`;
+      const e = p.e || (p.e = p.p.map(() => []));
+      c = `<h2 class="chi">${esc(p.q)}</h2>${p.a ? `<p class="rapa" style="margin:-10px 0 0">${esc(p.a)}</p>` : ''}<div class="carta fr"><b>${p.p.map((l, i) => (e[i].length ? esc(e[i].map(k => l[k]).join(' ')) : '<span class="hue"></span>')).join(' ')}</b></div>${p.p.map((l, i) => `<div class="chips rapc">${l.map((x, k) => `<button class="chip" data-re="${i}.${k}" aria-pressed="${e[i].includes(k)}">${esc(x)}</button>`).join('')}</div>`).join('')}`;
+      f = `<button class="go${e.some(x => !x.length) ? ' off' : ''}" data-rc>Esa es</button>`;
     } else if (p.k === 'dado') {
       p.j = p.j ?? Math.floor(Math.random() * p.l.length);
       c = `<h2 class="chi">${esc(p.q)}</h2><div class="carta gir"><b>${esc(p.l[p.j])}</b></div>`;
       f = `<button class="go alt2" data-rd>Otro</button><button class="go" data-rp="${esc(p.l[p.j])}">Este</button>`;
     } else if (p.k === 'haz') {
-      c = `<div class="carta"><b>${esc(p.q(X.d))}</b>${(p.li || []).map(([t, l]) => `<div class="nli"><p class="lab">${t}</p>${l.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}${p.sub ? `<p>${esc(p.sub)}</p>` : ''}</div>`;
+      c = `<div class="carta"><b>${esc(p.q(X.d))}</b>${(p.li || []).map(([t, l]) => `<div class="nli">${t ? `<p class="lab">${t}</p>` : ''}${l.map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('')}${p.sub ? `<p>${esc(p.sub)}</p>` : ''}</div>`;
       f = `${p.no ? `<button class="go alt2" data-rz="0">${p.no}</button>` : ''}<button class="go" data-rz="1">${p.si}</button>`;
     } else {
       const sem = Array.from({ length: 7 }, (_, i) => dia(6 - i)),
@@ -10985,12 +11064,12 @@ const nu = norEl(X.d).filter(x => x[2]);
         ? `<button class="go alt2" data-rx>Paro aquí</button><button class="go" data-rs2="${sg}">Sigue: ${EJ[sg][0]}</button>`
         : `<button class="go alt2" data-rr>Otra vez</button><button class="go" data-rx>Listo</button>`;
     }
-    return `<div class="top"><button class="ic" data-ra aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${Math.max(6, (X.i / tot) * 100)}%"></i></div><button class="p rojo" data-v="sos">Emergencia</button></div><main class="rap"><p class="lab nom">${EJ[X.m][0]}</p>${c}</main>${f ? `<footer class="rapf">${f}</footer>` : ''}`;
+    return `<div class="top"><button class="ic" data-ra aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${Math.max(6, (X.i / tot) * 100)}%"></i></div><button class="puntr" data-v="sos" aria-label="Emergencia"><i></i></button></div><main class="rap"><div class="cabr"><p class="lab nom">${EJ[X.m][0]}</p>${AYU[p.k] && !rapAyu(p) ? '<button data-rj2>Cómo se juega</button>' : ''}</div>${c}</main>${f ? `<footer class="rapf">${f}</footer>` : ''}`;
   };
   // Lo que se mueve solo: tiempo, ola y respiración
   const rapVa = () => {
     clearInterval(rapR);
-    if (S.v !== 'rap') return;
+    if (S.v !== 'rap' || rapAyu(rapPaso())) return;
     const p = rapPaso(),
       a = document.getElementById('aro'),
       m = document.getElementById('rapm'),
@@ -11106,7 +11185,25 @@ const nu = norEl(X.d).filter(x => x[2]);
   // Toques dentro de un ejercicio corto. Devuelve true si no hay que redibujar
   const rapToca = d => {
     const p = rapPaso();
-    if ('rp' in d) rapSig({ [p.c]: d.rp });
+    if ('rj' in d) {
+      p.ay = 0;
+      ajusta({ ayu: { ...(P.ayu || {}), [p.k]: 1 } });
+    } else if ('rj2' in d) {
+      p.ay = 1;
+      // El reloj vuelve a empezar al cerrar la explicación
+      delete p.t0;
+      delete p.w;
+    } else if ('rm' in d) {
+      const x = (p.l || p.o)[+d.rm];
+      p.e = p.e.includes(x) ? p.e.filter(y => y !== x) : SOLA.test(x) ? [x] : [...p.e.filter(y => !SOLA.test(y)), x];
+    } else if ('rmt' in d) {
+      const t = (p.l || p.o).filter(x => !SOLA.test(x));
+      p.e = t.every(x => p.e.includes(x)) ? [] : t;
+    } else if ('rmk' in d) {
+      if (!p.e.length) return true;
+      const l = (p.l || p.o).filter(x => p.e.includes(x));
+      rapSig({ [p.c]: rJ(l), _: { ...(X.d._ || {}), [p.c]: l } });
+    } else if ('rp' in d) rapSig({ [p.c]: d.rp });
     else if ('rs' in d) p.r = +d.rs === p.l[p.j || 0][1] ? 'bien' : 'casi';
     else if ('rt3' in d) {
       if (p.e.includes(+d.rt3)) return true;
@@ -11150,10 +11247,11 @@ const nu = norEl(X.d).filter(x => x[2]);
       if (p.j >= p.n) rapSig({});
     } else if ('re' in d) {
       const [i, k] = d.re.split('.');
-      p.e[+i] = +k;
+      const va = p.p[+i].every(x => /[.?]$/.test(x));
+      p.e[+i] = p.e[+i].includes(+k) ? p.e[+i].filter(x => x !== +k) : va ? [...p.e[+i], +k].sort() : [+k];
     } else if ('rc' in d) {
-      if (p.e.includes(-1)) return true;
-      rapSig({ frase: p.p.map((l, i) => l[p.e[i]]).join(' ') });
+      if (p.e.some(x => !x.length)) return true;
+      rapSig({ frase: p.p.map((l, i) => p.e[i].map(k => l[k]).join(' ')).join(' ') });
     } else if ('rd' in d) p.j = (p.j + 1 + Math.floor(Math.random() * (p.l.length - 1))) % p.l.length;
     else if ('rz' in d) rapSig({ haz: +d.rz });
     else if ('rr' in d) {
@@ -11161,7 +11259,9 @@ const nu = norEl(X.d).filter(x => x[2]);
       rapAbre(X.m);
     } else if ('rs2' in d) {
       set('dia.rap', null);
+      const pr = X;
       rapAbre(d.rs2);
+      X.prev = pr;
     } else if ('rx' in d) {
       set('dia.rap', null);
       PILA = [];
@@ -11173,7 +11273,6 @@ const nu = norEl(X.d).filter(x => x[2]);
       pon();
       abre(m);
     } else if ('ra' in d && !rapAtras()) {
-      if (X.f) set('dia.rap', null);
       atras();
     }
     return false;
@@ -12550,7 +12649,7 @@ const nu = norEl(X.d).filter(x => x[2]);
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const RTO = ['ra', 'rp', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rs2', 'rx', 'rl'];
+  const RTO = ['ra', 'rj', 'rj2', 'rp', 'rm', 'rmt', 'rmk', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rs2', 'rx', 'rl'];
   const PANT = ['rap', 'elige', 'home', 'guia', 'dgn', 'qes', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
