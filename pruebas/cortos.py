@@ -31,6 +31,7 @@ with sync_playwright() as p:
                 if vuelta==2: g.click('[data-rmt]')
                 else: q=g.locator('[data-rm]');q.nth(random.randrange(q.count())).click()
                 foto('varias');foto('var_'+m);g.click('[data-rmk]')
+            elif g.query_selector('[data-resc]'): g.fill('#esci','70');foto('escala');g.click('[data-resc]')
             elif g.query_selector('[data-rk]'): g.click('[data-rk]')
             elif g.query_selector('[data-rh]'):
                 foto('hold');b=g.query_selector('[data-rh]').bounding_box();g.mouse.move(b['x']+99,b['y']+99);g.evaluate("window.VEL=8");n0=x
@@ -69,6 +70,11 @@ with sync_playwright() as p:
         for m in M:
             g.click(f'main [data-ex={m}]');ok(m+' entra directo',bool(g.query_selector('.rap')));hace(m,v)
             n=len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['ex']);ok(m+' se guarda una vez',n==v*len(M)+M.index(m)+1);g.click('[data-rx]');ok(m+' vuelve a Inicio',bool(g.query_selector('.hola')))
+    # las seis formas de Espejo, con su medida
+    vis=set()
+    for v in range(7):
+        g.click('main [data-ex=esp]');g.click('[data-rp="8"]');vis.add(g.inner_text('main h2'));hace('esp',2);ok('mide antes y después',g.inner_text('.esm b >> nth=0')=='8' and 'antes' in t());g.wait_for_timeout(500);g.screenshot(path=f'/tmp/e{v}.png');g.click('[data-rx]')
+    ok('siete formas distintas',len(vis)==7);g.click('nav [data-v=reg]');ok('gráfica y pruebas','lo que hago me define' in t() and 'también es verdad de mí' in t());g.wait_for_timeout(300);g.screenshot(path='/tmp/e_h.png');g.click('nav [data-v=home]')
     # versión larga, atrás, emergencia e historial
     g.click('main [data-ex=lim]');g.click('[data-ra]');ok('atrás sale',bool(g.query_selector('.hola')))
     g.click('main [data-ex=lim]');g.click('[data-v=sos]');ok('emergencia','Emergencia' in t());g.click('[data-atras]');print('tras emergencia:',g.inner_text('#app')[:50].replace('\n',' '))
