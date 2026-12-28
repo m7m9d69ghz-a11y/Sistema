@@ -16,7 +16,7 @@ with sync_playwright() as p:
         c('.top .ic');ok('vuelve a Inicio',bool(g.query_selector('.hola')))
         c('main [data-v=olis]')
         for x in range(20): c('[data-obo][aria-pressed=false] >> nth=0')
-        c('[data-olg]');c('.top .ic');c('[data-v=bas]');ok('once rutinas',g.locator('#ruti [data-ba]').count()==11);c('[data-ba=idioma]');ok('rutina marcada',g.locator('#ruti [aria-pressed=true]').count()==1);ok('ancho',g.evaluate("()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth}"))
+        c('[data-olg]');c('.top .ic');c('[data-v=bas]');ok('rutinas y móvil arriba',g.locator('#ruti [data-ba]').count()==10 and g.get_attribute('main [data-ba] >> nth=0','data-ba')=='movil');g.wait_for_timeout(300);g.screenshot(path=f'/tmp/b3{tema}.png');c('[data-ba=idioma]');ok('rutina marcada',g.locator('#ruti [aria-pressed=true]').count()==1);ok('ancho',g.evaluate("()=>{const m=document.querySelector('main');return m.scrollWidth<=m.clientWidth}"))
         g.wait_for_timeout(300);g.screenshot(path=f'/tmp/b1{tema}.png');g.evaluate("document.querySelector('#ruti').scrollIntoView()");g.screenshot(path=f'/tmp/b2{tema}.png')
         g.wait_for_timeout(600);g.reload();c('[data-v=bas]');ok('se guarda',g.locator('[data-ba][aria-pressed=true]').count()==2)
 print('fallos',mal,'errores',ERR)

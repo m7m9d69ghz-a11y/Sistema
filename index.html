@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v317"><title>Kairós</title>
+<meta name="sysver" content="v318"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -10303,7 +10303,7 @@ footer:not([style]) .go {
     [/organiz|productiv|enfoc/i, ['Empezar cada semana con un plan', 'Terminar lo más importante del día', 'Pasar un mes sin olvidar nada importante'], ['Usar una sola herramienta para mi día', 'Revisión semanal los domingos', 'Ratos sin móvil para concentrarme']],
     [/cumplir|empiezo/i, ['Terminar tres cosas que tengo a medias', 'No fallar dos días seguidos en lo que me propongo', 'Cumplir un compromiso durante tres meses'], ['Elegir qué termino y qué suelto', 'Tener un mínimo para los días sin ganas', 'No empezar nada nuevo sin acabar algo']],
     [/leer|formarme|estudi|libro/i, ['Leer doce libros en el año', 'Terminar un curso', 'Leer o estudiar todas las semanas'], ['Elegir los libros del año', 'Un rato fijo de lectura', 'Buscar un curso que me sirva para lo que quiero hacer']],
-    [/m[oó]vil|pantalla/i, ['Bajar de dos horas al día', 'No mirar el móvil la primera media hora', 'Dormir con el móvil fuera de la habitación'], ['Quitar avisos y apps que me distraen', 'Poner límite de tiempo a las redes', 'Comprar un despertador']],
+    [/m[oó]vil|pantalla/i, ['Estar con mi pareja sin mirar el móvil', 'Bajar de dos horas al día', 'No mirar el móvil la primera media hora', 'Dormir con el móvil fuera de la habitación'], ['Dejar el móvil en otra habitación cuando estamos juntos', 'Quitar avisos y apps que me distraen', 'Poner límite de tiempo a las redes', 'Comprar un despertador']],
     [/trabajo/i, ['Firmar un contrato mejor', 'Cobrar más que ahora', 'Tener un puesto con más responsabilidad'], ['Poner al día el currículum', 'Buscar ofertas y enviar candidaturas', 'Preparar entrevistas', 'Hablar con mi jefe de mis opciones']],
     [/viaj/i, ['Hacer tres viajes en el año', 'Conocer un país nuevo', 'Hacer una escapada cada dos meses'], ['Lista de sitios a los que quiero ir', 'Apartar dinero para viajes', 'Reservar los días libres con tiempo']]
   ];
@@ -10442,6 +10442,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   ];
   // Situación, gesto sin app y ejercicio que lo entrena
   const REF = {
+    movil: ['Estás con tu pareja y coges el móvil', 'Lo dejo en otra habitación y vuelvo', 'Si estoy con mi pareja y cojo el móvil, lo dejo en otra habitación', 'Con el móvil a la vista, media cabeza sigue en él. Lejos, estás tú entero.'],
     critica: ['Te critican y te sientes un monstruo', 'Suelto el aire: es algo que hice, no lo que soy', 'Si me critican, suelto el aire: es algo que hice, no lo que soy', 'Una crítica habla de un acto. La vergüenza lo convierte en toda tu persona.'],
     salto: ['Notas que vas a contestar mal', 'Digo: dame diez minutos, y vuelvo', 'Si voy a contestar mal, digo: dame diez minutos, y vuelvo', 'En caliente dices lo que luego hay que reparar. Diez minutos bajan el cuerpo.'],
     frio: ['Te quieren abrazar y tú te cierras', 'Digo: te quiero, necesito un rato', 'Si me cierro, digo: te quiero, necesito un rato', 'Así sabe que no es rechazo, y tú tienes tu espacio.'],
@@ -11289,7 +11290,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     gente: [/amigo|gente/i, 'Amigos', 'Escribir o hablar con alguien'],
     prior: [/organiz|productiv|enfoc/i, 'Lo primero del día', 'Elegir una cosa y hacerla'],
     paso: [/cumplir|empiezo|negocio|abrir/i, 'Diez minutos', 'Avanzar en lo que tengo empezado'],
-    movil: [/m[oó]vil|pantalla/i, 'Sin móvil', 'La primera media hora del día']
+    movil: [/m[oó]vil|pantalla/i, 'Sin móvil con mi pareja', 'Cuando estamos juntos, en otra habitación']
   };
   const RUI = {
     idioma: '<circle cx="12" cy="12" r="8.500"/><path d="M3.500 12h17M12 3.500c5 5 5 12 0 17M12 3.500c-5 5-5 12 0 17"/>',
@@ -11308,9 +11309,11 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   const vistaBas = () => {
     const tj = (id, t, s, ic, i, l) =>
       `<button class="tar obf rut${l.length % 2 && i === l.length - 1 ? ' ancha' : ''}" data-ba="${id}" aria-pressed="${!!bas()[id]}"><i>${svg(ic, 22)}</i><span><b>${t}</b><small>${s}</small><span class="punt" aria-hidden="true">${Array.from({ length: 7 }, (_, k) => `<i class="${bas(dia(6 - k))[id] ? 'si' : ''}"></i>`).join('')}</span></span></button>`;
-    const r = misR(),
+    // El móvil va el primero: es el que más importa
+    const mv = misR().includes('movil'),
+      r = misR().filter(k => k !== 'movil'),
       b = Object.keys(BA);
-    return `${oAt}<main><h2 style="margin-top:0">Mis básicos</h2><p class="sub">Toca lo que hayas hecho hoy. Los puntos son los últimos siete días.</p><div class="panel" id="basi">${b.map((k, i) => tj(k, BA[k][0], BA[k][1], BA[k][2], i, b)).join('')}</div>${r.length ? `<p class="fam">Rutinas para mis objetivos</p><p class="lab" style="margin:-4px 0 10px">Con una o dos al día ya avanzas</p><div class="panel" id="ruti">${r.map((k, i) => tj(k, RUT[k][1], RUT[k][2], RUI[k], i, r)).join('')}</div>` : ''}</main>`;
+    return `${oAt}<main><h2 style="margin-top:0">Mis básicos</h2><p class="sub">Toca lo que hayas hecho hoy. Los puntos son los últimos siete días.</p>${mv ? `<div class="panel" id="prim">${tj('movil', RUT.movil[1], RUT.movil[2], RUI.movil, 0, ['movil'])}</div>` : ''}<div class="panel" id="basi">${b.map((k, i) => tj(k, BA[k][0], BA[k][1], BA[k][2], i, b)).join('')}</div>${r.length ? `<p class="fam">Rutinas para mis objetivos</p><p class="lab" style="margin:-4px 0 10px">Con una o dos al día ya avanzas</p><div class="panel" id="ruti">${r.map((k, i) => tj(k, RUT[k][1], RUT[k][2], RUI[k], i, r)).join('')}</div>` : ''}</main>`;
   };
   // Lo que se lee antes de empezar: para qué sirve, cuándo usarlo, qué se hace y cuánto dura
   // En qué se apoya cada ejercicio: técnica, resultado y estudio
