@@ -42,36 +42,8 @@ with sync_playwright() as p:
             elif g.query_selector('[data-rz]'): c('[data-rz="1"]')
             elif g.query_selector('[data-rp]'): c('[data-rp] >> nth=0')
         ok('sin salida',False)
-    for d in [1,2,3,4,5,6,0]:
-        g.goto(U);g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']||'{}');if(a.ex){a.ex.forEach(x=>x.t-=864e5);localStorage['dia.ajustes']=JSON.stringify(a)}}");g.goto(U)
-        c(f'[data-ses="{d}"]')
-        N=4 if d in (1,3,5,0) else 5
-        for k in range(N):
-            uno();vistos.add(g.inner_text('.nom'));tot+=1
-            if k<N-1: ok(f'{d}: {k+1} de {N}',f'{k+1} de {N}' in t());c('[data-rs2]')
-        ok(f'{d}: completa','completa' in t());
-        if d==1: g.wait_for_timeout(500);g.screenshot(path='/tmp/s1.png')
-        c('[data-rx]');ok(f'{d}: marcado',g.locator('.semd .ya').count()>=1)
-        if d==3: g.wait_for_timeout(300);g.screenshot(path='/tmp/s2.png')
-    ok('Espejo a diario',len({x['t']//864e5 for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['ex'] if x['m']=='esp'})==7)
-    ok('los 18 en una semana',len(vistos)==18 and tot==31);print(len(vistos),'ejercicios distintos,',g.locator('.semd .ya').count(),'días hechos')
-    # con objetivos, cada sesión empieza por uno distinto y guarda el proyecto elegido
-    g.evaluate('localStorage.clear()');g.goto(U);c('main [data-v=olis]')
-    for x in range(20): c('[data-obo][aria-pressed=false] >> nth=0')
-    c('[data-olg]');vm=set()
-    for z in range(3):
-        g.goto(U);g.evaluate("()=>{const a=JSON.parse(localStorage['dia.ajustes']||'{}');if(a.ex){a.ex.forEach(x=>x.t-=864e5);localStorage['dia.ajustes']=JSON.stringify(a)}}");g.goto(U)
-        c(f'[data-ses="{z+1}"]');ok('empieza por Norte',g.inner_text('.nom')=='Norte')
-        if z==0: g.wait_for_timeout(400);g.screenshot(path='/tmp/s3.png')
-        uno();vm.add(g.inner_text('main h2'));ok('va por la primera',f'1 de {[5,6,5][z]}' in t())
-        if z==0: g.wait_for_timeout(500);g.screenshot(path='/tmp/s4.png')
-    ok('nueve objetivos vistos en tres días',len(json.loads(g.evaluate("localStorage['dia.ajustes']"))['norte'])==9);ok('proyectos guardados',sum(len(x['p']) for x in json.loads(g.evaluate("localStorage['dia.ajustes']"))['obl']['l'])==9)
-    # atrás dentro de la sesión: paso a paso, y al ejercicio anterior, sin duplicar lo guardado
-    J=lambda:json.loads(g.evaluate("localStorage['dia.ajustes']"));n0=len(J()['ex']);p0=sum(len(x['p']) for x in J()['obl']['l'])
-    c('[data-rs2]');seg=g.inner_text('.nom');c('[data-ra]');ok('vuelve al ejercicio anterior',g.inner_text('.nom')=='Norte' and bool(g.query_selector('.hecho')));c('[data-ra]');ok('y al paso anterior',bool(g.query_selector('[data-rmk]')));c('[data-rm] >> nth=1');c('[data-rmk]');ok('no duplica',len(J()['ex'])==n0 and sum(len(x['p']) for x in J()['obl']['l'])==p0+1);c('[data-rs2]');ok('sigue la sesión',g.inner_text('.nom')==seg)
-    # a medias: se retoma donde estaba
-    g.evaluate('localStorage.clear()');g.goto(U);c('[data-ses="4"]');uno();c('[data-rx]');c('[data-ses="4"]');ok('retoma en el segundo',g.inner_text('.nom')=='Freno')
     # el paso contra la vergüenza se pregunta al día siguiente
+    g.goto(U)
     g.evaluate('localStorage.clear()');g.goto(U)
     for q in range(2): c('main [data-ex=esp]');uno();fin=g.inner_text('main h2');c('[data-rx]')
     ok('elige un paso',fin=='Pedir algo en una tienda');c('main [data-ex=esp]');ok('el mismo día no pregunta','Tu paso era' not in t())

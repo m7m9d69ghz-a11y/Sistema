@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v321"><title>Kairós</title>
+<meta name="sysver" content="v322"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -238,6 +238,14 @@ main {
 .semd button { display: grid; place-items: center; aspect-ratio: 1; min-height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--cd); font-size: 15px; font-weight: 600; color: var(--mut); }
 .semd .hoy { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .semd .ya { background: var(--ok); border-color: var(--ok); color: #fff; }
+.entt { display: grid; place-items: center; align-content: center; gap: 30px; min-height: 62vh; text-align: center; }
+.rap .entt h2 { min-height: 4.6em; display: grid; align-content: center; margin: 0; }
+.entl { font-size: 22px; line-height: 1.38; font-weight: 600; margin-top: 12px; }
+.entc { display: block; width: 140px; height: 140px; border-radius: 50%; background: color-mix(in srgb, var(--ok) 28%, var(--bg)); transition: transform 4s ease-in-out; }
+.entc.g { transform: scale(1.35); }
+.entc.s { transform: scale(0.7); transition-duration: 6s; }
+.entc.p { width: 16px; height: 16px; background: var(--ok); transition: none; }
+@media (prefers-reduced-motion: reduce) { .entc { transition: none; } }
 .semt { position: static; margin: 9px 4px 0; }
 .nli p { margin-top: 5px; font-size: 17px; font-weight: 600; }
 .nli .lab { font-size: 14px; font-weight: 400; }
@@ -7916,6 +7924,16 @@ footer:not([style]) .go {
         .map(([m, n]) => `${EJ[m][0]}: ${n}`)
     );
     pon(
+      'Entrenamiento del día, últimos 30 días',
+      enS()
+        .filter(x => Date.now() - x.t < 2592e6)
+        .map(x => `${F(x.t)}: ${x.f}. ${x.q} ${P.dgS ? '' : `Contesté: ${x.a}. `}Elegí: ${P.dgS ? 'un paso' : x.p}`)
+    );
+    pon(
+      'Lo que practico en mis relaciones',
+      relP().h.slice(-30).map(x => `${F(x.t)}: ${relX(x.i)[2]}. ${x.r}`)
+    );
+    pon(
       'Notas que apunté',
       buz(0)
         .filter(bien)
@@ -10182,7 +10200,7 @@ footer:not([style]) .go {
     sos: ['Voy a estallar, o ya ha pasado', 'Paro, bajo y reparo. Es el botón rojo.']
   };
   const vistaQes = () =>
-    `${oAt}<main><h2 style="margin-top:0">Qué es cada ejercicio</h2><p class="sub">Busca lo que te pasa y tócalo para abrirlo.</p>${[...GRU, ['Si no puedo más', ['sos']]]
+    `${oAt}<main><h2 style="margin-top:0">Qué es cada ejercicio</h2><p class="fam">Mi semana</p><div class="box"><p class="big">El entrenamiento del día</p><p>Diez minutos al empezar la mañana. Toca la letra de hoy en Inicio. Cada día entrena una parte de quien quieres ser: cómo piensas, sientes, eliges y quieres. Además, cada día practicas una habilidad para tus relaciones, y la siguiente se apoya en la anterior. Los demás ejercicios son para cuando los necesites.</p></div><p class="sub">Busca lo que te pasa y tócalo para abrirlo.</p>${[...GRU, ['Si no puedo más', ['sos']]]
       .map(
         ([t, l]) =>
           `<p class="fam">${t}</p>${l
@@ -10946,8 +10964,6 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     ])
   ];
   const rapL0 = () => (X.m === 'esp' ? ESPX[X.v % ESPX.length] : (X.v && RAPB[X.m]) || RAP[X.m]);
-  // Una sesión por día de la semana: en siete días pasan todos, y se repiten los que más hacen falta
-  const SEM = { 1: ['ref', 'calma', 'esp', 'lim'], 2: ['alba', 'eco', 'reto', 'voz'], 3: ['esp', 'foco', 'ami', 'tes'], 4: ['fre', 'proc', 'lim', 'arr'], 5: ['ref', 'prac', 'esp', 'reto'], 6: ['alba', 'plan', 'voz', 'tes'], 0: ['lleg', 'esp', 'ami', 'diario'] };
   const DIAS = { 1: 'lunes', 2: 'martes', 3: 'miércoles', 4: 'jueves', 5: 'viernes', 6: 'sábado', 0: 'domingo' };
   const hoyC = () => new Date(Date.now() - 5 * 36e5);
   const lunes = () => {
@@ -10957,30 +10973,406 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     return clave(f);
   };
   const sesH = () => (P.ses && P.ses.w === lunes() ? P.ses.d : []);
-  // Si hay objetivos, cada sesión empieza recordando tres
-  // Y Espejo entra todos los días hasta completar dieciséis
-  const espP = () => espD().filter(k => k !== clave(hoyC())).length < 16;
-  const sesM = z => [...(obs().length ? ['norte'] : []), ...(espP() ? ['esp', ...SEM[z].filter(m => m !== 'esp')] : SEM[z])];
-  const sesQ = z => sesM(z).filter(m => !rapL(m).some(x => clave(new Date(x.t - 5 * 36e5)) === clave(hoyC())));
-  let ZS = null;
-  const sesAbre = z => {
-    const q = sesQ(z);
-    ZS = z;
-    rapAbre((q.length && !sesH().includes(z) ? q : sesM(z))[0]);
+  // El entrenamiento del día: se hace al empezar la mañana y es el centro de la app.
+  // Cada día entrena una parte: cómo pienso, siento, elijo y quiero. Nada depende del trabajo, los horarios o los planes, que cambian.
+  // Este es el texto escrito, que siempre funciona. Con conexión se escribe a medida con lo que la app sabe de mí
+  const enF=(n,s,o)=>({foco:n,s,...o});
+  const ENT = [
+      enF('Ver lo que ya tengo','Que lo normal deje de ser invisible',{leo:'Hoy entrenas a ver lo que ya está. La cabeza se acostumbra a lo bueno y deja de mirarlo. No es que falte: es que no lo ves. Vamos a mirarlo.',
+  valorar:['Piensa en la cama en la que has dormido hoy','Imagina que esta noche no la tienes. Ni la cama, ni el techo','¿Dónde irías? Nota cómo se pone el cuerpo','Ahora vuelve. Está aquí. Esta noche te espera','Quédate un momento en eso, sin prisa'],
+  pregunta:'¿Qué tienes ahora que hace unos años habrías querido?',opciones:['Alguien con quien compartir mi vida','La vida que me he atrevido a empezar','Tranquilidad, aunque sea a ratos','No me sale nada ahora mismo'],
+  cuerpo:['Quédate con lo que has contestado','¿Dónde lo notas? Puede ser muy poco','Déjalo ahí mientras sueltas el aire'],
+  mirar:['Tener esto no significa que no puedas querer más','Se puede agradecer y tener ambición a la vez','Lo que cambia es desde dónde sales: desde lo que hay, no desde lo que falta','Y si hoy no lo sientes, también vale. Mirar ya es entrenar'],
+  frase:'Tengo mucho, y sigo caminando',escena:['Estás a punto de comer hoy','Vas con prisa y el móvil está cerca','Lo dejas lejos y miras el plato','Piensas en quién lo ha hecho posible','Das el primer bocado despacio','Se te va la cabeza otra vez. No pasa nada: ya has vuelto una vez'],
+  pasos:['Darle las gracias a alguien, y decirle por qué','Comer hoy una vez sin pantalla','Escribir tres cosas normales que no quiero perder'],pausas:['Cuando me meta en la ducha, noto el agua caliente','Cuando me siente a comer, miro el plato','Cuando me acueste, noto la cama'],cierre:'Hoy no has conseguido nada nuevo. Has visto lo que ya estaba.'}),
+      enF('Hablarme bien','Tratarme como trato a quien quiero',{leo:'Hoy entrenas la voz con la que te hablas. Está contigo todo el día. Si es dura, todo pesa más. No vamos a hacerla falsa: vamos a hacerla justa.',
+  valorar:['Piensa en alguien que te trata bien','Imagina que esa persona nunca hubiera aparecido','¿Qué parte de ti no se habría atrevido a salir?','Vuelve. Esa persona existe, y te habla bien','Quédate con su manera de mirarte'],
+  pregunta:'Cuando fallas, ¿qué es lo primero que te dices?',opciones:['Que siempre hago lo mismo','Que soy un desastre','Que se van a cansar de mí','Que no debería costarme tanto'],
+  cuerpo:['Oye esa frase como si la dijera otro','¿Qué te hace en el cuerpo?','No la discutas. Suelta el aire'],
+  mirar:['Esa frase intenta que no vuelvas a fallar','Pero no te corrige: te encoge','Fallar es algo que has hecho. No es lo que eres','A alguien a quien quieres le dirías qué ha pasado y cómo ayudarle'],
+  frase:'He fallado en algo, y sigo de mi lado',escena:['Hoy algo te sale mal, algo pequeño','Notas el calor en la cara','Llega la frase dura de siempre','La reconoces: ah, eres tú','Te dices: he fallado en esto, ¿qué toca ahora?','Lo arreglas a medias, y sigues con tu día'],
+  pasos:['Contar un fallo mío sin insultarme','Cambiar hoy un «soy» por un «he hecho»','Aceptar un cumplido diciendo solo gracias'],pausas:['Cuando me mire al espejo, me saludo bien','Cuando falle, digo: qué ha pasado, no qué soy','Cuando acabe el día, digo una cosa que he hecho bien'],cierre:'Has oído la voz dura sin obedecerla. Así va perdiendo fuerza.'}),
+      enF('Elegir, no ir por impulso','Un hueco entre las ganas y lo que hago',{leo:'Hoy entrenas el hueco entre las ganas y lo que haces. El impulso no es malo, solo es rápido. Tú puedes ser más lento, y ahí es donde eliges.',
+  valorar:['Piensa en algo que comes y te sienta bien de verdad','Imagina que todo se come con prisa y sin sabor','Sin sentarte, sin nadie enfrente','Vuelve. Hoy puedes comer algo bueno, despacio','Nota las ganas de cuidarte, aunque sean pocas'],
+  pregunta:'¿Qué buscas de verdad cuando vas por impulso?',opciones:['Calmarme','No aburrirme','Un premio, porque estoy cansado','No sentir algo'],
+  cuerpo:['Recuerda la última vez que te pasó','¿Dónde empezaron las ganas?','Nota que suben, y que también bajan'],
+  mirar:['Eso que buscas es una necesidad real','El impulso la tapa un rato, y luego vuelve','No se trata de prohibirte nada','Se trata de darte lo que necesitas, en vez de lo primero que pillas'],
+  frase:'Puedo esperar un minuto y elegir',escena:['Hoy aparecen las ganas de algo que luego no te sienta bien','La mano ya va sola','Paras. Un pie en el suelo, sueltas el aire','Te preguntas: ¿qué necesito de verdad?','Eliges despacio. A veces eliges lo mismo, y no pasa nada','Notas que esta vez lo has decidido tú'],
+  pasos:['Decidir ahora qué voy a comer bien hoy','Dejar el móvil en otra habitación una hora','Esperar un minuto antes del primer impulso'],pausas:['Cuando abra la nevera, me pregunto si es hambre','Cuando coja el móvil, me pregunto para qué','Cuando vaya a contestar en caliente, suelto el aire'],cierre:'No has quitado las ganas. Has aprendido a mirarlas antes de moverte.'}),
+      enF('Querer mejor','Querer también se practica',{leo:'Hoy entrenas a querer mejor. Cuando uno está cansado o dolido, se cierra, y desde fuera parece que no quiere. Hoy practicas quedarte un poco más.',
+  valorar:['Piensa en la persona que más te importa','Imagina que hoy llegas a casa y no está','El silencio, su sitio vacío','Vuelve. Está en tu vida. Hoy puedes verla o llamarla','Quédate con lo que sientes por ella'],
+  pregunta:'¿Qué hace que a veces te cierres con quien quieres?',opciones:['Vengo cansado y no me queda nada','Algo me ha dolido y no lo digo','Me da vergüenza mostrarme','No lo sé, me sale solo'],
+  cuerpo:['Recuerda la última vez que te cerraste','¿Qué parte del cuerpo se puso dura?','Aflójala un poco al soltar el aire'],
+  mirar:['Cerrarte te protege un rato','El precio es que la otra persona se queda fuera','No hace falta estar bien para estar cerca','Decir «estoy cansado, y te quiero» ya es acercarse'],
+  frase:'Puedo estar cansado y estar contigo',escena:['Hoy ves a esa persona, y vienes con poca batería','Notas las ganas de ir a lo tuyo','Dejas el móvil lejos y la miras de verdad','Le dices en una frase cómo estás','Te acercas tú primero, con algo pequeño','No sale de película. Pero estás ahí'],
+  pasos:['Dar yo el primer abrazo','Preguntar por su día y escuchar hasta el final','Llamar a alguien de mi familia'],pausas:['Cuando abra la puerta de casa, suelto el aire y miro quién está','Cuando me hable, dejo lo que tengo en la mano','Cuando note que me cierro, lo digo en una frase'],cierre:'Has practicado quedarte. Hoy te saldrá un poco antes.'}),
+      enF('Atreverme','Hacerlo con vergüenza, sin esperar a que se vaya',{leo:'Hoy entrenas a hacer cosas con vergüenza. No se va por esperar, se va por hacer. Lo que hagas hoy puede salir mal y no decir nada de quién eres.',
+  valorar:['Piensa en algo grande que te atreviste a hacer','Imagina que aquel día te hubieras quedado quieto','¿Qué no tendrías hoy? ¿A quién no conocerías?','Vuelve. Lo hiciste, con miedo y todo','Nota que esa persona eres tú'],
+  pregunta:'Si hoy te sale mal algo delante de otros, ¿qué temes que diga de ti?',opciones:['Que no valgo','Que soy tonto','Que no pinto nada ahí','Que se van a reír y ya está'],
+  cuerpo:['Imagina que te miran todos','¿Dónde aprieta la vergüenza?','Levanta la cabeza y suelta el aire'],
+  mirar:['Eso es lo que temes, no lo que ha pasado','Los demás ven un momento. Tú lo conviertes en una sentencia','Cuando otro se equivoca, tú no piensas que no vale','Puedes hacerlo mal un rato y seguir siendo tú'],
+  frase:'Me da vergüenza, y lo hago igual',escena:['Hoy llega un momento en el que prefieres callarte','Se te acelera el pecho','No esperas a estar tranquilo','Dices una frase corta y sencilla','Te sale regular. Alguien te mira, y sigue a lo suyo','Ya está hecho. Nota el cuerpo más ancho'],
+  pasos:['Decir algo que normalmente me callo','Hablar en otro idioma sin corregirme','Proponerle un plan a alguien'],pausas:['Cuando entre en un sitio, levanto la cabeza','Cuando note calor en la cara, pienso: es un rato','Cuando me atreva a algo, me paro a notarlo'],cierre:'La vergüenza ha venido contigo, y no ha decidido ella.'}),
+      enF('Orden por dentro','Una cosa importante, y soltar el resto',{leo:'Hoy entrenas a poner orden. No es hacer más: es saber qué va primero y dejar el resto en paz. La calma viene de decidir, no de terminarlo todo.',
+  valorar:['Piensa en algo que empezaste y terminaste','Imagina que lo hubieras dejado a medias','Seguiría dando vueltas en tu cabeza','Vuelve. Lo acabaste tú','Nota ese descanso. Hoy puedes tener otro'],
+  pregunta:'¿Qué llevas en la cabeza que más ruido hace?',opciones:['Algo importante que no empiezo','Muchas cosas pequeñas','Algo que tengo que hablar con alguien','Que voy tarde en la vida'],
+  cuerpo:['Imagina que lo dejas todo encima de una mesa','Nota los hombros sin ese peso','Mira la mesa. No hay que cogerlo todo'],
+  mirar:['No tienes un problema de ganas. Tienes demasiado a la vez','Elegir una cosa no es abandonar las otras','Solo les dices: tú, luego','Diez minutos en lo importante valen más que un día dándole vueltas'],
+  frase:'Una cosa, y luego la siguiente',escena:['Hoy te sientas con lo importante delante','Te entran ganas de hacer cualquier otra cosa','Pones diez minutos, y empiezas mal','Te distraes. Vuelves, sin reñirte','Suena el final. No está perfecto','Pero ya se mueve, y tu cabeza lo nota'],
+  pasos:['Diez minutos en lo que más ruido hace','Quitar de hoy una cosa que no importa','Terminar algo que tengo a medias'],pausas:['Cuando acabe el café, digo cuál es la cosa de hoy','Cuando salte de una cosa a otra, vuelvo a la primera','Cuando termine, paro un momento antes de seguir'],cierre:'No has ordenado tu vida entera. Has decidido lo primero, y con eso basta.'}),
+      enF('Quién quiero ser, pase lo que pase','Estar preparado para lo que venga',{leo:'Hoy entrenas para lo que no puedes prever. El trabajo, los planes y los sitios cambian. Lo que va contigo a todas partes es cómo piensas, cómo sientes y cómo quieres. Eso sí se entrena.',
+  valorar:['Piensa en un cambio grande que ya has pasado','Imagina que aquel día alguien te hubiera dicho: no podrás','Mira todo lo que no tenías claro, y aun así seguiste','Vuelve. Pasaste por ahí, y estás aquí','Nota eso en ti. Viene contigo a lo próximo'],
+  pregunta:'Si mañana cambiara todo, ¿qué no querrías perder de ti?',opciones:['Las ganas de crecer','Mi manera de querer','Atreverme aunque tenga miedo','Todavía lo estoy descubriendo'],
+  cuerpo:['Imagina que algo cambia de golpe','Nota dónde se tensa el cuerpo','Apoya los pies. Esto también lo sostienes'],
+  mirar:['Querer tenerlo todo seguro cansa, porque nada lo es','No necesitas saber qué va a pasar','Necesitas saber cómo quieres estar cuando pase','Eso que has contestado no te lo quita ningún cambio'],
+  frase:'No sé qué vendrá, y sabré responder',escena:['Un plan importante se te cae','Notas el susto, y la prisa por arreglarlo','Paras. Sueltas el aire antes de hacer nada','Se lo cuentas a quien quieres, sin cerrarte','Te preguntas: ¿qué depende de mí hoy?','Das un paso. No está resuelto, pero estás entero'],
+  pasos:['Hacer hoy una cosa como la haría quien quiero ser','Decirle a mi pareja algo que valoro de ella','Soltar algo que no depende de mí'],pausas:['Cuando algo se tuerza, me pregunto qué depende de mí','Cuando me preocupe por el futuro, noto los pies en el suelo','Cuando vea a mi pareja, pienso cómo quiero quererla hoy'],cierre:'No has asegurado el futuro. Te has preparado tú.'})];
+  // Relaciones: una habilidad pequeña cada día, en orden, de lo fácil a lo difícil. La siguiente llega cuando he practicado la anterior.
+  // Sostienen a una pareja el amor, la intimidad, el deseo y el futuro; y «Los demás» lleva lo mismo a familia, amigos y trabajo
+  const REL = [
+    ['Amor', 'Querer se nota en lo pequeño. Cuando alguien te cuenta algo o te enseña una tontería, te está buscando.', 'Cuando me busque, dejo lo que tengo en la mano y respondo'],
+    ['Amor', 'Damos por hecho lo que la otra persona hace cada día. Nombrarlo le dice: te veo.', 'Dar las gracias por algo concreto que hace siempre'],
+    ['Los demás', 'La gente recuerda a quien le escucha entero.', 'Dejar terminar a alguien y hacerle una pregunta más'],
+    ['Intimidad', 'La intimidad empieza por dejar que te vean por dentro, aunque sea un poco.', 'Decir en una frase cómo estoy de verdad'],
+    ['Amor', 'Cómo recibes sus buenas noticias une tanto como estar en las malas.', 'Alegrarme en voz alta de algo suyo, y pedirle que me cuente más'],
+    ['Deseo', 'El deseo necesita que mires a la otra persona, no solo que convivas con ella.', 'Mirarle un momento como si acabáramos de conocernos'],
+    ['Futuro', 'Una pareja camina mejor cuando los dos saben hacia dónde.', 'Preguntarle qué le haría ilusión este año, y solo escuchar'],
+    ['Los demás', 'Los vínculos no se rompen de golpe: se enfrían por falta de contacto.', 'Escribir a alguien a quien tengo abandonado, sin motivo'],
+    ['Amor', 'Escuchar no es arreglar. Muchas veces solo quiere compañía.', 'Preguntar: ¿quieres que te ayude o que te escuche?'],
+    ['Intimidad', 'Conocer a alguien no se termina. Cambia, y hay que volver a preguntar.', 'Preguntarle algo que no sé de su vida'],
+    ['Amor', 'Validar no es dar la razón. Es decir: entiendo que te sientas así.', 'Decir «entiendo que te sientas así» antes de opinar'],
+    ['Deseo', 'El cariño sin buscar nada más hace que acercarse sea seguro.', 'Un abrazo o una caricia largos, sin esperar nada'],
+    ['Los demás', 'Decir que no a tiempo evita el enfado de después.', 'Decir un no amable, sin inventar una excusa'],
+    ['Futuro', 'Los sueños del otro también se cuidan, aunque no sean los tuyos.', 'Preguntarle cómo puedo ayudarle con algo que quiere conseguir'],
+    ['Intimidad', 'Pedir ayuda no te hace menos. Le deja sitio a la otra persona.', 'Pedir algo que necesito, claro y sin reproche'],
+    ['Amor', 'Cómo empieza una conversación difícil decide casi siempre cómo acaba.', 'Empezar por «yo me siento», no por «tú siempre»'],
+    ['Amor', 'Su mal humor no siempre va de ti. Puede enfadarse sin que haya que hacerlo más grande.', 'Si contesta mal, respirar y no devolverlo'],
+    ['Los demás', 'Suponer lo que piensa otro cansa a los dos. Preguntar cuesta un minuto.', 'Preguntar en vez de suponer, una vez'],
+    ['Deseo', 'Hacer cosas nuevas juntos despierta lo que la rutina duerme.', 'Proponer algo que no hayamos hecho nunca, aunque sea pequeño'],
+    ['Intimidad', 'La vergüenza baja cuando se cuenta a alguien que te quiere.', 'Contarle algo que me da un poco de vergüenza'],
+    ['Futuro', 'Hablar de dinero, casa o familia con calma evita que salga en una discusión.', 'Proponerle un rato para hablar de un tema de los dos'],
+    ['Amor', 'Discutir no rompe. Lo que rompe es no volver.', 'Después de un roce, dar yo el primer paso, aunque sea torpe'],
+    ['Amor', 'Una disculpa que vale nombra lo que hiciste, sin un «pero» detrás.', 'Pedir perdón por algo concreto, sin justificarme'],
+    ['Los demás', 'Hablar bien de alguien cuando no está dice mucho de ti.', 'Hablar bien de una persona delante de otra'],
+    ['Deseo', 'Decir lo que te gusta y preguntar lo que le gusta también es cuidar. Y un no se respeta sin enfadarse.', 'Decirle algo que me gusta de estar cerca, y preguntarle qué le gusta'],
+    ['Intimidad', 'Se puede estar cerca y necesitar espacio. Lo que duele es desaparecer sin avisar.', 'Si necesito un rato, decirlo y decir cuándo vuelvo'],
+    ['Futuro', 'Las costumbres de los dos sostienen los meses malos.', 'Proponer un momento fijo a la semana para nosotros'],
+    ['Los demás', 'Mejorar en las relaciones es preguntar cómo te ven, y aguantar la respuesta.', 'Preguntar a alguien de confianza: ¿qué podría hacer mejor contigo?']
+  ];
+  const relP = () => P.rel || { n: 0, h: [] };
+  const relX = i => REL[i % REL.length];
+  // Lo último que practiqué, si aún no he dicho cómo fue
+  const relU = () => {
+    const u = relP().u;
+    return u && clave(new Date(u.t - 5 * 36e5)) !== clave(hoyC()) ? u : null;
   };
-  // Lo que queda al acabar uno: sigue el orden de la sesión
-  const sesSig = () => {
-    if (ZS === null) return '';
-    const q = sesQ(ZS);
-    if (!sesH().includes(ZS)) return q[0] || '';
-    return sesM(ZS)[sesM(ZS).indexOf(X.m) + 1] || '';
-  };
+  const relR = ['Me salió', 'A medias', 'Se me olvidó', 'No hubo ocasión'];
+  const enS = () => (P.ent || []).filter(x => x && x.t);
   const portS = () => {
     const h = sesH(),
-      y = hoyC().getDay(),
-      q = sesM(y),
-      n = q.length - sesQ(y).length;
-    return `<section class="cat sem"><h2>Mi semana</h2><div class="semd">${[1, 2, 3, 4, 5, 6, 0].map(z => `<button data-ses="${z}" class="${z === y ? 'hoy' : ''}${h.includes(z) ? ' ya' : ''}" aria-label="Sesión del ${DIAS[z]}${h.includes(z) ? ', hecha' : z === y ? ', hoy' : ''}">${h.includes(z) ? svg('<path d="M4 12.500l5 5L20 6.500"/>', 20) : DS[z]}</button>`).join('')}</div><p class="rato semt">${h.includes(y) ? 'Lo de hoy está hecho' : n ? `Hoy llevas ${n} de ${q.length}` : `Hoy: ${q.map(m => EJ[m][0]).join(', ')}`}</p></section>`;
+      y = hoyC().getDay();
+    return `<section class="cat sem"><h2>Mi semana</h2><div class="semd">${[1, 2, 3, 4, 5, 6, 0].map(z => `<button data-ses="${z}" class="${z === y ? 'hoy' : ''}${h.includes(z) ? ' ya' : ''}" aria-label="${may(DIAS[z])}, ${ENT[(z + 6) % 7].foco}${h.includes(z) ? ', hecho' : z === y ? ', hoy' : ''}">${h.includes(z) ? svg('<path d="M4 12.500l5 5L20 6.500"/>', 20) : DS[z]}</button>`).join('')}</div><p class="rato semt">${h.includes(y) ? 'Lo de hoy está hecho' : `Hoy: ${min(ENT[(y + 6) % 7].foco)}`}</p></section>`;
+  };
+  // Estado: v pantalla, z día, r respuestas, h pantallas anteriores, g1 y g2 las dos mitades del texto
+  let E = null,
+    enR = 0,
+    enG = {};
+  const enO = ['aire', 'ayer', 'leo', 'valorar', 'preg', 'cuerpo', 'mirar', 'frase', 'escena', 'rel', 'paso', 'pausas', 'fin'];
+  const enN = { aire: 'Llegar', ayer: 'Relaciones', rel: 'Relaciones', leo: 'Llegar', valorar: 'Valorar', preg: 'Mirar lo que pesa', cuerpo: 'Mirar lo que pesa', mirar: 'Mirar lo que pesa', frase: 'Mirar lo que pesa', escena: 'Ser esa persona', paso: 'Elegir', pausas: 'Elegir' };
+  // Lo guiado: de qué mitad sale y cuántos segundos dura cada frase
+  const enT = { valorar: [1, 16], cuerpo: [1, 15], mirar: [2, 14], escena: [2, 17] };
+  const enB = () => ({ ...ENT[(E.z + 6) % 7], rel: relX(E.ri)[1], gesto: relX(E.ri)[2] });
+  const enK = { 1: ['leo', 'valorar', 'pregunta', 'opciones', 'cuerpo'], 2: ['mirar', 'frase', 'escena', 'rel', 'gesto', 'pasos', 'pausas', 'cierre'] };
+  const enGuarda = () => set('dia.ent', E);
+  // Cada mitad va entera a medida o entera escrita: mezclarlas rompería el hilo
+  const enMete = (n, j) => {
+    const b = enB(),
+      o = {};
+    let bien = !!j;
+    enK[n].forEach(k => {
+      const l = Array.isArray(b[k]),
+        q = l ? (Array.isArray(j && j[k]) ? j[k] : []).map(x => sanea(x, 260)).filter(Boolean).slice(0, 7) : sanea(j && j[k], 500);
+      if (l ? q.length < Math.min(3, b[k].length) : !q) bien = false;
+      o[k] = q;
+    });
+    E['g' + n] = bien ? o : Object.fromEntries(enK[n].map(k => [k, b[k]]));
+    enGuarda();
+  };
+  const enCtx = () => {
+    const f = x => new Date(x).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }),
+      e = enS().slice(-6).map(x => `${f(x.t)}: ${x.f}. Pregunta: ${x.q}. Contestó: ${x.a}. Frase: ${x.r}. Eligió: ${x.p}`),
+      c = C.l.filter(x => x.v === 2 && sano(x)).slice(-6).map(x => `${f(x.t)}, ${tit(x)}. ${deT(x).replace(/\n/g, '. ').slice(0, 260)}`),
+      u = rapL().filter(x => ['diario', 'proc', 'lleg', 'esp'].includes(x.m)).slice(-8).map(x => `${f(x.t)}, ${EJ[x.m][0]}: ${x.r}`);
+    return `${conoce()}<datos>\nSus objetivos: ${obs().map(x => x.t).join('; ').slice(0, 1500) || 'aún no los ha puesto'}\nLo que ha visto que también es verdad de él: ${(P.soy || []).join('; ').slice(0, 500) || 'nada todavía'}\nÚltimos ejercicios:\n${[...c, ...u].join('\n') || 'ninguno'}\nEntrenamientos anteriores:\n${e.join('\n') || 'es el primero'}\n</datos>\n`;
+  };
+  const enP = n => {
+    const b = enB(),
+      a = E.g1;
+    return `Guías un ejercicio mental y emocional de unos diez minutos con el que empieza el día. Lo hará durante años para pensar mejor, sentir mejor, ser mejor y querer mejor a los suyos: ser consciente de lo que tiene, hasta la cama y el techo, y agradecerlo sin forzarlo; tratarse con compasión; elegir lo que le sienta bien en vez de ir por impulso; atreverse, y sostener lo que venga.
+Cómo lo haces:
+- Tú le guías. No le pides que diga por dónde ir: le llevas.
+- Es para él, no para cualquiera. Apóyate en una o dos cosas de lo que sabes de él, no en todas, y elige distintas cada día. Retoma lo anterior si viene a cuento y no repitas preguntas, escenas ni frases ya usadas.
+- Su trabajo, sus horarios, su ciudad y sus planes pueden cambiar: no los des por hechos. Entrena lo que sirve en cualquier vida.
+- No inventes hechos ni des por hecho cómo se siente hoy. Lo que supongas, dilo como posible.
+- Usa sin nombrarlas técnicas con respaldo: imaginar que algo bueno falta y recuperarlo, distinguir hecho de interpretación, dejar sitio a la emoción, autocompasión, ensayo mental y planes «cuando pase esto, haré esto».
+- No fuerces el optimismo ni prometas que todo irá bien. No halagues. No le compares con nadie.
+- De tú, frases cortas y naturales, como alguien que le conoce y le habla bajo. Sin tópicos de autoayuda.
+${enCtx()}Hoy es ${hoy()}. El entrenamiento de hoy es «${b.foco}»: ${b.s}.
+${
+  n === 1
+    ? `Prepara la primera mitad. Devuelve {"leo":"le dices hacia dónde le llevas hoy y por qué le importa a él, sin preguntar nada, máximo 45 palabras","valorar":["5 frases guiadas, máximo 18 palabras: eliges tú algo real que ya tiene, le haces imaginar que faltara y se lo devuelves para que lo sienta"],"pregunta":"UNA pregunta de fondo sobre el entrenamiento de hoy, que le haga mirarse por dentro, máximo 20 palabras","opciones":["4 respuestas honestas en primera persona, muy distintas entre sí, máximo 12 palabras"],"cuerpo":["3 frases para notar en el cuerpo lo que acaba de contestar, sin saber qué ha contestado, máximo 18 palabras"]}`
+    : `Le has dicho: «${a.leo}»\nLe has preguntado: «${a.pregunta}»\nHa contestado: <datos>${E.r.resp}</datos>\nAdemás, cada día aprende una habilidad para sus relaciones, sobre todo con su pareja. Hoy toca (${relX(E.ri)[0]}): «${b.rel}» Gesto: «${b.gesto}».${relP().h.length ? ` Ya ha practicado: ${relP().h.slice(-8).map(x => `${relX(x.i)[2]} (${min(x.r)})`).join('; ')}.` : ''}\nPrepara la segunda mitad a partir de esa respuesta. Devuelve {"mirar":["4 frases, máximo 22 palabras: recoges lo que ha contestado, separas lo que pasa de lo que se cuenta, y le ofreces una forma más justa y amable de verlo"],"frase":"una frase para decirse hoy, en primera persona, que se pueda creer, máximo 12 palabras","escena":["6 frases de ensayo mental, máximo 20 palabras: una situación probable, primero lo difícil, luego lo que hace, dice y nota siendo como quiere ser; que no salga perfecto"],"rel":"la misma habilidad explicada para él y, si se puede, unida a lo que ya ha practicado, máximo 35 palabras","gesto":"el mismo gesto, dicho para hoy, en infinitivo o «Cuando…, …», máximo 16 palabras","pasos":["3 acciones para hoy, en infinitivo, pequeñas y distintas, máximo 12 palabras"],"pausas":["3 momentos corrientes del día para parar diez segundos, en primera persona, formato «Cuando…, …», máximo 16 palabras"],"cierre":"una frase sobre lo que ha entrenado, sin felicitarle de más, máximo 20 palabras"}`
+}`;
+  };
+  const enAyuda = () => {
+    clearInterval(enR);
+    AY = 'home';
+    E = null;
+    set('dia.ent', null);
+    PILA = [];
+    S.v = 'ayuda';
+  };
+  const enPide = async n => {
+    const id = (enG[n] = { va: 1 }),
+      yo = E,
+      fin = j => {
+        if (enG[n] !== id || !id.va || E !== yo) return;
+        id.va = 0;
+        clearTimeout(id.to);
+        enMete(n, j);
+        if (E.v === 'espera' && S.v === 'ent') {
+          enVe(E.a);
+          draw();
+        } else if (E.v === 'espera') E.v = E.a;
+      };
+    if (!iaVa()) return fin(null);
+    id.to = setTimeout(() => fin(null), n === 1 ? 85e3 : 65e3);
+    try {
+      const j = await clau(enP(n), 2600, 'claude-sonnet-5-6');
+      if (enG[n] !== id || !id.va || E !== yo) return;
+      if (j.ayuda) {
+        clearTimeout(id.to);
+        const v = S.v === 'ent';
+        enAyuda();
+        if (!v) return;
+        draw();
+        return;
+      }
+      fin(j);
+    } catch (e) {
+      fin(null);
+    }
+  };
+  const enMitad = v => (v === 'aire' || v === 'ayer' ? 0 : enO.indexOf(v) >= enO.indexOf('mirar') ? 2 : 1);
+  const enVe = v => {
+    const n = enMitad(v);
+    if (n && !E['g' + n]) {
+      E.a = v;
+      E.v = 'espera';
+      if (!enG[n] || !enG[n].va) enPide(n);
+      if (E['g' + n]) E.v = v;
+    } else E.v = v;
+    E.s = E.j = E.pa = 0;
+    if (E.v === 'cuerpo' && !E.g2 && !(enG[2] && enG[2].va)) enPide(2);
+    if (E.v === 'fin') {
+      ajusta({
+        ent: [...enS().filter(x => x.t !== E.t), { t: E.t, z: E.z, f: enB().foco, q: E.g1.pregunta, a: E.r.resp, r: E.g2.frase, p: E.r.paso, u: E.r.pausas }].slice(-120),
+        ses: { w: lunes(), d: [...new Set([...sesH(), E.z])] },
+        rel: { ...relP(), n: E.ri, u: { i: E.ri, t: E.t, g: E.g2.gesto, v: E.rv || 0 } }
+      });
+      avisosNube();
+    }
+    enGuarda();
+  };
+  const enSig = () => {
+    E.h.push(E.v);
+    let v = enO[enO.indexOf(E.v) + 1];
+    if (v === 'ayer' && !relU()) v = 'leo';
+    enVe(v);
+  };
+  const sesAbre = z => {
+    const g = get('dia.ent', null);
+    // A medias, el mismo día: sigo donde estaba
+    if (g && g.z === z && g.ri !== undefined && g.v !== 'fin' && g.v !== 'aire' && clave(new Date(g.t - 5 * 36e5)) === clave(hoyC())) {
+      E = g;
+      if (E.v === 'espera') enVe(E.a);
+    } else {
+      E = { v: 'aire', z, t: Date.now(), r: {}, h: [], s: 0, j: 0, ri: relP().n };
+      enG = {};
+      enPide(1);
+    }
+    S.v = 'ent';
+  };
+  const vistaEnt = () => {
+    const v = E.v,
+      a = E.g1 || {},
+      b = E.g2 || {},
+      q = E.r,
+      ops = (l, k) => `<div class="rapg">${l.map((x, i) => `<button data-eo="${i}" aria-pressed="${[].concat(q[k] || []).includes(x)}">${esc(x)}</button>`).join('')}</div>`,
+      mio = (l, k, p) => `<textarea id="enx" data-k="${k}" rows="1" data-mn="60" style="margin-top:10px" placeholder="${p}" aria-label="${p}">${esc(l.includes(q[k]) ? '' : q[k] || '')}</textarea>`,
+      go = (t, no) => `<button class="go${no ? ' off' : ''}" data-ek="sig">${t}</button>`;
+    let c = '',
+      f = '';
+    if (v === 'espera') {
+      c = '<div class="entt"><h2>Un momento más. Suelta el aire despacio</h2><i class="entc p"></i></div>';
+      f = '<button class="go alt2" data-ek="ya">Seguir ya</button>';
+    } else if (v === 'aire' || enT[v]) {
+      c = `<div class="entt"><h2 id="enf" aria-live="polite"></h2><i class="entc${v === 'aire' ? '' : ' p'}" id="enc"></i><p class="lab" id="ens"></p></div>`;
+      f = `<button class="go alt2" data-ek="pausa">${E.pa ? 'Continuar' : 'Pausa'}</button><button class="go" data-ek="sal">${v === 'aire' ? 'Seguir' : 'Siguiente'}</button>`;
+    } else if (v === 'leo') {
+      c = `<p class="entl">${esc(a.leo)}</p>`;
+      f = go('Vamos');
+    } else if (v === 'ayer') {
+      const u = E.u || relU();
+      c = `<p class="rapa">Lo último que practicaste con los tuyos</p><h2>${esc(u.g)}</h2><p style="margin-bottom:10px">¿Cómo fue?</p>${ops(relR, 'ayer')}`;
+      f = go('Seguir', !q.ayer);
+    } else if (v === 'rel') {
+      c = `<p class="rapa">${relX(E.ri)[0]} · ${(E.ri % REL.length) + 1} de ${REL.length}</p><p class="entl">${esc(b.rel)}</p><div class="tres vu" style="margin-top:20px"><span><em>Hoy practico</em></span><b>${esc(b.gesto)}</b></div>`;
+      f = go('Lo practico');
+    } else if (v === 'preg') {
+      c = `<h2>${esc(a.pregunta)}</h2>${ops(a.opciones, 'resp')}${mio(a.opciones, 'resp', 'O con mis palabras')}`;
+      f = go('Seguir', !q.resp);
+    } else if (v === 'frase') {
+      c = `<div class="entt"><p class="lab">Mano en el pecho. Dítela despacio</p><h2>${esc(b.frase)}</h2><p class="lab">Si no te la crees del todo, no pasa nada</p></div>`;
+      f = go('Dicha');
+    } else if (v === 'paso') {
+      c = `<h2>Una sola cosa para hoy</h2>${ops(b.pasos, 'paso')}${mio(b.pasos, 'paso', 'O la mía')}`;
+      f = go('Seguir', !q.paso);
+    } else if (v === 'pausas') {
+      c = `<h2 style="margin-bottom:6px">Hoy me paro diez segundos</h2><p class="rapa">Sin app. Quédate con las que vayas a hacer de verdad.</p>${ops(b.pausas, 'pausas')}`;
+      f = go('Terminar', !(q.pausas || []).length);
+    } else {
+      c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div><div class="tres vu"><span><em>Hoy</em></span><b>${esc(q.paso)}</b></div><div class="tres vu"><span><em>Me digo</em></span><b>${esc(b.frase)}</b></div><div class="tres vu"><span><em>Con los míos</em></span><b>${esc(b.gesto)}</b></div><div class="tres vu"><span><em>Me paro diez segundos</em></span>${q.pausas.map(x => `<b style="display:block">${esc(x)}</b>`).join('')}</div><p class="rapa cent" style="margin-top:14px">${esc(b.cierre)}</p><div class="box"><p class="lab">Por qué funciona</p><p>${ENF[0]}</p><p class="lab" style="margin-top:8px">${ENF[1]}</p></div>`;
+      f = '<button class="go" data-ek="fuera">Listo</button>';
+    }
+    return `<div class="top"><button class="ic" data-ek="atras" aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${((enO.indexOf(v === 'espera' ? E.a : v) + 1) / enO.length) * 100}%"></i></div><button class="puntr" data-v="sos" aria-label="Emergencia"><i></i></button></div><main class="rap"><div class="cabr"><p class="lab nom">${esc(v === 'leo' || v === 'fin' ? enB().foco : enN[v === 'espera' ? E.a : v])}</p></div>${c}</main><footer class="rapf">${f}</footer>`;
+  };
+  // En qué se apoya
+  const ENF = [
+    'Junta cuatro cosas probadas por separado. Imaginar que algo bueno no hubiera pasado mejoró el ánimo más que solo recordarlo. Hablarse con amabilidad se entrena: un programa de ocho semanas aumentó la autocompasión y el bienestar. Decidir antes «cuando pase esto, haré esto» ayuda a cumplirlo. Y dejar de tomar un pensamiento como un hecho es la base de la TCC. En las relaciones, alegrarse de lo bueno del otro, dar las gracias, abrirse poco a poco y hacer cosas nuevas juntos también une. La mezcla no se ha estudiado como tal, y no sustituye a un psicólogo.',
+    'Koo, 2008. Neff y Germer, 2013. Gollwitzer y Sheeran, 2006. Gable, 2004. Algoe, 2010. Aron, 1997 y 2000'
+  ];
+  const enVa = () => {
+    clearInterval(enR);
+    if (S.v !== 'ent' || !E) return;
+    const x = document.getElementById('enx');
+    if (x)
+      x.oninput = () => {
+        E.r[x.dataset.k] = x.value.trim();
+        app.querySelectorAll('[data-eo]').forEach(y => y.setAttribute('aria-pressed', false));
+        app.querySelector('footer .go').classList.toggle('off', !x.value.trim());
+        enGuarda();
+      };
+    const f = document.getElementById('enf'),
+      ci = document.getElementById('enc'),
+      m = document.getElementById('ens');
+    if (!f) return;
+    const pinta = () => {
+      if (E.v === 'aire') {
+        if (E.s >= 60) return true;
+        const d = E.s % 10 < 4;
+        f.textContent = d ? 'Coge aire' : 'Suelta, despacio';
+        ci.className = 'entc ' + (d ? 'g' : 's');
+        m.textContent = `Quedan ${60 - E.s} segundos`;
+        return;
+      }
+      const [n, s] = enT[E.v],
+        l = E['g' + n][E.v];
+      if (E.s >= s) {
+        E.s = 0;
+        E.j++;
+      }
+      if (E.j >= l.length) return true;
+      if (f.textContent !== l[E.j]) f.textContent = l[E.j];
+      m.textContent = E.j ? '' : 'Lee, cierra los ojos un momento y vuelve';
+      ci.style.transform = `scale(${1 + (E.s / s) * 3})`;
+    };
+    pinta();
+    const id = (enR = setInterval(() => {
+      if (!f.isConnected) return clearInterval(id);
+      if (E.pa) return;
+      E.s++;
+      if (pinta()) {
+        clearInterval(id);
+        enSig();
+        draw();
+      }
+    }, 1000));
+  };
+  // Devuelve true si no hace falta volver a dibujar
+  const enToca = d => {
+    const k = d.ek,
+      q = E.r;
+    if (d.eo !== undefined) {
+      const i = +d.eo;
+      if (E.v === 'ayer') q.ayer = relR[i];
+      if (E.v === 'preg') q.resp = E.g1.opciones[i];
+      if (E.v === 'paso') q.paso = E.g2.pasos[i];
+      if (E.v === 'pausas') {
+        const x = E.g2.pausas[i],
+          l = q.pausas || [];
+        q.pausas = l.includes(x) ? l.filter(y => y !== x) : [...l, x];
+      }
+      enGuarda();
+      return false;
+    }
+    if (k === 'sig') {
+      if ((E.v === 'ayer' && !q.ayer) || (E.v === 'preg' && !q.resp) || (E.v === 'paso' && !q.paso) || (E.v === 'pausas' && !(q.pausas || []).length)) return true;
+      if (RIESGO.test(`${q.resp || ''} ${q.paso || ''}`)) {
+        enAyuda();
+        return false;
+      }
+      // Si lo practiqué, paso a la siguiente. Si no, la repito una vez, y luego sigo para no atascarme
+      if (E.v === 'ayer') {
+        const u = (E.u = E.u || relU()),
+          si = /salió|medias/.test(q.ayer) || u.v;
+        E.ri = u.i + (si ? 1 : 0);
+        E.rv = si ? 0 : 1;
+        delete E.g2;
+        delete enG[2];
+        ajusta({ rel: { ...relP(), n: E.ri, h: [...relP().h.filter(x => x.t !== u.t), { i: u.i, t: u.t, r: q.ayer }].slice(-200) } });
+      }
+      // Si cambio la respuesta, la segunda mitad se prepara de nuevo
+      if (E.v === 'preg' && E.rp !== q.resp) {
+        delete E.g2;
+        delete enG[2];
+        delete q.paso;
+        delete q.pausas;
+        E.rp = q.resp;
+      }
+      enSig();
+    } else if (k === 'sal') {
+      if (E.v === 'aire') enSig();
+      else {
+        E.s = 0;
+        E.j++;
+        if (E.j >= E['g' + enT[E.v][0]][E.v].length) enSig();
+      }
+    } else if (k === 'pausa') E.pa = !E.pa;
+    else if (k === 'ya') {
+      const n = enMitad(E.a);
+      if (enG[n]) {
+        enG[n].va = 0;
+        clearTimeout(enG[n].to);
+      }
+      enMete(n, null);
+      enVe(E.a);
+    } else if (k === 'atras') {
+      if (E.h.length) {
+        E.v = E.h.pop();
+        E.s = E.j = E.pa = 0;
+        enGuarda();
+      } else {
+        clearInterval(enR);
+        PILA = [];
+        pon();
+      }
+    } else if (k === 'fuera') {
+      set('dia.ent', null);
+      PILA = [];
+      pon();
+    }
+    return false;
   };
   // Las pruebas de la versión larga la piden con esta marca
   const corto = m => !!RAP[m] && (!window.KAIROS_LARGO || !INF[m]);
@@ -11054,7 +11446,6 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       if (X.m === 'esp' && rL(X.d, 'pr').length) ajusta({ soy: rU([P.soy || [], rL(X.d, 'pr')]) });
       X.f = t;
       ajusta({ ex: [...(P.ex || []).filter(x => x.t !== t), { m: X.m, t, r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}), ...(X.d.cz !== undefined ? { a: +X.d.ca, b: +X.d.cz } : {}) }].slice(-400) });
-      if (ZS !== null && !sesQ(ZS).length && !sesH().includes(ZS)) ajusta({ ses: { w: lunes(), d: [...sesH(), ZS] } });
       avisosNube();
     }
     rapGuarda();
@@ -11062,9 +11453,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   const rapAtras = () => {
     clearInterval(rapR);
     if (!X.h.length) {
-      if (!X.prev) return false;
-      X = X.prev;
-      return true;
+      return false;
     }
     [X.i, X.d] = JSON.parse(X.h.pop());
     Object.keys(X.c).forEach(k => +k > X.i && delete X.c[k]);
@@ -11176,12 +11565,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         hay = k => rapL().some(x => clave(new Date(x.t - 5 * 36e5)) === k),
         n = rapL().filter(x => sem.includes(clave(new Date(x.t - 5 * 36e5)))).length;
       c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div>${rL(X.d, 'fin').length > 1 && p.t === X.d.fin ? rL(X.d, 'fin').map(x => `<div class="tres vu"><b>${esc(x)}</b></div>`).join('') : `<h2 class="cent">${esc(p.t)}</h2>`}${p.s ? `<p class="rapa cent">${esc(p.s)}</p>` : ''}${(p.li || []).map(([t, x]) => `<div class="tres vu"><b>${esc(x)}</b><span><em>${esc(t)}</em></span></div>`).join('')}<div class="punt cen">${sem.map(k => `<i class="${hay(k) ? 'si' : ''}"></i>`).join('')}</div><p class="lab cent">${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} en siete días</p>${p.med ? espM(X.d) : ''}<!--ses-->${INF[X.m] ? '<button class="txt" data-rl>Hacer la versión larga</button>' : ''}${fund(X.m)}`;
-      const sg = sesSig(),
-        k = ZS === null ? 0 : sesM(ZS).indexOf(X.m) + 1;
-      c = c.replace('<!--ses-->', !k ? '' : `<p class="rapm" style="min-height:0;margin:14px 0 4px">${sg ? `${k} de ${sesM(ZS).length} en la sesión` : `Sesión del ${DIAS[ZS]}, completa`}</p>`);
-      f = sg
-        ? `<button class="go alt2" data-rx>Paro aquí</button><button class="go" data-rs2="${sg}">Sigue: ${EJ[sg][0]}</button>`
-        : `<button class="go alt2" data-rr>Otra vez</button><button class="go" data-rx>Listo</button>`;
+      c = c.replace('<!--ses-->', '');
+      f = '<button class="go alt2" data-rr>Otra vez</button><button class="go" data-rx>Listo</button>';
     }
     return `<div class="top"><button class="ic" data-ra aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${Math.max(6, (X.i / tot) * 100)}%"></i></div><button class="puntr" data-v="sos" aria-label="Emergencia"><i></i></button></div><main class="rap"><div class="cabr"><p class="lab nom">${EJ[X.m][0]}</p>${AYU[p.k] && !rapAyu(p) ? '<button data-rj2>Cómo se juega</button>' : ''}</div>${c}</main>${f ? `<footer class="rapf">${f}</footer>` : ''}`;
   };
@@ -11379,11 +11764,6 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     else if ('rr' in d) {
       set('dia.rap', null);
       rapAbre(X.m);
-    } else if ('rs2' in d) {
-      set('dia.rap', null);
-      const pr = X;
-      rapAbre(d.rs2);
-      X.prev = pr;
     } else if ('rx' in d) {
       set('dia.rap', null);
       PILA = [];
@@ -12538,7 +12918,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   };
   // Volver después de unos días, sin reproches
   const vuelve = () => {
-    const l = [...lista().map(k => cuando(N[k])), ...C.l.map(x => x.t), ...rapL().map(x => x.t)];
+    const l = [...lista().map(k => cuando(N[k])), ...C.l.map(x => x.t), ...rapL().map(x => x.t), ...enS().map(x => x.t)];
     if (!l.length) return '';
     const d = (Date.now() - Math.max(...l)) / 864e5;
     return d > 2.5
@@ -12605,6 +12985,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       const s = L[S.i];
       h = `<div class="top"><button class="ic" data-back aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${((S.i + 1) / L.length) * 100}%"></i></div><button class="p rojo" data-v="sos">Emergencia</button></div><main>${V[s.k](s)}</main><footer class="pie"><p class="falta" role="status"></p><button class="go" data-next>${s.k === 'plan' ? 'Terminar' : 'Seguir'}</button></footer>`;
     } else if (S.v === 'bas') h = vistaBas();
+    else if (S.v === 'ent' && E) h = vistaEnt();
     else if (S.v === 'rap') h = vistaRap();
     else if (S.v === 'dgn') h = vistaDgn();
     else if (S.v === 'qes') h = vistaQes();
@@ -12636,8 +13017,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         Dd = dias(),
         em = cuenta(x => x.e).slice(0, 4),
         mx = em.length ? em[0][1] : 1;
-      h = `<main><div class="hola">${rueda()}<h1>Historial</h1><p>${L.length ? `${L.length} ${L.length === 1 ? 'ejercicio' : 'ejercicios'} en ${new Set(L.map(DD)).size} ${new Set(L.map(DD)).size === 1 ? 'día' : 'días'}` : 'Aquí verás lo que escribas'}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${L.length || C.l.length || rapL().length ? `${P.ia && (clk() || nube()) ? `<button class="box" data-v="lee" style="width:100%;text-align:left"><p class="lab">Mi evolución</p><p class="big">${P.lee ? esc(P.lee.idea) : 'Qué se repite, qué mejora y qué no ves'}</p></button>` : ''}<button class="alt" data-v="dgn" style="margin-bottom:12px">Mi diagnóstico</button>` : ''}${
-        L.length || C.l.length || rapL().length
+      h = `<main><div class="hola">${rueda()}<h1>Historial</h1><p>${L.length ? `${L.length} ${L.length === 1 ? 'ejercicio' : 'ejercicios'} en ${new Set(L.map(DD)).size} ${new Set(L.map(DD)).size === 1 ? 'día' : 'días'}` : 'Aquí verás lo que escribas'}</p><p id="recm" role="status" class="recm">${recMsg}</p></div>${L.length || C.l.length || rapL().length || enS().length ? `${P.ia && (clk() || nube()) ? `<button class="box" data-v="lee" style="width:100%;text-align:left"><p class="lab">Mi evolución</p><p class="big">${P.lee ? esc(P.lee.idea) : 'Qué se repite, qué mejora y qué no ves'}</p></button>` : ''}<button class="alt" data-v="dgn" style="margin-bottom:12px">Mi diagnóstico</button>` : ''}${
+        L.length || C.l.length || rapL().length || enS().length
           ? cajaPro() +
             graf() +
             (usaB()
@@ -12652,7 +13033,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
             metas() +
             veo()
           : '<div class="box"><p class="big">Aún no hay ninguno</p><p class="lab">Empieza hoy con uno.</p></div>'
-      }${espG()}${(P.soy || []).length ? `<div class="box"><p class="lab">Lo que también es verdad de mí</p>${P.soy.map(x => `<p style="margin-top:8px"><b>${esc(x)}</b></p>`).join('')}</div>` : ''}${rapL().length ? `<div class="box"><p class="lab">Mis últimos ejercicios cortos</p>${rapL().slice(-8).reverse().map(x => `<p style="margin-top:10px"><b>${(EJ[x.m] || EJ.proc)[0]}</b> <span class="lab">${new Date(x.t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}</span><br>${esc(x.r)}</p>`).join('')}</div>` : ''}${L.length > 2 && em.length ? `<div class="box"><p class="lab">Lo que más he sentido</p>${em.map(([e, n]) => `<div class="emo"><span>${esc(e)}</span><i style="width:${(n / mx) * 100}%"></i><b>${n}</b></div>`).join('')}</div>` : ''}${Dd.length ? '<button class="alt" data-v="inf" style="margin-bottom:14px">Exportar informe</button>' : ''}${Dd.slice(
+      }${espG()}${(P.soy || []).length ? `<div class="box"><p class="lab">Lo que también es verdad de mí</p>${P.soy.map(x => `<p style="margin-top:8px"><b>${esc(x)}</b></p>`).join('')}</div>` : ''}${relP().h.some(x => /salió|medias/.test(x.r)) ? (l => `<div class="box"><p class="lab">Lo que voy aprendiendo en mis relaciones</p><p class="big">${l.length} de ${REL.length}</p>${l.slice(-6).reverse().map(i => `<p style="margin-top:8px"><b>${REL[i][0]}</b><br>${esc(REL[i][2])}</p>`).join('')}</div>`)([...new Set(relP().h.filter(x => /salió|medias/.test(x.r)).map(x => x.i % REL.length))]) : ''}${enS().length ? `<div class="box"><p class="lab">Mis últimos entrenamientos del día</p>${enS().slice(-7).reverse().map(x => `<p style="margin-top:10px"><b>${esc(x.f)}</b> <span class="lab">${new Date(x.t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}</span><br>${esc(x.r)}</p>`).join('')}</div>` : ''}${rapL().length ? `<div class="box"><p class="lab">Mis últimos ejercicios cortos</p>${rapL().slice(-8).reverse().map(x => `<p style="margin-top:10px"><b>${(EJ[x.m] || EJ.proc)[0]}</b> <span class="lab">${new Date(x.t).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric' })}</span><br>${esc(x.r)}</p>`).join('')}</div>` : ''}${L.length > 2 && em.length ? `<div class="box"><p class="lab">Lo que más he sentido</p>${em.map(([e, n]) => `<div class="emo"><span>${esc(e)}</span><i style="width:${(n / mx) * 100}%"></i><b>${n}</b></div>`).join('')}</div>` : ''}${Dd.length ? '<button class="alt" data-v="inf" style="margin-bottom:14px">Exportar informe</button>' : ''}${Dd.slice(
         0,
         S.x > 1 ? 9999 : 14
       )
@@ -12714,6 +13095,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     app.innerHTML = h;
     app.querySelectorAll('textarea').forEach(crece);
     rapVa();
+    enVa();
     apaga();
     if (y0) app.querySelector('main').scrollTop = y0;
     if (desplB) {
@@ -12773,8 +13155,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const RTO = ['ra', 'resc', 'rj', 'rj2', 'rp', 'rm', 'rmt', 'rmk', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rs2', 'rx', 'rl'];
-  const PANT = ['rap', 'elige', 'home', 'guia', 'dgn', 'qes', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
+  const RTO = ['ra', 'resc', 'rj', 'rj2', 'rp', 'rm', 'rmt', 'rmk', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rx', 'rl'];
+  const PANT = ['rap', 'ent', 'elige', 'home', 'guia', 'dgn', 'qes', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
     ob: S.ob,
@@ -12838,11 +13220,12 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       }
     } else if (d.ses !== undefined) sesAbre(+d.ses);
     else if ('rap' in d && d.ex && !medias(d.ex)) {
-      ZS = null;
       rapAbre(d.ex);
     }
     else if (d.ex) abre(d.ex, d.como, d.como !== undefined);
-    else if (S.v === 'rap' && RTO.some(x => x in d)) {
+    else if (S.v === 'ent' && E && ('ek' in d || 'eo' in d)) {
+      if (enToca(d)) return;
+    } else if (S.v === 'rap' && RTO.some(x => x in d)) {
       if (rapToca(d)) return;
     }
     else if ('start' in d) {
@@ -13267,7 +13650,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         return;
     } else return;
     if (S.v === 'home' || S.v === 'reg') PILA = [];
-    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d || 'ra' in d || 'rl' in d || 'olg' in d || 'obd' in d)) PILA.push(de);
+    else if (de && S.v !== de.v && S.v !== 'ayuda' && !('atras' in d || 'ra' in d || 'ek' in d || 'rl' in d || 'olg' in d || 'obd' in d)) PILA.push(de);
     draw();
     if (focoO) {
       const q = app.querySelector(`[data-obp="${focoO}"]`);
@@ -13970,7 +14353,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     PILA = [];
     const m = o.split('.').pop();
     if (/^noche-av/.test(o) && BA[m]) S.v = 'bas';
-    else if (/^noche-av/.test(o) && EJ[m] && m !== 'sos') corto(m) && !medias(m) ? ((ZS = SEM[hoyC().getDay()].includes(m) ? hoyC().getDay() : null), rapAbre(m)) : abre(m, undefined, 'aviso');
+    else if (/^noche-av/.test(o) && EJ[m] && m !== 'sos') corto(m) && !medias(m) ? rapAbre(m) : abre(m, undefined, 'aviso');
   };
   limpia();
   S.k = dia();
