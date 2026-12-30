@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v320"><title>Kairós</title>
+<meta name="sysver" content="v321"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -10510,7 +10510,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
   const NADA = { k: 'fin', t: 'Aún no has elegido objetivos', s: 'Tócalos en Inicio, en Mis objetivos del año, y aquí los irás recordando.' };
   // Al llegar: cuando quiero estar cerca y no me sale. Un gesto según la energía que queda y lo que cuesta
   const LLE = [
-    { k: 'tap', c: 'le', a: 'Estar cansado no es dejar de querer.', q: '¿Qué te cuesta hoy con tu pareja?', o: ['Estar cariñoso', 'Disfrutar del rato', 'Tener ganas de sexo', 'Algo me ha dolido', 'Nada, estoy bien'] },
+    { k: 'tap', c: 'le', a: 'Estar cansado no es dejar de querer.', q: '¿Qué te separa hoy de tu pareja?', o: ['Me cuesta ser cariñoso', 'No disfruto del rato', 'Me cuesta la intimidad', 'Algo me ha dolido', 'Nada, estoy bien'] },
     d => {
       const l = rL(d, 'le'),
         si = x => l.includes(x);
@@ -10522,8 +10522,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
         q: 'Elige un gesto pequeño',
         o: rU([
           /Llena|medias/.test(d.b || '') ? ['Un beso sin prisa', 'Un abrazo largo', 'Preguntarle por su día'] : ['Un abrazo largo', 'Cogerle la mano', 'Apoyarme a su lado, callado'],
-          si('Disfrutar del rato') ? ['Sentarnos sin pantallas', 'Contarnos algo bueno de hoy'] : [],
-          si('Tener ganas de sexo') ? ['Caricias, sin buscar nada más', 'Decirle que me gusta'] : []
+          si('No disfruto del rato') ? ['Sentarnos sin pantallas', 'Contarnos algo bueno de hoy'] : [],
+          si('Me cuesta la intimidad') ? ['Contarle cómo estoy de verdad', 'Mirarnos un rato, sin prisa', 'Caricias, sin buscar nada más'] : []
         ])
       };
     }
