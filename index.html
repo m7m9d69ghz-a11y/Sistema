@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v319"><title>Kairós</title>
+<meta name="sysver" content="v320"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -10170,7 +10170,7 @@ footer:not([style]) .go {
     eco: ['Doy algo malo por hecho', 'Compruebo si es verdad o lo imagino.'],
     ami: ['Me machaco por dentro', 'Me hablo como a alguien que quiero.'],
     esp: ['Siento que lo que hago me define', 'Separo lo que he hecho de lo que soy.'],
-    lleg: ['Vuelvo cargado a casa', 'Suelto el día antes de entrar.'],
+    lleg: ['Vuelvo cargado y me cuesta estar cerca', 'Suelto el día y me acerco con un gesto pequeño.'],
     lim: ['Quiero decir que no o pedir algo', 'Preparo cómo decirlo sin atacar.'],
     tes: ['He discutido o me he alejado', 'Vuelvo a acercarme o pido perdón.'],
     foco: ['Se me va la cabeza', 'Entreno la atención unos minutos.'],
@@ -10508,6 +10508,28 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     return { k: 'fin', t: l.length ? `${l.length} ${l.length === 1 ? 'paso elegido' : 'pasos elegidos'}` : 'Recordados', s: l.length ? '' : 'Con recordarlos ya vale por hoy.', li: l.map(([o, x]) => [norX({ o }).t, x]) };
   };
   const NADA = { k: 'fin', t: 'Aún no has elegido objetivos', s: 'Tócalos en Inicio, en Mis objetivos del año, y aquí los irás recordando.' };
+  // Al llegar: cuando quiero estar cerca y no me sale. Un gesto según la energía que queda y lo que cuesta
+  const LLE = [
+    { k: 'tap', c: 'le', a: 'Estar cansado no es dejar de querer.', q: '¿Qué te cuesta hoy con tu pareja?', o: ['Estar cariñoso', 'Disfrutar del rato', 'Tener ganas de sexo', 'Algo me ha dolido', 'Nada, estoy bien'] },
+    d => {
+      const l = rL(d, 'le'),
+        si = x => l.includes(x);
+      if (!l.length || si('Nada, estoy bien')) return null;
+      return {
+        k: 'tap',
+        c: 'g',
+        a: 'No esperes a tener ganas. Muchas veces llegan después de empezar.',
+        q: 'Elige un gesto pequeño',
+        o: rU([
+          /Llena|medias/.test(d.b || '') ? ['Un beso sin prisa', 'Un abrazo largo', 'Preguntarle por su día'] : ['Un abrazo largo', 'Cogerle la mano', 'Apoyarme a su lado, callado'],
+          si('Disfrutar del rato') ? ['Sentarnos sin pantallas', 'Contarnos algo bueno de hoy'] : [],
+          si('Tener ganas de sexo') ? ['Caricias, sin buscar nada más', 'Decirle que me gusta'] : []
+        ])
+      };
+    }
+  ];
+  const lleT = d => (rL(d, 'le').some(x => !/^Nada/.test(x)) ? ' No es por ti.' : '') + (rL(d, 'le').includes('Algo me ha dolido') ? ' Luego quiero contarte algo, con calma.' : '');
+  const lleS = d => (rL(d, 'g').length ? `Después, dos minutos sin móvil: ${rJ(rL(d, 'g')).toLowerCase()}. Si luego no te apetece más, paras y ya está.` : '');
   const RAP = {
     norte: [
       () => (obs().length ? { k: 'tres', q: 'Tres de tus objetivos', l: norToca() } : null),
@@ -10639,7 +10661,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       { k: 'tap', c: 'b', q: '¿Cuánta batería te queda?', o: ['Llena', 'A medias', 'Poca', 'Nada'] },
       { k: 'timer', s: 40, q: 'Deja el día fuera', l: ['Quieto. Aún no entres', 'Suelta los hombros', 'Afloja la mandíbula', 'Suelta el aire, largo'] },
       { k: 'tap', c: 'n', q: '¿Qué necesitas al entrar?', o: ['Comer algo', 'Una ducha', 'Diez minutos solo', 'Un abrazo'] },
-      d => ({ k: 'fin', t: (l => `Vengo cargado. ${l.length ? `Necesito ${l.join(' y ')}, y estoy contigo.` : ''}${rL(d, 'n').includes('Un abrazo') ? ' ¿Me das un abrazo?' : ''}`.trim())(rL(d, 'n').map(x => ({ 'Comer algo': 'comer algo', 'Una ducha': 'una ducha', 'Diez minutos solo': 'diez minutos solo' })[x]).filter(Boolean)), s: 'Díselo al entrar, antes de hablar de nada más.' })
+      ...LLE,
+      d => ({ k: 'fin', t: (l => `Vengo cargado. ${l.length ? `Necesito ${l.join(' y ')}, y estoy contigo.` : ''}${rL(d, 'n').includes('Un abrazo') ? ' ¿Me das un abrazo?' : ''}`.trim().replace(/^Vengo cargado\./, `Vengo cargado.${lleT(d)}`))(rL(d, 'n').map(x => ({ 'Comer algo': 'comer algo', 'Una ducha': 'una ducha', 'Diez minutos solo': 'diez minutos solo' })[x]).filter(Boolean)), s: `Díselo al entrar, antes de hablar de nada más. ${lleS(d)}`.trim() })
     ],
     lim: [
       {
@@ -10797,7 +10820,8 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
       { k: 'find', q: 'Deja fuera 3 cosas del día', s: 'Piensa una, y toca para soltarla.', n: 3 },
       { k: 'hold', q: 'Suelta el aire antes de entrar', n: 3 },
       { k: 'tap', c: 'n', q: '¿Cómo quieres entrar?', o: ['Con un beso', 'En silencio', 'Directo a la ducha', 'Contando algo bueno'] },
-      d => ({ k: 'fin', t: `Entro así: ${min(d.n)}`, s: 'Lo del trabajo, si hace falta, después de cenar.' })
+      ...LLE,
+      d => ({ k: 'fin', t: `Entro así: ${min(d.n)}`, s: `${lleT(d) ? `Dile: «Vengo cansado.${lleT(d)}» ` : ''}${lleS(d) || 'Lo del trabajo, si hace falta, después de cenar.'}` })
     ],
     lim: [
       { k: 'tap', c: 'q', q: '¿Dónde te cuesta más?', o: ['Con mi pareja', 'En el trabajo', 'Con la familia', 'Con amigos'] },
@@ -10990,7 +11014,7 @@ ${obK(x, 'r')}${obK(x, 'p')}<button class="txt" data-obd style="width:100%;margi
     eco: ['pens', 'pr', 'am', 'r'],
     ami: ['p', 'r'],
     esp: ['q', 'fin', 'c', 'pr'],
-    lleg: ['n'],
+    lleg: ['n', 'le', 'g'],
     lim: ['q', 'm'],
     tes: ['h', 'c'],
     reto: ['t'],
