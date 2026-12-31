@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="sysver" content="v322"><title>Kairós</title>
+<meta name="sysver" content="v323"><title>Kairós</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kairós">
@@ -7710,8 +7710,28 @@ footer:not([style]) .go {
       'DIAGNÓSTICO DE KAIRÓS',
       `Versión ${document.querySelector('meta[name=sysver]').content}. Últimos 30 días, hasta el ${F(Date.now())}.`,
       '',
-      'Usa esto para adaptar la app a mí. Quiero regular mejor mis emociones, controlar los impulsos, pensar de forma más justa, enfrentarme a mis miedos, cuidar mis relaciones y tratarme mejor. Dime primero qué patrón ves, qué ejercicio me ayuda y cuál no, y qué cambiarías. Si abajo hay cambios propuestos por la app, júzgalos: haz los que tengan sentido y dime cuáles descartas y por qué. Con pocos datos, dilo.'
+      'Usa esto para adaptar la app a mí. Quiero regular mejor mis emociones, controlar los impulsos, pensar de forma más justa, enfrentarme a mis miedos, cuidar mis relaciones y tratarme mejor. Dime primero qué patrón ves, qué ejercicio me ayuda y cuál no, y qué cambiarías. Si abajo hay cambios propuestos por la app, júzgalos: haz los que tengan sentido y dime cuáles descartas y por qué. Con pocos datos, dilo. Antes de cambiar nada, hazme hasta tres preguntas, de una en una, sobre lo que falte por saber: mira «Lo que digo yo» y «Qué información falta».'
     );
+    const R30 = rapL().filter(x => Date.now() - x.t < 2592e6 && EJ[x.m] && bien(x)),
+      T30 = enS().filter(x => Date.now() - x.t < 2592e6 && bien(x)),
+      G = dgQ(),
+      vez = n => `${n} ${n === 1 ? 'vez' : 'veces'}`;
+    pon('Lo que digo yo', [
+      (G.me || []).length && `Qué mejoraría: ${G.me.join(', ')}`,
+      !P.dgS && G.fa && !RIESGO.test(G.fa) && `Qué echo en falta en los ejercicios: ${G.fa}`,
+      !P.dgS && G.pa && !RIESGO.test(G.pa) && `Qué me ha pasado que la app no sabe: ${G.pa}`
+    ]);
+    const act = new Set([...E.map(DD), ...K0.map(x => clave(new Date(x.t - 5 * 36e5))), ...R30.map(x => clave(new Date(x.t - 5 * 36e5))), ...T30.map(x => clave(new Date(x.t - 5 * 36e5)))]).size,
+      sinF = R30.filter(x => !x.fi).length + T30.filter(x => !x.fi).length,
+      sinQ = R30.filter(x => !x.qa || !x.qa.length).length;
+    pon('Qué información falta', [
+      `Días con algo hecho: ${act} de 30. Diarios largos: ${E.length}`,
+      sinF && `Cómo salí: no lo dije en ${sinF} de ${R30.length + T30.length} ejercicios cortos y entrenamientos`,
+      sinQ && `Respuestas: ${sinQ} de ${R30.length} ejercicios cortos solo guardan la frase final. Desde la versión 323 se guarda todo`,
+      E.length && !E.some(k => (o(k).tema || []).length) && 'Con quién o con qué tenía que ver: no está dicho en ningún Diario',
+      !T30.length && 'Entrenamiento del día: aún no he terminado ninguno',
+      !(G.me || []).length && !G.fa && !G.pa && 'Qué mejoraría yo y qué echo en falta: no lo he contestado. Pregúntamelo'
+    ]);
     if (P.lee && (P.lee.app || []).length) {
       pon('Cambios que propone la app para mejorarse', P.lee.app);
       pon('Lo que ha visto en mí', [
@@ -7724,7 +7744,7 @@ footer:not([style]) .go {
     }
     pon(
       'Resumen',
-      resumen(D.filter(k => !lista().some(q => DD(q) === k && !E.includes(q)))).map(x => x.join(': '))
+      resumen(D.filter(k => !lista().some(q => DD(q) === k && !E.includes(q)))).map(x => x.join(': ').replace(/^Ejercicios escritos/, 'Diarios largos'))
     );
     if (D0.length > 2)
       pon(
@@ -7856,21 +7876,33 @@ footer:not([style]) .go {
           .map(x => x.frase + res(x))
           .join('; ')}`
     ]);
-    pon(
-      'Qué ejercicio me ayuda',
-      Object.keys(EJ)
-        .filter(q => K0.some(x => x.modo === q))
-        .map(q => {
-          const l = K0.filter(x => x.modo === q);
-          return `${EJ[q][0]}: ${l.length} ${l.length === 1 ? 'vez' : 'veces'}. ${top(l.map(x => x.fin)) || 'No pregunta cómo acabo'}`;
-        })
-    );
+    const fal = l => top(l.map(x => x.fa || []), 4);
+    pon('Qué ejercicio me ayuda', [
+      T30.length && `Entrenamiento del día: ${vez(T30.length)}. ${top(T30.map(x => x.fi)) || 'No dije cómo salí'}${fal(T30) ? `. Le faltó: ${fal(T30)}` : ''}`,
+      ...Object.keys(EJ)
+        .map(q => [q, K0.filter(x => x.modo === q), R30.filter(x => x.m === q)])
+        .filter(x => x[1].length + x[2].length)
+        .sort((a, b) => b[1].length + b[2].length - a[1].length - a[2].length)
+        .map(([q, l, c]) => `${EJ[q][0]}: ${vez(l.length + c.length)}${l.length && c.length ? ` (${c.length} en corto, ${l.length} en largo)` : c.length ? ' en corto' : ' en largo'}. ${top([...l.map(x => x.fin), ...c.map(x => x.fi)]) || 'No sé cómo salí'}${fal(c) ? `. Le faltó: ${fal(c)}` : ''}`)
+    ]);
+    // Lo que más se repite dentro de cada pregunta de los cortos
+    const cq = {};
+    R30.forEach(x => (x.qa || []).forEach(([q, a]) => (cq[`${EJ[x.m][0]}, «${q}»`] = [...(cq[`${EJ[x.m][0]}, «${q}»`] || []), ...a.split(/, (?=[A-ZÁÉÍÓÚ¿«])/)])));
+    if (!P.dgS)
+      pon(
+        'Lo que más contesto en los ejercicios cortos',
+        Object.entries(cq)
+          .filter(x => x[1].length > 1)
+          .sort((a, b) => b[1].length - a[1].length)
+          .slice(0, 14)
+          .map(([q, l]) => `${q}: ${top(l, 4)}`)
+      );
     pon('Cómo uso la app', [
       ...Object.entries(U.m)
         .sort((a, b) => b[1].ini - a[1].ini)
         .map(([q, x]) => {
           const s = Object.entries(x.sal).sort((a, b) => b[1] - a[1]);
-          return `${(EJ[q] || [q])[0]}: empezado ${x.ini}, terminado ${x.fin}${x.seg ? `, ${una1(x.seg / x.fin / 60)} min` : ''}${
+          return `${(EJ[q] || [q])[0]}${RAP[q] ? ', versión larga' : ''}: empezado ${x.ini}, terminado ${x.fin}${x.seg ? `, ${una1(x.seg / x.fin / 60)} min` : ''}${
             s.length
               ? `. Salgo en: ${s
                   .slice(0, 3)
@@ -7879,9 +7911,13 @@ footer:not([style]) .go {
               : ''
           }`;
         }),
-      Object.keys(EJ).some(q => q !== 'med' && q !== 'cue' && !U.m[q]) &&
+      ...Object.entries(U.c || {}).map(
+        ([q, x]) =>
+          `${q === 'ent' ? 'Entrenamiento del día' : `${(EJ[q] || [q])[0]}, versión corta`}: empezado ${x.ini}, terminado ${x.fin}${Object.keys(x.sal).length ? `. Lo dejé en: ${Object.entries(x.sal).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([a, b]) => `«${a}» (${b})`).join(', ')}` : ''}`
+      ),
+      Object.keys(EJ).some(q => q !== 'med' && q !== 'cue' && !U.m[q] && !rapL(q).length) &&
         `Sin usar desde el ${F(U.d)}: ${Object.keys(EJ)
-          .filter(q => q !== 'med' && q !== 'cue' && !U.m[q])
+          .filter(q => q !== 'med' && q !== 'cue' && !U.m[q] && !rapL(q).length)
           .map(q => EJ[q][0])
           .join(', ')}`,
       `Inteligencia: ${P.ia ? 'activa' : 'no activa'}. Avisos: ${
@@ -7917,19 +7953,6 @@ footer:not([style]) .go {
         .map(([k, q]) => `${(EJ[k.split('.')[0]] || [k])[0]}, «${q.p}»: ${Math.round(q.seg / q.n)} segundos`)
     );
     pon(
-      'Ejercicios cortos, últimos 30 días',
-      Object.keys(RAP)
-        .map(m => [m, rapL(m).filter(x => Date.now() - x.t < 2592e6).length])
-        .filter(x => x[1])
-        .map(([m, n]) => `${EJ[m][0]}: ${n}`)
-    );
-    pon(
-      'Entrenamiento del día, últimos 30 días',
-      enS()
-        .filter(x => Date.now() - x.t < 2592e6)
-        .map(x => `${F(x.t)}: ${x.f}. ${x.q} ${P.dgS ? '' : `Contesté: ${x.a}. `}Elegí: ${P.dgS ? 'un paso' : x.p}`)
-    );
-    pon(
       'Lo que practico en mis relaciones',
       relP().h.slice(-30).map(x => `${F(x.t)}: ${relX(x.i)[2]}. ${x.r}`)
     );
@@ -7948,6 +7971,8 @@ footer:not([style]) .go {
             .map(x => x.join(': '))
             .join('. ')}`
         ]),
+        ...T30.map(x => [x.t, `Entrenamiento del día, ${x.f}. ${x.q} ${x.a}. Me dije: ${x.r}. Elegí: ${x.p}.${x.fi ? ` Cómo salí: ${x.fi}` : ''}`]),
+        ...R30.map(x => [x.t, `${EJ[x.m][0]}, en corto. ${(x.qa || []).map(([q, a]) => `${q}${/[?:.]$/.test(q) ? '' : ':'} ${a}`).join('. ')}${(x.qa || []).length ? '. ' : ''}Me quedé con: ${x.r}${x.fi ? `. Cómo salí: ${x.fi}` : ''}`]),
         ...K.map(x => [
           x.t,
           `${tit(x)}. ${leerC(x)
@@ -9233,7 +9258,7 @@ footer:not([style]) .go {
       ['Lo que quería practicar', pr.map(([k, v]) => `${k}: ${v}`).join(', ')],
       [
         'Veces que paré a procesar una emoción',
-        `${cs.length}${cs.length ? `, ${cs.filter(x => x.modo !== 'proc').length} de ellas con el botón rojo` : ''}`
+        `${cs.length}${cs.length ? `, ${cs.filter(x => x.modo === 'sos').length} de ellas con el botón rojo` : ''}`
       ],
       [
         'Dónde cedí o no puse un límite',
@@ -11175,8 +11200,9 @@ ${
     E.s = E.j = E.pa = 0;
     if (E.v === 'cuerpo' && !E.g2 && !(enG[2] && enG[2].va)) enPide(2);
     if (E.v === 'fin') {
+      if (!enS().some(x => x.t === E.t)) mira(() => usoC('ent').fin++);
       ajusta({
-        ent: [...enS().filter(x => x.t !== E.t), { t: E.t, z: E.z, f: enB().foco, q: E.g1.pregunta, a: E.r.resp, r: E.g2.frase, p: E.r.paso, u: E.r.pausas }].slice(-120),
+        ent: [...enS().filter(x => x.t !== E.t), { t: E.t, z: E.z, f: enB().foco, q: E.g1.pregunta, a: E.r.resp, fi: E.fi || '', fa: E.fa || [], r: E.g2.frase, p: E.r.paso, u: E.r.pausas }].slice(-120),
         ses: { w: lunes(), d: [...new Set([...sesH(), E.z])] },
         rel: { ...relP(), n: E.ri, u: { i: E.ri, t: E.t, g: E.g2.gesto, v: E.rv || 0 } }
       });
@@ -11197,6 +11223,8 @@ ${
       E = g;
       if (E.v === 'espera') enVe(E.a);
     } else {
+      if (g && g.v !== 'fin' && g.z !== undefined) dejo('ent', enN[g.v === 'espera' ? g.a : g.v] || 'al empezar');
+      mira(() => usoC('ent').ini++);
       E = { v: 'aire', z, t: Date.now(), r: {}, h: [], s: 0, j: 0, ri: relP().n };
       enG = {};
       enPide(1);
@@ -11242,7 +11270,7 @@ ${
       c = `<h2 style="margin-bottom:6px">Hoy me paro diez segundos</h2><p class="rapa">Sin app. Quédate con las que vayas a hacer de verdad.</p>${ops(b.pausas, 'pausas')}`;
       f = go('Terminar', !(q.pausas || []).length);
     } else {
-      c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div><div class="tres vu"><span><em>Hoy</em></span><b>${esc(q.paso)}</b></div><div class="tres vu"><span><em>Me digo</em></span><b>${esc(b.frase)}</b></div><div class="tres vu"><span><em>Con los míos</em></span><b>${esc(b.gesto)}</b></div><div class="tres vu"><span><em>Me paro diez segundos</em></span>${q.pausas.map(x => `<b style="display:block">${esc(x)}</b>`).join('')}</div><p class="rapa cent" style="margin-top:14px">${esc(b.cierre)}</p><div class="box"><p class="lab">Por qué funciona</p><p>${ENF[0]}</p><p class="lab" style="margin-top:8px">${ENF[1]}</p></div>`;
+      c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div><div class="tres vu"><span><em>Hoy</em></span><b>${esc(q.paso)}</b></div><div class="tres vu"><span><em>Me digo</em></span><b>${esc(b.frase)}</b></div><div class="tres vu"><span><em>Con los míos</em></span><b>${esc(b.gesto)}</b></div><div class="tres vu"><span><em>Me paro diez segundos</em></span>${q.pausas.map(x => `<b style="display:block">${esc(x)}</b>`).join('')}</div><p class="rapa cent" style="margin:14px 0">${esc(b.cierre)}</p>${finB(E.fi, E.fa)}<div class="box"><p class="lab">Por qué funciona</p><p>${ENF[0]}</p><p class="lab" style="margin-top:8px">${ENF[1]}</p></div>`;
       f = '<button class="go" data-ek="fuera">Listo</button>';
     }
     return `<div class="top"><button class="ic" data-ek="atras" aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${((enO.indexOf(v === 'espera' ? E.a : v) + 1) / enO.length) * 100}%"></i></div><button class="puntr" data-v="sos" aria-label="Emergencia"><i></i></button></div><main class="rap"><div class="cabr"><p class="lab nom">${esc(v === 'leo' || v === 'fin' ? enB().foco : enN[v === 'espera' ? E.a : v])}</p></div>${c}</main><footer class="rapf">${f}</footer>`;
@@ -11303,6 +11331,12 @@ ${
   const enToca = d => {
     const k = d.ek,
       q = E.r;
+    if ('fi' in d || 'fa' in d) {
+      finT(E, d);
+      ajusta({ ent: enS().map(x => (x.t === E.t ? { ...x, fi: E.fi, fa: E.fa } : x)) });
+      enGuarda();
+      return false;
+    }
     if (d.eo !== undefined) {
       const i = +d.eo;
       if (E.v === 'ayer') q.ayer = relR[i];
@@ -11414,13 +11448,46 @@ ${
   };
   const SOLA = /^(Hoy solo|Hoy, nada|Nada|Ya no me hace|Ninguna|No lo sé|En ningún|De momento, a mí|No se puede saber|Solo decírselo)/;
   const rapGuarda = () => set('dia.rap', X);
+  // Uso de los cortos y del entrenamiento: cuántos empiezo, cuántos acabo y dónde lo dejo
+  const usoC = m => ((U.c = U.c || {}), (U.c[m] = U.c[m] || { ini: 0, fin: 0, sal: {} }));
+  const dejo = (m, q) =>
+    mira(() => {
+      const x = usoC(m).sal;
+      x[q] = (x[q] || 0) + 1;
+    });
+  // Lo que contesto en cada paso, para que el diagnóstico tenga el contexto y no solo la frase final
+  const rapQA = () =>
+    Object.keys(X.c)
+      .map(Number)
+      .filter(i => i < X.i)
+      .sort((a, b) => a - b)
+      .map(i => {
+        const c = X.c[i],
+          v = c.k === 'frase' ? X.d.frase : c.k === 'haz' ? (X.d.haz === undefined ? '' : X.d.haz ? 'Sí' : 'No') : c.c ? rL(X.d, c.c).join(', ') : '',
+          q = c.k === 'haz' ? 'Lo hice' : typeof c.q === 'string' ? c.q : '';
+        return q && String(v || '') ? [q.slice(0, 90), String(v).slice(0, 220)] : null;
+      })
+      .filter(Boolean)
+      .slice(0, 9);
+  // Cómo salgo de cada ejercicio, y qué le faltó si no me sirvió. Se puede saltar
+  const FIA = ['Mejor', 'Igual', 'Peor'],
+    FAL = ['Se me ha hecho largo', 'No iba conmigo', 'No lo he entendido', 'Me faltaba una respuesta', 'Necesitaba otra cosa'];
+  const finB = (fi, fa) =>
+    `<div class="box finb"><p class="lab">¿Cómo sales?</p><div class="chips">${FIA.map(x => `<button class="chip" data-fi="${x}" aria-pressed="${fi === x}">${x}</button>`).join('')}</div>${fi && fi !== 'Mejor' ? `<p class="lab" style="margin-top:12px">¿Qué le ha faltado?</p><div class="chips">${FAL.map((x, i) => `<button class="chip" data-fa="${i}" aria-pressed="${(fa || []).includes(x)}">${x}</button>`).join('')}</div>` : ''}</div>`;
   const rapAbre = m => {
     const g = get('dia.rap', null);
     clearInterval(rapR);
     // Un reto en marcha se retoma
+    const g0 = g && !g.f && !(m === 'reto' && g.m === m) && EJ[g.m] ? g : null;
+    if (g0) {
+      const c = g0.c[g0.i] || {};
+      dejo(g0.m, typeof c.q === 'string' ? c.q : 'un paso sin pregunta');
+      set('dia.rap', null);
+    }
     X = m === 'reto' && g && g.m === m && g.c[g.i] && g.c[g.i].k === 'haz' && Date.now() - g.t < 1296e5 ? { ...g, c: {} } : { m, v: m === 'esp' ? rapL(m).length % ESPX.length : RAPB[m] ? rapL(m).length % 2 : 0, i: 0, d: {}, c: {}, h: [], t: Date.now() };
     // El primer paso puede no tocar hoy
     while (!rapPaso()) X.i++;
+    if (!X.h.length) mira(() => usoC(m).ini++);
     S.v = 'rap';
   };
   const rapSig = o => {
@@ -11433,6 +11500,7 @@ ${
     if (p.k === 'fin') {
       // Si vuelvo atrás y cambio algo, se corrige lo guardado en vez de repetirse
       const t = X.f || Date.now();
+      if (!X.f) mira(() => usoC(X.m).fin++);
       if (X.d.v3) {
         const nu = norEl(X.d)
             .filter(x => x[2])
@@ -11445,7 +11513,7 @@ ${
       if (X.m === 'esp' && (X.d.pas || (X.d.sg && X.d.sg !== 'Aún no'))) ajusta({ evi: X.d.pas ? { t, x: X.d.pas } : null });
       if (X.m === 'esp' && rL(X.d, 'pr').length) ajusta({ soy: rU([P.soy || [], rL(X.d, 'pr')]) });
       X.f = t;
-      ajusta({ ex: [...(P.ex || []).filter(x => x.t !== t), { m: X.m, t, r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}), ...(X.d.cz !== undefined ? { a: +X.d.ca, b: +X.d.cz } : {}) }].slice(-400) });
+      ajusta({ ex: [...(P.ex || []).filter(x => x.t !== t), { m: X.m, t, r: (p.li && p.li.length ? p.li.map(x => x[1]).join('. ') : `${p.t}`).slice(0, 160), ...(X.d.ok !== undefined ? { n: X.d.ok } : {}), ...(X.d.cz !== undefined ? { a: +X.d.ca, b: +X.d.cz } : {}), qa: rapQA(), ...(X.fi ? { fi: X.fi, fa: X.fa } : {}) }].slice(-400).map((x, i, l) => (i < l.length - 90 && x.qa ? (({ qa, ...y }) => y)(x) : x)) });
       avisosNube();
     }
     rapGuarda();
@@ -11565,7 +11633,7 @@ ${
         hay = k => rapL().some(x => clave(new Date(x.t - 5 * 36e5)) === k),
         n = rapL().filter(x => sem.includes(clave(new Date(x.t - 5 * 36e5)))).length;
       c = `<div class="hecho">${svg('<path d="M4 12.500l5 5L20 6.500"/>', 46)}</div>${rL(X.d, 'fin').length > 1 && p.t === X.d.fin ? rL(X.d, 'fin').map(x => `<div class="tres vu"><b>${esc(x)}</b></div>`).join('') : `<h2 class="cent">${esc(p.t)}</h2>`}${p.s ? `<p class="rapa cent">${esc(p.s)}</p>` : ''}${(p.li || []).map(([t, x]) => `<div class="tres vu"><b>${esc(x)}</b><span><em>${esc(t)}</em></span></div>`).join('')}<div class="punt cen">${sem.map(k => `<i class="${hay(k) ? 'si' : ''}"></i>`).join('')}</div><p class="lab cent">${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} en siete días</p>${p.med ? espM(X.d) : ''}<!--ses-->${INF[X.m] ? '<button class="txt" data-rl>Hacer la versión larga</button>' : ''}${fund(X.m)}`;
-      c = c.replace('<!--ses-->', '');
+      c = c.replace('<!--ses-->', finB(X.fi, X.fa));
       f = '<button class="go alt2" data-rr>Otra vez</button><button class="go" data-rx>Listo</button>';
     }
     return `<div class="top"><button class="ic" data-ra aria-label="Atrás">${svg('<path d="M15 5l-7 7 7 7"/>')}</button><div class="bar"><i style="width:${Math.max(6, (X.i / tot) * 100)}%"></i></div><button class="puntr" data-v="sos" aria-label="Emergencia"><i></i></button></div><main class="rap"><div class="cabr"><p class="lab nom">${EJ[X.m][0]}</p>${AYU[p.k] && !rapAyu(p) ? '<button data-rj2>Cómo se juega</button>' : ''}</div>${c}</main>${f ? `<footer class="rapf">${f}</footer>` : ''}`;
@@ -11689,6 +11757,16 @@ ${
     }
   };
   // Toques dentro de un ejercicio corto. Devuelve true si no hay que redibujar
+  const finT = (o, d) => {
+    if ('fi' in d) {
+      o.fi = o.fi === d.fi ? '' : d.fi;
+      if (!o.fi || o.fi === 'Mejor') o.fa = [];
+    } else {
+      const x = FAL[+d.fa],
+        l = o.fa || [];
+      o.fa = l.includes(x) ? l.filter(y => y !== x) : [...l, x];
+    }
+  };
   const rapToca = d => {
     const p = rapPaso();
     if ('rj' in d) {
@@ -11709,6 +11787,10 @@ ${
       if (!p.e.length) return true;
       const l = (p.l || p.o).filter(x => p.e.includes(x));
       rapSig({ [p.c]: rJ(l), _: { ...(X.d._ || {}), [p.c]: l } });
+    } else if ('fi' in d || 'fa' in d) {
+      finT(X, d);
+      ajusta({ ex: (P.ex || []).map(x => (x.t === X.f ? { ...x, fi: X.fi, fa: X.fa } : x)) });
+      rapGuarda();
     } else if ('rp' in d) rapSig({ [p.c]: d.rp });
     else if ('rs' in d) p.r = +d.rs === p.l[p.j || 0][1] ? 'bien' : 'casi';
     else if ('resc' in d) rapSig({ [p.c]: String(p.x) });
@@ -12060,8 +12142,18 @@ ${
     ]
   };
   const buz = v => (P.buz || []).filter(x => v === undefined || !!x.p === !!v);
+  // Lo que la app no puede medir: me lo pregunta antes de copiar
+  const DGM = ['Más corto', 'Más profundo', 'Más adaptado a mí', 'Más variado', 'Que se entienda mejor', 'Más opciones para contestar', 'Poder escribir', 'Avisarme en el momento', 'Está bien así'];
+  const dgQ = () => (P.dgq && Date.now() - P.dgq.f < 2 * 864e5 ? P.dgq : {});
+  const dgLee = () => {
+    const a = document.getElementById('dgfa'),
+      b = document.getElementById('dgpa'),
+      q = dgQ();
+    if (a && b && (a.value.trim() !== (q.fa || '') || b.value.trim() !== (q.pa || ''))) ajusta({ dgq: { ...q, fa: a.value.trim(), pa: b.value.trim(), f: Date.now() } });
+  };
+  addEventListener('change', e => /^dg(fa|pa)$/.test(e.target.id) && dgLee());
   const vistaDgn = () =>
-    `${oAt}<main><h2 style="margin-top:0">Mi diagnóstico</h2><div class="box"><p class="lab">Junta los últimos 30 días: qué me dispara, cómo reacciono, qué me ayuda y dónde se queda corta la app. Lo copio, lo pego en el chat y la app se adapta a mí.</p><div class="avf" style="margin:12px 0"><p style="flex:1">Incluir el detalle<span class="lab" style="display:block">Lo que escribo en cada ejercicio, con nombres si los hay</span></p><button class="sw" data-dgs role="switch" aria-checked="${!P.dgS}" aria-label="Incluir el detalle"></button></div><button class="alt" data-dgc style="min-height:52px">Copiar diagnóstico</button><button class="txt" data-dgv aria-expanded="${!!S.dg}">${S.dg ? 'Ocultar' : 'Ver qué incluye'}</button><p class="hint" id="usoh" role="status"></p>${S.dg ? (q => `${q.fuera ? '<p class="lab" style="margin-bottom:8px">Emergencia y lo más delicado no se incluyen. Eso, mejor con una persona.</p>' : ''}<p class="lab" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.t)}</p>`)(diag()) : ''}</div></main>`;
+    `${oAt}<main><h2 style="margin-top:0">Mi diagnóstico</h2><div class="box"><p class="big">Antes de copiar</p><p class="lab">Tres preguntas que la app no puede contestar por ti. Puedes saltarlas.</p><p style="margin:14px 0 8px"><b>¿Qué mejorarías de los ejercicios?</b></p><div class="chips">${DGM.map((x, i) => `<button class="chip" data-dgk="${i}" aria-pressed="${(dgQ().me || []).includes(x)}">${x}</button>`).join('')}</div><label for="dgfa" style="display:block;margin:18px 0 8px"><b>¿Qué echas en falta? ¿Cuándo no te ha servido?</b></label><textarea id="dgfa" rows="2" data-mn="60" placeholder="Una situación, una pregunta, una respuesta que no estaba">${esc(dgQ().fa || '')}</textarea><label for="dgpa" style="display:block;margin:18px 0 8px"><b>¿Qué te ha pasado estos días que la app no sabe?</b></label><textarea id="dgpa" rows="2" data-mn="60" placeholder="Lo que más te ha removido, bueno o malo">${esc(dgQ().pa || '')}</textarea></div><div class="box"><p class="lab">Junta los últimos 30 días: qué me dispara, cómo reacciono, qué me ayuda y dónde se queda corta la app. Lo copio, lo pego en el chat y la app se adapta a mí.</p><div class="avf" style="margin:12px 0"><p style="flex:1">Incluir el detalle<span class="lab" style="display:block">Lo que escribo en cada ejercicio, con nombres si los hay</span></p><button class="sw" data-dgs role="switch" aria-checked="${!P.dgS}" aria-label="Incluir el detalle"></button></div><button class="alt" data-dgc style="min-height:52px">Copiar diagnóstico</button><button class="txt" data-dgv aria-expanded="${!!S.dg}">${S.dg ? 'Ocultar' : 'Ver qué incluye'}</button><p class="hint" id="usoh" role="status"></p>${S.dg ? (q => `${q.fuera ? '<p class="lab" style="margin-bottom:8px">Emergencia y lo más delicado no se incluyen. Eso, mejor con una persona.</p>' : ''}<p class="lab" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(q.t)}</p>`)(diag()) : ''}</div></main>`;
   const GUIA = [
     ['Algo me pesa y no sé qué es', 'proc'],
     ['Me duele un pensamiento: me rechazan, siempre igual, nunca cambia', 'eco'],
@@ -13155,7 +13247,7 @@ ${
     PILA = [],
     ySig = 0;
   // Camino recorrido: cada pantalla que se deja se apunta, con su posición, para poder volver a ella
-  const RTO = ['ra', 'resc', 'rj', 'rj2', 'rp', 'rm', 'rmt', 'rmk', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rx', 'rl'];
+  const RTO = ['fi', 'fa', 'ra', 'resc', 'rj', 'rj2', 'rp', 'rm', 'rmt', 'rmk', 'rt3', 'rv3', 'rg', 'rs', 'rk', 'rq', 'ro', 'rn', 'rh', 'rf', 're', 'rc', 'rd', 'rz', 'rr', 'rx', 'rl'];
   const PANT = ['rap', 'ent', 'elige', 'home', 'guia', 'dgn', 'qes', 'objs', 'olis', 'ob', 'con', 'lee', 'cue', 'bas', 'reg', 'ver', 'inf', 'aj', 'av'];
   const foto = () => ({
     v: S.v,
@@ -13223,7 +13315,7 @@ ${
       rapAbre(d.ex);
     }
     else if (d.ex) abre(d.ex, d.como, d.como !== undefined);
-    else if (S.v === 'ent' && E && ('ek' in d || 'eo' in d)) {
+    else if (S.v === 'ent' && E && ('ek' in d || 'eo' in d || 'fi' in d || 'fa' in d)) {
       if (enToca(d)) return;
     } else if (S.v === 'rap' && RTO.some(x => x in d)) {
       if (rapToca(d)) return;
@@ -13443,10 +13535,19 @@ ${
     } else if (d.iah) {
       ajusta({ iaP: null, iaH: [...(P.iaH || []), { x: P.iaP.x, f: Date.now(), v: +d.iah }].slice(-20) });
     } else if ('iano' in d) ajusta({ iaNo: P.iaNo ? 0 : 1 });
-    else if ('dgs' in d) ajusta({ dgS: P.dgS ? 0 : 1 });
-    else if ('dgv' in d) S.dg = S.dg ? 0 : 1;
+    else if ('dgk' in d) {
+      dgLee();
+      const x = DGM[+d.dgk],
+        l = dgQ().me || [];
+      ajusta({ dgq: { ...dgQ(), me: l.includes(x) ? l.filter(y => y !== x) : [...l, x], f: Date.now() } });
+    } else if ('dgs' in d) ajusta({ dgS: P.dgS ? 0 : 1 });
+    else if ('dgv' in d) {
+      dgLee();
+      S.dg = S.dg ? 0 : 1;
+    }
     else if ('usox' in d) ajusta({ usoP: Date.now(), usoN: usoHay() });
     else if ('dgc' in d) {
+      dgLee();
       navigator.clipboard
         .writeText(diag().t)
         .then(() => {

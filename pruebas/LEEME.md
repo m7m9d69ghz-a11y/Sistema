@@ -23,4 +23,5 @@ Al publicar: cambiar la versión en `index.html` (dos sitios) y en `sw.js`.
 - `cortos.py`: los 19 ejercicios cortos, tres vueltas, con el reloj acelerado.
 - `rutina.py`: lo que toca a cada hora, el aviso único y el plan del día.
 - `entreno.py`: el entrenamiento del día, escrito y a medida, con fallos y riesgo.
+- `diag.py`: el diagnóstico recoge respuestas, cómo salgo, lo que falta y lo que digo yo.
 - `largo.py`: no es una prueba; hace que las demás entren directas a la versión larga.

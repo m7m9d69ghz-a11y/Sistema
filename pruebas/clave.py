@@ -49,7 +49,7 @@ try:
     g.evaluate("""()=>{const c=JSON.parse(localStorage['dia.calmas']),n=Date.now();c.l.push({t:n-1e6,modo:'fre',v:2,fQue:'Mandar un mensaje en caliente',fN1:'8',fN2:'3',fOla:'Sí',fin:'Mejor'},{t:n-9e5,modo:'sos',v:2,paso:'ALGODELICADO',siento:['Agobio']},{t:n-8e5,modo:'proc',v:2,paso:'quiero morir de verdad',fin:'Igual'},{t:n-7e5,modo:'reto',v:2,rTema:'Que me rechacen',rGr:'Media',sN1:'7',sN3:'4',fin:'Mejor'});localStorage['dia.calmas']=JSON.stringify(c)}""")
     g.goto(U);g.evaluate("0");c('nav [data-v=reg]');c('main [data-v=dgn]');c('[data-dgv]');s('diag','[data-dgc]');ok('avisa de lo que no incluye','no se incluyen' in t())
     c('[data-dgc]');w();x=g.evaluate("navigator.clipboard.readText()");open('/tmp/diag.txt','w').write(x);ok('copiado','Copiado' in t())
-    for q in ['QUÉ ME DISPARA','IMPULSOS','Mandar un mensaje en caliente','MIEDOS','Que me rechacen','QUÉ EJERCICIO ME AYUDA','CÓMO USO LA APP','Eco: empezado 1, terminado 0. Salgo en: «¿','DETALLE']: ok(q,q in x)
+    for q in ['QUÉ ME DISPARA','IMPULSOS','Mandar un mensaje en caliente','MIEDOS','Que me rechacen','QUÉ EJERCICIO ME AYUDA','CÓMO USO LA APP','Eco, versión larga: empezado 1, terminado 0. Salgo en: «¿','DETALLE']: ok(q,q in x)
     for q in ['ALGODELICADO','quiero morir','undefined','NaN','[object','sk-ant']: ok('sin '+q,q not in x)
     c('[data-dgs]');c('[data-dgc]');w();y=g.evaluate("navigator.clipboard.readText()");ok('sin detalle','DETALLE' not in y and len(y)<len(x))
     g.goto(U);c('nav [data-v=reg]');s('hist');c('main [data-v=dgn]');ok('desde Historial','Mi diagnóstico' in t())
