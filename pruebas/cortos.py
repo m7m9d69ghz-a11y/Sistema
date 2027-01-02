@@ -7,7 +7,7 @@ def ok(n,c):
     global mal
     if not c: mal+=1;print('FALLO',n)
 srv=subprocess.Popen(['python3','-m','http.server','8139','-d','.'],stdout=-3,stderr=-3);atexit.register(srv.kill);time.sleep(1)
-M=['alba','diario','calma','fre','proc','eco','ami','esp','lleg','lim','tes','foco','plan','arr','reto','prac','ref','voz','norte'];FOTO=set()
+M=['alba','diario','calma','fre','proc','eco','ami','esp','lleg','lim','tes','foco','plan','arr','reto','prac','ref','voz','norte','giro','solt'];FOTO=set()
 with sync_playwright() as p:
     g=p.chromium.launch().new_context(viewport={'width':390,'height':800}).new_page();g.set_default_timeout(4000);g.on('pageerror',lambda e:ERR.append(str(e)))
     g.add_init_script("(()=>{const r=Date.now.bind(Date),z=r();window.VEL=1;let b=r(),a=b;Date.now=()=>{const n=r();a+=(n-b)*window.VEL;b=n;return Math.floor(a)}})()")

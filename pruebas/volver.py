@@ -16,7 +16,7 @@ try:
     t=lambda:g.inner_text('main');A=lambda:g.click('.top .ic');T=lambda:g.wait_for_timeout(5);c=g.click
     top=lambda:g.evaluate("document.querySelector('main').scrollTop")
     # su caso: Nudo > Eco > atras
-    c('[data-ex=proc]');g.evaluate("document.querySelector('main').scrollTop=60");y=top();c('[data-ex=eco]');ok('previa',t(),'Cuándo usarlo');c('[data-como=nuevo]');A();ok('eco>previa',t(),'Cuándo usarlo');A();ok('eco>guia',t(),'¿Qué te pasa ahora?');
+    c('[data-ex=proc]');g.evaluate("document.querySelector('[data-ex=eco]').scrollIntoView({block:'center'})");y=top();c('[data-ex=eco]');ok('previa',t(),'Cuándo usarlo');c('[data-como=nuevo]');A();ok('eco>previa',t(),'Cuándo usarlo');A();ok('eco>guia',t(),'¿Qué te pasa ahora?');
     if abs(top()-y)>2: print('FALLO posicion',top(),y)
     A();ok('guia>inicio',t(),'Kairós')
     # todos > cada ejercicio > atras

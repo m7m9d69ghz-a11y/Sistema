@@ -106,7 +106,7 @@ with sync_playwright() as p:
         n+=1;c('main [data-co^=Seguir]') if g.query_selector('main [data-co^=Seguir]') else c('footer .go')
     co('Con mi pareja');co('Mejor');fin();ok('escuchar guardado','Pues busca' in ult()['oH'] and 'oN' not in ult())
     # inicio
-    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==19 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
+    ini();f('ini301');ok('todo desplegado',g.locator('.cat .tar').count()==21 and not g.query_selector('[data-cat]'));g.evaluate("document.querySelector('main').scrollTop=9999");f('cat')
     # alba por niveles
     A0=dict(modo='alba',wAng='Mi casa',wGra='x',comp='Cenar sin móvil',wCu='Cenando',wFr='Una cosa cada vez',fin='Mejor')
     def al():
